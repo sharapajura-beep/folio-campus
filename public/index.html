@@ -23,7 +23,7 @@ button,.provider,#demo{display:flex;align-items:center;justify-content:center;te
 #cuniLogin:empty{display:none}
 #cuniLogin .provider{background:#003657;color:white;border:0;border-radius:15px;margin-bottom:5px}
 #cuniLogin small{margin:0 0 16px;text-align:center}
-#googleLogin:empty{display:none!important}#demo{background:#eef3f7;color:#003657;border:none;margin:0 0 16px}
+#googleLogin:empty{display:none}#demo{background:#eef3f7;color:#003657;border:none;margin:0 0 16px}
 button:hover,a:hover{box-shadow:0 3px 14px #420b131a}
 button:disabled{opacity:.55}
 :focus-visible{outline:3px solid #ca2443;outline-offset:3px}
@@ -142,9 +142,10 @@ function googleLogin(){
  }
  }})
  const box=el('googleLogin')
- redrawGoogle=()=>{box.replaceChildren(); gis.renderButton(box,{click_listener:()=>{opening=Date.now()},type:'standard',size:'large',theme:'outline',shape:'pill',text:'continue_with',width:Math.min(360,box.clientWidth),locale:lang.value})}
+ redrawGoogle=()=>{box.replaceChildren();const w=box.parentElement?Math.floor(box.parentElement.getBoundingClientRect().width-parseFloat(getComputedStyle(box.parentElement).paddingLeft)-parseFloat(getComputedStyle(box.parentElement).paddingRight)):320;gis.renderButton(box,{click_listener:()=>{opening=Date.now()},type:'standard',size:'large',theme:'outline',shape:'pill',text:'continue_with',width:Math.max(200,Math.min(360,w||320)),locale:lang.value})}
  redrawGoogle()
  }
+ js.onerror=()=>{el('msg').textContent=words[8]}
  document.head.append(js)
 }
 call('status').then(d=>{data=d;draw();busy(false);googleLogin()}).catch(()=>el('msg').textContent=words[8])
