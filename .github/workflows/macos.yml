@@ -1,0 +1,39 @@
+name: Folio Campus macOS 0.5.3
+on:
+  push:
+    branches: [build/mac26-0.5.3]
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Set bundle version and verify both architectures
+        run: |
+          sed -i '' -e 's/<string>0.5.2<\/string>/<string>0.5.3<\/string>/' -e 's/<string>7<\/string>/<string>8<\/string>/' packaging/mac/build.sh
+          bash packaging/mac/build.sh
+          app="release/native/Folio Campus.app"
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = 0.5.3
+          test "$(plutil -extract CFBundleVersion raw "$app/Contents/Info.plist")" = 8
+          lipo "$app/Contents/MacOS/Folio" -verify_arch arm64 x86_64
+      - run: |
+          cd release/native
+          mv Folio-Campus.dmg Folio-Campus-0.5.3.dmg
+          shasum -a 256 Folio-Campus-0.5.3.dmg | tee SHA256.txt
+          lipo -archs "Folio Campus.app/Contents/MacOS/Folio"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Folio-Campus-0.5.3-macOS
+          path: |
+            release/native/Folio-Campus-0.5.3.dmg
+            release/native/SHA256.txt
+          if-no-files-found: error
+          retention-days: 14
