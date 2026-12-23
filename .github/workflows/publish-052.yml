@@ -1,0 +1,43 @@
+name: Publish Folio Campus 0.5.2
+on:
+  push:
+    branches: [release/publish-0.5.2]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Retrieve and verify the signed builds
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/git/blobs/695f57e1edbcf430c8e583e9cdda1dce4cf9be18" --jq .content | base64 --decode > Folio-Campus-0.5.2.apk
+          gh run download 51433869972 --name Folio-Campus-0.5.2-macOS --dir mac
+          cp mac/Folio-Campus-0.5.2.dmg .
+          cat > SHA256SUMS.txt <<'SUMS'
+          aca2b316413e4165145e806914b5541702c0c47117e09abb799e203657863612  Folio-Campus-0.5.2.dmg
+          8a3945eda9946acfeda56ef93186fdfe5cdd03b3c05efcfc42fc839a696012a8  Folio-Campus-0.5.2.apk
+          SUMS
+          sha256sum --check SHA256SUMS.txt
+      - name: Publish verified files
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'NOTES'
+          ## English
+          Folio Campus 0.5.2 updates English and Czech menus, appearance settings, demo content and sign-in on Android and macOS.
+
+          - **Android 7.0 or later** — Download the APK. This build uses a new test signing key. Android may reject an update over a previous build. Uninstalling the old app deletes its local demo data.
+          - **macOS 12 or later** — Download the universal DMG for Apple Silicon and Intel. The app is ad hoc signed and has not been notarised by Apple.
+
+          ## Česky
+          Folio Campus 0.5.2 přináší úpravy anglických a českých nabídek, nastavení vzhledu, ukázkového obsahu a přihlašování na Androidu a macOS.
+
+          - **Android 7.0 a novější** — Stáhněte si soubor APK. Tato verze má nový testovací podpis. Android proto nemusí povolit aktualizaci starší verze. Odinstalováním původní aplikace se smažou místní data ukázkové verze.
+          - **macOS 12 a novější** — Stáhněte si univerzální obraz DMG pro Apple Silicon i Intel. Aplikace má místní podpis bez notarizace od Applu.
+          NOTES
+          gh release create v0.5.2 --target 53c8eab9fa56dc333b8cbab52541507249a7bcc6 --title 'Folio Campus 0.5.2' --notes-file notes.md Folio-Campus-0.5.2.apk Folio-Campus-0.5.2.dmg SHA256SUMS.txt
