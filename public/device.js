@@ -52,7 +52,7 @@ async function view(db,u,enabled){
  await Promise.all([...index].map(async ([uid,i])=>{authors[i].ref=(await digest('public-profile:'+uid)).slice(0,24)}))
  return result
 }
-async function feed(req,b,u,enabled){
+async function feed(req,b,u,enabled,notify){
  if(!u)return send({error:'login'},401)
  const write=req.method==="POST"
  if(!write&&req.method!=="GET")return send({},405)
@@ -171,16 +171,22 @@ async function feed(req,b,u,enabled){
    else if(a.op==="uncomment"&&p.comments.some(c=>c.id===a.cid&&(c.uid===u||admin)))p.comments=p.comments.filter(c=>c.id!==a.cid)
    else return send({},403)
   }
+  let version=obj?.etag
   if(write||!obj||expired.length){
    const raw=JSON.stringify(db);if(raw.length>3000000)return send({error:"full"},409)
    if(upload)await b.put('photos/'+upload.id,upload.bytes,{customMetadata:upload.until?{until:String(upload.until)}:{}})
-   if(!await b.put('pilot-v1.json',raw,{onlyIf:obj?{etagMatches:obj.etag}:{etagDoesNotMatch:'*'}})){
+   const stored=await b.put('pilot-v1.json',raw,{onlyIf:obj?{etagMatches:obj.etag}:{etagDoesNotMatch:'*'}})
+   if(!stored){
     if(upload)await b.delete('photos/'+upload.id)
     continue
    }
+   version=stored.etag
+   if(version)notify?.(version)
    if(removed.length)await b.delete(removed.map(k=>'photos/'+k)).catch(()=>{})
   }
-  return send(await view(db,u,enabled))
+  const response=send(await view(db,u,enabled))
+  if(version&&notify)response.headers.set('x-feed-version',version)
+  return response
  }
  return send({},409)
 }
