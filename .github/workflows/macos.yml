@@ -1,0 +1,32 @@
+name: Folio Campus macOS 0.5.2
+on:
+  push:
+    branches: [build/macos-0.5.2]
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: bash packaging/mac/build.sh
+      - run: |
+          cd release/native
+          mv Folio-Campus.dmg Folio-Campus-0.5.2.dmg
+          shasum -a 256 Folio-Campus-0.5.2.dmg | tee SHA256.txt
+          lipo -archs "Folio Campus.app/Contents/MacOS/Folio"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Folio-Campus-0.5.2-macOS
+          path: |
+            release/native/Folio-Campus-0.5.2.dmg
+            release/native/SHA256.txt
+          if-no-files-found: error
+          retention-days: 14
