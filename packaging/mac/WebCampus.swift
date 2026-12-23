@@ -11,31 +11,44 @@ private let defaults=UserDefaults.standard
 private let accents=["#be1035","#6638c8","#135cbe","#00755e","#a34406"]
 private let navigate=Notification.Name("folio.navigate")
 
+private let supportedLocales=["en","cs","ru","uk","de","fr","pl","es","sk","zh"]
+private var folioLanguage:String{
+    let code=defaults.string(forKey:"folio.language") ?? Locale.preferredLanguages.first?.components(separatedBy:"-").first ?? "en"
+    return supportedLocales.contains(code) ? code : "en"
+}
+private func tr(_ en:String,_ cs:String,_ ru:String)->String{
+    folioLanguage=="cs" ? cs : folioLanguage=="ru" ? ru : en
+}
+
 struct CampusCommands:Commands {
+    @AppStorage("folio.language") var language=folioLanguage
+    private func label(_ en:String,_ cs:String,_ ru:String)->String{
+        language=="cs" ? cs : language=="ru" ? ru : en
+    }
     @AppStorage("folio.mode") var mode=0
     @AppStorage("folio.tone") var tone=0
     func send(_ action:String){NotificationCenter.default.post(name:navigate,object:action)}
     var body:some Commands {
-        CommandMenu("Кампус"){
+        CommandMenu(label("Campus","Kampus","Кампус")){
             ForEach(0..<5,id: \.self){i in
-                Button(tabs[i]){send(["feed","campus","lib","saved","account"][i])}
+                Button([label("Feed","Nástěnka","Лента"),label("Campus","Kampus","Кампус"),label("Library","Knihovna","Библиотека"),label("Saved","Uložené","Закладки"),label("Profile","Profil","Профиль")][i]){send(["feed","campus","lib","saved","account"][i])}
                     .keyboardShortcut(KeyEquivalent(Character(String(i+1))))
             }
             Divider()
-            Button("Новая публикация"){send("new")}.keyboardShortcut("p",modifiers:[.command,.shift])
-            Button("Настройки"){send("more")}.keyboardShortcut(",")
-            Button("Обновить"){send("refresh")}.keyboardShortcut("r")
+            Button(label("New post","Nový příspěvek","Новая публикация")){send("new")}.keyboardShortcut("p",modifiers:[.command,.shift])
+            Button(label("Settings","Nastavení","Настройки")){send("more")}.keyboardShortcut(",")
+            Button(label("Refresh","Obnovit","Обновить")){send("refresh")}.keyboardShortcut("r")
             Divider()
-            Button("Войти через Google"){send("google")}
-            Button("Другие способы входа"){send("login")}
-            Button("Демо на этом Mac"){send("demo")}
+            Button(label("Sign in with Google","Přihlásit se přes Google","Войти через Google")){send("google")}
+            Button(label("Other sign-in options","Další možnosti přihlášení","Другие способы входа")){send("login")}
+            Button(label("Demo on this Mac","Ukázka na tomto Macu","Демо на этом Mac")){send("demo")}
         }
-        CommandMenu("Оформление"){
-            Picker("Тема",selection:$mode){
-                Text("Системная").tag(0);Text("Светлая").tag(1);Text("Тёмная").tag(2)
+        CommandMenu(label("Appearance","Vzhled","Оформление")){
+            Picker(label("Theme","Motiv","Тема"),selection:$mode){
+                Text(label("System","Systémový","Системная")).tag(0);Text(label("Light","Světlý","Светлая")).tag(1);Text(label("Dark","Tmavý","Тёмная")).tag(2)
             }
-            Picker("Акцент",selection:$tone){
-                Text("Кармин").tag(0);Text("Индиго").tag(1);Text("Океан").tag(2);Text("Мята").tag(3);Text("Янтарь").tag(4)
+            Picker(label("Accent colour","Barva zvýraznění","Акцент"),selection:$tone){
+                Text(label("Carmine","Karmínová","Кармин")).tag(0);Text(label("Indigo","Indigová","Индиго")).tag(1);Text(label("Ocean","Oceánská","Океан")).tag(2);Text(label("Mint","Mátová","Мята")).tag(3);Text(label("Amber","Jantarová","Янтарь")).tag(4)
             }
         }
     }
@@ -50,7 +63,7 @@ struct WebCampus:NSViewRepresentable {
     func makeNSView(context:Context)->WKWebView{
         let b=context.coordinator, config=WKWebViewConfiguration()
         config.userContentController.addScriptMessageHandler(b,contentWorld:.page,name:"papers")
-        config.userContentController.addUserScript(WKUserScript(source:"if(location.origin==='https://folio-campus.vercel.app'&&!localStorage.folioLang)localStorage.folioLang='ru'",injectionTime:.atDocumentStart,forMainFrameOnly:true))
+        config.userContentController.addScriptMessageHandler(b,contentWorld:.page,name:"folioLocale")
         let w=WKWebView(frame:.zero,configuration:config)
         w.allowsBackForwardNavigationGestures=true
         w.navigationDelegate=b;w.uiDelegate=b;b.web=w
@@ -66,6 +79,7 @@ struct WebCampus:NSViewRepresentable {
     }
     static func dismantleNSView(_ w:WKWebView,coordinator:Bridge){
         w.configuration.userContentController.removeScriptMessageHandler(forName:"papers",contentWorld:.page)
+        w.configuration.userContentController.removeScriptMessageHandler(forName:"folioLocale",contentWorld:.page)
         coordinator.auth?.cancel()
         NotificationCenter.default.removeObserver(coordinator)
     }
@@ -81,7 +95,7 @@ struct WebCampus:NSViewRepresentable {
     }
     func prepare(_ model:Model){
         let data=model.data
-        var old:[String:Any]=["name":defaults.string(forKey:"folio.desktop.name") ?? "Я","count":data.posts.count]
+        var old:[String:Any]=["name":defaults.string(forKey:"folio.desktop.name") ?? "","count":data.posts.count]
         let likes=defaults.string(forKey:"folio.desktop.likes") ?? ""
         func transfer(_ item:Item,_ id:String){
             old["like"+id]=likes.contains("|"+item.id+"|")
@@ -106,7 +120,9 @@ struct WebCampus:NSViewRepresentable {
     func style(){
         guard let web,!web.isLoading,!theme.isEmpty else{return}
         web.appearance=NSAppearance(named:dark ? .darkAqua:.aqua)
-        js("("+theme+")("+String(dark)+",'"+accents[accents.indices.contains(tone) ? tone:0]+"')")
+        let accent=accents[accents.indices.contains(tone) ? tone : 0]
+        let code=defaults.string(forKey:"folio.language")==nil ? "" : folioLanguage
+        js("(\(theme))(\(dark),'\(accent)','\(code)')")
     }
     @objc func action(_ note:Notification){
         guard web?.window?.isKeyWindow==true,let op=note.object as? String else{return}
@@ -130,7 +146,7 @@ struct WebCampus:NSViewRepresentable {
     func webView(_ view:WKWebView,didFailProvisionalNavigation navigation:WKNavigation!,withError error:Error){
         if (error as NSError).code==NSURLErrorCancelled{return}
         if defaults.bool(forKey:"folio.cloud"){demo()}
-        alert("Не удалось загрузить страницу. "+error.localizedDescription)
+        alert(tr("Could not load the page.","Stránku se nepodařilo načíst.","Не удалось загрузить страницу. "))
     }
     func webView(_ view:WKWebView,decidePolicyFor action:WKNavigationAction,decisionHandler reply:@escaping(WKNavigationActionPolicy)->Void){
         guard let u=action.request.url else{reply(.cancel);return}
@@ -145,6 +161,15 @@ struct WebCampus:NSViewRepresentable {
         if action.navigationType == .linkActivated,["http","https"].contains(u.scheme){NSWorkspace.shared.open(u)}
     }
     func userContentController(_ controller:WKUserContentController,didReceive message:WKScriptMessage,replyHandler reply:@escaping(Any?,String?)->Void){
+        if message.name=="folioLocale"{
+            guard message.frameInfo.isMainFrame,
+                  let host=message.frameInfo.request.url?.host,
+                  ["folio-device.invalid","folio-campus.vercel.app"].contains(host),
+                  let code=message.body as? String,supportedLocales.contains(code)
+            else{reply(nil,"Invalid language");return}
+            if defaults.string(forKey:"folio.language") != code{defaults.set(code,forKey:"folio.language")}
+            reply(true,nil);return
+        }
         guard message.frameInfo.isMainFrame,message.frameInfo.securityOrigin.host=="folio-device.invalid",
               let query=message.body as? String,query.hasPrefix("?"),query.count<4096,
               let url=URL(string:server+"/api/papers"+query) else{reply(nil,"Invalid request");return}
@@ -157,26 +182,26 @@ struct WebCampus:NSViewRepresentable {
         }
     }
     func appearance(){
-        let a=NSAlert();a.messageText="Оформление"
+        let a=NSAlert();a.messageText=tr("Appearance","Vzhled","Оформление")
         let mode=NSPopUpButton(),tone=NSPopUpButton()
-        mode.addItems(withTitles:["Системная","Светлая","Тёмная"])
-        tone.addItems(withTitles:["Кармин","Индиго","Океан","Мята","Янтарь"])
+        mode.addItems(withTitles:[tr("System","Systémový","Системная"),tr("Light","Světlý","Светлая"),tr("Dark","Tmavý","Тёмная")])
+        tone.addItems(withTitles:[tr("Carmine","Karmínová","Кармин"),tr("Indigo","Indigová","Индиго"),tr("Ocean","Oceánská","Океан"),tr("Mint","Mátová","Мята"),tr("Amber","Jantarová","Янтарь")])
         mode.selectItem(at:defaults.integer(forKey:"folio.mode"));tone.selectItem(at:self.tone)
         let box=NSStackView(views:[mode,tone]);box.frame=NSRect(x:0,y:0,width:300,height:36)
-        a.accessoryView=box;a.addButton(withTitle:"Применить");a.addButton(withTitle:"Отмена")
+        a.accessoryView=box;a.addButton(withTitle:tr("Apply","Použít","Применить"));a.addButton(withTitle:tr("Cancel","Zrušit","Отмена"))
         if a.runModal() == .alertFirstButtonReturn{
             defaults.set(mode.indexOfSelectedItem,forKey:"folio.mode")
             defaults.set(tone.indexOfSelectedItem,forKey:"folio.tone")
         }
     }
-    func alert(_ text:String){let a=NSAlert();a.messageText=text;a.runModal()}
+    func alert(_ text:String){let a=NSAlert();a.messageText=text;a.addButton(withTitle:"OK");a.runModal()}
     func webView(_ w:WKWebView,runJavaScriptAlertPanelWithMessage message:String,initiatedByFrame frame:WKFrameInfo,completionHandler done:@escaping()->Void){alert(message);done()}
     func webView(_ w:WKWebView,runJavaScriptConfirmPanelWithMessage message:String,initiatedByFrame frame:WKFrameInfo,completionHandler done:@escaping(Bool)->Void){
-        let a=NSAlert();a.messageText=message;a.addButton(withTitle:"Подтвердить");a.addButton(withTitle:"Отмена")
+        let a=NSAlert();a.messageText=message;a.addButton(withTitle:tr("Confirm","Potvrdit","Подтвердить"));a.addButton(withTitle:tr("Cancel","Zrušit","Отмена"))
         done(a.runModal() == .alertFirstButtonReturn)
     }
     func webView(_ w:WKWebView,runOpenPanelWith parameters:WKOpenPanelParameters,initiatedByFrame frame:WKFrameInfo,completionHandler done:@escaping([URL]?)->Void){
-        let panel=NSOpenPanel();panel.allowedContentTypes=[.jpeg,.png,.webP]
+        let panel=NSOpenPanel();panel.prompt=tr("Open","Otevřít","Открыть");panel.allowedContentTypes=[.jpeg,.png,.webP]
         panel.begin{result in done(result == .OK ? panel.urls:nil)}
     }
     func presentationAnchor(for session:ASWebAuthenticationSession)->ASPresentationAnchor{web!.window!}
@@ -185,7 +210,7 @@ struct WebCampus:NSViewRepresentable {
         func encode(_ bytes:Data)->String{bytes.base64EncodedString().replacingOccurrences(of:"+",with:"-").replacingOccurrences(of:"/",with:"_").replacingOccurrences(of:"=",with:"")}
         func random()->String{encode(Data((0..<32).map{_ in UInt8.random(in:0...255)}))}
         let verifier=random(),state=random(),challenge=encode(Data(SHA256.hash(data:Data(verifier.utf8))))
-        let start=URL(string:server+"/android.html#"+challenge+"."+state+(google ? ".mac.google" : ".mac"))!
+        let start=URL(string:server+"/android.html?lang="+folioLanguage+"#"+challenge+"."+state+(google ? ".mac.google" : ".mac"))!
         auth=ASWebAuthenticationSession(url:start,callbackURLScheme:callback){[weak self] url,error in
             Task{@MainActor in
                 guard let self else{return}
@@ -193,12 +218,12 @@ struct WebCampus:NSViewRepresentable {
                 guard let url else{return}
                 let args=URLComponents(url:url,resolvingAgainstBaseURL:false)?.queryItems ?? []
                 guard url.scheme==callback,url.host=="login",url.path=="/complete",args.first(where:{$0.name=="state"})?.value==state,
-                      let code=args.first(where:{$0.name=="code"})?.value else{self.alert("Начните вход заново.");return}
+                      let code=args.first(where:{$0.name=="code"})?.value else{self.alert(tr("Start sign-in again.","Spusťte přihlášení znovu.","Начните вход заново."));return}
                 await self.redeem(code,verifier)
             }
         }
         auth?.presentationContextProvider=self
-        if auth?.start() != true{auth=nil;alert("Не удалось открыть окно авторизации.")}
+        if auth?.start() != true{auth=nil;alert(tr("Could not open the sign-in window.","Přihlašovací okno se nepodařilo otevřít.","Не удалось открыть окно авторизации."))}
     }
     func redeem(_ code:String,_ verifier:String)async{
         do{
@@ -213,6 +238,6 @@ struct WebCampus:NSViewRepresentable {
                   let web else{throw URLError(.userAuthenticationRequired)}
             await web.configuration.websiteDataStore.httpCookieStore.setCookie(cookie)
             cloud()
-        }catch{alert("Вход не завершён. Повторите попытку.")}
+        }catch{alert(tr("Sign-in failed. Try again.","Přihlášení se nezdařilo. Zkuste to znovu.","Вход не завершён. Повторите попытку."))}
     }
 }

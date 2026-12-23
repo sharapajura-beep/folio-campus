@@ -26,9 +26,9 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>CFBundleIdentifier</key><string>app.vercel.foliocampus</string>
 <key>CFBundleIconFile</key><string>Icon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.5.1</string>
-<key>CFBundleVersion</key><string>6</string>
-<key>NSCameraUsageDescription</key><string>Снять фото для истории Folio Campus</string>
+<key>CFBundleShortVersionString</key><string>0.5.2</string>
+<key>CFBundleVersion</key><string>7</string>
+<key>NSCameraUsageDescription</key><string>Take a photo for a Folio Campus story</string>
 <key>LSMinimumSystemVersion</key><string>12.0</string>
 </dict></plist>
 PLIST
@@ -36,6 +36,10 @@ for arch in arm64 x86_64; do
  xcrun swiftc -parse-as-library -O -target "$arch-apple-macosx12.0" packaging/mac/main.swift packaging/mac/WebCampus.swift -o "$work/$arch"
 done
 lipo -create "$work/arm64" "$work/x86_64" -output "$app/Contents/MacOS/Folio"
+for lang in en cs ru; do
+ mkdir -p "$app/Contents/Resources/$lang.lproj"
+ cp "packaging/mac/$lang.lproj/InfoPlist.strings" "$app/Contents/Resources/$lang.lproj/"
+done
 plutil -lint "$app/Contents/Info.plist"
 codesign --force --sign - "$app"
 codesign --verify --strict --all-architectures "$app"

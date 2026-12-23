@@ -34,12 +34,12 @@ final class Library {
     void persist(JSONObject p){saved.put(key(p),p);db.edit().putString(key(p),p.toString()).apply();}
     void storeFolders(){db.edit().putStringSet("folders",new HashSet<>(folders)).apply();}
     void editFolder(String old){
-        EditText input=a.input("Название папки",old,60);
-        AlertDialog d=a.dialog().setTitle(old.isEmpty()?"Создать папку":"Переименовать").setView(input)
-            .setNegativeButton("Отмена",null).setPositiveButton("Сохранить",null).show();
+        EditText input=a.input(a.tr("Folder name","Název složky","Название папки"),old,60);
+        AlertDialog d=a.dialog().setTitle(old.isEmpty()?a.tr("Create folder","Vytvořit složku","Создать папку"):a.tr("Rename","Přejmenovat","Переименовать")).setView(input)
+            .setNegativeButton(a.tr("Cancel","Zrušit","Отмена"),null).setPositiveButton(a.tr("Save","Uložit","Сохранить"),null).show();
         d.getButton(-1).setOnClickListener(v->{
             String name=input.getText().toString().trim();
-            if(name.isEmpty()||folders.contains(name)){input.setError("Нужно уникальное название");return;}
+            if(name.isEmpty()||folders.contains(name)){input.setError(a.tr("Choose a unique name","Vyberte jedinečný název","Нужно уникальное название"));return;}
             if(!old.isEmpty())replaceFolder(old,name);
             folders.add(name);storeFolders();folder=name;reset();d.dismiss();a.render();
         });
@@ -64,14 +64,14 @@ final class Library {
         JSONObject p=saved.getOrDefault(key(paper),paper);
         String[] names=folders.toArray(new String[0]);boolean[] checked=new boolean[names.length];
         for(int i=0;i<names.length;i++)checked[i]=contains(p,names[i]);
-        AlertDialog.Builder b=a.dialog().setTitle("Моя библиотека").setMultiChoiceItems(names,checked,(d,i,on)->checked[i]=on)
-            .setNegativeButton("Отмена",null).setPositiveButton("Сохранить",(d,k)->{
+        AlertDialog.Builder b=a.dialog().setTitle(a.tr("My library","Moje knihovna","Моя библиотека")).setMultiChoiceItems(names,checked,(d,i,on)->checked[i]=on)
+            .setNegativeButton(a.tr("Cancel","Zrušit","Отмена"),null).setPositiveButton(a.tr("Save","Uložit","Сохранить"),(d,k)->{
                 JSONArray arr=new JSONArray();
                 for(int i=0;i<names.length;i++)if(checked[i])arr.put(names[i]);
                 try{p.put("folders",arr);}catch(JSONException e){throw new IllegalStateException(e);}
                 persist(p);a.rows();
             });
-        if(saved.containsKey(key(p)))b.setNeutralButton("Убрать",(d,k)->{
+        if(saved.containsKey(key(p)))b.setNeutralButton(a.tr("Remove","Odebrat","Убрать"),(d,k)->{
             saved.remove(key(p));db.edit().remove(key(p)).apply();a.rows();
         });
         b.show();
@@ -85,29 +85,29 @@ final class Library {
     }
     void tools(LinearLayout body){
         LinearLayout row=a.box(true);
-        String[] fields={"Все поля","Название","Автор"};
+        String[] fields={a.tr("All fields","Všechna pole","Все поля"),a.tr("Title","Název","Название"),a.tr("Author","Autor","Автор")};
         a.grow(row,a.button(fields[field]+" ▾",false,()->a.dialog().setItems(fields,(d,i)->{field=i;a.render();}).show()));
-        a.gap(row,8);a.grow(row,a.button("Искать",true,()->search(0)));body.addView(row);
+        a.gap(row,8);a.grow(row,a.button(a.tr("Search","Hledat","Искать"),true,()->search(0)));body.addView(row);
         a.gap(body,14);LinearLayout foldersBar=a.box(true);
-        a.grow(foldersBar,a.text("Моя библиотека · "+saved.size(),17,a.ink,true));
-        foldersBar.addView(a.button("+ Папка",false,()->editFolder("")));body.addView(foldersBar);a.gap(body,8);
+        a.grow(foldersBar,a.text(a.tr("My library · ","Moje knihovna · ","Моя библиотека · ")+saved.size(),17,a.ink,true));
+        foldersBar.addView(a.button(a.tr("+ Folder","+ Složka","+ Папка"),false,()->editFolder("")));body.addView(foldersBar);a.gap(body,8);
         HorizontalScrollView strip=new HorizontalScrollView(a);row=a.box(true);strip.addView(row);body.addView(strip);
         for(String name:new ArrayList<String>(){{add("");addAll(folders);}}){
-            row.addView(a.button(name.isEmpty()?"Все материалы":name,term.isEmpty()&&folder.equals(name),()->{
+            row.addView(a.button(name.isEmpty()?a.tr("All items","Všechny položky","Все материалы"):name,term.isEmpty()&&folder.equals(name),()->{
                 folder=name;reset();a.render();
             }));a.gap(row,6);
         }
         if(!folder.isEmpty()&&term.isEmpty()){
             a.gap(body,8);LinearLayout actions=a.box(true);
-            actions.addView(a.button("Переименовать",false,()->editFolder(folder)));a.gap(actions,6);
-            actions.addView(a.button("Удалить",false,()->a.dialog().setTitle("Удалить папку?")
-                .setMessage("Статьи останутся в библиотеке.").setNegativeButton("Отмена",null)
-                .setPositiveButton("Удалить",(d,k)->{replaceFolder(folder,"");folder="";a.render();}).show()));
+            actions.addView(a.button(a.tr("Rename","Přejmenovat","Переименовать"),false,()->editFolder(folder)));a.gap(actions,6);
+            actions.addView(a.button(a.tr("Delete","Smazat","Удалить"),false,()->a.dialog().setTitle(a.tr("Delete folder?","Smazat složku?","Удалить папку?"))
+                .setMessage(a.tr("Articles will stay in your library.","Články zůstanou v knihovně.","Статьи останутся в библиотеке.")).setNegativeButton(a.tr("Cancel","Zrušit","Отмена"),null)
+                .setPositiveButton(a.tr("Delete","Smazat","Удалить"),(d,k)->{replaceFolder(folder,"");folder="";a.render();}).show()));
             body.addView(actions);
         }
     }
     void search(int next){
-        if(a.query.trim().isEmpty()){a.toast("Введи тему, название или автора");return;}
+        if(a.query.trim().isEmpty()){a.toast(a.tr("Enter a topic, title or author","Zadejte téma, název nebo autora","Введи тему, название или автора"));return;}
         term=a.query.trim();page=next;loading=true;failed=false;found=null;folder="";
         int token=++request;
         String path="https://folio-campus.vercel.app/api/papers?q="+Uri.encode(term)+"&src="+(source==0?"uk":"cross")+"&page="+page+"&field="+field;
@@ -135,18 +135,18 @@ final class Library {
         if(!term.isEmpty()){
             a.gap(list,14);
             if(loading){list.addView(new ProgressBar(a));return true;}
-            if(failed){list.addView(a.button("Нет ответа · повторить",false,()->search(page)));return true;}
+            if(failed){list.addView(a.button(a.tr("No response · retry","Bez odezvy · zkusit znovu","Нет ответа · повторить"),false,()->search(page)));return true;}
             JSONArray rows=found.optJSONArray("rows");
-            list.addView(a.text("Найдено "+found.optInt("total")+" · "+term,16,a.ink,true));
+            list.addView(a.text(a.tr("Results · ","Výsledky · ","Найдено ")+found.optInt("total")+" · "+term,16,a.ink,true));
             for(int i=0;i<rows.length();i++)card(list,rows.optJSONObject(i));
             LinearLayout paging=a.box(true);a.gap(list,12);list.addView(paging);
-            if(page>0)paging.addView(a.button("Назад",false,()->search(page-1)));
-            if(page<99&&(page+1)*15<found.optInt("total"))paging.addView(a.button("Далее",true,()->search(page+1)));
+            if(page>0)paging.addView(a.button(a.tr("Back","Zpět","Назад"),false,()->search(page-1)));
+            if(page<99&&(page+1)*15<found.optInt("total"))paging.addView(a.button(a.tr("Next","Další","Далее"),true,()->search(page+1)));
             return true;
         }
         for(JSONObject p:saved.values())if((folder.isEmpty()||contains(p,folder))&&
             (p.optString("title")+" "+p.optString("author")).toLowerCase(Locale.ROOT).contains(a.query.trim().toLowerCase(Locale.ROOT)))card(list,p);
-        if(!folder.isEmpty()&&list.getChildCount()==0)list.addView(a.text("Сохрани статью из поиска в эту папку",15,a.muted,false));
+        if(!folder.isEmpty()&&list.getChildCount()==0)list.addView(a.text(a.tr("Save a search result to this folder","Uložte do této složky článek z výsledků hledání","Сохрани статью из поиска в эту папку"),15,a.muted,false));
         return !folder.isEmpty();
     }
     void card(LinearLayout list,JSONObject p){
@@ -156,10 +156,10 @@ final class Library {
         TextView summary=a.text(p.optString("summary"),14,a.muted,false);
         if(summary.length()>0){summary.setMaxLines(4);a.tap(summary,()->summary.setMaxLines(summary.getMaxLines()==4?500:4));card.addView(summary);}
         LinearLayout actions=a.box(true);card.addView(actions);
-        a.grow(actions,a.button(saved.containsKey(key(p))?"В папках":"Сохранить",false,()->save(p)));
-        a.gap(actions,6);a.grow(actions,a.button("Открыть",true,()->{
-            try{a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url(p))));}catch(ActivityNotFoundException e){a.toast("Нет приложения для ссылки");}
+        a.grow(actions,a.button(saved.containsKey(key(p))?a.tr("In folders","Ve složkách","В папках"):a.tr("Save","Uložit","Сохранить"),false,()->save(p)));
+        a.gap(actions,6);a.grow(actions,a.button(a.tr("Open","Otevřít","Открыть"),true,()->{
+            try{a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url(p))));}catch(ActivityNotFoundException e){a.toast(a.tr("No app can open this link","Tento odkaz nelze otevřít v žádné aplikaci","Нет приложения для ссылки"));}
         }));
-        a.action(actions,R.drawable.edit,a.accent,"Поделиться в ленте",()->{a.go(0);a.compose(p.optString("title")+"\n"+url(p));});
+        a.action(actions,R.drawable.edit,a.accent,a.tr("Share to feed","Sdílet na nástěnce","Поделиться в ленте"),()->{a.go(0);a.compose(p.optString("title")+"\n"+url(p));});
     }
 }

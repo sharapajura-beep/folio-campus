@@ -1,0 +1,9 @@
+0|p1|Anna Nováková · PedF|Getting ready for the psychology exam?|We’re meeting in the reading room. I’ll bring flashcards. Bring your questions!
+0|p2|Marek Svoboda · FF|A photo walk through Prague|Join us this weekend. A phone camera is fine. Meet outside the Carolinum.
+0|p3|Sofie Horáková · FSV|Where can I study between classes?|Any quiet spots near campus where I can plug in my laptop?
+1|c1|Study session · PedF|Psychology revision|Wednesday, 16:00 · Reading room, table 4. We’ll go over past exam questions.
+1|c2|Event · FF|Old Town photo walk|Saturday, 11:00 · Carolinum. Meet at the main entrance.
+1|c3|Group · All faculties|Czech over coffee|Thursday, 17:30 · University café. Conversation practice for beginners.
+2|b1|Psychology · Notes|Remember more for longer|Close your notes and write down three key ideas from memory. Check your answers and review the hardest questions tomorrow, in three days and in a week.
+2|b2|Research · Guide|How to read a research paper|Identify the research question. Compare the conclusions with the data, check the sample size and note the limitations.
+2|b3|Languages · Glossary|Czech on campus|Rozvrh — timetable. Zápočet — course credit. Zkouška — exam. Konzultační hodiny — office hours. Studijní oddělení — student affairs office.

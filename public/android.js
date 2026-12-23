@@ -1,5 +1,7 @@
 const el=id=>document.getElementById(id)
-const preferred=globalThis.localStorage?.folioLang||globalThis.navigator?.language?.split('-')[0]
+const requested=new URLSearchParams(location.search).get('lang')
+const fromApp=['en','cs','ru','uk'].includes(requested)?requested:null
+const preferred=fromApp||(location.hash==='#confirm'&&sessionStorage.folioReturnLanguage)||globalThis.localStorage?.folioLang||globalThis.navigator?.language?.split('-')[0]
 const locale=['cs','ru','uk'].includes(preferred)?preferred:'en'
 const tr=(en,cs,ru,uk)=>({en,cs,ru,uk})[locale]
 if(document.documentElement)document.documentElement.lang=locale
@@ -70,7 +72,7 @@ function googleFlow(challenge,state,mac){
 }
 async function start(){
  const hash=location.hash.slice(1)
- history.replaceState(null,'','/android.html')
+ history.replaceState(null,'','/android.html'+(fromApp?'?lang='+fromApp:''))
  if(hash!=='confirm'){
   const [challenge,state,platform,provider]=hash.split('.')
   if(provider==='google'){
@@ -80,8 +82,10 @@ async function start(){
   sessionStorage.folioPlatform=platform==='mac'?'mac':'android'
   const result=await call('start',{challenge,state})
   sessionStorage.androidState=state
-  if(!result.signedIn){location.replace('/');return}
+  sessionStorage.folioReturnLanguage=locale
+  if(!result.signedIn){location.replace('/?nativeLang='+locale);return}
  }
+ sessionStorage.removeItem('folioReturnLanguage')
  const mac=sessionStorage.folioPlatform==='mac'
  const state=sessionStorage.androidState
  if(mac){document.title='Folio Campus · Mac';heading.textContent=tr('Sign in on Mac','Přihlášení na Macu','Вход в приложение для Mac','Вхід на Mac')}

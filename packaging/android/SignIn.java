@@ -27,9 +27,9 @@ final class SignIn {
             String verifier=random(),state=random();
             String challenge=encode(MessageDigest.getInstance("SHA-256").digest(verifier.getBytes(StandardCharsets.US_ASCII)));
             flow.edit().putString("verifier",verifier).putString("state",state).putLong("until",System.currentTimeMillis()+600000).apply();
-            app.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(CampusActivity.SITE+"/android.html#"+challenge+"."+state+(google?".android.google":"")))
+            app.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(CampusActivity.SITE+"/android.html?lang="+FolioLanguage.current(app.prefs)+"#"+challenge+"."+state+(google?".android.google":"")))
                 .addCategory(Intent.CATEGORY_BROWSABLE));
-        }catch(Exception e){flow.edit().clear().apply();message("Для входа нужен системный браузер");}
+        }catch(Exception e){flow.edit().clear().apply();message(app.tr("A browser is required to sign in","K přihlášení je potřeba prohlížeč","Для входа нужен системный браузер"));}
     }
     void receive(Intent intent){
         Uri u=intent.getData();
@@ -38,7 +38,7 @@ final class SignIn {
         app.setIntent(new Intent(app,CampusActivity.class));
         if(code==null||!code.matches("[A-Za-z0-9_-]{43}")||state==null||!state.equals(flow.getString("state",null))
                 ||verifier==null||flow.getLong("until",0)<System.currentTimeMillis()){
-            message("Начни вход заново из приложения");return;
+            message(app.tr("Start sign-in again in the app","Spusťte přihlášení znovu v aplikaci","Начни вход заново из приложения"));return;
         }
         flow.edit().clear().apply();
         new Thread(()->{
@@ -60,10 +60,10 @@ final class SignIn {
             String cookie=session;
             app.runOnUiThread(()->{
                 if(app.isDestroyed())return;
-                if(cookie==null){message("Вход не завершён. Повтори попытку.");return;}
+                if(cookie==null){message(app.tr("Sign-in failed. Try again.","Přihlášení se nezdařilo. Zkuste to znovu.","Вход не завершён. Повтори попытку."));return;}
                 CookieManager jar=CookieManager.getInstance();
                 jar.setCookie(CampusActivity.SITE+"/",cookie,ok->{
-                    if(!ok){message("Не удалось сохранить сеанс");return;}
+                    if(!ok){message(app.tr("Could not save your session","Relaci se nepodařilo uložit","Не удалось сохранить сеанс"));return;}
                     jar.flush();
                     if(!app.isDestroyed())app.web.loadUrl(CampusActivity.SITE+"/api/campus");
                 });

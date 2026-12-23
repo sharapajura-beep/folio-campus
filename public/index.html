@@ -63,7 +63,8 @@ uk:['Що нового на факультеті?','Читай дописи од
 en:['What’s on at your faculty?','Follow classmates, share notes and find research articles in UKAŽ.','Welcome to Folio','Sign in with a passkey','Create account with a passkey','Save your passkey on your device or in a password manager. All registered users can see your posts.','Try the demo without an account →','Independent student project','Sign-in failed. Try again in Safari or Chrome.','Continue with','Open Folio','If you lose your passkey, you cannot recover your account.']
 }
 let data,words,redrawGoogle
-const lang=el('lang'),pref=localStorage.folioLang||navigator.language.split('-')[0]
+const nativeLang=new URLSearchParams(location.search).get('nativeLang')
+const lang=el('lang'),pref=(Object.hasOwn(copy,nativeLang)&&nativeLang)||localStorage.folioLang||navigator.language.split('-')[0]
 lang.value=Object.hasOwn(copy,pref)?pref:'en'
 function draw(){
  document.documentElement.lang=lang.value

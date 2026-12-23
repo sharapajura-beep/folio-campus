@@ -89,10 +89,10 @@ for(const lang of ['en','cs']){
   assert.equal(locale,lang)
   check(doc,lang,'login')
   for(const platform of ['mac','android']){
-   const native=new JSDOM(read('android.html'),{url:origin+'/android.html#confirm',runScripts:'outside-only'})
+   const native=new JSDOM(read('android.html'),{url:origin+'/android.html?lang='+lang+'#confirm',runScripts:'outside-only'})
    t.after(()=>native.window.close())
    const w=native.window
-   w.localStorage.folioLang=lang
+   w.localStorage.folioLang='ru'
    w.sessionStorage.folioPlatform=platform
    w.sessionStorage.androidState='test'
    w.fetch=async()=>Response.json({state:'test',code:'test'})
