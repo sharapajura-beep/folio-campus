@@ -1,0 +1,9 @@
+.vercel
+
+node_modules
+.env*
+
+release/
+
+CUNI-request.txt
+.DS_Store
