@@ -1,0 +1,23 @@
+name: Attach verified APK to Folio Campus v0.5.3
+on:
+  push:
+    branches: [release/android-0.5.3]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify the tag and Android installer before upload
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/commits/v0.5.3" --jq .sha)" = e2a01761a94a66a51cc8e3ca6ffd30657587f113
+          test "$(gh release view v0.5.3 --json assets --jq '.assets | length')" = 0
+          gh api "repos/$GH_REPO/git/blobs/5d2bb71a9228d87cb4144ef7caf03210ee19afa4" --jq .content | base64 --decode > Folio-Campus-0.5.3.apk
+          echo '55e3e86ebe6d959f0ceff6dd10160b3e52f6efdc0e81133b43a7d6bbc1655c5c  Folio-Campus-0.5.3.apk' | sha256sum --check
+          gh release upload v0.5.3 Folio-Campus-0.5.3.apk
