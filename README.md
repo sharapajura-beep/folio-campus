@@ -1,18 +1,18 @@
 # Folio Campus
 
-[Рабочая версия](https://folio-campus.vercel.app/) · [Демо без входа](https://folio-campus.vercel.app/demo.html)
+[English](#english) · [Česky](#česky) · [Folio Campus](https://folio-campus.vercel.app/) · [Demo](https://folio-campus.vercel.app/demo.html)
 
-Приложение для студентов Карлова университета. В общей ленте доступны публикации, опросы, комментарии и реакции. Для просмотра всех факультетов выберите **Univerzita Karlova** вместо **Мои подписки**.
+## English
 
-## Текущая версия
+Folio Campus is an independent student project for Charles University. Share study notes, organise events, run polls and discuss posts across faculties. Choose **Univerzita Karlova** in the feed to see posts from all faculties.
 
-- Активные вкладки получают изменения ленты через долгие HTTP-запросы. Между экземплярами сервера проверка версии данных идёт с интервалом 3 секунды. При возвращении во вкладку лента запрашивается заново.
-- В разделе **Профиль → Настройки → Безопасность** можно завершить остальные сеансы своего аккаунта. Текущий браузер сохраняет вход до исходного срока действия сеанса.
-- Серверный код находится в api и lib. Статические файлы и автономное демо находятся в public. Инструкции для сборки приложений доступны в [packaging](packaging/README.md).
+### Live updates and account security
 
-## Локальная проверка
+Active tabs receive new posts, comments and reactions through HTTP long polling. Server instances check for changes every three seconds. Returning to a tab refreshes the feed. Under **Profile → Settings → Security**, you can end all other sessions. The current session keeps its original expiry time.
 
-Используйте Node.js 24 и npm. Выполните в корне репозитория следующие команды.
+### Run locally
+
+Use Node.js 24 and npm. From the repository root, install the app and test dependencies and run the isolated tests.
 
 ```sh
 npm ci
@@ -20,14 +20,44 @@ npm ci --prefix tests
 node scripts/test.mjs
 ```
 
-Команда запускает изолированные тесты. Отдельно можно проверить обложки командой `node tests/covers.mjs путь-к-файлу.jpg`. Тест `tests/storage.mjs` работает с реальным хранилищем и требует его отдельной настройки.
+- Run `node tests/live-browser.mjs` and open the [test feed](http://127.0.0.1:4197/api/campus). A simulated second user posts, likes and comments. Data stays in memory.
+- Run `node scripts/serve.mjs` for the [local demo](http://127.0.0.1:4173/demo.html). The root URL redirects to the live sign-in page. Rebuild the demo with `node scripts/build-demo.mjs`.
+- Test cover images with `node tests/covers.mjs example.jpg`. The separate `tests/storage.mjs` test requires a configured live storage account.
 
-Для визуальной проверки запустите `node tests/live-browser.mjs` и откройте [тестовую ленту](http://127.0.0.1:4197/api/campus). Второй тестовый пользователь создаст пост, поставит лайк и добавит комментарий. Данные хранятся в памяти процесса.
+### Project and deployment
 
-Команда `node scripts/serve.mjs` запускает [локальное демо](http://127.0.0.1:4173/demo.html). Корневой адрес перенаправляет на рабочий сайт для входа. Для пересборки демо используйте `node scripts/build-demo.mjs`.
+Server code lives in `api/` and `lib/`. Static files and the offline demo live in `public/`. See the [native build guide](packaging/README.md#english).
 
-## Публикация
+Configure `FOLIO_SESSION_KEY`, `FOLIO_TOTP_KEY` and the private Blob token `BLOB_READ_WRITE_TOKEN` in the Vercel project `folio-campus`. Google sign-in also requires `GOOGLE_CLIENT_ID`. Keep environment files, tokens and signing keys out of Git.
 
-Проект Vercel называется folio-campus. Для серверных функций нужны FOLIO_SESSION_KEY, FOLIO_TOTP_KEY и BLOB_READ_WRITE_TOKEN для приватного Vercel Blob. Вход через Google использует GOOGLE_CLIENT_ID. Настройки хранятся в Vercel. Не добавляйте файлы окружения, ключи подписи и токены в Git.
+Check the branch and test results before running `vercel deploy --prod` from the repository root. Deployment is currently manual.
 
-Перед публикацией проверьте ветку и результаты тестов. При ручном развёртывании из корня репозитория используется `vercel deploy --prod`. Изменения GitHub сами по себе не запускают ручное развёртывание.
+## Česky
+
+Folio Campus je nezávislý studentský projekt pro studenty Univerzity Karlovy. Sdílejte poznámky, pořádejte akce, vytvářejte ankety a diskutujte se studenty z jiných fakult. Pokud chcete vidět příspěvky ze všech fakult, vyberte na nástěnce **Univerzita Karlova**.
+
+### Živé aktualizace a zabezpečení účtu
+
+Aktivní karty přijímají nové příspěvky, komentáře a reakce pomocí dlouhých HTTP požadavků. Jednotlivé instance serveru kontrolují změny každé tři sekundy. Po návratu na kartu se nástěnka znovu načte. V nabídce **Profil → Nastavení → Zabezpečení** můžete ukončit všechny ostatní relace. Platnost aktuální relace se tím nemění.
+
+### Místní spuštění
+
+Použijte Node.js 24 a npm. V kořenovém adresáři repozitáře nainstalujte závislosti aplikace i testů a spusťte izolované testy.
+
+```sh
+npm ci
+npm ci --prefix tests
+node scripts/test.mjs
+```
+
+- Spusťte `node tests/live-browser.mjs` a otevřete [testovací nástěnku](http://127.0.0.1:4197/api/campus). Druhý testovací uživatel přidá příspěvek, označí ho jako oblíbený a připojí komentář. Data zůstávají v paměti.
+- Příkaz `node scripts/serve.mjs` spustí [místní demo](http://127.0.0.1:4173/demo.html). Kořenová adresa přesměruje na přihlášení do ostré verze. Demo znovu sestavíte příkazem `node scripts/build-demo.mjs`.
+- Úvodní obrázky otestujete příkazem `node tests/covers.mjs example.jpg`. Samostatný test `tests/storage.mjs` vyžaduje přístup ke skutečnému úložišti.
+
+### Struktura projektu a nasazení
+
+Serverový kód najdete v adresářích `api/` a `lib/`. Statické soubory a offline demo jsou v `public/`. Viz [návod k sestavení aplikací](packaging/README.md#česky).
+
+V projektu `folio-campus` na Vercelu nastavte `FOLIO_SESSION_KEY`, `FOLIO_TOTP_KEY` a token pro soukromé úložiště Blob `BLOB_READ_WRITE_TOKEN`. Přihlášení přes Google vyžaduje také `GOOGLE_CLIENT_ID`. Soubory s proměnnými prostředí, tokeny ani podpisové klíče neukládejte do Gitu.
+
+Před spuštěním příkazu `vercel deploy --prod` v kořenovém adresáři repozitáře zkontrolujte větev a výsledky testů. Nasazení zatím probíhá ručně.

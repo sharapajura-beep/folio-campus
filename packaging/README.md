@@ -1,21 +1,45 @@
-# Folio Campus Native 0.2
+# Folio Campus · Native apps
 
-Сборки запускаются из корня проекта и сохраняются в release/native. Общие демонстрационные записи лежат в packaging/catalog.txt. Пять полей разделены символом | и содержат раздел (0–2), постоянный ID, подпись, заголовок и текст. Веб-сайт на Vercel не использует эти данные.
+[English](#english) · [Česky](#česky) · [Folio Campus](../README.md)
 
-- macOS с Xcode — `bash packaging/mac/build.sh`
-- iOS с Xcode — `bash packaging/ios/build.sh` для симулятора и `bash packaging/ios/build.sh device` для неподписанного приложения. Общий код SwiftUI находится в packaging/mac/main.swift.
-- Android 0.5 — нужны Node.js и зависимости проекта. Укажите JAVA_HOME (JDK 17), ANDROID_BUILD_TOOLS (папка Build Tools 35) и ANDROID_JAR (путь к android.jar платформы 35). Выполните `bash packaging/android/build.sh`. Ключ для тестовых обновлений хранится вне проекта.
-- Windows — на Mac с .NET SDK 8 задайте DOTNET (полный путь к dotnet), CSC (путь к Roslyn/bincore/csc.dll) и REF (директория reference assemblies .NET Framework 4.8). Выполните `bash packaging/windows/build.sh`.
+## English
 
-Не храните ключи в этом каталоге. Установочные пакеты не загружаются на Vercel.
+Run builds from the repository root. Output goes to `release/native/`. Keep signing keys outside the repository. Installers are excluded from Vercel deployments.
 
+| Platform | Requirements | Build command |
+| --- | --- | --- |
+| macOS 0.5 | Xcode, Node.js and project dependencies | `bash packaging/mac/build.sh` |
+| iOS | Xcode and shared SwiftUI code in `packaging/mac/main.swift` | `bash packaging/ios/build.sh` for the simulator, append `device` for an unsigned device build |
+| Android 0.5 | Node.js, project dependencies, `JAVA_HOME` (JDK 17), `ANDROID_BUILD_TOOLS` (Build Tools 35 directory) and `ANDROID_JAR` (platform 35 android.jar) | `bash packaging/android/build.sh` |
+| Windows | On macOS with .NET SDK 8, set `DOTNET` to the dotnet executable, `CSC` to Roslyn/bincore/csc.dll and `REF` to the .NET Framework 4.8 reference assemblies directory | `bash packaging/windows/build.sh` |
 
-## macOS 0.5
+### Demo and sign-in
 
-Сборка требует Xcode, Node.js и зависимости проекта. Команда `bash packaging/mac/build.sh` создаёт универсальное приложение и DMG. WKWebView загружает встроенную демоверсию с локальным хранилищем IndexedDB, а после входа открывает аккаунт на сайте. Серверный поиск статей доступен и в демо. Для проверки возврата после входа выполните `node tests/desktop-login.mjs` и `node tests/android.mjs`. Сборка подписана локально без нотариального заверения Apple.
+The macOS build produces a universal app and a DMG. The app is locally signed without Apple notarisation. WKWebView loads the bundled IndexedDB demo and opens the online account after sign-in. Article search also works in the demo.
 
-## Android 0.5
+Android uses System WebView in `CampusActivity`. The build runs `scripts/build-demo.mjs` in a temporary directory and bundles the page and IndexedDB adapter without publishing them. On first launch it imports previous local records from `presentation`. Demo and account data stay separate. Demo search uses `/api/papers`. Devices without WebView fall back to a limited `MainActivity`.
 
-CampusActivity загружает общий мобильный интерфейс через Android System WebView. Сборка запускает scripts/build-demo.mjs во временном каталоге и упаковывает страницу вместе с адаптером IndexedDB. Публикация демоверсии на сайт при этом не требуется. На первом запуске импортируются прежние локальные записи из presentation. Демо и аккаунт используют разные источники данных. Онлайн-поиск в демо обращается к /api/papers. Если на устройстве отсутствует WebView, доступна ограниченная версия MainActivity.
+Android opens `/android.html` in the system browser. After signing in, confirm the session transfer and return to the app. `SignIn` checks the expected state, exchanges a single-use code and sets the cookie for `folio-campus.vercel.app`. Account data comes from `/api/campus`. Run `node tests/desktop-login.mjs` and `node tests/android.mjs` to check the return flow.
 
-Для авторизации приложение открывает /android.html в системном браузере. После входа пользователь подтверждает передачу сессии, затем нажимает кнопку возврата. SignIn принимает только ожидаемое состояние, обменивает одноразовый код на сервере и устанавливает cookie для folio-campus.vercel.app. Полный интерфейс аккаунта получает данные через /api/campus. Проверка обмена выполняется командой node tests/android.mjs.
+The shared demo catalogue in `packaging/catalog.txt` contains five fields separated by `|` in this order — section (0–2), permanent ID, label, title and body. The Vercel website does not use this catalogue.
+
+## Česky
+
+Sestavení spouštějte z kořenového adresáře repozitáře. Výsledné soubory najdete v `release/native/`. Podpisové klíče uchovávejte mimo repozitář. Instalační balíčky se na Vercel nenahrávají.
+
+| Platforma | Požadavky | Příkaz pro sestavení |
+| --- | --- | --- |
+| macOS 0.5 | Xcode, Node.js a závislosti projektu | `bash packaging/mac/build.sh` |
+| iOS | Xcode a sdílený kód SwiftUI v `packaging/mac/main.swift` | `bash packaging/ios/build.sh` pro simulátor, pro nepodepsanou verzi na zařízení přidejte argument `device` |
+| Android 0.5 | Node.js, závislosti projektu, `JAVA_HOME` (JDK 17), `ANDROID_BUILD_TOOLS` (adresář Build Tools 35) a `ANDROID_JAR` (soubor android.jar pro platformu 35) | `bash packaging/android/build.sh` |
+| Windows | Na macOS s .NET SDK 8 nastavte `DOTNET` na cestu ke spustitelnému souboru dotnet, `CSC` na Roslyn/bincore/csc.dll a `REF` na adresář referenčních sestavení .NET Framework 4.8 | `bash packaging/windows/build.sh` |
+
+### Demo a přihlášení
+
+Pro macOS vznikne univerzální aplikace a obraz disku DMG. Aplikace má místní podpis bez notarizace od Applu. WKWebView načte přibalené demo s úložištěm IndexedDB a po přihlášení otevře účet na webu. Vyhledávání článků funguje i v demu.
+
+Na Androidu používá `CampusActivity` komponentu System WebView. Při sestavení se v dočasném adresáři spustí `scripts/build-demo.mjs`. Stránka a adaptér IndexedDB se přibalí k aplikaci bez zveřejnění na webu. Při prvním spuštění se importují dřívější místní záznamy z `presentation`. Data dema a účtu zůstávají oddělená. Vyhledávání v demu používá `/api/papers`. Na zařízeních bez WebView se spustí omezená verze `MainActivity`.
+
+Android otevře `/android.html` v systémovém prohlížeči. Po přihlášení potvrďte přenos relace a vraťte se do aplikace. `SignIn` ověří očekávaný stav, vymění jednorázový kód a nastaví cookie pro `folio-campus.vercel.app`. Data účtu se načítají přes `/api/campus`. Návrat do aplikace ověříte příkazy `node tests/desktop-login.mjs` a `node tests/android.mjs`.
+
+Sdílený katalog dema v `packaging/catalog.txt` obsahuje pět polí oddělených znakem `|`. Následují po sobě v pořadí sekce (0–2), stálé ID, popisek, nadpis a text. Web na Vercelu tento katalog nepoužívá.
