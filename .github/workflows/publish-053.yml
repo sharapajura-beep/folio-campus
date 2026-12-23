@@ -1,0 +1,42 @@
+name: Attach verified installers to Folio Campus v0.5.3
+on:
+  push:
+    branches: [release/publish-0.5.3]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify the tag and both installers before upload
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/commits/v0.5.3" --jq .sha)" = e2a01761a94a66a51cc8e3ca6ffd30657587f113
+          test "$(gh release view v0.5.3 --json assets --jq '.assets | length')" = 1
+          gh release download v0.5.3 -p Folio-Campus-0.5.3.apk
+          selected=""
+          for i in {1..120}; do
+            pending=0
+            for id in 51461858925 51462630547 51462973831; do
+              result=$(gh api "repos/$GH_REPO/actions/runs/$id" --jq '.conclusion // "pending"' || echo pending)
+              if [[ "$result" == success ]]; then selected=$id; break 2; fi
+              if [[ "$result" == pending ]]; then pending=1; fi
+            done
+            test "$pending" = 1
+            sleep 30
+          done
+          test -n "$selected"
+          echo "Using build $selected"
+          gh run download "$selected" --name Folio-Campus-0.5.3-macOS --dir mac
+          cp mac/Folio-Campus-0.5.3.dmg .
+          grep -Ex '[0-9a-f]{64}  Folio-Campus-0\.5\.3\.dmg' mac/SHA256.txt > SHA256SUMS.txt
+          cat >> SHA256SUMS.txt <<'END'
+          55e3e86ebe6d959f0ceff6dd10160b3e52f6efdc0e81133b43a7d6bbc1655c5c  Folio-Campus-0.5.3.apk
+          END
+          sha256sum --check SHA256SUMS.txt
+          gh release upload v0.5.3 Folio-Campus-0.5.3.dmg SHA256SUMS.txt
