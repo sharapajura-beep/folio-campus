@@ -28,9 +28,9 @@ final class Model: ObservableObject {
  }
 }
 let red=Color(red:0.76,green:0.02,blue:0.18)
-#if !os(macOS)
 let tabs=["Лента","Кампус","Библиотека","Закладки","Профиль"]
 let symbols=["house","calendar","book","bookmark","person"]
+#if !os(macOS)
 struct Campus:View {
  @StateObject var model=Model()
  @State var tab=0

@@ -22,7 +22,6 @@ public final class CampusActivity extends Activity {
     WebView web;
     FrameLayout root;
     SharedPreferences prefs;
-    String tr(String en,String cs,String ru){return FolioLanguage.text(prefs,en,cs,ru);}
     ValueCallback<Uri[]> picker;
     PermissionRequest camera;
     String mobile;
@@ -79,17 +78,17 @@ public final class CampusActivity extends Activity {
             (android.os.Build.VERSION.SDK_INT>=26?View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR:0));
         if(web.getUrl()!=null&&trusted(Uri.parse(web.getUrl()))){
             String accent=String.format(Locale.ROOT,"#%06x",MainActivity.DAY[tone]&0xffffff);
-            web.evaluateJavascript("("+mobile+")("+dark+",'"+accent+"',"+JSONObject.quote(prefs.getString("folioLang",""))+")",null);
+            web.evaluateJavascript("("+mobile+")("+dark+",'"+accent+"')",null);
         }
     }
     void appearance(){
-        String[] choices={tr("System theme","Systémový motiv","Системная тема"),tr("Light theme","Světlý motiv","Светлая тема"),tr("Dark theme","Tmavý motiv","Тёмная тема"),tr("Carmine","Karmínová","Кармин"),tr("Indigo","Indigová","Индиго"),tr("Ocean","Oceánská","Океан"),tr("Mint","Mátová","Мята"),tr("Amber","Jantarová","Янтарь")};
+        String[] choices={"Системная тема","Светлая тема","Тёмная тема","Кармин","Индиго","Океан","Мята","Янтарь"};
         int mode=prefs.getInt("mode",0),tone=prefs.getInt("tone",0);
         for(int i=0;i<choices.length;i++)if(i==mode||i==tone+3)choices[i]="✓  "+choices[i];
         new AlertDialog.Builder(this,dark?android.R.style.Theme_Material_Dialog_Alert:android.R.style.Theme_Material_Light_Dialog_Alert)
-            .setTitle(tr("Appearance","Vzhled","Оформление")).setItems(choices,(d,i)->{
+            .setTitle("Оформление").setItems(choices,(d,i)->{
                 prefs.edit().putInt(i<3?"mode":"tone",i<3?i:i-3).apply();applyTheme();
-            }).setNegativeButton(tr("Close","Zavřít","Закрыть"),null).show();
+            }).setNegativeButton("Закрыть",null).show();
     }
     WebResourceResponse error(int code){
         return new WebResourceResponse("text/plain","utf-8",code,"Unavailable",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));
@@ -140,7 +139,7 @@ public final class CampusActivity extends Activity {
                 try{startActivity(new Intent(Intent.ACTION_VIEW,u));}
                 catch(ActivityNotFoundException e){
                     ((ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Folio",u.toString()));
-                    Toast.makeText(CampusActivity.this,tr("Link copied","Odkaz zkopírován","Ссылка скопирована"),Toast.LENGTH_SHORT).show();
+                    Toast.makeText(CampusActivity.this,"Ссылка скопирована",Toast.LENGTH_SHORT).show();
                 }
             }
             return true;
@@ -164,39 +163,11 @@ public final class CampusActivity extends Activity {
         }
         @Override public void onReceivedError(WebView v,WebResourceRequest req,WebResourceError e){
             if(!req.isForMainFrame()||isFinishing())return;
-            new AlertDialog.Builder(CampusActivity.this).setTitle(tr("Could not open Folio","Folio se nepodařilo otevřít","Не удалось открыть Folio"))
-                .setPositiveButton(tr("Try again","Zkusit znovu","Повторить"),(d,k)->v.reload()).setNegativeButton(tr("Demo","Ukázka","Демо"),(d,k)->v.loadUrl(DEMO)).show();
+            new AlertDialog.Builder(CampusActivity.this).setTitle("Не удалось открыть Folio")
+                .setPositiveButton("Повторить",(d,k)->v.reload()).setNegativeButton("Демо",(d,k)->v.loadUrl(DEMO)).show();
         }
     }
     class Chrome extends WebChromeClient {
-        private boolean showMessage(WebView view,String message,JsResult result,boolean confirm){
-            if(view.getUrl()==null||!trusted(Uri.parse(view.getUrl()))||isFinishing()){
-                result.cancel();
-                return true;
-            }
-            AlertDialog.Builder dialog=new AlertDialog.Builder(CampusActivity.this)
-                .setMessage(message)
-                .setPositiveButton(confirm?tr("Confirm","Potvrdit","Подтвердить"):"OK",(d,i)->result.confirm())
-                .setOnCancelListener(d->result.cancel());
-            if(confirm)dialog.setNegativeButton(tr("Cancel","Zrušit","Отмена"),(d,i)->result.cancel());
-            dialog.show();
-            return true;
-        }
-        @Override public boolean onJsAlert(WebView view,String url,String message,JsResult result){
-            return showMessage(view,message,result,false);
-        }
-        @Override public boolean onJsConfirm(WebView view,String url,String message,JsResult result){
-            return showMessage(view,message,result,true);
-        }
-        @Override public void onReceivedTitle(WebView v,String title){
-            super.onReceivedTitle(v,title);
-            if(v.getUrl()==null||!trusted(Uri.parse(v.getUrl()))||title==null)return;
-            final String prefix="Folio Campus · ";
-            if(title.startsWith(prefix)){
-                String lang=title.substring(prefix.length());
-                if(FolioLanguage.valid(lang))prefs.edit().putString("folioLang",lang).apply();
-            }
-        }
         @Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> callback,FileChooserParams params){
             if(v.getUrl()==null||!trusted(Uri.parse(v.getUrl())))return false;
             if(picker!=null)picker.onReceiveValue(null);

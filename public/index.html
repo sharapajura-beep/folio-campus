@@ -62,16 +62,11 @@ ru:['Что нового на факультете?','Читай посты од
 uk:['Що нового на факультеті?','Читай дописи однокурсників, ділися конспектами й шукай наукові статті в UKAŽ.','Вітаємо у Folio','Увійти з ключем доступу','Створити акаунт із ключем','Збережи ключ на пристрої або в менеджері паролів. Дописи бачать усі зареєстровані користувачі.','Відкрити демо без акаунта →','Незалежний студентський проєкт','Не вдалося увійти. Спробуй ще раз у Safari або Chrome.','Увійти через','Відкрити Folio','У разі втрати ключа відновити акаунт неможливо.'],
 en:['What’s on at your faculty?','Follow classmates, share notes and find research articles in UKAŽ.','Welcome to Folio','Sign in with a passkey','Create account with a passkey','Save your passkey on your device or in a password manager. All registered users can see your posts.','Try the demo without an account →','Independent student project','Sign-in failed. Try again in Safari or Chrome.','Continue with','Open Folio','If you lose your passkey, you cannot recover your account.']
 }
-let data,words,redrawGoogle
-const nativeLang=new URLSearchParams(location.search).get('nativeLang')
-const lang=el('lang'),pref=(Object.hasOwn(copy,nativeLang)&&nativeLang)||localStorage.folioLang||navigator.language.split('-')[0]
+let data,words
+const lang=el('lang'),pref=localStorage.folioLang||navigator.language.split('-')[0]
 lang.value=Object.hasOwn(copy,pref)?pref:'en'
 function draw(){
  document.documentElement.lang=lang.value
- for(const option of lang.options||[]){
-  if(option.value==='ru')option.textContent=({cs:'Ruština',en:'Russian'})[lang.value]||'Русский'
-  if(option.value==='uk')option.textContent=({cs:'Ukrajinština',en:'Ukrainian'})[lang.value]||'Українська'
- }
  words=copy[lang.value]
  ;['hero','desc','heading','enter','create','hint','demo','pilot'].forEach((id,i)=>el(id).textContent=words[i])
  el('hint').textContent+=' '+words[11]
@@ -90,7 +85,7 @@ function draw(){
  }
  if(data?.signedIn){el('enter').textContent=words[10];el('create').style.display='none'}
 }
-lang.onchange=()=>{localStorage.folioLang=lang.value;el('msg').textContent='';draw();redrawGoogle?.()}
+lang.onchange=()=>{localStorage.folioLang=lang.value;draw()}
 draw()
 const busy=b=>{el('enter').disabled=el('create').disabled=b}
 async function call(op,body){
@@ -142,8 +137,7 @@ function googleLogin(){
  }
  }})
  const box=el('googleLogin')
- redrawGoogle=()=>{box.replaceChildren(); gis.renderButton(box,{click_listener:()=>{opening=Date.now()},type:'standard',size:'large',theme:'outline',shape:'pill',text:'continue_with',width:Math.min(360,box.clientWidth),locale:lang.value})}
- redrawGoogle()
+ gis.renderButton(box,{click_listener:()=>{opening=Date.now()},type:'standard',size:'large',theme:'outline',shape:'pill',text:'continue_with',width:Math.min(360,box.clientWidth),locale:lang.value})
  }
  document.head.append(js)
 }

@@ -1,24 +1,5 @@
-function mobile(dark,accent,preferred){
+function mobile(dark,accent){
  const root=document.documentElement
- if(!window.folioLocaleObserver){
-  let lastCode
-  const report=()=>{
-   const code=document.getElementById('lang')?.value||root.lang
-   if(!/^(cs|en|ru|uk|de|fr|pl|es|sk|zh)$/.test(code))return
-   if(lastCode===code)return
-   lastCode=code
-   if(window.webkit?.messageHandlers?.folioLocale)window.webkit.messageHandlers.folioLocale.postMessage(code)
-   else document.title='Folio Campus · '+code
-  }
-  const select=document.getElementById('lang')
-  if(preferred&&select&&select.value!==preferred&&[...select.options].some(o=>o.value===preferred)){
-   select.value=preferred
-   select.dispatchEvent(new Event('change',{bubbles:true}))
-  }
-  window.folioLocaleObserver=new MutationObserver(report)
-  window.folioLocaleObserver.observe(root,{attributes:true,attributeFilter:['lang']})
-  report()
- }
  const skin=document.getElementById('androidTheme')||document.createElement('style')
  skin.id='androidTheme'
  if(!skin.isConnected)document.head.append(skin)

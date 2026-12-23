@@ -13,11 +13,11 @@ echo '<inset xmlns:android="http://schemas.android.com/apk/res/android" android:
 echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/crimson"/><foreground android:drawable="@drawable/mark"/></adaptive-icon>' >"$res/mipmap-anydpi-v26/folio.xml"
 cp packaging/android/icons/*.xml "$res/drawable/"
 aapt2 compile --dir "$res" -o "$work/res.zip"
-cp packaging/catalog*.txt public/{32,180,192,512}.png public/manifest.webmanifest packaging/android/mobile.js "$work/assets/"
+cp packaging/catalog.txt public/{32,180,192,512}.png public/manifest.webmanifest packaging/android/mobile.js "$work/assets/"
 FOLIO_DEMO_OUT="$work/assets" node scripts/build-demo.mjs
 node packaging/android/bundle.mjs "$work/assets"
 aapt2 link --java "$work" -A "$work/assets" -I "$ANDROID_JAR" --manifest packaging/android/AndroidManifest.xml -o "$work/app.apk" "$work/res.zip"
-javac -encoding UTF-8 --release 8 -classpath "$ANDROID_JAR" -d "$work/classes" packaging/android/*.java "$work/app/vercel/foliocampus/R.java"
+javac --release 8 -classpath "$ANDROID_JAR" -d "$work/classes" packaging/android/*.java "$work/app/vercel/foliocampus/R.java"
 d8 --min-api 24 --lib "$ANDROID_JAR" --output "$work" "$work"/classes/app/vercel/foliocampus/*.class
 (cd "$work"; zip -q app.apk classes.dex)
 zipalign -f 4 "$work/app.apk" "$work/aligned.apk"

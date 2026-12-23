@@ -1,5 +1,3 @@
-import {bucket} from '../lib/storage.js'
-bucket.get=async()=>null
 import {randomBytes} from 'node:crypto'
 import {OAuth2Client} from 'google-auth-library'
 import assert from 'node:assert/strict'

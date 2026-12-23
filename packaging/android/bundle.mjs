@@ -7,22 +7,16 @@ function patch(s,pattern,value){
  if(s===out)throw Error('Missing Android hook '+pattern)
  return out
 }
-const sampleCatalogs=await Promise.all(['.en','.cs',''].map(async suffix=>
- (await readFile(new URL('../catalog'+suffix+'.txt',import.meta.url),'utf8')).trim().split(/\r?\n/).map(line=>line.split('|'))))
-const localizer=await readFile(new URL('sample-locales.js',import.meta.url),'utf8')
-html=patch(html,'function client(){','function client(){\nconst sampleCatalogs='+JSON.stringify(sampleCatalogs)+';\n'+localizer)
-html=patch(html,' if(!state)return\n', ' if(!state)return\n localizeSamples(state,shelf,lang)\n')
-html=patch(html,'  shelf=result','  shelf=result;localizeSamples(null,shelf,lang)')
-
+html=patch(html,'<script>(function client(){',"<script>localStorage.folioLang ||= 'ru'</script><script>(function client(){")
 html=patch(html,/^ \$\('demomode'\).textContent=.*$/m,
  " $('demomode').innerHTML='<span>'+({ru:'Демо',cs:'Ukázka'}[lang]||'Demo')+'</span><a href=\"/google\">'+({ru:'Войти через Google',cs:'Přihlásit přes Google'}[lang]||'Sign in with Google')+' →</a>'")
 html=patch(html,/^if\('serviceWorker'.*$/m,'')
-html=patch(html,/<form class=prefLogout.*?<\/form>/,`<a class=prefLogout href="/online">\${({cs:'Další možnosti přihlášení',ru:'Другие способы входа'}[lang]||'Other sign-in options')}</a>`)
+html=patch(html,/<form class=prefLogout.*?<\/form>/,`<a class=prefLogout href="/online">\${t('Přihlásit se','Другие способы входа')}</a>`)
 html=patch(html,"t('Uvidí ho všichni s přístupem k pilotu.','Увидят все участники пилота.')",
  "({ru:'Демо · сохранится только на этом устройстве',cs:'Ukázka · pouze v tomto zařízení'}[lang]||'Demo · only on this device')")
 html=patch(html,'Сервер хранит автора.','Автор сохранён на устройстве.')
 html=patch(html,/^ if\(op==='install'\).*$/m," if(op==='install')return location.assign('/appearance')")
-html=patch(html,"t('Jak přidat aplikaci','Как установить')","({cs:'Vzhled',ru:'Оформление'}[lang]||'Appearance')")
+html=patch(html,"t('Jak přidat aplikaci','Как установить')","t('Vzhled','Оформление')")
 html=patch(html,'</style>',`
 #demomode{display:flex;justify-content:center;align-items:center;gap:14px;background:var(--rose)!important;color:var(--ink)!important;padding:4px!important}
 #demomode a{font-weight:750;color:var(--red);padding:5px}
@@ -39,7 +33,7 @@ device=patch(device,' return async(path,opts)=>{',`
  })()
  return async(path,opts)=>{
  await ready`)
-const catalog=sampleCatalogs[2]
+const catalog=(await read('catalog.txt')).trim().split('\n').map(s=>s.split('|'))
 const seed=await readFile(new URL('samples.js',import.meta.url),'utf8')
 await writeFile(dir+'/device.js','const catalog='+JSON.stringify(catalog)+';\n'+seed+'\n'+device)
 await writeFile(dir+'/demo.html',html)

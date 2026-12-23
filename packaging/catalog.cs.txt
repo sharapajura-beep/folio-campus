@@ -1,9 +1,0 @@
-0|p1|Anna Nováková · PedF|Kdo se připravuje na zkoušku z psychologie?|Sejdeme se ve studovně. Přinesu kartičky s pojmy, vy si připravte otázky!
-0|p2|Marek Svoboda · FF|Prahou s foťákem|Hledáme parťáky na víkend. Stačí i mobil. Sraz před Karolinem.
-0|p3|Sofie Horáková · FSV|Kde se dá mezi přednáškami v klidu pracovat?|Poradíte klidné místo poblíž školy, kde si můžu zapojit notebook?
-1|c1|Společné studium · PedF|Příprava na psychologii|Středa, 16:00 · Studovna, stůl 4. Projdeme si zkouškové otázky.
-1|c2|Akce · FF|Fotoprocházka po Starém Městě|Sobota, 11:00 · Karolinum. Sejdeme se u hlavního vchodu.
-1|c3|Skupina · Všechny fakulty|Čeština u kávy|Čtvrtek, 17:30 · Univerzitní kavárna. Konverzace pro začátečníky.
-2|b1|Psychologie · Poznámky|Jak si látku zapamatovat na delší dobu|Zavři poznámky a napiš zpaměti tři hlavní myšlenky. Zkontroluj odpovědi a nejtěžší otázky zopakuj zítra, za tři dny a za týden.
-2|b2|Výzkum · Návod|Jak číst odborný článek|Najdi výzkumnou otázku. Porovnej závěry s daty, ověř velikost vzorku a vypiš omezení použité metody.
-2|b3|Jazyky · Slovníček|Čeština na univerzitě|Rozvrh určuje časy výuky. Zápočet potvrzuje splnění požadavků. Zkouška ověřuje znalosti. V konzultačních hodinách se můžeš poradit s vyučujícím. Studijní oddělení řeší administrativu.

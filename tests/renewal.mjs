@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 const code=fs.readFileSync('public/index.html','utf8').split('<script>')[1].split('</script>')[0]
 const elements={},events={},now=Date.now()
 let time=now,timer,reload=0,callback,link,click
-const context={URLSearchParams,localStorage:{},navigator:{language:'ru'},Date:{now:()=>time},
+const context={localStorage:{},navigator:{language:'ru'},Date:{now:()=>time},
  location:{search:'',reload:()=>reload++,replace:x=>link=x},
  fetch:async(_,opts)=>opts.method?Response.json({error:'restart_google'},{status:403}):Response.json({googleId:'test',nonce:'test',refreshAfter:600}),
  setInterval:f=>timer=f,setTimeout:f=>f(),
