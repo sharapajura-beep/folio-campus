@@ -1,6 +1,30 @@
-# Folio Campus
+<div align="center">
+  <img src="public/192.png" width="84" height="84" alt="Folio Campus icon" />
+  <h1>Folio Campus</h1>
+  <p><strong>Independent student campus app for Charles University · Univerzita Karlova</strong></p>
 
-[English](#english) · [Česky](#česky) · [Folio Campus](https://folio-campus.vercel.app/) · [Demo](https://folio-campus.vercel.app/demo.html)
+  <p>
+    <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
+    <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
+    <img src="https://img.shields.io/badge/Release-v0.5.2-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS-5f6670?style=flat-square" alt="Platforms" />
+    <img src="https://img.shields.io/badge/Lang-CS%20%7C%20EN%20%7C%20RU%20%7C%20UK-5f6670?style=flat-square" alt="Languages" />
+  </p>
+
+  <p>
+    <a href="#english">English</a> ·
+    <a href="#česky">Česky</a> ·
+    <a href="packaging/README.md">Native Builds</a>
+  </p>
+</div>
+
+---
+
+- **Live feed & stories** across Charles University faculties (HTTP long polling, instant refresh)
+- **Study board & polls** — organise events, study groups and faculty discussions
+- **UKAŽ research & personal shelf** — search academic papers and save bookmarks
+- **Security** — Passkeys (WebAuthn), Google Sign-In, optional 2FA (TOTP), remote session revocation
+- **4 languages** — Czech, English, Russian, Ukrainian
 
 ## English
 
