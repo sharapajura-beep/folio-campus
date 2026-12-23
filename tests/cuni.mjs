@@ -1,3 +1,5 @@
+import {bucket} from '../lib/storage.js'
+bucket.get=async()=>null
 import assert from 'node:assert/strict'
 import server from '../api/campus.js'
 const origin='https://folio-campus.vercel.app'

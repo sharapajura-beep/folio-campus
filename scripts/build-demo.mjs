@@ -19,6 +19,8 @@ const replace=(pattern,value)=>{
  if(next===page)throw Error('Missing demo hook '+pattern)
  page=next
 }
+replace(/function sessionText\(i\)\{[\s\S]*?(?=function settings\(temp\))/, '')
+replace(" if(op==='revokeOthers')return endOthers()", '')
 replace(/async function api\(url,opts=\{\}\)\{[\s\S]*?\n\}/,`async function api(url,opts={}){
  return (await import('/device.js?v=${version}')).run(url,opts)
 }`)

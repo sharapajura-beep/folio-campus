@@ -1,4 +1,4 @@
-import {JSDOM} from '../../vtools/dom/node_modules/jsdom/lib/api.js'
+import {JSDOM} from 'jsdom'
 import app from '../lib/app.js'
 const origin='https://folio-campus.vercel.app'
 let html=await (await app.fetch(new Request(origin+'/'))).text()

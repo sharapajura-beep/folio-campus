@@ -1,3 +1,4 @@
+process.env.FOLIO_ADMIN_ID='a'
 import w from '../lib/app.js'
 import assert from 'node:assert/strict'
 import http from 'node:http'

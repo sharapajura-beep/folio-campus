@@ -1,3 +1,6 @@
+import {versionFor,rotate} from '../lib/sessions.js'
+import {createFeedWatch} from '../lib/realtime.js'
+const feedWatch=createFeedWatch(()=>bucket.feedVersion())
 import {android,grantAppCode} from '../lib/android.js'
 import {OAuth2Client} from 'google-auth-library'
 const googleClient=new OAuth2Client()
@@ -24,9 +27,11 @@ function read(req,key){
  }catch{}
 }
 const reply=(data,status=200,extra={})=>Response.json(data,{status,headers:{'cache-control':'private,no-store',...extra}})
-function login(uid,redirect=false){
+async function login(uid,redirect=false,expected){
+ const {version}=await versionFor(bucket,uid)
+ if(expected!==undefined&&expected!==version)return reply({},403)
  const r=reply({ok:true},redirect?303:200,redirect?{location:'/api/campus'}:{})
- r.headers.append('set-cookie',cookie('folio',{uid},86400))
+ r.headers.append('set-cookie',cookie('folio',{uid,version},86400))
  r.headers.append('set-cookie',cookie('challenge',{},0))
  return r
 }
@@ -36,8 +41,10 @@ export default {async fetch(req){
  if(!process.env.FOLIO_SESSION_KEY||!process.env.FOLIO_TOTP_KEY||!process.env.BLOB_READ_WRITE_TOKEN)return reply({error:'config'},503)
  if(post&&req.headers.get('origin')!==origin)return reply({},403)
  if(!post&&req.method!=='GET')return reply({},405)
- const session=read(req,'folio'),flow=read(req,'challenge')
+ const presented=read(req,'folio'),flow=read(req,'challenge')
  try{
+ const record=presented?.uid?await versionFor(bucket,presented.uid):null
+ const session=record&&(presented.version??'')===record.version?presented:null
  const pending=read(req,'android')
  if(post&&op?.startsWith('android-'))return await android(req,op,{session,pending,cookie,reply,login,bucket})
  if(!op&&!post&&session&&pending?.state&&!pending.nonce&&!q.has('path')&&!q.has('code')&&!q.has('provider')&&!q.has('error'))
@@ -63,7 +70,7 @@ export default {async fetch(req){
  const payload=ticket.getPayload()
  if(!payload?.sub||payload.nonce!==pending.nonce)return reply({},401)
  const uid=hash('https://accounts.google.com\n'+payload.sub)
- return await grantAppCode({session:{uid,exp:pending.exp},pending,cookie,reply,bucket})
+ return await grantAppCode({session:{uid,exp:pending.exp,version:(await versionFor(bucket,uid)).version},pending,cookie,reply,bucket})
  }
  if(op==='google'&&post){
  const attempt=read(req,'google'),audience=process.env.GOOGLE_CLIENT_ID
@@ -75,7 +82,7 @@ export default {async fetch(req){
  const ticket=await googleClient.verifyIdToken({idToken:credential,audience})
  const payload=ticket.getPayload()
  if(!payload?.sub||!pending.some(x=>x.nonce===payload.nonce))return reply({error:'restart_google'},401)
- const r=login(hash('https://accounts.google.com\n'+payload.sub))
+ const r=await login(hash('https://accounts.google.com\n'+payload.sub))
  r.headers.append('set-cookie',cookie('google',{},0))
  return r
  }
@@ -89,7 +96,7 @@ export default {async fetch(req){
   }
   let user
   try{user=await cuniIdentity(origin,q,read(req,'cuni'))}catch{ /* Never log CAS tickets. */ }
-  const r=user?login(hash('https://cas.cuni.cz/cas/\n'+user),true):reply({},303,{location:'/?failed=cuni'})
+  const r=user?await login(hash('https://cas.cuni.cz/cas/\n'+user),true):reply({},303,{location:'/?failed=cuni'})
   r.headers.set('referrer-policy','no-referrer')
   r.headers.append('set-cookie',cookie('cuni',{},0))
   return r
@@ -131,9 +138,21 @@ export default {async fetch(req){
  }
  if(!session)return reply({},!op&&!post?303:401,!op&&!post?{location:'/'}:{})
  const target=new URL(q.get('path')||'/',origin)
- if(target.origin!==origin||!/^\/(?:feed|factor|papers|shelf|photo\/[a-f0-9-]{36})?$/.test(target.pathname))return reply({},404)
+ if(target.origin!==origin||!/^\/(?:feed|changes|factor|sessions|papers|shelf|photo\/[a-f0-9-]{36})?$/.test(target.pathname))return reply({},404)
  const headers=new Headers({'oai-authenticated-user-id':session.uid})
  for(const k of ['content-type','x-folio-ticket','x-folio','origin'])if(req.headers.has(k))headers.set(k,req.headers.get(k))
- return await app.fetch(new Request(target,{method:req.method,headers,body:post?await req.arrayBuffer():undefined}),{BUCKET:bucket,FOLIO_TOTP_KEY:process.env.FOLIO_TOTP_KEY})
+ return await app.fetch(new Request(target,{method:req.method,headers,body:post?await req.arrayBuffer():undefined}),{
+  BUCKET:bucket,FOLIO_TOTP_KEY:process.env.FOLIO_TOTP_KEY,
+  watchFeed:since=>feedWatch.watch(since,req.signal),
+  notifyFeed:feedWatch.publish,
+  async revokeOthers(){
+   if(!post||op!=='app'||req.headers.get('x-folio')!=='1')return reply({},403)
+   const ttl=Math.floor((session.exp-Date.now())/1000)
+   if(ttl<1)return reply({},401)
+   const version=await rotate(bucket,record)
+   if(!version)return reply({},409)
+   return reply({ok:true},200,{'set-cookie':cookie('folio',{uid:session.uid,version},ttl)})
+  }
+ })
  }catch(e){console.error('campus',e.name,e.code||'failed');return q.has('code')?reply({},303,{location:'/?failed=1'}):reply({error:'failed'},400)}
 }}
