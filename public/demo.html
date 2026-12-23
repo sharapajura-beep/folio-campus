@@ -1,0 +1,1716 @@
+<!doctype html><html lang="cs"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Folio Campus</title><link rel="icon" sizes="32x32" href="/32.png?v=dialog1"><link rel="apple-touch-icon" href="/180.png?v=dialog1"><link rel="manifest" href="/manifest.webmanifest?v=dialog1"><meta name="theme-color" content="#bd1030">
+<style>
+*{box-sizing:border-box}
+:root{--red:#bd1030;--ink:#221f21;--grey:#6a666b;--rule:#e4e1e2;--paper:#fff;--soft:#f7f6f6;--rose:#fff2f3;--ease:cubic-bezier(.22,.75,.23,1)}
+body{margin:0;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:white}
+button,input,textarea,select,a{color:inherit;font:inherit}
+button,a,summary,select{cursor:pointer;touch-action:manipulation}
+button,.row,.who{display:flex;align-items:center;gap:10px}
+button{display:inline-flex;justify-content:center;line-height:1.35;padding:9px 12px;border:0;border-radius:7px;background:none;font-weight:550;transition:background .16s,color .16s,transform .15s}
+button:hover{color:var(--red);background:var(--rose)}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.55}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+a{color:var(--red);text-decoration:none;font-weight:550}
+a:hover{text-decoration:underline}
+.i{height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+small,.muted,time{color:var(--grey);font-size:14px}
+h1,h2,h3,p{margin:0 0 12px}
+h2,h1{font-size:clamp(28px,3vw,36px);line-height:1.14;letter-spacing:-.04em}
+h3{font-size:19px;letter-spacing:-.02em}
+.push{margin-left:auto}
+.wrap{flex-wrap:wrap}
+.primary{color:white;background:var(--red);padding:11px 20px}
+.primary:hover{color:white;background:#9c0c25}
+input,select,textarea{width:100%;min-width:0;padding:12px 13px;border:1px solid #d5d1d2;border-radius:7px;background:white}
+select{appearance:none;padding-right:32px;background-image:linear-gradient(45deg,transparent 50%,#655e61 50%),linear-gradient(135deg,#655e61 50%,transparent 50%);background-size:5px 5px;background-repeat:no-repeat;background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%}
+textarea{resize:vertical;min-height:145px}label{display:block;font-size:15px;font-weight:550;margin:16px 0}
+label input,label textarea,label select{display:block;font-size:16px;font-weight:400;margin-top:6px}
+header{background:#fff;border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:5}
+header>div{max-width:1180px;padding:0 28px;margin:auto;display:flex;align-items:center;height:74px;gap:10px}
+header img{width:36px;border-radius:9px}
+header b{font-size:22px;letter-spacing:-1px;white-space:nowrap}
+header b span{color:var(--red)}
+#lang{max-width:115px;border:0;font-size:14px;padding-left:4px;color:#494549}
+.profile{padding:3px}.name{display:none}
+.avatar{display:inline-grid;place-items:center;flex:none;width:39px;height:39px;border-radius:50%;font-weight:650;font-size:15px;background:#f8e6e9;color:#9e0a28}
+nav{display:flex;align-items:stretch;gap:10px;height:100%;position:relative;margin-left:clamp(16px,5vw,95px)}
+nav button{padding:0 10px;border-radius:0;color:var(--grey);font-size:15px;white-space:nowrap}
+nav .on{color:var(--red)}
+nav button:hover{background:none}
+#marker{position:absolute;height:3px;background:var(--red);bottom:-1px;left:0;transition:transform .32s var(--ease),width .32s var(--ease);pointer-events:none}
+main{width:min(1072px,100%);padding:0 28px;margin:40px auto 80px;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:72px}
+section,aside{min-width:0;overflow-wrap:anywhere}
+.right{align-self:start;border-left:1px solid var(--rule);padding-left:29px}
+.right h3{margin:0 0 10px}
+.right .box{margin-bottom:26px}
+.links a,.links button,.side button{color:var(--ink);display:flex;width:100%;justify-content:flex-start;padding:11px 0;font-weight:500;border-bottom:1px solid var(--rule);border-radius:0;font-size:15px;text-align:left}
+.links a:hover,.links button:hover,.side button:hover{background:none;color:var(--red)}
+.links a::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red);align-self:center;margin-right:11px}
+.side button,.side h3{font-size:15px}.side button{color:var(--red)}
+.side h3{margin-bottom:0}
+#main>.box:not(form):not(article){padding:24px 0;border-bottom:1px solid var(--rule)}
+#main>.box.links{padding-top:8px}
+#main h2{margin-bottom:26px}
+.feedhead h2{margin:0!important}
+.feedhead button{font-size:14px}
+.choose{margin:17px 0;justify-content:space-between}
+.choose select{border:0;padding-left:0;width:auto;max-width:73%;font-weight:550}
+.choose button{color:var(--red);font-size:14px;padding:9px 0;white-space:nowrap}
+#main>.box.compose{background:var(--soft);border:0!important;padding:14px 15px!important;border-radius:10px;gap:12px}
+.compose button{justify-content:space-between;flex:1;text-align:left;color:var(--grey);font-weight:400;padding:6px 0}
+.compose button:hover{background:none;color:var(--red)}
+.compose .i{order:2;color:var(--red)}
+.chips{display:flex;gap:22px;overflow:auto;scrollbar-width:none;border-bottom:1px solid var(--rule);margin-top:12px}
+.chips button{border-radius:0;white-space:nowrap;font-size:15px;font-weight:500;color:var(--grey);padding:15px 0;border-bottom:2px solid transparent}
+.chips button:hover,.chips .active{color:var(--red);border-color:var(--red);background:none}
+article{padding:25px 0 15px;border-bottom:1px solid var(--rule)}.who small{display:block;margin-top:2px}.who>div{min-width:0;line-height:1.35}.tag{color:var(--grey);font-size:14px}
+.post,.reply p{white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0;line-height:1.6}
+.foot{gap:4px;flex-wrap:wrap;margin-left:-9px;color:var(--grey)}.foot button{padding:9px}.marked,.danger{color:var(--red)}.marked .i{fill:currentColor}
+.reply{border-left:2px solid var(--rule);padding-left:16px;margin:14px 0}.reply p{margin:2px 0}
+.hero{background:#af0928;position:relative;isolation:isolate;overflow:hidden;padding:24px;border-radius:10px;color:white;margin-top:24px}
+.hero .words{width:69%}.hero.custom .words{width:100%}.hero img,.hero .art{position:absolute;bottom:0;right:0;height:100%;width:35%;z-index:-1}
+.hero.custom{background:#24080f}.hero img{width:100%;object-fit:cover;opacity:.38}.hero a{color:white;text-decoration:underline}.hero p{margin:0}
+.caps{font-size:13px;font-weight:600;letter-spacing:.04em;margin-bottom:12px}
+.art circle{fill:#fc5471}
+details{margin:15px 0}summary{font-weight:550}#search{margin:12px 0 24px}#search br{display:none}#search .row+.row{margin-top:10px}
+dialog{border:none;border-radius:15px;color:inherit;width:min(510px,94%);padding:25px}dialog::backdrop{background:#21191d66}
+#note{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#292329;color:white;z-index:20;padding:13px 20px;border-radius:9px;width:max-content;max-width:90%}#note:empty{display:none}#error{color:var(--red)}
+body.new nav,body.new .profile,body.new .right{display:none}
+body.new main{display:block;max-width:1060px;margin-top:clamp(24px,6vh,70px)}
+body.new #main{display:grid;grid-template-columns:42% 1fr;gap:8%;align-items:start}
+.welcome{background:#b00b2d;color:white;border-radius:12px;position:relative;overflow:hidden;min-height:510px;padding:36px 34px 262px}
+.welcome .art{position:absolute;right:0;bottom:0;width:90%;height:265px}
+.welcome h1{font-size:40px;line-height:1.07;margin:20px 0 18px;font-weight:680}
+.welcome p{font-size:17px;max-width:340px}
+#settings .muted{margin:0 0 18px;line-height:1.45}
+#settings h2{margin:6px 0 26px}
+#settings details{border-block:1px solid var(--rule);margin:18px 0 22px}
+#settings summary{padding:16px 0;font-size:16px;color:var(--red)}
+#count{float:right}
+#follow{max-height:290px;overflow:auto;overscroll-behavior:contain}
+.school{gap:11px;align-items:center;padding:11px 4px;margin:0;font-size:14px;cursor:pointer;font-weight:400;border-top:1px solid var(--rule)}
+.school input{width:18px;height:18px;flex:none;accent-color:var(--red);margin:0}.school b{min-width:48px}
+.new .stick button{width:100%}
+@keyframes lift{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+dialog[open],details[open] #follow{animation:lift .2s var(--ease)}
+@media(max-width:980px){main{gap:36px;grid-template-columns:minmax(0,1fr) 210px}nav{gap:2px;margin-left:14px}nav button{font-size:14px;padding:0 8px}nav .i{display:none}body.new #main{gap:5%}.welcome{padding:26px 24px 250px}.welcome h1{font-size:34px}}
+@media(max-width:810px){main,body.new main{display:block;max-width:670px;margin:26px auto 105px;padding:0 20px}.right{display:none}header>div{height:64px;padding:0 16px;gap:7px}header b{font-size:20px}header img{width:32px}.profile .avatar{width:33px;height:33px}
+nav{position:fixed;inset:auto 0 0;gap:0;margin:0;height:auto;background:white;border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex-direction:column;flex:1;min-width:0;font-size:12px;gap:4px;padding:12px 1px 9px;white-space:normal;overflow-wrap:anywhere}nav .i{display:block}#marker{top:-1px;bottom:auto}
+body.new #main{display:block}.welcome{min-height:0;padding:19px;margin-bottom:25px}.welcome .art{width:38%;height:100%}.welcome h1{font-size:25px;margin:0;max-width:66%}.welcome p{display:none}.welcome .caps{font-size:12px;margin-bottom:7px}
+.chips{gap:16px}.chips button{font-size:14px}#lang{width:100px;padding-right:24px;font-size:13px}.row{gap:7px}#main>.box.compose{padding:12px!important}.foot{gap:0}.tag{font-size:12px}.choose select{max-width:60%}.hero{padding:16px}.hero h1{font-size:22px}}
+@media(max-width:380px){header b{font-size:17px}header>div{padding:0 10px}#lang{width:86px}nav button{font-size:11px}.row{gap:4px}main,body.new main{padding:0 14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+
+[hidden]{display:none!important}.avatar{position:relative;overflow:hidden}.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.person{padding:0;text-align:left;overflow-wrap:anywhere;min-width:0}.person:hover{background:none}.person b{min-width:0;overflow-wrap:anywhere}.who .person b{align-self:flex-start}.who .person{justify-content:flex-start}.reply .avatar{width:29px;height:29px;font-size:12px}
+.who .meta{margin:-19px 0 0 49px;position:relative;pointer-events:none}
+.photoedit{gap:20px;margin:12px 0 24px}.photoedit small{display:block;margin:6px 0 0 10px}.photoedit button{font-size:14px}.soft{background:var(--rose);color:var(--red)}
+#sample .avatar,.identity .avatar{width:86px;height:86px;font-size:29px}.identity h2{margin:12px 0 6px}.identity,.bio,#dialogform{overflow-wrap:anywhere}.bio,.storyview p{white-space:pre-wrap}
+#settings textarea{min-height:84px}#length{float:right}#settings .handle{display:grid;grid-template-columns:104px 1fr;align-items:center}#settings .handle input{margin:0}
+.stories{display:flex;gap:14px;overflow-x:auto;margin:8px 0 21px;scrollbar-width:thin;padding:4px 0}.stories button{display:flex;flex-direction:column;font-size:13px;font-weight:500;gap:7px;padding:2px;flex:none;max-width:83px}
+.stories button>span:last-child{white-space:nowrap;max-width:80px;text-overflow:ellipsis;overflow:hidden}
+.newstory,.ring{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;border:2px solid var(--red);color:var(--red)}.newstory{background:var(--rose);border:1px dashed var(--red)}
+.ring .avatar{width:50px;height:50px}.storyview{border-radius:12px;overflow:auto;max-height:58vh;margin:16px 0;background:#a00b28;color:white;font-size:23px}.storyview p{padding:30px 22px;margin:0}.storyview.withpic{background:#1b191a;font-size:16px}.withpic p{padding:12px 16px}.storyview img,.cover{width:100%;display:block;max-height:48vh;object-fit:contain}.cover{max-height:180px;margin-bottom:12px}
+dialog{max-height:91dvh}dialog h2{font-size:24px;overflow-wrap:anywhere}.qr svg{display:block;width:min(205px,100%);height:auto;margin:auto}code{display:block;overflow-wrap:anywhere;background:var(--soft);padding:10px;font-size:15px;user-select:all;margin:8px 0}#main:has(#unlock){display:block}#unlock{max-width:470px;margin:50px auto}#main>.links+h3{margin-top:27px}
+
+.launchers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.launchers button{display:grid;grid-template-columns:1fr auto;align-content:start;align-items:center;justify-items:start;gap:10px;padding:16px;text-align:left;background:white;border:1px solid #e8e6e8;border-radius:18px;overflow-wrap:anywhere;white-space:normal}
+.launchers button:hover{border-color:#cf5670}
+.launchers strong,.launchers small{grid-column:1/-1;min-width:0;line-height:1.28}
+.launchers strong{font-size:16px;letter-spacing:-.025em}
+.launchers small{font-weight:400;font-size:13px}
+.launchers .i:first-child{width:40px;height:40px;border-radius:13px;padding:9px}
+.launchers .i:nth-child(2){color:var(--grey);width:17px}
+.launchers button:first-child .i:first-child,.stamp.group{background:#eeeaff;color:#6443bc}
+.launchers button:nth-child(2) .i:first-child,.stamp.study{background:#ddf6f0;color:#116e5b}
+.launchers button:last-child .i:first-child,.stamp.event{background:#ffe9ed;color:#b41436}
+.boardSearch{position:relative;display:flex;align-items:center}
+.boardSearch .i{position:absolute;left:14px;color:var(--grey);pointer-events:none}
+#findActivity{border:1px solid var(--rule);border-radius:16px;padding:14px 12px 14px 42px;font-size:16px;background:white}
+.boardTabs{display:flex;overflow:auto;gap:7px;margin:12px 0 16px;scrollbar-width:none;padding:2px}
+.boardTabs button{flex:none;padding:9px 14px;border:1px solid var(--rule);border-radius:24px;font-size:14px;background:white}
+.boardTabs button[aria-pressed=true]{color:white;background:#262329;border-color:#262329}
+.activity{background:white;border:1px solid #e8e6e8;border-radius:20px;display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px 15px;padding:19px;margin-bottom:12px;overflow-wrap:anywhere}
+.activity h3{line-height:1.25;font-size:20px;margin:4px 0 6px}
+.activity p{margin:10px 0;white-space:pre-wrap}
+.activity p:empty{display:none}
+.activity small{font-size:13px}
+.activity summary{cursor:pointer;color:var(--grey);font-size:14px}
+.activity details{margin:0;min-width:0}
+.activity details button{padding:5px;font-size:14px}
+.stamp{display:grid;place-items:center;align-content:center;border-radius:16px;height:64px;text-transform:uppercase;font-size:11px;font-weight:650}
+.stamp strong{font-size:25px;line-height:1.12}
+.stamp svg{width:27px;height:27px}
+.activity .manage{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:12px}
+.activity .manage>button{font-size:14px;border-radius:22px;padding:10px 15px}
+.activity .manage>button:not(.primary){color:var(--red);background:#fff0f3}
+.quietBoard{display:grid;justify-items:center;gap:10px;text-align:center;padding:26px 15px;border-radius:24px;border:1px solid #ecdfe3;background:linear-gradient(160deg,#ffedf0,white 84%)}
+.quietBoard>svg{width:150px;height:105px}
+.quietBoard h3{font-size:22px;letter-spacing:-.04em;margin:4px 0 0}
+.quietBoard p{font-size:15px;max-width:330px;color:#625b62;margin:0}
+.quietBoard button{border-radius:24px;margin-top:6px}
+#dialogform .planHint{display:block;background:#fff2f4;border-radius:14px;padding:12px 14px;color:#733342}
+#dialogform input[type=datetime-local]{max-width:100%;appearance:none;min-height:48px}
+@media(max-width:600px){
+ .launchers{gap:7px;margin-bottom:16px}
+ .launchers button{padding:12px 9px;gap:9px 0;border-radius:16px}
+ .launchers strong{font-size:14px}
+ .launchers small{display:none}
+ .launchers .i:first-child{width:34px;height:34px;padding:7px;border-radius:11px}
+ .boardTabs{gap:5px}
+ .boardTabs button{padding:9px 10px;font-size:13px}
+ .activity{grid-template-columns:48px minmax(0,1fr);padding:14px;column-gap:11px}
+ .stamp{height:56px;border-radius:14px}
+ .activity h3{font-size:18px}
+ #findActivity{padding-left:36px}
+ .boardSearch .i{left:10px}
+}
+@media(max-width:365px){.launchers strong{font-size:12px}.launchers button{padding:11px 6px}.boardTabs button{padding:9px 7px;font-size:12px}}
+@media(min-width:811px) and (max-width:1100px){nav button{padding:0 6px;font-size:14px}nav button .i,header .name{display:none}nav{gap:2px;margin-left:10px}}
+body.social{background:#f6f6f7}
+.social main{gap:34px;margin-top:27px}.social .chips{scrollbar-width:thin}
+.social .right{border:0;padding:0}
+.social .right .box,.publish,.social article.box,.firstPost{background:white;border:1px solid #e8e6e8;border-radius:20px;padding:20px;margin:0 0 14px}
+.social .right .box{margin-bottom:20px}
+.social .right small{line-height:1.55}
+.social .right .agenda button{display:flex;width:100%;margin-top:12px;padding:10px 6px;font-size:14px;overflow-wrap:anywhere}
+.agenda button:not(.soft){flex-direction:column;align-items:start;gap:3px;text-align:left}
+#main .feedTitle h2{margin:0;font-size:32px;letter-spacing:-.06em}.feedTitle em{font-style:normal;color:var(--red)}
+.social .choose{margin:4px 0 14px}
+.social .choose select{background-color:transparent;font-size:15px}
+.social .hero{margin:0 0 15px}
+.publish{padding:14px 18px 6px}
+.writeHere{justify-content:space-between;flex:1;background:#f6f5f6;color:#625f65;font-weight:450;border-radius:22px;text-align:left;padding:12px 17px}
+.writeHere svg{order:2;color:var(--red)}
+.quick,.sortBar,.voteBar,.mask{display:flex;align-items:center}
+.quick{border-top:1px solid var(--rule);margin-top:13px;padding-top:5px;justify-content:space-around}
+.quick button{font-size:14px;gap:7px}.quick svg{color:var(--red)}
+.sortBar{gap:4px;padding-top:7px}
+.sortBar button{font-size:18px;letter-spacing:-.025em;color:var(--grey);border-radius:0;padding:10px 14px 10px 0;margin-right:12px}
+.sortBar .chosen{color:var(--red);font-weight:750}
+.social .chips{margin:1px 0 15px;border:none;gap:8px}
+.social .chips button{font-size:14px;font-weight:550;border-radius:24px;padding:8px 15px;background:#fff;border:1px solid var(--rule)}
+.social .chips button.active{background:#262329;color:#fff;border-color:#262329}
+.firstPost{text-align:center;padding:32px 12px}
+.firstPost svg:not(.i){width:118px;margin-bottom:12px}
+.firstPost p{color:var(--grey);font-size:15px;margin-bottom:20px}
+.firstPost button{border-radius:24px}
+.mask{gap:10px}.who .mask b{align-self:start}.mask .avatar{background:#262329;color:#fff}
+.social .tag{background:#f7f5f6;color:#60595e;border-radius:20px;padding:5px 10px;font-size:12px}
+.social .post{font-size:18px;line-height:1.48}
+.social .foot{margin:10px 0 0}
+.voteBar{background:#f4f3f5;border-radius:25px;gap:1px}
+.voteBar b{font-size:14px;color:#302d31}
+.voteBar button{border-radius:50%}.voteBar .i{stroke-width:2.6}
+.voteBar .voted{background:#ffe5ea;color:var(--red)}
+.pollView{display:grid;gap:8px;margin:8px 0 14px}
+.pollView button{background:linear-gradient(to right,#ffe3e9 var(--pct),#faf9fa var(--pct));padding:12px 15px;justify-content:space-between;border:1px solid var(--rule);text-align:left}
+.pollView button[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+.pollView span{min-width:0;overflow-wrap:anywhere}
+.toggleLine{display:flex;gap:9px;align-items:center;cursor:pointer}
+.toggleLine input{width:19px;height:19px;margin:0;accent-color:var(--red)}
+.privacyNote{display:block;margin:-6px 0 10px}
+#optionsBlock input{margin-bottom:7px}
+@media(max-width:810px){.social main{margin-top:15px;padding:0 12px}.social .choose{margin-bottom:8px}#main .feedTitle h2{font-size:26px}.publish{padding:12px 11px 5px;margin-bottom:4px}.quick button{padding:9px 3px;font-size:13px;gap:4px}.quick svg{width:17px}.social article.box{padding:15px 13px}.social .chips button{padding:7px 12px}.social .post{font-size:17px}.social .foot button{padding:8px}.social .foot{gap:1px}.writeHere{font-size:14px}.social .choose select{max-width:65%}.social .sortBar button{font-size:16px}.social .who .meta{font-size:12px;margin-top:-17px}}
+@media(max-width:395px){.quick button:last-child svg{display:none}.social .foot button{padding:7px}.social .foot{font-size:13px}.quick button{font-size:12px}}
+#search{position:relative}
+#search .queryRow{position:relative;margin-bottom:12px}
+#search input[name=q]:focus{outline:2px solid var(--red);outline-offset:0}
+#catalogMenu{position:absolute;inset:calc(100% + 7px) 0 auto;z-index:4;border:1px solid var(--rule);background:white;box-shadow:0 12px 32px #27101a20;border-radius:14px;max-height:min(420px,48dvh);overflow-y:auto;overscroll-behavior:contain}
+#catalogItems [role=option]{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;cursor:pointer;border-bottom:1px solid #f1eef0}
+#catalogItems [role=option]:hover,#catalogItems [aria-selected=true]{background:var(--rose);box-shadow:inset 3px 0 var(--red)}
+#catalogItems span{min-width:0}
+#catalogItems b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.35;font-weight:560}
+#catalogItems small{font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#catalogItems [role=option]>small{color:var(--red);flex:none;font-weight:600}
+#catalogStatus:not(:empty){padding:11px 16px;color:var(--grey);font-size:14px}
+#search select{flex:1}
+@media(max-width:600px){#search .primary{padding:12px 14px}#catalogItems [role=option]{padding:12px;gap:7px}#search input{font-size:16px}}
+.folderChoices{max-height:30vh;overflow:auto}
+.folderChoices label{display:flex;align-items:center;gap:12px;padding:10px 4px;margin:0;border-bottom:1px solid var(--rule);cursor:pointer}
+.folderChoices input{width:19px;height:19px;margin:0;flex:none;accent-color:var(--red)}
+#search{background:#fff;border:1px solid #e8e6e8;border-radius:20px;padding:14px;margin:17px 0 20px}
+#search .queryRow{gap:8px;margin:0}
+#search input[name=q],#bookFilter{border-radius:14px;padding:13px 12px;font-size:16px;border:1px solid var(--rule);background:#f8f8fa}
+#search .queryRow .primary{border-radius:14px;min-height:48px;min-width:48px;justify-content:center;gap:7px}
+#search select{border:0;border-radius:12px;background-color:#f6f5f7;font-size:14px;padding-block:10px;text-overflow:ellipsis}
+#shelf{margin-top:0}
+.shelfTop h3,.shelfTitle h3{margin:0;min-width:0;font-size:19px;letter-spacing:-.03em;overflow-wrap:anywhere}
+.shelfTop .soft{background:#fce5ea;color:var(--red);border-radius:22px;padding:10px 14px}
+.shelfTop,.shelfTitle{flex-wrap:wrap}
+.folders{display:grid;overflow:auto;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px;margin:10px -2px 20px;padding:2px;max-height:254px}
+.folders button{display:grid;grid-template-columns:1fr auto;text-align:left;background:white;border:1px solid #e8e6e8;border-radius:18px;padding:14px;gap:10px;justify-items:start;min-width:0}
+.folders button[aria-pressed=true]{background:#fff4f6;border-color:#cf5670;box-shadow:inset 0 0 0 .5px #cf5670}
+.folders svg{width:37px;height:30px}
+.folders b{grid-column:1/-1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600}
+.folders span{font-size:13px;align-self:start;background:#f4f3f5;border-radius:14px;padding:4px 9px;color:#625b62}
+.folders [aria-pressed=true] span{background:#fce1e8;color:#ad0e2c}
+.shelfTitle{padding:0 0 10px;border:none}
+#bookFilter{margin-bottom:12px;background:white}
+.emptyBooks{display:grid;text-align:center;justify-items:center;background:linear-gradient(160deg,#ffedf0,white 84%);border:1px solid #ecdfe3;border-radius:24px;padding:23px 15px;gap:8px}
+.emptyBooks svg{width:145px;height:92px;margin:0}
+.emptyBooks b{font-size:21px;letter-spacing:-.04em}
+.emptyBooks small{font-size:14px;line-height:1.45;color:#625b62;max-width:285px}
+.emptyBooks button{border-radius:24px;margin-top:8px;gap:8px}
+.emptyBooks button svg{width:19px;height:19px;color:inherit}
+.paperCard{background:white;border:1px solid #e8e6e8;border-radius:20px;margin:0 0 12px;padding:18px}
+.paperCard h3{font-size:18px;letter-spacing:-.025em;margin:0 0 6px}
+.paperCard p{font-size:14px;margin:0 0 12px}
+.paperCard>.row{padding-top:10px;border-top:1px solid #eeecef;gap:6px}
+.paperCard>.row a{background:#f5f4f7;border-radius:12px;color:#483f46;padding:9px 10px;font-size:13px;text-decoration:none}
+.paperCard>.row a:hover{color:var(--red)}
+.paperCard .soft,.folderTags button{border-radius:14px;background:#fff0f3;color:#ab1030}
+.paperCard .marked .i{fill:currentColor}
+#paperResults>.row{margin-bottom:12px}
+#paperResults>.soft{margin-bottom:10px}
+.shelfSwitch{display:flex;gap:4px;border-radius:16px;background:#ebe9ed;padding:4px;margin-bottom:16px}
+.shelfSwitch button{flex:1;justify-content:center;border-radius:13px;font-size:14px;min-height:42px}
+.shelfSwitch button[aria-pressed=true]{background:white;color:var(--red);box-shadow:0 2px 5px #2416200d}
+@media(max-width:600px){
+ #search{padding:11px}
+ #search .queryRow .primary{padding:0;width:48px}
+ #search .primary span{display:none}
+ #search select{padding-left:10px}
+ .folders{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .folders button{padding:12px}
+ .paperCard{padding:15px}
+ .paperCard .row button{font-size:13px;padding:9px 7px;gap:4px}
+ .shelfTop h3,.shelfTitle h3{font-size:17px}
+ .shelfTop .soft{font-size:13px;padding:10px}
+}
+#paperResults>a{display:inline-block;margin:0 12px 12px 0}
+@media(max-width:355px){
+ .folders b{font-size:13px}
+ .emptyBooks{padding:16px 12px}
+ .emptyBooks>svg{width:125px;height:80px}
+}
+#shelf .shelfTitle h3{flex:1 1 110px}
+#shelf .shelfTitle button{white-space:nowrap}
+body.preferences,body.editProfile{background:#f6f6f7}
+.preferences main,.editProfile main{display:block;max-width:1010px;margin-top:30px}
+.preferences .right,.editProfile .right{display:none}
+.prefGrid{display:grid;grid-template-columns: minmax(240px,31%) minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:22px 36px;align-items:start}
+.prefOptions{grid-column:2;grid-row:1/3;min-width:0}
+.prefGrid h3{margin:0 0 10px 3px;font-size:17px}
+.prefCard{background:white;border:1px solid #e6e3e4;border-radius:18px;overflow:hidden}
+.prefOptions>.prefCard+h3{margin-top:22px}
+.accountCover{height:94px;background:linear-gradient(112deg,#9e0828,#db2945)}
+.accountCover svg{display:block;width:100%;height:100%}
+.accountBody{padding:0 20px 20px}
+.accountBody .avatar{width:80px;height:80px;font-size:25px;border:4px solid white;margin-top:-40px;vertical-align:top}
+.accountBody h3{font-size:23px;margin:10px 0 2px;letter-spacing:-.04em}
+.accountBody>button{margin-top:18px;width:100%;border-radius:11px;font-size:14px}
+.prefRow{margin:0;padding:16px 19px;display:flex;align-items:center;text-align:left;gap:14px;width:100%;font-size:16px;line-height:1.35;border-radius:0}
+.prefRow+.prefRow{border-top:1px solid #efeced}
+.prefRow>.i,.prefLinks .i{width:17px;height:17px;color:#948f92}
+.prefText{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:580}
+.prefText small{display:block;margin-top:4px;font-size:13px;font-weight:400;line-height:1.45}
+.prefIcon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:#fff0f2;color:#b60e30}
+#prefLang{margin:0;width:auto;max-width:48%;font-size:14px;padding-block:8px;border-color:#e5e2e3;border-radius:10px}
+.securityState{font-size:12px;font-weight:550;padding:5px 10px;background:#f1eff0;color:#625b5f;border-radius:18px}
+.securityState.secure{background:#e5f5ee;color:#126946}
+.securityButtons{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 15px 71px}
+.securityButtons button{font-size:14px;border-radius:9px;padding:8px 16px}
+.prefLinks{grid-column:1;grid-row:2}
+.prefLinks a{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;color:var(--ink);font-size:15px}
+.prefLinks a+a{border-top:1px solid #efeced}
+.prefLinks a:hover{background:var(--rose);text-decoration:none;color:var(--red)}
+.prefLogout{grid-column:2}.prefLogout button{color:var(--red);font-size:15px;padding-inline:5px}
+.prefNote{display:block;margin:20px auto 0;border-top:1px solid var(--rule);padding-top:16px;font-size:13px}
+.editProfile main{max-width:735px}
+.editProfile #settings{background:white;border:1px solid #e6e3e4;border-radius:20px;padding:26px}
+.editProfile .photoedit{padding:19px;border-radius:14px;background:#faf6f6;gap:14px}
+.editProfile .photoedit button{font-size:14px;background:white;border:1px solid #f1e2e5}
+.editProfile #settings summary{color:var(--ink)}
+.editProfile #settings input:not([type=checkbox]),.editProfile #settings select,.editProfile #settings textarea{border-radius:11px;border-color:#ddd9db}
+.editProfile #settings .stick{padding-top:4px}
+.editProfile #settings .stick button{border-radius:11px}
+@media(max-width:810px){
+.preferences main,.editProfile main{margin-top:20px;max-width:650px;padding:0 15px}
+.preferences #main h2{margin-bottom:18px}
+.prefGrid{display:flex;flex-direction:column;align-items:stretch;gap:20px}
+.accountCover{height:66px}.accountCover svg{width:210px;margin-left:auto}
+.accountBody{padding:0 15px 14px;display:grid;grid-template-columns:65px minmax(0,1fr);gap:10px 14px}
+.accountBody .avatar{margin-top:-17px;width:67px;height:67px;font-size:21px}
+.accountBody h3{font-size:19px;margin:9px 0 0;line-height:1.2}
+.accountBody small{font-size:13px}
+.accountBody>button{grid-column:1/-1;margin-top:1px}
+.prefRow{padding:14px 12px;gap:10px;font-size:15px}
+.prefIcon{width:34px;height:34px;border-radius:10px}
+.protection{display:grid;grid-template-columns:34px minmax(0,1fr)}
+.securityState{grid-column:2;justify-self:start}
+.securityButtons{padding-left:56px}
+.prefLinks .prefCard{display:grid;grid-template-columns:1fr 1fr}
+.prefLinks a{padding:12px;font-size:14px}
+.prefLinks a:nth-child(2){border:0}
+.prefLogout button{width:100%;background:#fff;border:1px solid var(--rule);border-radius:13px;padding:13px 0}
+.editProfile #settings{padding:16px}.editProfile .photoedit{padding:12px}.editProfile .photoedit button{padding:9px}.editProfile #sample .avatar{width:66px;height:66px}.editProfile .stick{flex-wrap:wrap}
+}
+.editProfile .backPrefs{padding:8px 0;margin:0 0 12px;font-size:14px;color:var(--grey)}
+.editProfile .backPrefs .i{transform:rotate(180deg);width:16px}
+.preferences #lang{display:none}
+.preferences #profile{margin-left:auto}
+body.userPage main{display:block;max-width:780px}
+.userPage .right,.userPage #lang{display:none}
+.userPage #profile{margin-left:auto;justify-content:center;min-width:42px;height:42px;color:var(--ink)}
+.userPage #profile .i{width:26px;height:26px}
+.userPanel,.blankUser{background:white;border:1px solid var(--rule);border-radius:20px;overflow:hidden}
+.userPanel .accountCover{height:146px;background:linear-gradient(112deg,#8c0925,#c61231 65%,#df394f)}
+.userPanel .accountCover svg{width:455px;max-width:100%;margin-left:auto;display:block}
+.userInfo{padding:0 26px 23px}
+.userActions{align-items:flex-end;margin-bottom:12px}
+.userActions .avatar{width:110px;height:110px;box-shadow:0 0 0 5px white;font-size:34px;background:#ffe4e8}
+.userActions>.avatar,.liveFace{margin-top:-55px}
+.liveFace{padding:0;border-radius:50%;box-shadow:0 0 0 8px var(--red);position:relative}
+.editUser{border:1px solid #dcd7da;border-radius:24px;padding:10px 18px;font-size:14px}
+.userInfo h1{margin:0 0 4px;line-height:1.2;font-size:32px;letter-spacing:-.04em}
+.userFaculty,.onlyMe{display:flex;align-items:center;gap:8px;color:var(--grey);font-size:15px}
+.userInfo .bio{margin:15px 0 0;line-height:1.52}
+.userLinks{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.userLinks a{border-radius:9px;background:var(--rose);padding:6px 10px;font-size:14px;max-width:100%}
+.userTabs{display:flex;align-items:center;gap:20px;margin:16px 0;border-bottom:1px solid var(--rule)}
+.userTabs h3{margin:12px 0}
+.userTabs button:not(.primary){padding:15px 0;color:var(--grey);border-radius:0;border-bottom:3px solid transparent}
+.userTabs button.current{color:var(--red);border-color:var(--red)}
+.userTabs .primary{padding:10px;border-radius:50%;flex:none}
+.onlyMe{font-size:14px;margin:12px 0 18px}
+.blankUser{text-align:center;padding:32px 12px}
+.blankUser>.i{width:29px;height:29px;color:var(--red);margin-bottom:10px}
+.blankUser button{border-radius:24px}
+.preferences .returnAccount{padding:4px 0;margin-bottom:12px;color:var(--grey);font-size:14px}
+.returnAccount svg{transform:rotate(180deg)}
+@media(max-width:810px){.userPage main{max-width:660px}.userPanel .accountCover{height:103px}.userPanel .accountCover svg{width:320px}.userActions .avatar{width:80px;height:80px;font-size:25px}.userActions>.avatar,.liveFace{margin-top:-37px}.userInfo{padding:0 16px 18px}.userInfo h1{font-size:25px}.editUser{font-size:13px;padding:8px 11px;gap:5px;margin-top:9px}.userTabs{gap:14px;font-size:14px}.userTabs .primary{padding:8px}.userFaculty{font-size:14px}.userTabs button:not(.primary){font-size:14px}}
+@media(max-width:370px){.editUser svg{display:none}.userTabs{gap:9px}.userTabs button:not(.primary){font-size:13px}}
+.coverWrap{position:relative}
+.userPanel .coverWrap .accountCover,#coverPreview .accountCover{height:auto;aspect-ratio:4/1;overflow:hidden}
+.coverWrap .accountCover svg,#coverPreview .accountCover svg{max-width:100%;height:100%;width:auto;margin-left:auto}
+.accountCover.photoCover img{width:100%;height:100%;object-fit:cover;display:block}
+.accountCover.cover-sunset{background:radial-gradient(ellipse 75% 100% at 108% 143%,#52244e 68%,transparent 69%),radial-gradient(ellipse 90% 116% at 0% 143%,#ae3459 67%,transparent 68%),radial-gradient(circle at 68% 60%,#fff3b7 0 11%,transparent 11.3%),linear-gradient(150deg,#a23d77,#ff7c68 56%,#ffd487)}
+.accountCover.cover-waves{background:repeating-radial-gradient(ellipse 75% 170% at 5% 160%,transparent 0 6%,#ffffff66 6.1% 6.4%,transparent 6.5% 9%),linear-gradient(124deg,#183966,#1e7191 50%,#87dccb)}
+.accountCover.cover-graphite{background:linear-gradient(132deg,#24232a 34%,transparent 34%),linear-gradient(65deg,#44424d 58%,#e13549 58% 60%,#16151b 60% 83%,#35343c 83%)}
+.coverChange{position:absolute;right:13px;top:13px;background:#1a1019ad;color:white;backdrop-filter:blur(8px);border:1px solid #ffffff5c;border-radius:22px;font-size:13px;padding:8px 13px}
+.coverChange .i{height:17px;width:17px}
+#coverPreview{border-radius:13px;overflow:hidden;margin:12px 0;background:#f1edef}
+#coverPreview canvas{width:100%;height:auto;display:block;touch-action:none;cursor:grab}
+#coverPreview canvas:active{cursor:grabbing}
+#coverPreview canvas:focus-visible{outline-offset:-3px}
+#zoomCover{padding:0;accent-color:var(--red)}
+.coverTypes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:17px 0}
+.coverTypes button{flex-direction:column;justify-content:start;padding:4px;gap:6px;border:2px solid transparent;min-width:0;font-size:12px;overflow-wrap:anywhere;border-radius:11px}
+.coverTypes button[aria-pressed=true]{border-color:var(--red);background:var(--rose);color:var(--red)}
+.coverTypes .accountCover{width:100%;height:38px;border-radius:6px;overflow:hidden}
+.coverTypes .accountCover svg{width:100%}
+.coverTypes span{max-width:100%}.coverHint{display:block;margin-top:8px}
+@media(max-width:600px){.coverChange{top:8px;right:8px;font-size:12px;gap:5px;padding:7px 10px}.coverTypes{grid-template-columns:1fr 1fr}.coverTypes .accountCover{height:32px}}
+dialog.studioModal{width:min(760px,94vw);padding:24px 27px 26px;border-radius:24px;max-height:94dvh}
+.studioModal::backdrop{background:#1b111970;backdrop-filter:blur(5px)}
+.studioModal>.row{margin-bottom:20px}
+.studioModal h2{margin:0;letter-spacing:-.04em;font-size:26px}
+.studioModal [data-a=close]{border-radius:50%;background:#f3f2f3;font-size:22px;width:36px;height:36px;flex:none}
+.storyStudio{display:grid;grid-template-columns: minmax(0,43%) minmax(0,1fr);gap:26px;align-items:stretch}
+#storyStage{border-radius:19px;background:#1a171c;isolation:isolate;position:relative;overflow:hidden;min-height:320px;height:min(54vh,468px);color:white;display:flex;align-items:center;justify-content:center}
+#storyStage video,#storyStage img:not(.avatar img),.studioSky{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:-1}
+.studioSky{background:radial-gradient(circle at 75% 4%,#f0415a,transparent 58%),linear-gradient(160deg,#c50c36,#720526);overflow:hidden}
+.studioSky .accountCover{position:absolute;bottom:0;right:0;width:135%;height:39%;background:none;opacity:.88}
+.studioSky .accountCover svg{width:100%;height:100%}
+.still .studioSky,.shooting .studioSky{display:none}
+.studioBy{position:absolute;inset:0 0 auto;padding:16px 16px 26px;background:linear-gradient(#13051457,transparent);font-size:14px;font-weight:600}
+.studioBy>div{height:3px;background:#fffd;border-radius:4px;margin-bottom:12px}
+.studioBy>span{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
+.studioBy .avatar{width:32px;height:32px;font-size:13px;border:1px solid #fff9}
+#storyWords{overflow:auto;max-height:66%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.28;font-size:22px;font-weight:600;padding:19px;width:100%;text-align:center;text-shadow:0 1px 5px #0002}
+.still #storyWords:not(:empty){position:absolute;bottom:0;max-height:43%;font-size:16px;line-height:1.4;text-align:left;background:linear-gradient(transparent,#101015d9 35%);padding-top:38px;white-space:pre-wrap}
+.studioControls{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.studioInputs{display:flex;align-items:center;gap:8px}
+.studioInputs button{flex:1;min-width:0;border-radius:13px;font-size:15px;gap:7px;background:#f8f6f7}
+#storyPick{color:var(--red);background:#fff5f6;border:1px dashed #d88c9a;min-height:85px;flex-direction:column}
+#storyPick .i{height:27px;width:27px}
+#storyPick:hover,.fileOver #storyPick{background:#ffe3e8;border-color:var(--red)}
+#storyRemove{flex:0 0 42px;color:var(--red)}
+#storyHint{display:block;font-size:13px;margin:9px 0 0}
+#storyWriting{position:relative;margin:24px 0 18px}
+#storyWriting label{margin:0 0 9px}
+#storyCaption{display:block;min-height:128px;border-radius:13px;resize:none;padding:12px 14px 30px}
+#storyCount{position:absolute;bottom:8px;right:14px;font-size:12px;color:var(--grey)}
+.studioAudience{display:flex;align-items:center;gap:7px;font-size:13px;margin-top:auto}
+.studioAudience .i{width:16px;height:16px}
+#sendStory{margin-top:13px;min-height:47px;border-radius:12px}
+.studioModal #error{margin:8px 0 0}.studioModal #error:empty,#storyHint:empty{display:none}
+#liveTools{position:absolute;bottom:0;width:100%;display:grid;grid-template-columns:1fr 76px 1fr;align-items:center;justify-items:center;padding:24px 0 16px;background:linear-gradient(transparent,#171419ac)}
+#liveTools button{background:#19161aa8;color:white;border-radius:30px}
+#liveTools #snapStory{width:66px;height:66px;border-radius:50%;background:white;border:4px solid #fff;box-shadow:inset 0 0 0 3px #201d22}
+#storyFlip{height:43px;width:43px}
+.touchStudio #storyPick,.touchStudio #storyCamera{min-height:46px;flex-direction:row}
+.touchStudio #storyPick .i{width:21px;height:21px}
+.touchStudio.shooting .studioAudience{display:none}
+@media(max-width:650px){
+ dialog.studioModal{padding:16px;width:96vw;max-height:96dvh;border-radius:22px}
+ .studioModal>.row{margin-bottom:12px}
+ .studioModal h2{font-size:22px}
+ .storyStudio{grid-template-columns:1fr;gap:13px}
+ #storyStage{height:clamp(155px,32dvh,350px);min-height:0}
+ .shooting #storyStage{height:clamp(240px,calc(92dvh - 185px),700px)}
+ #storyWriting{margin:11px 0}
+ #storyWriting label{display:none}
+ #storyCaption{min-height:0;height:85px;font-size:16px}
+ .studioInputs button{padding:9px 7px;font-size:14px}
+ #storyHint{margin-top:5px}
+ #sendStory{margin-top:8px}
+ #storyPick{min-height:48px;flex-direction:row}
+ .studioBy{padding:10px 12px 20px}
+ #storyWords{font-size:18px}
+}
+
+dialog:not(.studioModal){padding:22px;border-radius:24px;max-height:90dvh;overscroll-behavior:contain;box-shadow:0 18px 70px #21192322}
+dialog::backdrop{background:#211b2959;backdrop-filter:blur(5px)}
+dialog:not(.studioModal)>.row:first-child{margin-bottom:16px;align-items:center}
+dialog:not(.studioModal) h2{margin:0;font-size:22px;letter-spacing:-.035em;line-height:1.2}
+dialog [data-a=close]{background:#f4f3f5;border-radius:50%;width:38px;height:38px;padding:0;justify-content:center;flex:none;font-size:22px}
+#dialogform>#error:empty{display:none}
+#dialogform>button.primary{width:100%;margin-top:16px;min-height:46px;justify-content:center;border-radius:15px}
+#dialogform :is(textarea,select,input:not([type=checkbox],[type=radio],[type=range],[type=file])){border-radius:13px;background-color:#f8f8fa}
+#dialogform :focus-visible,.mediaPick:focus-within{outline:2px solid var(--red);outline-offset:3px}
+#dialogform .mediaPick{position:relative;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--rule);border-radius:16px;cursor:pointer;margin:16px 0;background:#fff}
+.mediaPick:hover{border-color:var(--red)!important}
+.mediaPick svg{width:42px;height:42px;padding:10px;border-radius:13px;background:#fff0f3;color:var(--red);flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+.mediaPick span{min-width:0;font-size:15px;font-weight:600}
+.mediaPick small{display:block;color:var(--grey);font-weight:400;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dialogform .mediaPick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0;padding:0}
+@media(max-width:600px){
+ dialog:not(.studioModal){width:100%;max-width:100%;margin:auto auto 0;border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}
+ dialog:not(.studioModal) :is(input,textarea,select){font-size:16px}
+}
+@media(max-width:360px){nav button{font-size:10px;letter-spacing:-.025em;padding-inline:0}}
+
+.launchCreate{display:none}
+.createMenu{display:grid;gap:6px}
+.createMenu button{width:100%;justify-content:flex-start;gap:14px;padding:10px;border-radius:16px;font-size:16px;text-align:left}
+.createMenu button:hover{background:#f7f6f8}
+.createMenu .i{width:42px;height:42px;flex:none;background:#fff0f3;color:var(--red);padding:11px;border-radius:14px}
+.createMenu button:nth-child(2) .i{color:#6843ba;background:#f1edff}
+.createMenu button:nth-child(3) .i{color:#146a66;background:#e6f7f3}
+.sortBar .chosen{position:relative}
+.sortBar .chosen:after{content:'';position:absolute;bottom:2px;left:0;width:26px;height:3px;background:currentColor;border-radius:4px}
+.social .chips{margin-top:9px}
+@media(max-width:810px){
+ body.feedView .publish,body.feedView .feedTitle h2,body.feedView .feedTitle .push{display:none}
+ body.feedView header>div{height:54px}
+ body.feedView main{margin-top:6px;margin-bottom:calc(158px + env(safe-area-inset-bottom))}
+ .feedTools{display:flex;align-items:center;gap:4px}
+ .feedTools .feedTitle{order:2;flex:none}
+ .feedTools .choose{flex:1;min-width:0;margin:0}
+ .feedTools .choose select{min-width:0;max-width:none;flex:1;text-overflow:ellipsis}
+ @media(max-width:360px){.feedTools .choose select{font-size:13px}.feedTools:has([data-a=banner]){flex-wrap:wrap}.feedTools:has([data-a=banner]) .choose{flex-basis:100%}.feedTools:has([data-a=banner]) .feedTitle{margin-left:auto}}
+ .feedTools .choose button{font-size:13px;padding:8px;gap:4px}.feedTools .choose button .i{display:none}.feedTools .feedTitle button{font-size:0;gap:0;flex:none;padding:10px}
+ .feedTools .feedTitle [data-a=banner]{font-size:12px;padding:6px}
+ .feedTools button .i{width:20px;height:20px}
+ .feedView .sortBar{padding:0}
+ .feedView .sortBar button{font-size:16px}
+ .feedView .chips{margin:8px 0 12px;scrollbar-width:none}
+ .feedView .chips button{font-size:13px;padding:8px 13px}
+ .feedView article.box{margin-bottom:9px;border-radius:17px}
+ .feedView .launchCreate{display:flex;position:fixed;z-index:4;bottom:calc(80px + env(safe-area-inset-bottom));right:max(18px,calc(50vw - 315px));width:54px;height:54px;padding:0;border-radius:50%;justify-content:center;align-items:center;color:white;background:var(--red);box-shadow:0 5px 16px #990d3038}
+ .launchCreate .i{width:26px;height:26px}
+ .launchCreate:active{transform:scale(.94)}
+}
+.bookmarkHead,.bookmarkPrivate{display:flex;align-items:center;gap:10px}
+#main .bookmarkHead h2{margin:0;font-size:clamp(26px,5vw,34px);letter-spacing:-.05em}
+.bookmarkHead b{background:#fce5ea;color:var(--red);font-size:14px;padding:4px 11px;border-radius:20px}
+.bookmarkPrivate{font-size:13px;color:var(--grey);gap:6px;margin:6px 0 18px}
+.bookmarkPrivate .i{width:15px;height:15px}
+.bookmarkIntro{text-align:center;background:linear-gradient(165deg,#ffedf0,white 84%);border:1px solid #ecdfe3;border-radius:24px;padding:22px 18px 26px}
+.bookmarkIntro h3{margin:10px 0 6px;font-size:23px;letter-spacing:-.045em}
+.bookmarkIntro p{max-width:320px;margin:0 auto 18px;color:#625b62;font-size:15px;line-height:1.45}
+.bookmarkIntro button{border-radius:24px;padding:12px 24px}
+.topicTitle{font-size:18px;margin:24px 0 12px;letter-spacing:-.03em}
+.topicGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.topicGrid button{border-radius:18px;border:1px solid #e8e6e8;background:white;justify-content:flex-start;text-align:left;gap:10px;padding:16px 12px;font-size:15px;overflow-wrap:anywhere}
+.topicGrid button:hover{border-color:#d6a5af}
+.topicGrid .i{width:38px;height:38px;flex:none;padding:9px;border-radius:12px;background:#eeeaff;color:#6443bc}
+.topicGrid button:nth-child(2) .i{background:#ffe9ed;color:#b41436}
+.topicGrid button:nth-child(3) .i{background:#fff1d9;color:#9e5908}
+.topicGrid button:nth-child(4) .i{background:#ddf6f0;color:#116e5b}
+#bookmarkSearch{border:1px solid var(--rule);background:white;border-radius:16px;padding:14px 16px;font-size:16px;width:100%}
+#bookmarkList [data-a^="saves:"] .i{fill:currentColor}
+@media(max-width:420px){.topicGrid button{padding:12px 10px;gap:7px;font-size:14px}.topicGrid .i{width:32px;height:32px;padding:7px}}
+@media(max-width:355px){.topicGrid button{flex-direction:column;align-items:flex-start}}
+
+body:has(#folioLaunch)>header,body:has(#folioLaunch)>#demomode{display:none}
+#folioLaunch{position:fixed;inset:0;z-index:10;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#fff 24%,#fff5f6 85%);color:var(--ink)}
+#folioLaunch .brand{text-align:center;padding-bottom:7vh;position:relative;z-index:1}
+#folioLaunch img{display:block;width:78px;height:78px;border-radius:23px;margin:0 auto 17px;box-shadow:0 10px 24px #a3062724}
+#folioLaunch b{font-size:32px;letter-spacing:-1.7px;line-height:1.15}
+#folioLaunch span{color:var(--red)}
+#folioLaunch>svg{position:absolute;bottom:-1px;width:min(100%,740px);opacity:.88}
+.loadTrack{display:block;width:112px;height:4px;overflow:hidden;border-radius:9px;background:#f6dce1;margin:24px auto 0}
+.loadTrack:after{content:'';display:block;width:44%;height:100%;border-radius:inherit;background:var(--red);animation:folioWait 1s ease-in-out infinite alternate}
+@keyframes folioWait{to{transform:translateX(128%)}}
+@media(prefers-reduced-motion:reduce){.loadTrack:after{width:100%;animation:none}}
+@media(max-height:500px){#folioLaunch>svg{display:none}}
+.catalogWait{display:grid;justify-items:center;gap:14px;padding:24px 12px;color:var(--grey);font-size:14px;background:white;border-radius:18px;border:1px solid var(--rule)}
+.catalogWait .loadTrack{margin:0}
+</style><body><header><div><img src="/192.png?v=dialog1" alt=""><b>Folio <span>Campus</span></b><nav id="nav"></nav><select class="push" aria-label="Language" id="lang"></select><button class="profile" id="profile"></button></div></header><div id="demomode" style="text-align:center;padding:7px 10px;background:#fff0f3;color:#94142c;font-size:13px"></div>
+<main><section id="main"><div id="folioLaunch" role="status"><div class="brand"><img src="/192.png?v=dialog1" alt=""><b>Folio <span>Campus</span></b><i class="loadTrack" role="progressbar" aria-label="Folio Campus"></i></div><svg aria-hidden="true" viewBox="0 0 560 148" fill="none" stroke="#ffd0c2" stroke-width="1.5" stroke-linejoin="round">
+<circle cx="418" cy="50" r="31" fill="#ffb196" stroke="none"/>
+<path opacity=".45" d="M0 98h52V70l23-19 23 19v28h22V52l18-16 18 16v46h36V74l22-18 22 18v24h64V62l23-15 23 15v36h214"/>
+<path fill="#9e1030" d="M0 91h560v17h-10q-38-4-42 32h-16q-5-41-53-33-30 3-34 33h-16q-5-41-53-33-30 3-34 33h-16q-5-41-53-33-30 3-34 33h-16q-5-41-53-33-30 3-34 33H80Q76 101 29 107 4 110 0 134Z"/>
+<path fill="#9e1030" d="M372 91V39l-5 5 5-29 6 22 16-33 16 33 6-22 5 29-5-5v52h-12V73q-10-19-20 0v18Z"/>
+<path d="M371 43h46m-37 8v7m14-7v7m14-7v7M0 97h560M27 140h29m151-6h40m74 8h35m62-10h41m-15 7h30M252 28q8-2 14 6 2-9 12-10m14 15q5-2 9 3 2-6 7-6"/>
+</svg></div></section><aside class="right" id="right"></aside></main><dialog id="modal"></dialog><div role="status" id="note"></div>
+<script>(function client(){
+const faculties={"PedF": "Pedagogická fakulta", "FF": "Filozofická fakulta", "FSV": "Fakulta sociálních věd", "PF": "Právnická fakulta", "MFF": "Matematicko-fyzikální fakulta", "PřF": "Přírodovědecká fakulta", "FHS": "Fakulta humanitních studií", "FTVS": "Fakulta tělesné výchovy a sportu", "1LF": "1. lékařská fakulta", "2LF": "2. lékařská fakulta", "3LF": "3. lékařská fakulta", "LFP": "Lékařská fakulta v Plzni", "LFHK": "Lékařská fakulta v Hradci Králové", "FaF": "Farmaceutická fakulta v Hradci Králové", "KTF": "Katolická teologická fakulta", "ETF": "Evangelická teologická fakulta", "HTF": "Husitská teologická fakulta"}
+
+const $=s=>document.getElementById(s),esc=x=>String(x??'').replace(/[<>"'&]/g,c=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[c]))
+let lang=localStorage.folioLang||navigator.language.split('-')[0],scope='',tab=route(),cat='all',state,opened=new Set(),busy=false,timer,query='',page=0,field=0,src='uk',found=null,pending=false
+const languages={cs:"Čeština",ru:"Русский",en:"English",uk:"Українська",sk:"Slovenčina",de:"Deutsch",es:"Español",fr:"Français",pl:"Polski",zh:"中文"}
+const dict={"keys": ["Vše", "Studium", "Akce", "Bazar", "Na kampusu", "Studentský pilot", "Co se děje na fakultě?", "Najdi spolužáky, sdílej poznámky a plánuj společné akce.", "Více", "Po ruce", "Folio v mobilu", "Jak přidat aplikaci", "Neoficiální prototyp. Přístup je omezený. Nezveřejňuj citlivé údaje ani cizí práce bez souhlasu.", "Můj profil", "Nástěnka", "Knihovna", "Uložené", "Menu", "Napsat", "Nastavení", "Upravit profil", "Správa banneru", "Instalace", "Co chceš sdílet?", "Banner", "Obnovit", "Příspěvky uložíš ikonou záložky.", "Začni první diskuzi", "Zatím tu nikdo nepsal. Vyber námět a uprav ho podle sebe.", "Studijní skupina", "Pozvánka na akci", "Líbí se mi", "Komentáře", "Uložit", "Nahlásit", "Smazat", "Přidat komentář", "Téma, autor nebo DOI", "Hledat", "Všechna pole", "Název", "Autor", "Hledat na UKAŽ", "Zdroj není dostupný. Vyzkoušej druhý katalog.", "Výsledky", "Sdílet", "Vyhledej článek a sdílej odkaz s ostatními. Přístup k plným textům může vyžadovat přihlášení UK.", "Přihlas se přes ChatGPT.", "Limit pilotu nebo souběžná změna.", "Nepodařilo se spojit se serverem. Zkus to znovu.", "Potvrdit", "Zkontroluj pole a obrázek.", "Přezdívka v komunitě", "Nový příspěvek", "Text příspěvku", "Uvidí ho všichni s přístupem k pilotu.", "Banner na nástěnce", "Nadpis", "Popis", "Obrázek do 10 MB", "Bez obrázku", "Obnovit původní", "Jméno se změní i u starších příspěvků.", "Přidat na plochu", "Sdílet → Přidat na plochu", "Menu → Přidat na plochu", "Aplikace → Nainstalovat tento web jako aplikaci", "Hledám parťáky na přípravu k zápočtu z ", "Zveme vás na ", "Komentář", "Opravdu smazat?", "Moje fakulty", "Vytvořit profil", "Domovská fakulta", "Vyber fakultu", "Příspěvky budou označeny tvou fakultou. Výběr není ověřen univerzitou.", "Sledovat další fakulty", "Uložit profil", "Zrušit", "Fakulty", "Moje odběry"], "en": ["All", "Study", "Events", "Marketplace", "Campus", "Student pilot", "What’s happening on campus?", "Find classmates, share notes and plan events.", "More", "Quick links", "Folio on mobile", "How to install", "Private, unofficial pilot. Do not share sensitive data or other people’s work without permission.", "My profile", "Feed", "Library", "Saved", "Menu", "Post", "Settings", "Edit profile", "Manage banner", "Install", "What’s on your mind?", "Banner", "Refresh", "Use the bookmark icon to save posts.", "Start a discussion", "No posts yet. Choose a prompt and make it your own.", "Study group", "Event invitation", "Like", "Comments", "Save", "Report", "Delete", "Add comment", "Topic, author or DOI", "Search", "All fields", "Title", "Author", "Search UKAŽ", "Source unavailable. Try the other catalogue.", "Results", "Share", "Find a paper and post its link. Full text may require a UK login.", "Sign in with ChatGPT.", "Pilot limit or concurrent update.", "Unable to connect. Please try again.", "Confirm", "Check the fields and image.", "Display name", "New post", "Post text", "Everyone in the pilot can see this.", "Feed banner", "Headline", "Description", "Image up to 10 MB", "Remove image", "Restore default", "Names also change on earlier posts.", "Add to Home Screen", "Share → Add to Home Screen", "Menu → Add to Home Screen", "Apps → Install this site as an app", "Looking for study partners for ", "Join us for ", "Comment", "Delete permanently?", "My faculties", "Create profile", "Home faculty", "Choose a faculty", "Posts show your faculty. The university does not verify this choice.", "Follow other faculties", "Save profile", "Cancel", "Faculties", "Following"], "uk": ["Усі", "Навчання", "Події", "Барахолка", "Кампус", "Студентський пілот", "Що нового на факультеті?", "Знаходь одногрупників, ділися конспектами й плануй зустрічі.", "Докладніше", "Швидкі посилання", "Folio на телефоні", "Як встановити", "Закритий неофіційний прототип. Не публікуй особисті дані та чужі роботи без згоди.", "Мій профіль", "Стрічка", "Бібліотека", "Збережене", "Меню", "Допис", "Налаштування", "Редагувати профіль", "Керування банером", "Встановлення", "Чим хочеш поділитися?", "Банер", "Оновити", "Зберігай дописи за допомогою закладки.", "Почни обговорення", "Дописів ще немає. Обери шаблон і доповни його.", "Навчальна група", "Запрошення на подію", "Подобається", "Коментарі", "Зберегти", "Поскаржитися", "Видалити", "Додати коментар", "Тема, автор або DOI", "Пошук", "Усі поля", "Назва", "Автор", "Шукати в UKAŽ", "Джерело недоступне. Спробуй інший каталог.", "Результати", "Поділитися", "Знайди статтю і поділися посиланням. Для повного тексту може знадобитися вхід через UK.", "Увійди через ChatGPT.", "Ліміт пілота або одночасна зміна.", "Немає зв’язку. Спробуй ще раз.", "Підтвердити", "Перевір поля та зображення.", "Ім’я в спільноті", "Новий допис", "Текст допису", "Побачать усі учасники пілота.", "Банер у стрічці", "Заголовок", "Опис", "Зображення до 10 МБ", "Прибрати зображення", "Повернути стандартний", "Ім’я зміниться й у старих дописах.", "Додати на головний екран", "Поділитися → На початковий екран", "Меню → Додати на головний екран", "Програми → Встановити сайт як програму", "Шукаю компанію для підготовки до заліку з ", "Запрошуємо на ", "Коментар", "Видалити назавжди?", "Мої факультети", "Створити профіль", "Мій факультет", "Обери факультет", "У дописах буде вказано факультет. Університет не перевіряє вибір.", "Підписки на інші факультети", "Зберегти профіль", "Скасувати", "Факультети", "Мої підписки"], "sk": ["Všetko", "Štúdium", "Podujatia", "Bazár", "Kampus", "Študentský pilot", "Čo sa deje na fakulte?", "Nájdi spolužiakov, zdieľaj poznámky a plánuj podujatia.", "Viac", "Rýchle odkazy", "Folio v mobile", "Ako nainštalovať", "Neverejný neoficiálny prototyp. Nezverejňuj citlivé údaje ani cudzie práce bez súhlasu.", "Môj profil", "Nástenka", "Knižnica", "Uložené", "Menu", "Napísať", "Nastavenia", "Upraviť profil", "Správa bannera", "Inštalácia", "Čo chceš zdieľať?", "Banner", "Obnoviť", "Príspevky uložíš ikonou záložky.", "Začni diskusiu", "Zatiaľ tu nikto nepísal. Vyber a uprav si námet.", "Študijná skupina", "Pozvánka", "Páči sa mi", "Komentáre", "Uložiť", "Nahlásiť", "Vymazať", "Pridať komentár", "Téma, autor alebo DOI", "Hľadať", "Všetky polia", "Názov", "Autor", "Hľadať v UKAŽ", "Zdroj nie je dostupný. Skús druhý katalóg.", "Výsledky", "Zdieľať", "Vyhľadaj článok a zdieľaj odkaz. Celý text môže vyžadovať prihlásenie UK.", "Prihlás sa cez ChatGPT.", "Limit pilotu alebo súbežná zmena.", "Spojenie zlyhalo. Skús to znova.", "Potvrdiť", "Skontroluj polia a obrázok.", "Prezývka", "Nový príspevok", "Text príspevku", "Uvidia ho všetci účastníci pilotu.", "Banner na nástenke", "Nadpis", "Popis", "Obrázok do 10 MB", "Odstrániť obrázok", "Obnoviť pôvodný", "Meno sa zmení aj pri starších príspevkoch.", "Pridať na plochu", "Zdieľať → Pridať na plochu", "Menu → Pridať na plochu", "Aplikácie → Nainštalovať ako aplikáciu", "Hľadám spolužiakov na prípravu na zápočet z ", "Pozývame vás na ", "Komentár", "Naozaj vymazať?", "Moje fakulty", "Vytvoriť profil", "Domovská fakulta", "Vyber fakultu", "Príspevky zobrazia tvoju fakultu. Univerzita výber neoveruje.", "Sledovať ďalšie fakulty", "Uložiť profil", "Zrušiť", "Fakulty", "Moje odbery"], "de": ["Alle", "Studium", "Veranstaltungen", "Marktplatz", "Campus", "Studentisches Pilotprojekt", "Was gibt’s Neues?", "Finde Mitstudierende, teile Notizen und plane Treffen.", "Mehr", "Direktlinks", "Folio mobil", "Installation", "Privater, inoffizieller Prototyp. Keine sensiblen Daten oder fremden Arbeiten ohne Erlaubnis teilen.", "Mein Profil", "Beiträge", "Bibliothek", "Gemerkt", "Menü", "Schreiben", "Einstellungen", "Profil bearbeiten", "Banner verwalten", "Installation", "Was möchtest du teilen?", "Banner", "Aktualisieren", "Speichere Beiträge mit dem Lesezeichen.", "Diskussion starten", "Noch keine Beiträge. Wähle eine Vorlage aus.", "Lerngruppe", "Einladung", "Gefällt mir", "Kommentare", "Speichern", "Melden", "Löschen", "Kommentieren", "Thema, Autor oder DOI", "Suchen", "Alle Felder", "Titel", "Autor", "In UKAŽ suchen", "Quelle nicht verfügbar. Probiere den anderen Katalog.", "Ergebnisse", "Teilen", "Suche Artikel und teile Links. Volltexte können eine UK-Anmeldung erfordern.", "Mit ChatGPT anmelden.", "Limit oder gleichzeitige Änderung.", "Keine Verbindung. Versuche es erneut.", "Bestätigen", "Prüfe Felder und Bild.", "Anzeigename", "Neuer Beitrag", "Nachricht", "Für alle Teilnehmenden sichtbar.", "Banner", "Titel", "Beschreibung", "Bild bis 10 MB", "Bild entfernen", "Standard wiederherstellen", "Auch ältere Beiträge zeigen den neuen Namen.", "Zum Startbildschirm", "Teilen → Zum Home-Bildschirm", "Menü → Zum Startbildschirm", "Apps → Diese Website als App installieren", "Suche Lernpartner für ", "Einladung zu ", "Kommentar", "Endgültig löschen?", "Meine Fakultäten", "Profil erstellen", "Heimatfakultät", "Fakultät auswählen", "Beiträge zeigen deine Fakultät. Die Universität prüft diese Angabe nicht.", "Weitere Fakultäten abonnieren", "Profil speichern", "Abbrechen", "Fakultäten", "Abonniert"], "es": ["Todo", "Estudios", "Eventos", "Mercado", "Campus", "Piloto estudiantil", "¿Qué pasa en la facultad?", "Conoce a tus compañeros, comparte apuntes y organiza actividades.", "Más", "Enlaces rápidos", "Folio móvil", "Cómo instalar", "Prototipo privado no oficial. No publiques datos sensibles ni trabajos ajenos sin permiso.", "Mi perfil", "Muro", "Biblioteca", "Guardados", "Menú", "Publicar", "Ajustes", "Editar perfil", "Gestionar banner", "Instalación", "¿Qué quieres compartir?", "Banner", "Actualizar", "Usa el marcador para guardar publicaciones.", "Inicia una conversación", "No hay publicaciones todavía. Elige una plantilla y edítala.", "Grupo de estudio", "Invitación", "Me gusta", "Comentarios", "Guardar", "Denunciar", "Eliminar", "Añadir comentario", "Tema, autor o DOI", "Buscar", "Todos los campos", "Título", "Autor", "Buscar en UKAŽ", "Fuente no disponible. Prueba el otro catálogo.", "Resultados", "Compartir", "Busca un artículo y comparte su enlace. El texto completo puede requerir acceso UK.", "Entra con ChatGPT.", "Límite del piloto o cambio simultáneo.", "Sin conexión. Inténtalo otra vez.", "Confirmar", "Revisa los campos y la imagen.", "Nombre visible", "Nueva publicación", "Texto", "Visible para todos los participantes.", "Banner del muro", "Título", "Descripción", "Imagen hasta 10 MB", "Quitar imagen", "Restaurar original", "El nombre cambiará en publicaciones anteriores.", "Añadir a inicio", "Compartir → Añadir a inicio", "Menú → Añadir a inicio", "Aplicaciones → Instalar este sitio como aplicación", "Busco compañeros para estudiar ", "Te invitamos a ", "Comentario", "¿Eliminar definitivamente?", "Mis facultades", "Crear perfil", "Mi facultad", "Elige una facultad", "Tus publicaciones mostrarán tu facultad. La universidad no verifica esta elección.", "Seguir otras facultades", "Guardar perfil", "Cancelar", "Facultades", "Siguiendo"], "fr": ["Tout", "Études", "Événements", "Marché", "Campus", "Projet étudiant", "Quoi de neuf à la fac ?", "Rencontre tes camarades, partage tes notes et organise des activités.", "Plus", "Liens utiles", "Folio mobile", "Installation", "Prototype privé non officiel. Ne publie pas de données sensibles ni de travaux sans autorisation.", "Mon profil", "Fil", "Bibliothèque", "Favoris", "Menu", "Publier", "Paramètres", "Modifier le profil", "Gérer la bannière", "Installation", "Que souhaites-tu partager ?", "Bannière", "Actualiser", "Utilise le marque-page pour enregistrer un message.", "Lance la discussion", "Aucune publication. Choisis un modèle et adapte-le.", "Groupe de travail", "Invitation", "J’aime", "Commentaires", "Enregistrer", "Signaler", "Supprimer", "Commenter", "Sujet, auteur ou DOI", "Chercher", "Tous les champs", "Titre", "Auteur", "Chercher sur UKAŽ", "Source indisponible. Essaie l’autre catalogue.", "Résultats", "Partager", "Recherche un article et partage son lien. Le texte intégral peut nécessiter un compte UK.", "Connexion avec ChatGPT.", "Limite du pilote ou modification simultanée.", "Connexion impossible. Réessaie.", "Confirmer", "Vérifie les champs et l’image.", "Pseudo", "Nouvelle publication", "Texte", "Visible par les participants au projet.", "Bannière du fil", "Titre", "Description", "Image de 10 Mo maximum", "Retirer l’image", "Rétablir l’original", "Le nom changera aussi sur les anciens messages.", "Ajouter à l’accueil", "Partager → Sur l’écran d’accueil", "Menu → Ajouter à l’accueil", "Applications → Installer ce site comme application", "Je cherche des personnes pour réviser ", "Invitation à ", "Commentaire", "Supprimer définitivement ?", "Mes facultés", "Créer un profil", "Ma faculté", "Choisis une faculté", "Ta faculté figure sur tes messages. L’université ne vérifie pas ce choix.", "Suivre d’autres facultés", "Enregistrer", "Annuler", "Facultés", "Abonnements"], "pl": ["Wszystko", "Studia", "Wydarzenia", "Giełda", "Kampus", "Pilotaż studencki", "Co nowego na wydziale?", "Poznaj innych studentów, udostępniaj notatki i planuj spotkania.", "Więcej", "Przydatne linki", "Folio na telefonie", "Jak zainstalować", "Prywatny prototyp nieoficjalny. Nie publikuj danych wrażliwych ani cudzych prac bez zgody.", "Mój profil", "Tablica", "Biblioteka", "Zapisane", "Menu", "Napisz", "Ustawienia", "Edytuj profil", "Zarządzaj banerem", "Instalacja", "Co chcesz udostępnić?", "Baner", "Odśwież", "Zapisz post za pomocą zakładki.", "Rozpocznij dyskusję", "Brak postów. Wybierz szablon i uzupełnij go.", "Grupa naukowa", "Zaproszenie", "Lubię to", "Komentarze", "Zapisz", "Zgłoś", "Usuń", "Dodaj komentarz", "Temat, autor lub DOI", "Szukaj", "Wszystkie pola", "Tytuł", "Autor", "Szukaj w UKAŽ", "Źródło niedostępne. Spróbuj drugiego katalogu.", "Wyniki", "Udostępnij", "Znajdź artykuł i udostępnij link. Pełny tekst może wymagać logowania UK.", "Zaloguj się przez ChatGPT.", "Limit pilotażu lub równoczesna zmiana.", "Brak połączenia. Spróbuj ponownie.", "Potwierdź", "Sprawdź pola i obraz.", "Pseudonim", "Nowy post", "Treść posta", "Widzą go wszyscy uczestnicy pilotażu.", "Baner tablicy", "Nagłówek", "Opis", "Obraz do 10 MB", "Usuń obraz", "Przywróć domyślny", "Nazwa zmieni się też przy starszych postach.", "Dodaj do ekranu głównego", "Udostępnij → Do ekranu głównego", "Menu → Dodaj do ekranu głównego", "Aplikacje → Zainstaluj jako aplikację", "Szukam osób do nauki do zaliczenia z ", "Zapraszamy na ", "Komentarz", "Usunąć na stałe?", "Moje wydziały", "Utwórz profil", "Mój wydział", "Wybierz wydział", "Posty zawierają nazwę wydziału. Uczelnia nie weryfikuje wyboru.", "Obserwuj inne wydziały", "Zapisz profil", "Anuluj", "Wydziały", "Obserwowane"], "zh": ["全部", "学习", "活动", "二手市场", "校园", "学生试点", "学院有什么新鲜事？", "认识同学、分享笔记、组织活动。", "更多", "常用链接", "手机版 Folio", "安装指南", "非官方内部试用版。请勿未经许可发布敏感信息或他人作品。", "我的资料", "动态", "图书馆", "收藏", "菜单", "发布", "设置", "编辑资料", "管理横幅", "安装", "想分享什么？", "横幅", "刷新", "点击书签图标收藏帖子。", "发起讨论", "还没有帖子。请选择模板并编辑。", "学习小组", "活动邀请", "喜欢", "评论", "收藏", "举报", "删除", "发表评论", "主题、作者或 DOI", "搜索", "所有字段", "标题", "作者", "在 UKAŽ 搜索", "该来源暂不可用，请尝试另一个目录。", "结果", "分享", "搜索论文并分享链接。阅读全文可能需要登录大学账号。", "请使用 ChatGPT 登录。", "试点容量已满或存在并发更改。", "连接失败，请重试。", "确认", "请检查输入内容和图片。", "昵称", "新帖子", "帖子内容", "所有试点参与者均可见。", "动态横幅", "标题", "描述", "图片不超过 10 MB", "删除图片", "恢复默认", "历史帖子的昵称也会更新。", "添加到主屏幕", "分享 → 添加到主屏幕", "菜单 → 添加到主屏幕", "应用 → 将此网站安装为应用", "寻找复习伙伴，科目为 ", "邀请你参加 ", "评论", "确认永久删除？", "我的学院", "创建资料", "所属学院", "请选择学院", "帖子会显示你的学院。大学不验证此选项。", "关注其他学院", "保存资料", "取消", "学院", "我的关注"]}
+if(!Object.hasOwn(languages,lang))lang="en"
+const t=(cz,r)=>lang==='cs'?cz:lang==='ru'?r:dict[lang][dict.keys.indexOf(cz)]||cz
+$('lang').innerHTML=Object.entries(languages).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')
+$('lang').value=lang
+const paths={search:'M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10M16 16L22 22',marketBag:'M5 8H19L21 21H3ZM9 10V6A3 3 0 0 1 15 6V10',camera:'M3 7H7L9 4H15L17 7H21V20H3ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13',account:'M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4 21V19Q4 14 12 14T20 19V21Z',up:'M5 15L12 8L19 15',down:'M5 9L12 16L19 9',poll:'M4 20V12M12 20V4M20 20V9',pen:'M4 16L16 4L20 8L8 20H4ZM13 7L17 11',campus:'M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21M8 15H11M14 15H16',event:'M2 6H22V10A2 2 0 0 0 22 14V18H2V14A2 2 0 0 0 2 10ZM15 6V18',study:'M2 5Q8 3 12 7Q16 3 22 5V20Q16 18 12 21Q8 18 2 20ZM12 7V21',group:'M3 21V18Q3 14 9 14T15 18V21M13 8A4 4 0 1 1 5 8A4 4 0 1 1 13 8M16 5Q22 8 16 11M18 15Q22 16 21 21',feed:"M3 10 12 3 21 10V21H15V14H9V21H3Z",saved:"M6 3H18V21L12 17 6 21Z",lib:"M3 4H9Q12 4 12 7Q12 4 15 4H21V19H15Q12 19 12 21Q12 19 9 19H3Z M12 7V21",add:"M4 12H20M12 4V20",heart:"M12 21 4 13C-3 5 7 0 12 7C17 0 27 5 20 13Z",chat:"M4 4H20V17H11L5 21V17H4Z",more:"M4 6H20M4 12H20M4 18H20",trash:"M4 6H20M9 6V3H15V6M6 6L7 21H17L18 6",flag:"M5 22V3H19L16 8 19 13H5",refresh:"M20 5V11H14M20 11A8 8 0 1 0 19 17"}
+const icon=k=>`<svg class=i viewBox="0 0 24 24" aria-hidden=true><path d="${paths[k]}"/></svg>`
+const btn=(a,label,k='',cls='',hint='')=>`<button type=button data-a="${a}" class="${cls}" title="${esc(hint||label)}" aria-label="${esc(hint||label)}">${k?icon(k):''}${esc(label)}</button>`
+const link=(url,txt)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(txt)}</a>`
+const labels=()=>({all:t('Vše','Все'),study:t('Studium','Учёба'),events:t('Akce','События'),market:t('Bazar','Барахолка'),life:t('Na kampusu','Кампус')})
+
+const words={
+ ru:'О себе|Загрузить фото|Убрать фото|Соцсети|Имя пользователя без @|История|Новая история|Фото или текст на 24 часа|Двухфакторная защита|Включить|Отключить|Заблокировать|Код из приложения или резервный код|Сканируй QR в приложении-аутентификаторе или введи ключ вручную. Сохрани одноразовый резервный код отдельно.|Резервный код|Неверный код или код уже использован. Попробуй новый.|Слишком много попыток. Подожди 5 минут.|Код из приложения|Видно участникам Folio|Фото до 10 МБ|Профиль|Укажи ник, а не адрес страницы|Следующая|Предыдущая',
+ cs:'O mně|Nahrát fotku|Odebrat fotku|Sociální sítě|Uživatelské jméno bez @|Příběh|Nový příběh|Fotka nebo text na 24 hodin|Dvoufázové ověření|Zapnout|Vypnout|Zamknout|Kód z aplikace nebo záložní kód|Naskenuj QR v ověřovací aplikaci nebo zadej klíč ručně. Jednorázový záložní kód ulož zvlášť.|Záložní kód|Kód je neplatný nebo již použitý. Zkus nový.|Příliš mnoho pokusů. Počkej 5 minut.|Kód z aplikace|Viditelné pro účastníky Folio|Fotka do 10 MB|Profil|Zadej jméno místo adresy stránky|Další|Předchozí',
+ uk:'Про мене|Завантажити фото|Прибрати фото|Соцмережі|Нік без @|Історія|Нова історія|Фото або текст на 24 години|Двофакторний захист|Увімкнути|Вимкнути|Заблокувати|Код із застосунку або резервний код|Відскануй QR у застосунку для автентифікації або введи ключ вручну. Збережи одноразовий резервний код окремо.|Резервний код|Невірний або використаний код. Спробуй новий.|Забагато спроб. Зачекай 5 хвилин.|Код із застосунку|Видно учасникам Folio|Фото до 10 МБ|Профіль|Введи нік замість адреси|Далі|Назад',
+ en:'About me|Upload photo|Remove photo|Social links|Username without @|Story|New story|Photo or text for 24 hours|Two-factor authentication|Enable|Disable|Lock|Authenticator or recovery code|Scan the QR code in your authenticator app or enter the key manually. Store the one-time recovery code separately.|Recovery code|Invalid or previously used code. Try a new code.|Too many attempts. Wait 5 minutes.|Authenticator code|Visible to Folio members|Photo up to 10 MB|Profile|Enter a username, not a URL|Next|Previous',
+ de:'Über mich|Foto hochladen|Foto entfernen|Soziale Medien|Nutzername ohne @|Story|Neue Story|Foto oder Text für 24 Stunden|Zwei-Faktor-Authentifizierung|Aktivieren|Deaktivieren|Sperren|App- oder Wiederherstellungscode|QR-Code in der Authenticator-App scannen oder Schlüssel eingeben. Einmaligen Ersatzcode getrennt aufbewahren.|Ersatzcode|Code ungültig oder bereits verwendet.|Zu viele Versuche. Warte 5 Minuten.|App-Code|Für Mitglieder sichtbar|Foto bis 10 MB|Profil|Nutzernamen statt URL eingeben|Weiter|Zurück',
+ es:'Sobre mí|Subir foto|Quitar foto|Redes sociales|Usuario sin @|Historia|Nueva historia|Foto o texto durante 24 horas|Autenticación en dos pasos|Activar|Desactivar|Bloquear|Código de la aplicación o de recuperación|Escanea el QR con tu autenticador o introduce la clave. Guarda el código de recuperación de un solo uso por separado.|Código de recuperación|Código incorrecto o usado.|Demasiados intentos. Espera 5 minutos.|Código de la aplicación|Visible para miembros de Folio|Foto hasta 10 MB|Perfil|Escribe tu usuario sin URL|Siguiente|Anterior',
+ fr:'À propos|Ajouter une photo|Retirer la photo|Réseaux sociaux|Pseudo sans @|Story|Nouvelle story|Photo ou texte pendant 24 h|Authentification à deux facteurs|Activer|Désactiver|Verrouiller|Code de l’application ou de secours|Scanne le QR dans ton application ou saisis la clé. Garde le code de secours à usage unique à part.|Code de secours|Code incorrect ou déjà utilisé.|Trop de tentatives. Attends 5 minutes.|Code de l’application|Visible par les membres|Photo de 10 Mo max.|Profil|Saisis ton pseudo sans URL|Suivant|Précédent',
+ sk:'O mne|Nahrať fotku|Odstrániť fotku|Sociálne siete|Meno bez @|Príbeh|Nový príbeh|Fotka alebo text na 24 hodín|Dvojfaktorové overenie|Zapnúť|Vypnúť|Zamknúť|Kód z aplikácie alebo záložný kód|Naskenuj QR v aplikácii alebo zadaj kľúč ručne. Jednorazový záložný kód ulož osobitne.|Záložný kód|Neplatný alebo použitý kód.|Príliš veľa pokusov. Počkaj 5 minút.|Kód z aplikácie|Viditeľné pre členov Folio|Fotka do 10 MB|Profil|Zadaj meno bez URL|Ďalej|Späť',
+ pl:'O mnie|Dodaj zdjęcie|Usuń zdjęcie|Media społecznościowe|Nazwa bez @|Relacja|Nowa relacja|Zdjęcie lub tekst na 24 godziny|Weryfikacja dwuetapowa|Włącz|Wyłącz|Zablokuj|Kod aplikacji lub kod zapasowy|Zeskanuj QR w aplikacji lub wpisz klucz. Zapisz osobno jednorazowy kod zapasowy.|Kod zapasowy|Nieprawidłowy lub użyty kod.|Za dużo prób. Odczekaj 5 minut.|Kod aplikacji|Widoczne dla uczestników|Zdjęcie do 10 MB|Profil|Podaj nazwę bez URL|Dalej|Wstecz',
+ zh:'个人简介|上传照片|删除照片|社交账号|用户名（不含 @）|动态故事|新故事|照片或文字保留24小时|双重验证|开启|关闭|锁定|验证器或恢复码|用验证器扫描二维码或手动输入密钥。请单独保存一次性恢复码。|恢复码|验证码无效或已使用。|尝试次数过多，请等待5分钟。|验证器代码|Folio 成员可见|照片不超过10 MB|个人资料|请输入用户名，不要输入网址|下一个|上一个'
+}
+const w=i=>words[lang].split('|')[i]
+const networks={instagram:['Instagram','https://www.instagram.com/'],tiktok:['TikTok','https://www.tiktok.com/@'],facebook:['Facebook','https://www.facebook.com/'],snapchat:['Snapchat','https://www.snapchat.com/add/']}
+let locked=false,expiry,storyTimer
+const blobs=new Map()
+function clearMedia(){for(const url of blobs.values())URL.revokeObjectURL(url);blobs.clear()}
+async function api(url,opts={}){
+ return (await import('/device.js?v=9840054fe711')).run(url,opts)
+}
+async function loadPhotos(){
+ const ids=new Set([...document.querySelectorAll('img[data-photo]')].map(img=>img.dataset.photo))
+ for(const id of ids){
+  if(!id)continue
+  let url=blobs.get(id)
+  if(!url){
+   try{const response=await api('/photo/'+id);if(!response.ok)continue
+   const blob=await response.blob();if(locked)continue
+   url=blobs.get(id)||URL.createObjectURL(blob);blobs.set(id,url)}catch{continue}
+  }
+  for(const img of document.querySelectorAll('img[data-photo="'+id+'"]'))if(img.src!==url)img.src=url
+ }
+}
+const watchPhotos=new MutationObserver(()=>{if(!locked)loadPhotos()})
+watchPhotos.observe(document.body,{childList:true,subtree:true})
+const pic=(id,cls='')=>`<img class="${cls}" alt="" ${id.startsWith('data:image/jpeg;base64,')?'src="'+esc(id)+'"':'data-photo="'+esc(id)+'"'}>`
+const avatar=(n,photo=state?.profile?.photo)=>`<span class=avatar>${esc(Array.from(n||'UK').slice(0,2).join('').toUpperCase())}${photo?pic(photo):''}</span>`
+function author(i){
+ const a=state.authors[i]
+ return `<button type=button class=person data-a="person:${i}">${avatar(a.name,a.photo)}<b>${esc(a.name)}</b></button>`
+}
+const accountArt=`<div class=accountCover aria-hidden=true><svg viewBox="0 0 310 100" preserveAspectRatio="xMaxYMax slice"><circle cx="238" cy="57" r="44" fill="#ef6578"/><path fill="#8e0925" d="M0 94L105 61L143 74L195 46L230 74L278 59L310 70V100H0Z"/><g fill="#fbe8df"><path d="M113 100V75L150 57L188 75V100M188 100V56L201 38L215 56V100M219 100V72H310V100"/><path d="M197 45V31L201 12L205 31V45M228 70L267 51L306 70Z"/></g><path stroke="#ad1637" stroke-width="6" stroke-dasharray="6 8" d="M128 81H183M128 94H183M228 82H310M228 95H310"/><circle cx="201" cy="61" r="5" fill="#ad1637"/><path d="M198 100V78Q201 71 204 78V100" fill="#ad1637"/></svg></div>`
+const acctText={
+ ru:'Публикации|Здесь пока нет публикаций|Эта подборка видна только тебе. В ленте у этих постов скрыто имя.|Профиль недоступен',
+ uk:'Дописи|Тут ще немає дописів|Ця добірка доступна лише тобі. У стрічці ці дописи без імені.|Профіль недоступний',
+ cs:'Příspěvky|Zatím žádné příspěvky|Tento seznam vidíš jen ty. Na nástěnce jsou příspěvky bez jména.|Profil není dostupný',
+ en:'Posts|No posts yet|Only you can see this list. Your name is hidden on these posts in the feed.|Profile unavailable',
+ sk:'Príspevky|Zatiaľ žiadne príspevky|Tento zoznam vidíš iba ty. Príspevky sú bez mena.|Profil nie je dostupný',
+ de:'Beiträge|Noch keine Beiträge|Nur du siehst diese Liste. Im Feed steht kein Name dabei.|Profil nicht verfügbar',
+ fr:'Publications|Aucune publication|Seul toi peux voir cette liste. Ton nom est masqué dans le fil.|Profil indisponible',
+ es:'Publicaciones|Sin publicaciones|Solo tú ves esta lista. Tu nombre está oculto en el inicio.|Perfil no disponible',
+ pl:'Posty|Brak postów|Tylko ty widzisz tę listę. Posty w aktualnościach są bez imienia.|Profil niedostępny',
+ zh:'帖子|暂无帖子|只有你能看到此列表。这些帖子在动态中不显示你的名字。|个人资料不可用'
+}
+const ac=i=>acctText[lang].split('|')[i]
+let privatePosts=false,fromAccount=false
+function route(){
+ return location.hash==='#library'?'lib':location.hash==='#saved'?'saved':location.hash==='#campus'?'campus':location.hash==='#settings'?'more':location.hash==='#profile'||location.hash.startsWith('#student/')?'account':'feed'
+}
+function visit(next,person=''){
+ const hash=next==='lib'?'#library':next==='saved'?'#saved':next==='account'?person?'#student/'+person:'#profile':next==='more'?'#settings':next==='campus'?'#campus':''
+ if(location.hash!==hash)history.pushState(null,'',location.pathname+location.search+hash)
+ privatePosts=false;tab=next;cat='all';render();scrollTo(0,0)
+}
+function accountIndex(){
+ return location.hash.startsWith('#student/')?state.authors.findIndex(x=>x.ref===location.hash.slice(9)):0
+}
+function showPerson(i){
+ const a=state.authors[i]
+ if(!a)return
+ if(modal.open)modal.close()
+ visit('account',a.mine?'':a.ref)
+}
+const coverWords={
+ ru:'Изменить обложку|Стандартная|Закат|Волны|Графит|Масштаб|Перетащи фото или используй стрелки, чтобы выбрать кадр.',
+ cs:'Změnit obálku|Výchozí|Západ slunce|Vlny|Grafit|Přiblížení|Přesuň fotku tažením nebo šipkami.',
+ uk:'Змінити обкладинку|Стандартна|Захід сонця|Хвилі|Графіт|Масштаб|Перетягни фото або скористайся стрілками.',
+ en:'Edit cover|Default|Sunset|Waves|Graphite|Zoom|Drag the photo or use the arrow keys to frame it.',
+ sk:'Zmeniť obálku|Predvolená|Západ slnka|Vlny|Grafit|Priblíženie|Posuň fotku potiahnutím alebo šípkami.',
+ de:'Titelbild ändern|Standard|Sonnenuntergang|Wellen|Grafit|Zoom|Foto ziehen oder Pfeiltasten verwenden.',
+ es:'Cambiar portada|Original|Atardecer|Olas|Grafito|Zoom|Arrastra la foto o usa las flechas.',
+ fr:'Modifier la couverture|Par défaut|Crépuscule|Vagues|Graphite|Zoom|Fais glisser la photo ou utilise les flèches.',
+ pl:'Zmień okładkę|Domyślna|Zachód słońca|Fale|Grafit|Powiększenie|Przeciągnij zdjęcie lub użyj strzałek.',
+ zh:'修改封面|默认|日落|海浪|石墨|缩放|拖动照片或使用方向键调整。'
+}
+const cw=i=>(coverWords[lang]||coverWords.en).split('|')[i]
+const coverTypes=['','sunset','waves','graphite']
+function coverFace(a){
+ if(a.cover)return `<div class="accountCover photoCover">${pic(a.cover)}</div>`
+ if(a.theme&&coverTypes.includes(a.theme))return `<div aria-hidden=true class="accountCover cover-${a.theme}"></div>`
+ return accountArt
+}
+function changeCover(){
+ const profile=state.profile
+ let image=null,choice=profile.cover?null:profile.theme||'',scale=1,x=0,y=0,drag=null,version=0
+ popup(cw(0),`<div id=coverPreview>${coverFace(profile)}</div>
+ <div id=cropTools hidden><small>${cw(6)}</small><label>${cw(5)}<input type=range id=zoomCover min=1 max=3 step=.01 value=1></label></div>
+ <div class=coverTypes>${coverTypes.map((key,i)=>`<button type=button data-theme="${key}" aria-pressed="${choice===key}">${coverFace({theme:key})}<span>${cw(i+1)}</span></button>`).join('')}</div>
+ <input id=coverFile type=file accept="image/jpeg,image/png,image/webp" hidden>
+ <button type=button id=chooseCover class=soft>${icon('poster')}${w(1)}</button><small class=coverHint>JPG, PNG, WebP · ${w(19)}</small>`,()=>{
+  if(choice===null)return
+  if(choice!=='photo')return {op:'cover',theme:choice}
+  for(const quality of [.91,.83,.72,.58,.42,.27]){
+   const file=canvas.toDataURL('image/jpeg',quality)
+   if(file.length<405000)return {op:'cover',file}
+  }
+  throw Error()
+ })
+ const form=$('dialogform'),preview=$('coverPreview'),tools=$('cropTools'),zoom=$('zoomCover'),picker=$('coverFile'),submit=form.querySelector('.primary'),canvas=document.createElement('canvas')
+ const current=profile.cover?null:profile.theme||''
+ submit.textContent=sw(5);submit.disabled=true
+ canvas.width=1600;canvas.height=400;canvas.tabIndex=0;canvas.setAttribute('aria-label',cw(6))
+ let ctx
+ function draw(){
+  if(!image)return
+  ctx??=canvas.getContext('2d')
+  const factor=Math.max(1600/image.width,400/image.height)*scale
+  const width=image.width*factor,height=image.height*factor
+  x=Math.max((1600-width)/2,Math.min((width-1600)/2,x))
+  y=Math.max((400-height)/2,Math.min((height-400)/2,y))
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,1600,400);ctx.imageSmoothingQuality='high'
+  ctx.drawImage(image,(1600-width)/2+x,(400-height)/2+y,width,height)
+ }
+ function choose(key){
+  version++;choice=key;drag=null
+  form.querySelector('#error').textContent=''
+  for(const b of form.querySelectorAll('[data-theme]'))b.setAttribute('aria-pressed',String(b.dataset.theme===choice))
+  tools.hidden=choice!=='photo'
+  if(tools.hidden){image?.close();image=null;preview.innerHTML=coverFace({theme:choice})}
+  else {preview.replaceChildren(canvas);zoom.value=scale=1;x=y=0;draw()}
+  submit.disabled=choice===current
+ }
+ for(const b of form.querySelectorAll('[data-theme]'))b.onclick=()=>choose(b.dataset.theme)
+ $('chooseCover').onclick=()=>picker.click()
+ picker.onchange=async()=>{
+  const file=picker.files[0];picker.value=''
+  if(!file)return
+  const token=++version
+  submit.disabled=true
+  try{
+   if(file.size>10000000||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error()
+   const bitmap=await createImageBitmap(file)
+   if(token!==version||!form.isConnected||!modal.open){bitmap.close();return}
+   image?.close();image=bitmap;choose('photo')
+  }catch{
+   if(token!==version||!form.isConnected)return
+   form.querySelector('#error').textContent=t('Zkontroluj pole a obrázek.','Проверь поля и изображение.')+' JPG, PNG, WebP · '+w(19)
+   submit.disabled=choice===current
+  }
+ }
+ zoom.oninput=()=>{const ratio=+zoom.value/scale;x*=ratio;y*=ratio;scale=+zoom.value;draw()}
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY}}
+ canvas.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  x+=(e.clientX-drag.x)*1600/canvas.clientWidth;y+=(e.clientY-drag.y)*400/canvas.clientHeight
+  drag.x=e.clientX;drag.y=e.clientY;draw()
+ }
+ canvas.onlostpointercapture=()=>{drag=null}
+ canvas.onkeydown=e=>{
+  const step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+  if(step){e.preventDefault();x+=step[0]*15;y+=step[1]*15;draw()}
+ }
+ modal.addEventListener('close',()=>{version++;image?.close();image=null},{once:true})
+}
+
+function accountPage(){
+ clearTimeout(expiry)
+ const i=accountIndex(),a=state.authors[i]
+ if(!a){$('main').innerHTML=`<h2>${ac(3)}</h2>${btn('feed',t('Nástěnka','Лента'))}`;return}
+ const posts=state.posts.filter(p=>!p.hidden&&p.who===i)
+ const mine=a.mine,anonymous=mine?state.posts.filter(p=>p.mine&&p.hidden):[],hidden=mine&&privatePosts
+ const visible=(hidden?anonymous:posts).sort((a,b)=>b.at-a.at)
+ const contacts=Object.entries(networks).map(([k,[label,base]])=>a.social[k]?link(base+encodeURIComponent(a.social[k]),label+' @'+a.social[k]):'').join('')
+ const story=state.stories.find(s=>s.who===i&&s.until>Date.now())
+ const face=avatar(a.name,a.photo)
+ $('main').innerHTML=`<div class=userPanel><div class=coverWrap>${coverFace(a)}${mine?btn('changeCover',cw(0),'poster','coverChange'):''}</div>
+ <div class=userInfo>
+ <div class="row userActions">${story?'<button class=liveFace data-a="watch:'+story.id+'" aria-label="'+esc(w(5))+'">'+face+'</button>':face}
+ ${mine?btn('profile',t('Upravit profil','Изменить профиль'),'pen','push editUser'):''}</div>
+ <h1>${esc(a.name)}</h1>
+ <div class=userFaculty>${icon('cap')}${esc(faculties[a.home])}</div>
+ ${a.bio?'<p class=bio>'+esc(a.bio)+'</p>':''}
+ ${contacts?'<div class=userLinks>'+contacts+'</div>':''}
+ </div></div>
+ <div class=userTabs>${mine?btn('myPosts:public',ac(0)+' · '+posts.length,'',hidden?'':'current')+btn('myPosts:private',tr(7)+' · '+anonymous.length,'',hidden?'current':'')+btn('create','','pen','primary push',t('Nový příspěvek','Новая публикация')):'<h3>'+ac(0)+' · '+posts.length+'</h3>'}</div>
+ ${hidden?'<p class=onlyMe>'+icon('shield')+ac(2)+'</p>':''}
+ ${visible.map(card).join('')||`<div class=blankUser>${icon('pen')}<h3>${ac(1)}</h3>${mine?btn('create',t('Nový příspěvek','Новая публикация'),'add','soft'):''}</div>`}`
+}
+async function compress(file,face){
+ if(!file?.size||file.size>10000000||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error()
+ const im=await createImageBitmap(file),size=Math.min(im.width,im.height)
+ const scale=face?Math.min(1,360/size):Math.min(1,1440/Math.max(im.width,im.height))
+ const c=document.createElement('canvas'),sw=face?size:im.width,sh=face?size:im.height
+ c.width=Math.max(1,Math.round(sw*scale));c.height=Math.max(1,Math.round(sh*scale))
+ const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height)
+ g.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,0,0,c.width,c.height);im.close()
+ if(!face)return storyJPEG(c)
+ for(const q of [.86,.72,.56,.4,.25]){
+  const data=c.toDataURL('image/jpeg',q)
+  if(data.length<(face?130000:405000))return data
+ }
+ throw Error()
+}
+const filebox=`<input id=portrait hidden type=file accept="image/jpeg,image/png,image/webp">`
+function profileFields(temp){
+ const info=state.profile||{}
+ return `<div class="row photoedit"><div id=sample></div><div>${filebox}${btn('pick',w(1),'','soft')}${btn('clearphoto',w(2),'','danger')}<small>${w(19)}</small></div></div>${nickname()}<label>${w(0)}<span id=length class=muted></span><textarea rows=3 maxlength=240 name=bio>${esc(temp?.bio??info.bio)}</textarea></label><small>${w(18)}</small><details id=socials ${temp?.showLinks?'open':''}><summary>${w(3)}</summary><small>${w(4)}</small>${Object.entries(networks).map(([k,[label]])=>`<label class=handle>${label}<input type=text name="${k}" autocapitalize=none autocomplete=off spellcheck=false maxlength=61 placeholder="@" value="${esc(temp?.social[k]??info.social?.[k])}"></label>`).join('')}</details>`
+}
+const handles={instagram:/^[a-z0-9._]{1,30}$/i,tiktok:/^[a-z0-9._]{1,24}$/i,facebook:/^[a-z0-9.]{1,60}$/i,snapchat:/^[a-z][a-z0-9._-]{2,14}$/i}
+function socials(f){return Object.fromEntries(Object.keys(networks).map(k=>[k,f.elements.namedItem(k).value.trim().replace(/^@/,'')]))}
+function portrait(f,temp){
+ f.newPhoto=temp?.newPhoto
+ const show=()=>{
+  const data=f.newPhoto??state.profile?.photo
+  $('sample').innerHTML=avatar(f.elements.namedItem('name').value,data)
+  f.querySelector('[data-a=clearphoto]').hidden=!data
+ }
+ show()
+ const field=f.elements.bio
+ field.oninput=()=>{$('length').textContent=field.value.length+'/240'};field.oninput()
+ f.elements.namedItem('name').oninput=show
+ const pick=$('portrait')
+ f.querySelector('[data-a=pick]').onclick=()=>pick.click()
+ f.querySelector('[data-a=clearphoto]').onclick=()=>{f.newPhoto='';pick.value='';show()}
+ pick.onchange=async()=>{
+  if(!pick.files.length)return
+  const save=f.querySelector('.primary');save.disabled=true
+  try{f.newPhoto=await compress(pick.files[0],true);if(f.isConnected){show();$('error').textContent=''}}
+  catch{toast(w(19)+' · JPG, PNG, WebP')}
+  finally{save.disabled=false;pick.value=''}
+ }
+}
+function stories(list){
+ const current=state.stories.filter(i=>i.until>Date.now()&&(i.mine||list.includes(state.authors[i.who].home)))
+ return `<div class=stories><button data-a="story"><span class=newstory>${icon('add')}</span>${esc(w(5))}</button>${current.map(i=>{const a=state.authors[i.who];return `<button data-a="watch:${i.id}"><span class=ring>${avatar(a.name,a.photo)}</span><span>${esc(a.name)}</span></button>`}).join('')}</div>`
+}
+const studioStrings={
+ ru:'Галерея|Камера|Снять фото|Сменить камеру|Текст|Перетащи фото сюда|Выбрать фото|Добавить подпись|Открываю камеру…|Камера недоступна. Выбери фото или нажми «Камера» для системной съёмки.|Заменить фото|Предпросмотр',
+ uk:'Галерея|Камера|Зняти фото|Змінити камеру|Текст|Перетягни фото сюди|Вибрати фото|Додати підпис|Відкриваю камеру…|Камера недоступна. Вибери фото або натисни «Камера».|Замінити фото|Перегляд',
+ cs:'Galerie|Fotoaparát|Vyfotit|Otočit kameru|Text|Přetáhni fotku sem|Vybrat fotku|Přidat popisek|Spouštím kameru…|Kamera není dostupná. Vyber fotku nebo zkus fotoaparát telefonu.|Změnit fotku|Náhled',
+ en:'Gallery|Camera|Take photo|Flip camera|Text|Drop a photo here|Choose photo|Add a caption|Starting camera…|Camera unavailable. Pick a photo or tap Camera to use your device camera.|Replace photo|Preview',
+ sk:'Galéria|Fotoaparát|Odfotiť|Otočiť kameru|Text|Presuň sem fotku|Vybrať fotku|Pridať popis|Spúšťam kameru…|Vyber fotku alebo použi fotoaparát telefónu.|Zmeniť fotku|Náhľad',
+ de:'Galerie|Kamera|Foto aufnehmen|Kamera wechseln|Text|Foto hier ablegen|Foto wählen|Bildunterschrift|Kamera startet…|Foto auswählen oder Gerätekamera nutzen.|Foto ersetzen|Vorschau',
+ es:'Galería|Cámara|Tomar foto|Girar cámara|Texto|Arrastra una foto aquí|Elegir foto|Añadir texto|Abriendo cámara…|Elige una foto o usa la cámara del dispositivo.|Cambiar foto|Vista previa',
+ fr:'Galerie|Caméra|Prendre une photo|Changer de caméra|Texte|Dépose une photo ici|Choisir une photo|Ajouter une légende|Ouverture…|Choisis une photo ou utilise la caméra du téléphone.|Remplacer|Aperçu',
+ pl:'Galeria|Aparat|Zrób zdjęcie|Zmień aparat|Tekst|Przeciągnij zdjęcie tutaj|Wybierz zdjęcie|Dodaj opis|Uruchamianie…|Wybierz zdjęcie lub użyj aparatu telefonu.|Zmień zdjęcie|Podgląd',
+ zh:'相册|相机|拍照|切换摄像头|文字|拖放照片|选择照片|添加说明|启动相机…|请选择照片或使用手机相机。|更换照片|预览'
+}
+function composeStory(){
+ const s=i=>(studioStrings[lang]||studioStrings.en).split('|')[i]
+ const phone=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&matchMedia('(max-width:900px)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+ let image='',stream=null,serial=0,mode='edit',front=false,native=!navigator.mediaDevices?.getUserMedia,busy=false
+ popup(w(6),`<input hidden type=file id=storyGallery accept="image/jpeg,image/png,image/webp"><input hidden type=file id=storyLens accept="image/*" capture="environment">
+ <div class=storyStudio>
+ <div id=storyStage aria-label="${s(11)}">
+ <div class=studioSky>${accountArt}</div>
+ <video id=storyVideo autoplay muted playsinline hidden></video><img id=storyImage alt="" hidden>
+ <div class=studioBy><div></div><span>${avatar(state.name)}${esc(state.name)}</span></div>
+ <div id=storyWords></div>
+ <div id=liveTools hidden><button type=button id=storyText>${s(4)}</button><button type=button id=snapStory aria-label="${s(2)}" disabled></button><button type=button id=storyFlip aria-label="${s(3)}">${icon('refresh')}</button></div>
+ </div>
+ <div class=studioControls>
+ <div class=studioInputs>
+ <button type=button id=storyPick>${icon('poster')}<span>${phone?s(0):s(6)}</span></button>
+ <button type=button id=storyCamera ${phone?'':'hidden'}>${icon('camera')}${s(1)}</button>
+ <button type=button id=storyRemove hidden title="${w(2)}" aria-label="${w(2)}">${icon('trash')}</button>
+ </div>
+ <small id=storyHint role=status></small>
+ <div id=storyWriting><label for=storyCaption>${s(7)}</label><textarea id=storyCaption rows=3 maxlength=240 placeholder="${w(7)}"></textarea><div id=storyCount>0 / 240</div></div>
+ <small class=studioAudience>${icon('globe')}${w(18)} · 24 h</small>
+ <button id=sendStory class=primary disabled>${tr(15)}${icon('arrow')}</button>
+ </div></div>`)
+ modal.classList.add('studioModal')
+ const f=$('dialogform'),stage=$('storyStage'),video=$('storyVideo'),img=$('storyImage'),caption=$('storyCaption'),send=$('sendStory'),gallery=$('storyGallery'),lens=$('storyLens'),hint=$('storyHint'),err=$('error'),snap=$('snapStory'),pick=$('storyPick'),cam=$('storyCamera')
+ f.classList.toggle('touchStudio',phone)
+ const alive=()=>f.isConnected&&modal.open&&!locked
+ function stop(){
+  serial++
+  if(stream)stream.getTracks().forEach(track=>track.stop())
+  stream=null;video.srcObject=null;snap.disabled=true
+ }
+ function paint(){
+  const live=mode==='live',waiting=mode==='loading',editing=mode==='edit'
+  f.classList.toggle('shooting',live)
+  stage.classList.toggle('still',!!image&&!live)
+  video.hidden=!live;img.hidden=live||!image
+  $('liveTools').hidden=!live
+  $('storyWriting').hidden=live;send.hidden=live
+  $('storyRemove').hidden=!image||live
+  snap.disabled=!stream||!video.videoWidth
+  pick.querySelector('span').textContent=phone?s(0):image?s(10):s(6)
+  cam.hidden=!phone||live
+  $('storyWords').textContent=live?'':caption.value
+  $('storyCount').textContent=caption.value.length+' / 240'
+  send.disabled=busy||!editing||(!image&&!caption.value.trim())
+  pick.disabled=busy;cam.disabled=busy;$('storyRemove').disabled=busy;caption.disabled=busy
+  if(waiting)hint.textContent='…'
+ }
+ function edit(message=''){
+  stop();mode='edit'
+  if(image)img.src=image;else img.removeAttribute('src')
+  hint.textContent=message||(!phone&&!image?s(5)+' · ':'')+w(19)
+  paint()
+ }
+ function fail(){native=true;edit(s(9))}
+ async function camera(){
+  stop();err.textContent=''
+  if(native){edit(s(9));return}
+  const job=serial
+  mode='live';hint.textContent=s(8);paint()
+  try{
+   const next=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:front?'user':'environment'},width:{ideal:1920},height:{ideal:1920}},audio:false})
+   if(job!==serial||!alive()||document.hidden){next.getTracks().forEach(track=>track.stop());return}
+   stream=next
+   const track=stream.getVideoTracks()[0]
+   track.onended=()=>{if(job===serial)fail()}
+   video.srcObject=stream
+   await video.play()
+   if(job!==serial||!alive())return
+   hint.textContent='';paint()
+  }catch{if(job===serial&&alive())fail()}
+ }
+ video.onloadedmetadata=()=>{snap.disabled=!stream||!video.videoWidth}
+ snap.onclick=()=>{
+  if(!stream||!video.videoWidth||!video.videoHeight)return
+  try{
+   const c=document.createElement('canvas'),ratio=Math.min(1,1440/Math.max(video.videoWidth,video.videoHeight))
+   c.width=Math.round(video.videoWidth*ratio);c.height=Math.round(video.videoHeight*ratio)
+   c.getContext('2d').drawImage(video,0,0,c.width,c.height)
+   image=storyJPEG(c);edit()
+  }catch{fail()}
+ }
+ $('storyFlip').onclick=()=>{front=!front;camera()}
+ $('storyText').onclick=()=>{edit();caption.focus()}
+ $('storyRemove').onclick=()=>{image='';err.textContent='';edit()}
+ cam.onclick=()=>{if(native)lens.click();else camera()}
+ pick.onclick=()=>{if(mode==='live')edit();gallery.click()}
+ async function load(file){
+  if(!file||busy)return
+  stop();const job=serial;mode='loading';err.textContent='';paint()
+  try{
+   const data=await compress(file,false)
+   if(job!==serial||!alive())return
+   image=data;edit()
+  }catch{if(job===serial&&alive()){edit();err.textContent=t('Zkontroluj pole a obrázek.','Проверь поля и изображение.')+' JPG, PNG, WebP · '+w(19)}}
+ }
+ for(const field of [gallery,lens])field.onchange=()=>{const file=field.files[0];field.value='';load(file)}
+ f.ondragover=e=>{e.preventDefault();f.classList.add('fileOver')}
+ f.ondragleave=e=>{if(!f.contains(e.relatedTarget))f.classList.remove('fileOver')}
+ f.ondrop=e=>{e.preventDefault();f.classList.remove('fileOver');load(e.dataTransfer?.files?.[0])}
+ caption.oninput=paint
+ f.onsubmit=async e=>{
+  e.preventDefault()
+  if(busy||mode!=='edit'||(!image&&!caption.value.trim()))return
+  busy=true;err.textContent='';paint()
+  const ok=await refresh({op:'story',text:caption.value.trim(),photo:image})
+  if(ok&&alive())modal.close()
+  else if(alive()){busy=false;paint()}
+ }
+ function pause(){if(mode==='live')edit()}
+ function visibility(){if(document.hidden)pause()}
+ function cleanup(){
+  stop();image='';document.removeEventListener('visibilitychange',visibility)
+  window.removeEventListener('pagehide',pause);modal.classList.remove('studioModal')
+ }
+ document.addEventListener('visibilitychange',visibility)
+ window.addEventListener('pagehide',pause)
+ modal.addEventListener('close',cleanup,{once:true})
+ edit()
+ if(phone){if(native){edit(s(9));lens.click()}else camera()}
+}
+function storyJPEG(c){
+ for(const q of [.9,.78,.62,.44,.28,.18]){
+  const data=c.toDataURL('image/jpeg',q)
+  if(data.length<405000)return data
+ }
+ throw Error()
+}
+function showStory(id){
+ const list=Array.from(document.querySelectorAll('.stories button[data-a^="watch:"]')).map(b=>b.dataset.a.slice(6)),i=list.indexOf(id)
+ const item=state.stories.find(s=>s.id===id&&s.until>Date.now())
+ if(!item){modal.close();render();return}
+ clearTimeout(storyTimer)
+ const a=state.authors[item.who]
+ popup(w(5),`<div class=row>${author(item.who)}<small class=push>${new Date(item.at).toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'})}</small></div><div class="storyview ${item.photo?'withpic':''}">${item.photo?pic(item.photo):''}${item.text?'<p>'+esc(item.text)+'</p>':''}</div><div class=row>${i>0?btn('watch:'+list[i-1],w(23)):''}${i>=0&&i<list.length-1?btn('watch:'+list[i+1],w(22)):''}${item.mine||state.admin?btn('unstory:'+id,'','trash','push danger',t('Smazat','Удалить')):''}</div>`)
+ storyTimer=setTimeout(()=>{if(modal.querySelector('.storyview'))modal.close();if(tab==='feed'&&!locked)render()},item.until-Date.now())
+}
+
+
+let timeoutId
+const codeInput=setup=>`<label>${w(setup?17:12)}<input name=code autocomplete=one-time-code required maxlength=50 ${setup?'inputmode=numeric pattern="[0-9]{6}"':''}></label>`
+const prefLabels={
+ ru:'Аккаунт|Язык приложения|Безопасность|Включена|Выключена|Выйти из аккаунта|Приложение|Код из приложения при входе|Назад к настройкам',
+ uk:'Обліковий запис|Мова застосунку|Безпека|Увімкнено|Вимкнено|Вийти з акаунта|Застосунок|Код із застосунку під час входу|До налаштувань',
+ cs:'Účet|Jazyk aplikace|Zabezpečení|Zapnuto|Vypnuto|Odhlásit se|Aplikace|Kód z aplikace při přihlášení|Zpět do nastavení',
+ en:'Account|App language|Security|On|Off|Sign out|Application|Authenticator code at sign-in|Back to settings',
+ sk:'Účet|Jazyk aplikácie|Zabezpečenie|Zapnuté|Vypnuté|Odhlásiť sa|Aplikácia|Kód z aplikácie pri prihlásení|Späť na nastavenia',
+ de:'Konto|Sprache|Sicherheit|Aktiv|Inaktiv|Abmelden|App|Code aus der Authenticator-App|Zurück zu Einstellungen',
+ fr:'Compte|Langue|Sécurité|Activée|Désactivée|Se déconnecter|Application|Code de connexion par application|Retour aux paramètres',
+ es:'Cuenta|Idioma|Seguridad|Activada|Desactivada|Cerrar sesión|Aplicación|Código de acceso de la aplicación|Volver a ajustes',
+ pl:'Konto|Język aplikacji|Bezpieczeństwo|Włączone|Wyłączone|Wyloguj się|Aplikacja|Kod z aplikacji przy logowaniu|Wróć do ustawień',
+ zh:'账户|语言|安全|已开启|已关闭|退出登录|应用|登录时使用身份验证器验证码|返回设置'
+}
+const pref=i=>prefLabels[lang].split('|')[i]
+let fromPrefs=false
+Object.assign(paths,{
+ arrow:'M9 5L16 12L9 19',outward:'M6 18L18 6M7 6H18V17',
+ globe:'M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M3 12H21M12 3C6 8 6 16 12 21C18 16 18 8 12 3',
+ cap:'M2 9L12 4L22 9L12 14ZM6 11V17Q12 21 18 17V11M22 9V16',
+ chain:'M10 14L14 10M8 11L5 14A4 4 0 0 0 11 20L14 17M10 7L13 4A4 4 0 0 1 19 10L16 13',
+ shield:'M12 2L21 6V11Q21 18 12 22Q3 18 3 11V6ZM8 12L11 15L16 9',
+ device:'M7 2H17Q19 2 19 4V20Q19 22 17 22H7Q5 22 5 20V4Q5 2 7 2M11 18H13',
+ exit:'M10 3H4V21H10M9 12H22M17 7L22 12L17 17',
+ poster:'M3 5H21V19H3ZM3 17L9 11L14 16L17 13L21 17M15 9H16'
+})
+function preferences(){
+ const p=state.profile
+ const row=(action,key,title,detail='')=>`<button type=button data-a="${action}" class=prefRow><span class=prefIcon>${icon(key)}</span><span class=prefText>${esc(title)}${detail?'<small>'+esc(detail)+'</small>':''}</span>${icon('arrow')}</button>`
+ const external=[['SIS','https://is.cuni.cz/studium/'],['Moodle','https://dl1.cuni.cz/'],['UKAŽ','https://ukaz.cuni.cz/'],['Univerzita Karlova','https://cuni.cz/']]
+ return `<h2>${t('Nastavení','Настройки')}</h2><div class=prefGrid>
+ <div class="prefCard accountCard">
+ ${coverFace(p)}
+ <div class=accountBody>${avatar(state.name)}<div><h3>${esc(state.name)}</h3><small>${esc(faculties[p.home])}</small></div>
+ ${btn('profile',t('Upravit profil','Изменить профиль'),'pen','soft')}</div></div>
+ <div class=prefOptions>
+ <h3>${pref(0)}</h3><div class=prefCard>
+ ${row('prefEdit:options','cap',t('Fakulty','Факультеты'),[p.home,...p.follow].join(' · '))}
+ ${row('prefEdit:socials','chain',w(3),Object.keys(networks).filter(k=>p.social?.[k]).map(k=>networks[k][0]).join(' · '))}
+ </div>
+ <h3>${pref(6)}</h3><div class=prefCard>
+ <label class=prefRow><span class=prefIcon>${icon('globe')}</span><span class=prefText>${pref(1)}</span><select id=prefLang>${$('lang').innerHTML}</select></label>
+ ${row('install','device',t('Jak přidat aplikaci','Как установить'))}
+ ${state.admin?row('banner','poster',t('Správa banneru','Управление баннером')):''}
+ </div></div>
+ <div class=prefLinks><h3>${t('Po ruce','Быстрые ссылки')}</h3><div class=prefCard>${external.map(([title,url])=>`<a href="${url}" rel="noopener noreferrer" target="_blank">${title}${icon('outward')}</a>`).join('')}</div></div>
+ <form class=prefLogout action="/"><button type=submit>${icon('exit')}${pref(5)}</button></form>
+ </div><small class=prefNote>${t('Neoficiální prototyp. Přístup je omezený. Nezveřejňuj citlivé údaje ani cizí práce bez souhlasu.','Неофициальный закрытый прототип. Не публикуй личные данные и чужие работы без разрешения.')}</small>`
+}
+
+function lockUI(){
+ shelfSession++;shelf=null;shelfMode='all';shelfBusy=shelfError=false;closeHints();recent=[];catalogCache.clear();query=""
+ document.body.classList.remove('preferences','editProfile','userPage','social');locked=true;state=null;found=null;clearMedia();sessionStorage.removeItem('folioProof')
+ modal.close();modal.replaceChildren()
+ document.body.classList.add('new');$('nav').replaceChildren();priorNav=''
+ $('right').replaceChildren();$('profile').replaceChildren()
+ $('main').innerHTML=`<form id=unlock><h2>${w(8)}</h2>${codeInput(false)}<p id=error></p><button class=primary>${t('Potvrdit','Подтвердить')}</button></form>`
+ $('unlock').onsubmit=async e=>{e.preventDefault();await factor('unlock',new FormData(e.target).get('code'))}
+}
+async function factor(op,code,proof){
+ try{
+ const res=await api('/factor',{method:'POST',headers:{'x-folio':'1','content-type':'application/json'},body:JSON.stringify({op,code,proof})})
+ const v=await res.json()
+ if(!res.ok){
+ const msg=res.status===429?w(16):res.status>=500?t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.'):w(15)
+ if($('error'))$('error').textContent=msg;else toast(msg)
+ return
+ }
+ if(op==='begin'){
+  popup(w(8),`<p>${w(13)}</p><div class=qr>${v.qr}</div><code>${esc(v.secret)}</code><strong>${w(14)}</strong><code>${esc(v.recovery)}</code>${codeInput(true)}<button class=primary>${w(9)}</button>`)
+  $('dialogform').onsubmit=e=>{e.preventDefault();factor('confirm',new FormData(e.target).get('code'),v.proof)}
+  return
+ }
+ if(op==='lock')return lockUI()
+ if(v.ticket){
+  sessionStorage.setItem('folioProof',v.ticket)
+  const until=Date.now()+8*3600000
+  sessionStorage.setItem('proofUntil',String(until));scheduleLock()
+ }else sessionStorage.removeItem('folioProof')
+ modal.close();locked=false;tab='more';history.replaceState(null,'',location.pathname+location.search+'#settings');state=null
+ await refresh()
+ if(v.recovered)toast(w(14)+' · 0')
+ }catch{const message=t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.');if($('error'))$('error').textContent=message;else toast(message)}
+}
+function scheduleLock(){
+ clearTimeout(timeoutId)
+ if(sessionStorage.getItem('folioProof'))timeoutId=setTimeout(()=>{if(sessionStorage.getItem('folioProof'))lockUI()},Math.max(0,+sessionStorage.getItem('proofUntil')-Date.now()))
+}
+scheduleLock()
+
+
+function toast(s){$('note').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('note').textContent='',3800)}
+const art=`<svg class=art viewBox="0 0 300 230" preserveAspectRatio="xMaxYMax meet"><circle cx="185" cy="87" r="72"/><path fill="#ffffff" d="M70 230V130H270V230Z"/><path fill="#e88b97" d="M49 140L83 101H261L305 140Z"/><path fill="#680c23" d="M105 102V61L94 67 114 28 118 3 122 28 142 67 131 61V102ZM225 112V85L215 86 236 42 239 14 243 42 263 86 253 85V112Z"/><path fill="#ffffff" d="M110 100V75H126V100ZM230 111V93H246V111Z"/><path stroke="#880929" stroke-width="9" stroke-dasharray="10 13" d="M80 159H280M80 185H280"/><path fill="#680c23" d="M0 230Q54 186 121 201T300 169V230Z"/><path fill="#ffd1d5" d="M130 227V135L176 103 220 135V230Z"/><path fill="#880929" d="M158 230V176A17 17 0 0 1 192 176V230ZM119 137L175 92 231 137Z"/><path stroke="#ffe3e8" stroke-width="3" fill="none" d="M30 48Q40 44 45 54Q48 44 60 43M250 25Q260 21 265 31Q269 19 281 21"/></svg>`
+function banner(){
+ const b=state.banner
+ if(!b)return ""
+ return `<div class="hero ${b?.pic?'custom':''}">${b?.pic?'<img alt="" src="'+esc(b.pic)+'">':art}<div class=words><div class=caps>${t('Studentský pilot','Студенческий пилот')} · ${state.profile?.home||'UK'}</div><h1>${esc(b?.title||t('Co se děje na fakultě?','Что нового на факультете?'))}</h1><p>${esc(b?.text||t('Najdi spolužáky, sdílej poznámky a plánuj společné akce.','Ищи одногруппников, делись конспектами и планируй встречи.'))}</p>${b?.href?link(b.href,t('Více','Подробнее')):''}</div></div>`
+}
+function links(){
+ return `<div class="box links"><h3>${t('Po ruce','Быстрые ссылки')}</h3>${link('https://is.cuni.cz/studium/','SIS')+link('https://dl1.cuni.cz/','Moodle')+link('https://ukaz.cuni.cz/','UKAŽ')+link('https://cuni.cz/','UK')}</div><div class="box side"><h3>${t('Folio v mobilu','Folio на телефоне')}</h3>${btn('install',t('Jak přidat aplikaci','Как установить'),'add')}</div><small>${t('Neoficiální prototyp. Přístup je omezený. Nezveřejňuj citlivé údaje ani cizí práce bez souhlasu.','Неофициальный закрытый прототип. Не публикуй личные данные и чужие работы без разрешения.')}</small>`
+}
+
+function settings(temp){
+ const home=temp?temp.home:state.profile?.home||'',follow=temp?.follow||state.profile?.follow||[]
+ $('main').innerHTML=`${state.profile?'':`<div class=welcome><div class=caps>Univerzita Karlova</div><h1>${t('Co se děje na fakultě?','Что нового на факультете?')}</h1><p>${t('Najdi spolužáky, sdílej poznámky a plánuj společné akce.','Ищи одногруппников, делись конспектами и планируй встречи.')}</p>${art}</div>`}<form id=settings class=box><h2>${state.profile?t('Můj profil','Мой профиль'):t('Vytvořit profil','Создать профиль')}</h2>${profileFields(temp)}<label>${t('Domovská fakulta','Мой факультет')}<select name=home required><option value="">${t('Vyber fakultu','Выбери факультет')}</option>${Object.entries(faculties).map(([k,v])=>`<option value="${k}" ${home===k?'selected':''}>${k} · ${v}</option>`).join('')}</select></label><p class=muted>${t('Příspěvky budou označeny tvou fakultou. Výběr není ověřen univerzitou.','У поста будет метка твоего факультета. Университет не проверяет этот выбор.')}</p><details id=options><summary>${t('Sledovat další fakulty','Подписки на другие факультеты')}<span id=count></span></summary><div id=follow>${Object.entries(faculties).map(([k,v])=>`<label class=school><input type=checkbox name=follow value="${k}" ${follow.includes(k)?'checked':''}><b>${k}</b> ${v}</label>`).join('')}</div></details><div class="row stick"><button class=primary>${t('Uložit profil','Сохранить профиль')}</button>${state.profile?btn(fromPrefs?'more':fromAccount?'account':'feed',t('Zrušit','Отмена')):''}</div><div id=error></div></form>`
+ const f=$('settings')
+ if(state.profile&&fromPrefs)f.insertAdjacentHTML('beforebegin',btn('more',pref(8),'arrow','backPrefs'))
+ if(temp)f.elements.namedItem("name").value=temp.name
+ portrait(f,temp)
+ f.elements.namedItem("home").onchange=()=>{for(const n of f.querySelectorAll('input[type=checkbox]')){n.disabled=n.value===f.elements.namedItem("home").value;n.parentElement.style.display=n.disabled?'none':'flex'}}
+ const updateCount=()=>{$('count').textContent=new FormData(f).getAll("follow").length}
+ f.elements.namedItem("home").onchange();updateCount();f.onchange=updateCount
+ if(temp?.expanded)$('options').open=true
+ f.onsubmit=async e=>{e.preventDefault();const d=new FormData(f);const social=socials(f)
+ for(const [k,v] of Object.entries(social))if(v&&(!handles[k].test(v)||/^\.+$/.test(v))){$('socials').open=true;f.elements.namedItem(k).focus();$('error').textContent=w(21);return}
+ if(await refresh({op:'profile',photo:f.newPhoto,bio:d.get('bio'),social,name:d.get('name'),home:d.get('home'),follow:d.getAll('follow')})){scope='';visit(fromPrefs?'more':fromAccount?'account':'feed')}}
+}
+let ranking='hot'
+const feedWords={
+ ru:'В тренде|Новые|Топ|Опрос|Пост|Скрыть имя|Профиль скроется в этом посте и твоих ответах под ним. Факультет останется виден. Сервер хранит автора.|Без имени|Поддержать|Против|Голосов|Вариант|Добавь минимум два разных варианта.|Здесь пока тихо|Начни обсуждение или задай вопрос студентам.|Опубликовать|Спросить у студентов|Скоро на кампусе|Все группы и события|Мои факультеты|Сейчас|Весь университет|Моя история',
+ cs:'Trendy|Nové|Top|Anketa|Příspěvek|Skrýt jméno|Profil skryjeme u příspěvku a tvých odpovědí pod ním. Fakulta zůstane viditelná. Server ukládá autora.|Bez jména|Pro|Proti|Hlasů|Možnost|Zadej alespoň dvě různé možnosti.|Zatím je tu ticho|Začni diskuzi nebo se zeptej ostatních.|Zveřejnit|Zeptat se studentů|Brzy na kampusu|Všechny skupiny a akce|Moje fakulty|Teď|Celá univerzita|Můj příběh',
+ uk:'У тренді|Нові|Топ|Опитування|Допис|Приховати ім’я|Профіль приховано в дописі й твоїх відповідях під ним. Факультет видно. Сервер зберігає автора.|Без імені|За|Проти|Голосів|Варіант|Додай щонайменше два різні варіанти.|Тут поки тихо|Почни обговорення або запитай студентів.|Опублікувати|Запитати студентів|Незабаром|Усі групи й події|Мої факультети|Зараз|Весь університет|Моя історія',
+ en:'Trending|New|Top|Poll|Post|Hide my name|Your profile is hidden on this post and your replies here. Your faculty stays visible. The server keeps an author record.|Unnamed student|Upvote|Downvote|Votes|Option|Enter at least two different options.|No posts yet|Start a discussion or ask other students a question.|Publish|Ask students|Coming up|All groups and events|My faculties|Now|Whole university|My story'
+}
+const tr=i=>(feedWords[lang]||feedWords.en).split('|')[i]
+function relative(at){
+ const m=Math.floor((Date.now()-at)/60000),fmt=new Intl.RelativeTimeFormat(lang,{style:'short'})
+ return m<1?tr(20):m<60?fmt.format(-m,'minute'):m<1440?fmt.format(-Math.floor(m/60),'hour'):new Date(at).toLocaleDateString(lang)
+}
+function sortFeed(rows){
+ const now=Date.now(),heat=p=>(1+Math.max(0,p.score)+p.comments.length*1.6+(p.poll||[]).reduce((a,v)=>a+v.count,0)*.5)/(2+Math.max(0,now-p.at)/3600000)**1.25
+ rows.sort((a,b)=>(ranking==='top'?b.score-a.score:ranking==='hot'?heat(b)-heat(a):0)||b.at-a.at)
+}
+function masked(){return `<span class="person mask">${avatar('?', '')}<b>${tr(7)}</b></span>`}
+function pollFields(on){
+ return `<label class=toggleLine><input id=usePoll type=checkbox ${on?'checked':''}>${tr(3)}</label><div id=optionsBlock ${on?'':'hidden'}>${[0,1,2,3].map(i=>`<input maxlength=80 name=answer${i} placeholder="${tr(11)} ${i+1}" aria-label="${tr(11)} ${i+1}">`).join('')}</div><label class=toggleLine><input type=checkbox name=mask>${tr(5)}</label><small class=privacyNote>${tr(6)}</small>`
+}
+function pollView(p){
+ if(!p.poll)return ''
+ const n=p.poll.reduce((sum,o)=>sum+o.count,0),show=p.mine||p.poll.some(o=>o.mine)
+ return `<div class=pollView>${p.poll.map((o,i)=>{
+ const pct=show&&n?Math.round(o.count*100/n):0
+ return `<button data-a="ballot:${p.id}:${i}" aria-pressed="${o.mine}" style="--pct:${pct}%"><span>${o.mine?'✓ ':''}${esc(o.label)}</span>${show?'<b>'+pct+'%</b>':''}</button>`
+ }).join('')}<small>${tr(10)} · ${n}</small></div>`
+}
+function votes(p){
+ return `<div class=voteBar>${btn('likes:'+p.id,'','up',p.liked?'voted':'',tr(8))}<b>${p.score}</b>${btn('down:'+p.id,'','down',p.down?'voted':'',tr(9))}</div>`
+}
+function sideFeed(){
+ const events=state.activities.filter(x=>x.start>Date.now()).sort((a,b)=>a.start-b.start).slice(0,3)
+ return `<div class="box agenda"><h3>${events.length?tr(17):msg(1)}</h3>${events.map(x=>`<button data-a=campus><small>${new Date(x.start).toLocaleString(lang,{dateStyle:'short',timeStyle:'short'})}</small>${esc(x.title)}</button>`).join('')}${btn('campus',tr(18),'campus','soft')}</div>`
+}
+function front(list){
+ const current=scope==='uk'?Object.keys(faculties):scope?[scope]:list
+ return `<div class=feedTools><div class="row feedTitle"><h2>Folio <em>/</em> ${scope&&scope!=='uk'?scope:'UK'}</h2><span class=push></span>${state.admin?btn('banner',t('Banner','Баннер')):''}${btn('reload','','refresh','',t('Obnovit','Обновить'))}</div>${switcher()}</div>${banner()}${state.stories.some(x=>x.until>Date.now()&&(x.mine||current.includes(state.authors[x.who].home)))?stories(current):''}
+ ${btn('launchCreate','','add','launchCreate',t('Nový příspěvek','Новая публикация'))}
+ <div class=publish><div class=row>${avatar(state.name)}${btn('create',t('Co chceš sdílet?','Чем хочешь поделиться?'),'pen','writeHere')}</div><div class=quick>${btn('poll',tr(3),'poll')}${btn('story',w(5),'add')}${btn('campus',msg(1),'campus')}</div></div>
+ <div class=sortBar>${['hot','new','top'].map((k,i)=>btn('sort:'+k,tr(i),'',ranking===k?'chosen':'')).join('')}</div>
+ <div class=chips>${Object.entries(labels()).map(([k,v])=>btn('cat:'+k,v,'',cat===k?'active':'')).join('')}</div>`
+}
+function emptyFeed(){
+ return `<div class=firstPost><svg viewBox="0 0 160 90" aria-hidden="true"><g transform="rotate(10 86 43)"><rect x="55" y="15" width="92" height="56" rx="17" fill="#ffccd3"/><path d="M115 66l20 16-3-18" fill="#ffccd3"/></g><g transform="rotate(-8 52 43)" fill="#b90930"><rect x="11" y="8" width="98" height="59" rx="18"/><path d="M25 62l-3 17 25-16"/></g><path stroke="white" stroke-width="7" stroke-linecap="round" d="M38 40l.1 0m20-3h.1m20-3h.1"/></svg><h3>${tr(13)}</h3><p>${tr(14)}</p>${btn('create',tr(16),'pen','primary')}</div>`
+}
+
+function switcher(){
+ const list=[state.profile.home,...state.profile.follow]
+ return `<div class="row choose"><select id=scope aria-label="${t('Fakulty','Факультеты')}"><option value="uk" ${scope==='uk'?'selected':''}>Univerzita Karlova</option><option value="" ${!scope?'selected':''}>${t('Moje odběry','Мои подписки')} · ${list.length}</option>${list.map(k=>`<option value="${k}" ${scope===k?'selected':''}>${k} · ${faculties[k]}</option>`).join('')}</select>${btn('profile',t('Fakulty','Факультеты'),'add')}</div>`
+}
+document.addEventListener('change',e=>{if(e.target.id==='scope'){scope=e.target.value;render()}})
+let lastTab='',lastCat='',priorNav=''
+function mark(){
+ const bar=$('marker'),item=$('nav').querySelector('.on')
+ if(!bar)return
+ bar.style.opacity=item?'1':'0'
+ if(item){
+  bar.style.width=item.offsetWidth+'px';bar.style.transform='translateX('+item.offsetLeft+'px)'
+ }
+}
+window.addEventListener('resize',mark)
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+let choice='all',needle=''
+const copyBoard={
+ cs:'Kampus|Skupiny a akce|Najdi spolužáky napříč fakultami nebo uspořádej vlastní setkání.|Studijní skupina|Společné učení|Akce|Pravidelná příprava a projekty|Domluv místo a čas na učení|Přednáška, sport nebo výlet|Na univerzitě|Hledat podle tématu, místa či fakulty|Vše|Skupiny|Učení|Akce|Moje|Název|Místo nebo online odkaz|Datum a čas|Kapacita včetně tebe|Popis|Vytvořit|Přidat se|Přihlásit se|Odejít|Odhlásit se|Zrušit|Obsazeno|Po začátku|Účastníci|Zatím tu nic není. Vytvoř první setkání nahoře.|Žádné výsledky|Zvol budoucí čas.|Viditelné pro všechny studenty v aplikaci. Čas je místní.|Zrušit pro všechny?|Zkontroluj kapacitu a dostupnost.|Organizuje',
+ ru:'Кампус|Группы и события|Собери команду для проекта, найди компанию для подготовки или организуй встречу.|Учебная группа|Совместная учёба|Событие|Для курса, проекта или регулярных занятий|Назначь время и место для подготовки|Лекция, турнир или прогулка по Праге|В университете|Поиск по теме, месту или факультету|Все|Группы|Учёба|События|Мои|Название|Место или ссылка на встречу|Дата и время|Мест, включая тебя|Описание|Создать|Вступить|Записаться|Выйти|Отменить запись|Отменить|Мест нет|Уже началось|Участники|Пока здесь пусто. Выбери формат выше и пригласи однокурсников.|Ничего не найдено|Выбери время в будущем.|Видно всем студентам в приложении. Время местное.|Отменить для всех участников?|Проверь доступность и количество мест.|Организатор',
+ uk:'Кампус|Групи й події|Знайди команду для проєкту, готуйся до іспитів або організуй зустріч.|Навчальна група|Спільне навчання|Подія|Для курсу, проєкту чи регулярних занять|Вибери час і місце для підготовки|Лекція, турнір або прогулянка|В університеті|Пошук за темою, місцем чи факультетом|Усі|Групи|Навчання|Події|Мої|Назва|Місце або посилання|Дата й час|Місць, включно з тобою|Опис|Створити|Вступити|Записатися|Вийти|Скасувати запис|Скасувати|Місць немає|Уже почалося|Учасники|Поки порожньо. Вибери формат вище.|Нічого не знайдено|Вибери майбутній час.|Видно всім студентам у застосунку. Час місцевий.|Скасувати для всіх?|Перевір наявність місць.|Організатор',
+ en:'Campus|Groups & events|Find a project team, study together or host an event across faculties.|Study group|Study session|Event|A course, a project or a weekly group|Set a time and place to revise together|A talk, a tournament or a city walk|Around campus|Search by topic, place or faculty|All|Groups|Study|Events|Mine|Title|Location or meeting link|Date and time|Capacity including you|Description|Create|Join group|Sign up|Leave|Withdraw|Cancel|Full|Started|Participants|Nothing scheduled yet. Choose a format above to get started.|No matches|Choose a future time.|Visible to all students in the app. Times are local.|Cancel for everyone?|Check availability and capacity.|Hosted by'
+}
+const msg=i=>(copyBoard[lang]||copyBoard.en).split('|')[i]
+const kinds=['group','study','event'],filters=['all',...kinds,'mine']
+const campusArt=`<svg viewBox="0 0 168 112" aria-hidden="true">
+ <ellipse cx="85" cy="102" rx="56" ry="5" fill="#eedbe0"/>
+ <g transform="rotate(12 96 58)"><rect x="61" y="12" width="79" height="78" rx="12" fill="#ef96a6"/></g>
+ <g transform="rotate(-8 80 58)">
+ <rect x="33" y="18" width="94" height="78" rx="12" fill="white" stroke="#e9cbd2"/>
+ <path d="M33 42V30Q33 18 45 18H115Q127 18 127 30V42Z" fill="#bd1030"/>
+ <path d="M53 12v13m27-13v13m27-13v13" stroke="#432032" stroke-width="6" stroke-linecap="round"/>
+ <path d="M47 54h69M47 68h69M47 82h69" stroke="#e5dce1" stroke-width="6" stroke-dasharray="7 13"/>
+ <circle cx="90" cy="68" r="10" stroke="#bd1030" stroke-width="3" fill="#fff0f3"/><circle cx="90" cy="68" r="4" fill="#bd1030"/></g>
+ <path d="M17 33v12m-6-6h12m129 18v12m-6-6h12" stroke="#cc4057" stroke-width="3" stroke-linecap="round"/>
+</svg>`
+function board(){
+ $('main').innerHTML=`<div class=bookmarkHead><h2>${msg(0)}</h2><b>${state.activities.length}</b></div>
+ <small class=bookmarkPrivate>${icon('campus')}${msg(1)}</small>
+ <div class=launchers>${kinds.map((k,i)=>`<button data-a="plan:${k}" title="${esc(msg(6+i))}">${icon(k)}${icon('add')}<strong>${msg(3+i)}</strong><small>${msg(6+i)}</small></button>`).join('')}</div>
+ <div class=boardSearch>${icon('search')}<input id=findActivity type=search aria-label="${msg(10)}" placeholder="${({ru:'Тема, место или факультет',cs:'Téma, místo či fakulta',uk:'Тема, місце або факультет',en:'Topic, place or faculty',de:'Thema, Ort oder Fakultät',es:'Tema, lugar o facultad',fr:'Sujet, lieu ou faculté',pl:'Temat, miejsce lub wydział',sk:'Téma, miesto či fakulta',zh:'主题、地点或院系'})[lang]||msg(10)}" value="${esc(needle)}"></div>
+ <div class=boardTabs>${filters.map((v,i)=>`<button data-a="filterBoard:${v}" aria-pressed="${choice===v}">${msg(11+i)}</button>`).join('')}</div><div id=resultsBoard aria-live=polite></div>`
+ $('findActivity').oninput=e=>{needle=e.target.value;listBoard()}
+ listBoard()
+}
+function listBoard(){
+ const items=state.activities.filter(x=>(choice==='all'||(choice==='mine'?x.joined:x.kind===choice))&&[x.title,x.place,x.details,x.fac,faculties[x.fac],state.authors[x.host].name].join(' ').toLowerCase().includes(needle.trim().toLowerCase())).sort((a,b)=>(a.start||Infinity)-(b.start||Infinity))
+ $('resultsBoard').innerHTML=items.map(x=>{
+ const d=x.start&&new Date(x.start),group=x.kind==='group',full=x.count>=x.limit,started=d&&d<=new Date()
+ const control=x.mine?'':x.joined?btn('withdraw:'+x.id,msg(group?24:25)):started||full?`<small>${msg(started?28:27)}</small>`:btn('attend:'+x.id,msg(group?22:23),'','primary')
+ const place=/^https:\/\/[^\s]+$/i.test(x.place)?`<a target="_blank" rel="noopener noreferrer" href="${esc(x.place)}">${esc(x.place)}</a>`:esc(x.place)
+ return `<article class=activity><div class="stamp ${x.kind}">${d?`<strong>${d.getDate()}</strong>${d.toLocaleString(lang,{month:'short'})}`:icon('group')}</div><div><small>${x.fac} · ${msg(3+kinds.indexOf(x.kind))} ${d?' · '+d.toLocaleString(lang,{dateStyle:'medium',timeStyle:'short'}):''}</small><h3>${esc(x.title)}</h3><div>${place}</div><p>${esc(x.details)}</p><small>${msg(36)} · ${esc(state.authors[x.host].name)}</small></div><div class=manage>${x.people.length?'<details><summary>':'<div><small>'}${msg(29)} · ${x.count} / ${x.limit}${x.people.length?'</summary>':'</small></div>'}${x.people.map(i=>btn('person:'+i,state.authors[i].name)).join('')}${x.people.length?'</details>':''}${control}${x.mine||state.admin?btn('cancelActivity:'+x.id,msg(26),'trash'):''}</div></article>`
+ }).join('')||`<div class=quietBoard>${campusArt}${needle.trim()||choice!=='all'?`<h3>${msg(31)}</h3>${btn('resetBoard',savedLabel(6),'refresh','soft')}`:`<h3>${msg(1)}</h3><p>${msg(30)}</p>`}</div>`
+}
+function plan(kind){
+ popup(msg(3+kinds.indexOf(kind)),`<small class=planHint>${msg(33)}</small><label>${msg(16)}<input name=title required maxlength=90></label>${kind==='group'?'':`<label>${msg(18)}<input type=datetime-local required name=start></label>`}<label>${msg(17)}<input required name=place maxlength=150></label><label>${msg(19)}<input type=number name=limit required min=2 max=500 value="${kind==='event'?50:8}"></label><label>${msg(20)}<textarea maxlength=800 name=details></textarea></label>`,v=>{
+ const start=kind==='group'?null:new Date(v.start).getTime()
+ if(kind!=='group'&&!(start>Date.now())){$('error').textContent=msg(32);return}
+ return {...v,op:'organize',kind,start}
+ })
+ $('dialogform').querySelector('.primary').textContent=msg(21)
+}
+
+function enter(){
+ const tabs=['feed','campus','lib','saved','account','more','profile'],target=state.profile?tab:'join'
+ const delta=tabs.indexOf(target)-tabs.indexOf(lastTab)
+ const changed=target!==lastTab,filter=target==='feed'&&lastCat!==cat
+ const pane=$('main')
+ if(changed||filter){
+  pane.getAnimations?.().forEach(a=>a.cancel())
+  if(!reduce.matches && pane.animate){
+   const shift=changed&&lastTab&&lastTab!=='join'?'translateX('+(delta>0?20:-20)+'px)':'translateY(7px)'
+   pane.animate([{opacity:.32,transform:shift},{opacity:1,transform:'none'}],{duration:filter&&!changed?165:255,easing:'cubic-bezier(.2,.72,.23,1)'})
+  }
+ }
+ lastTab=target;lastCat=cat
+}
+function render(){
+ if(locked)return
+ closeHints();closeHints=()=>{}
+ const oldSearch=$('search'),draft=oldSearch&&!oldSearch.elements.q.disabled&&!pending&&tab==='lib'?new FormData(oldSearch):null
+ const chips=document.querySelector('.chips'),scroll=chips?.scrollLeft||0
+
+ document.documentElement.lang=lang
+ $('demomode').textContent=({cs:"Ukázka · Data jen v tomto prohlížeči",ru:"Демо · Данные только в этом браузере",uk:"Демо · Дані лише в цьому браузері",sk:"Ukážka · Údaje iba v tomto prehliadači",de:"Demo · Daten nur in diesem Browser",es:"Demo · Datos solo en este navegador",fr:"Démo · Données dans ce navigateur uniquement",pl:"Demo · Dane tylko w tej przeglądarce",zh:"演示 · 数据仅保存在此浏览器中"})[lang]||"Demo · Data stays in this browser"
+ $('lang').value=lang
+ if(!state)return
+ $('profile').title=t('Můj profil','Мой профиль');$('profile').setAttribute('aria-label',$('profile').title)
+ $('profile').innerHTML=avatar(state.name)+'<span class=name>'+esc(state.name||t('Můj profil','Мой профиль'))+'</span>'
+ const tabs={feed:t('Nástěnka','Лента'),campus:msg(0),lib:t('Knihovna','Библиотека'),saved:t('Uložené','Закладки'),account:w(20)}
+ const myPage=!!state.profile&&tab==='account'&&state.authors[accountIndex()]?.mine
+ $('profile').dataset.a=myPage?'more':'account'
+ if(myPage){
+  $('profile').title=t('Nastavení','Настройки')
+  $('profile').setAttribute('aria-label',$('profile').title)
+  $('profile').innerHTML=icon('more')
+ }
+ document.body.classList.toggle('feedView',!!state.profile&&tab==='feed')
+ document.body.classList.toggle('userPage',!!state.profile&&tab==='account')
+ document.body.classList.toggle('social',!!state.profile&&['feed','account','saved','lib','campus'].includes(tab))
+ document.body.classList.toggle('preferences',!!state.profile&&tab==='more')
+ document.body.classList.toggle('editProfile',!!state.profile&&tab==='profile')
+ document.body.classList.toggle('board',!!state.profile&&tab==='campus')
+ document.body.classList.toggle('new',!state.profile)
+ if(priorNav!==lang){
+  $('nav').innerHTML=Object.entries(tabs).map(([k,v])=>btn(k,v,k)).join('')+'<span aria-hidden=true id=marker></span>'
+  priorNav=lang
+ }
+ for(const b of $('nav').querySelectorAll('button')){
+  const on=b.dataset.a===((tab==='more'||tab==='profile')?'account':tab)
+  b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')
+ }
+ mark()
+ enter()
+ $('right').innerHTML=['more','account'].includes(tab)?'':(tab==='feed'&&state.profile?sideFeed():'')+links()
+ if(!state.profile||tab==='profile'){settings();return}
+ if(tab==='account')return accountPage()
+ if(tab==='more'){
+  clearTimeout(expiry);$('main').innerHTML=btn('account',t('Můj profil','Мой профиль'),'arrow','returnAccount')+preferences()
+  $('prefLang').value=lang
+  $('prefLang').onchange=e=>{$('lang').value=e.target.value;$('lang').onchange();$('prefLang')?.focus()}
+  return
+ }
+ if(tab==='campus')return board()
+ const list=[state.profile.home,...state.profile.follow]
+ if(scope!=='uk'&&!list.includes(scope))scope=''
+ 
+ const post=state.posts.filter(p=>tab==='saved'?p.saved:(scope==='uk'||(scope?p.fac===scope:list.includes(p.fac)))&&(cat==='all'||p.cat===cat))
+ if(tab==='feed')sortFeed(post)
+ $('main').innerHTML=tab==='lib'?library(): tab==='saved'?bookmarks(post,tabs):front(list)+(post.map(card).join('')||emptyFeed())
+ clearTimeout(expiry)
+ if(tab==='feed'&&state.stories.length)expiry=setTimeout(()=>{if(!locked&&state&&tab==='feed')render()},Math.max(1,Math.min(...state.stories.filter(i=>i.until>Date.now()).map(i=>i.until-Date.now()),86400000)+20))
+ const next=document.querySelector('.chips')
+ if(next)next.scrollLeft=scroll
+ if(draft&&$('search'))for(const [k,v] of draft)$('search').elements.namedItem(k).value=v
+ if(tab==='lib'&&$('search')){
+  if(!pending)attachHints($('search'))
+  paintShelf()
+  if(!shelf&&!shelfBusy&&!shelfError)shelfRequest()
+ }
+
+}
+const savedWords={
+ ru:'Видно только тебе|Сохрани на потом|Нажми на значок закладки под постом, чтобы вернуться к нему здесь.|Выбери тему в ленте|Поиск по тексту или факультету|Ничего не найдено|Сбросить фильтры|Убрать из закладок',
+ cs:'Vidíš jen ty|Ulož si příspěvky na později|Klepni na záložku pod příspěvkem a najdeš ho tady.|Vyber téma na nástěnce|Hledat text nebo fakultu|Nic nenalezeno|Zrušit filtry|Odebrat z uložených',
+ en:'Only you can see this|Save it for later|Tap the bookmark under a post to find it here.|Explore feed topics|Search by text or faculty|No matches|Clear filters|Remove bookmark',
+ uk:'Бачиш тільки ти|Збережи на потім|Натисни закладку під дописом, щоб знайти його тут.|Обери тему у стрічці|Пошук за текстом або факультетом|Нічого не знайдено|Скинути фільтри|Вилучити із закладок',
+ sk:'Vidíš iba ty|Ulož si na neskôr|Ťukni na záložku pod príspevkom a nájdeš ho tu.|Vyber tému na nástenke|Hľadať text alebo fakultu|Nič sa nenašlo|Zrušiť filtre|Odstrániť z uložených',
+ de:'Nur für dich sichtbar|Für später speichern|Tippe unter einem Beitrag auf das Lesezeichen, um ihn hier zu finden.|Themen im Feed|Text oder Fakultät suchen|Keine Treffer|Filter zurücksetzen|Lesezeichen entfernen',
+ es:'Solo tú puedes verlo|Guarda para después|Pulsa el marcador bajo una publicación para encontrarla aquí.|Explora por tema|Buscar por texto o facultad|Sin resultados|Quitar filtros|Quitar marcador',
+ fr:'Visible par toi uniquement|Garde pour plus tard|Appuie sur le signet sous une publication pour la retrouver ici.|Explorer par thème|Texte ou faculté|Aucun résultat|Effacer les filtres|Retirer le signet',
+ pl:'Widoczne tylko dla Ciebie|Zapisz na później|Kliknij zakładkę pod wpisem, aby znaleźć go tutaj.|Wybierz temat|Szukaj tekstu lub wydziału|Brak wyników|Wyczyść filtry|Usuń zakładkę',
+ zh:'仅自己可见|收藏帖子|点击帖子下方的书签，即可在此查看。|浏览动态主题|搜索文字或院系|未找到结果|清除筛选|取消收藏'
+}
+const savedLabel=i=>(savedWords[lang]||savedWords.en).split('|')[i]
+let savedQuery='',savedTopic='all'
+function bookmarks(rows,tabs){
+ const head=`<div class=bookmarkHead><h2>${tabs.saved}</h2><b>${rows.length}</b></div><small class=bookmarkPrivate><svg class=i viewBox="0 0 24 24" aria-hidden=true><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>${savedLabel(0)}</small>`
+ if(!rows.length){
+  savedQuery='';savedTopic='all'
+  return head+`<section class=bookmarkIntro>
+  <svg aria-hidden=true viewBox="0 0 180 106" width="165">
+   <ellipse cx="92" cy="96" rx="55" ry="5" fill="#eedade"/>
+   <g transform="rotate(-14 84 54)"><rect x="37" y="19" width="93" height="68" rx="11" fill="#ef96a6"/><path d="M48 34h25m-25 9h52" stroke="white" stroke-width="4" stroke-linecap="round"/></g>
+   <g transform="rotate(8 95 56)"><rect x="56" y="20" width="90" height="68" rx="11" fill="white" stroke="#e9cbd2"/><circle cx="74" cy="39" r="8" fill="#ffccd4"/><path d="M90 39h14M69 59h60M69 69h39" stroke="#ded9df" stroke-width="5" stroke-linecap="round"/><path d="M113 17h21v35l-10.5-8-10.5 8z" fill="#bd1030"/></g>
+   <path d="M22 51v13m-6-6h12m127-41v10m-5-5h10" stroke="#cc4057" stroke-width="3" stroke-linecap="round"/>
+  </svg><h3>${savedLabel(1)}</h3><p>${savedLabel(2)}</p>${btn('feed',tabs.feed,'feed','primary')}</section>
+  <h3 class=topicTitle>${savedLabel(3)}</h3><div class=topicGrid>${Object.entries(labels()).slice(1).map(([k,v])=>btn('discover:'+k,v,({study:'lib',events:'event',market:'marketBag',life:'group'})[k])).join('')}</div>`
+ }
+ const counts=Object.entries(labels()).map(([k,v])=>[k,v,k==='all'?rows.length:rows.filter(p=>p.cat===k).length]).filter(x=>x[2])
+ if(!counts.some(([k])=>k===savedTopic))savedTopic='all'
+ return head+`<input type=search id=bookmarkSearch value="${esc(savedQuery)}" placeholder="${savedLabel(4)}" aria-label="${savedLabel(4)}">
+ <div class=chips>${counts.map(([k,v,n])=>btn('savedTopic:'+k,v+' · '+n,'',savedTopic===k?'active':'')).join('')}</div><div id=bookmarkList>${bookmarkResults(rows)}</div>`
+}
+function bookmarkResults(rows){
+ const term=normal(savedQuery.trim())
+ return rows.filter(p=>(savedTopic==='all'||p.cat===savedTopic)&&normal(p.text+' '+p.fac+' '+(faculties[p.fac]||'')).includes(term)).map(card).join('')||
+ `<div class=firstPost><h3>${savedLabel(5)}</h3>${btn('clearSaved',savedLabel(6),'refresh','soft')}</div>`
+}
+document.addEventListener('input',e=>{
+ if(e.target.id!=='bookmarkSearch')return
+ savedQuery=e.target.value
+ $('bookmarkList').innerHTML=bookmarkResults(state.posts.filter(p=>p.saved))
+ loadPhotos()
+})
+function card(p){
+ const id=p.id,show=opened.has(id)
+ return `<article class=box><div class=who><div>${p.hidden?masked():author(p.who)}<small class=meta>${p.fac} · ${relative(p.at)}</small></div><span class="tag push ${p.cat}">${labels()[p.cat]}</span></div><div class=post>${p.text.split(/(https?:\/\/[^\s]+)/gi).map(v=>/^https?:\/\//i.test(v)?link(v,v):esc(v)).join('')}</div>${pollView(p)}<div class="row foot">${votes(p)+btn('chat:'+id,p.comments.length,'chat',show?'marked':'',t('Komentáře','Комментарии'))+btn('saves:'+id,'','saved',p.saved?'push marked':'push',p.saved?savedLabel(7):t('Uložit','Сохранить'))+(!p.mine?btn('flags:'+id,p.reports||'','flag',p.flagged?'danger':'',t('Nahlásit','Пожаловаться')):'')+(state.admin||p.mine?btn('remove:'+id,'','trash','',t('Smazat','Удалить')):'')}</div>${show?p.comments.map(c=>`<div class=reply><div class=row>${c.who===null?masked():author(c.who)}${state.admin||c.mine?btn('uncomment:'+id+':'+c.id,'','trash','push',t('Smazat','Удалить')):''}</div><p>${esc(c.text)}</p></div>`).join('')+btn('comment:'+id,t('Přidat komentář','Комментировать'),'chat','marked'):''}</article>`
+}
+const base='https://cuni.primo.exlibrisgroup.com/discovery/'
+const lookupLabels={
+ cs:'Nedávné|Téma|Hledám články…|Žádné rychlé shody. Zkus celé hledání.|Návrhy nejsou dostupné. Zkus celé hledání.|Návrhy hledání|Všechny výsledky|Autor',
+ ru:'Недавнее|Тема|Ищу статьи…|Нет быстрых совпадений. Попробуй полный поиск.|Подсказки недоступны. Попробуй полный поиск.|Подсказки поиска|Все результаты|Автор',
+ uk:'Нещодавно|Тема|Шукаю статті…|Немає збігів. Спробуй повний пошук.|Підказки недоступні. Спробуй повний пошук.|Підказки пошуку|Усі результати|Автор',
+ en:'Recent|Topic|Finding articles…|No quick matches. Try a full search.|Suggestions unavailable. Try a full search.|Search suggestions|All results|Author',
+ sk:'Nedávne|Téma|Hľadám články…|Bez zhôd. Skús celé hľadanie.|Návrhy nie sú dostupné.|Návrhy|Všetky výsledky|Autor',
+ de:'Zuletzt|Thema|Suche Artikel…|Keine Vorschläge. Starte die Suche.|Vorschläge nicht verfügbar.|Suchvorschläge|Alle Ergebnisse|Autor',
+ es:'Reciente|Tema|Buscando artículos…|Sin coincidencias rápidas.|Sugerencias no disponibles.|Sugerencias|Todos los resultados|Autor',
+ fr:'Récent|Sujet|Recherche en cours…|Aucune suggestion.|Suggestions indisponibles.|Suggestions|Tous les résultats|Auteur',
+ pl:'Ostatnie|Temat|Szukam artykułów…|Brak podpowiedzi.|Podpowiedzi niedostępne.|Podpowiedzi|Wszystkie wyniki|Autor',
+ zh:'最近搜索|主题|正在查找文章…|没有匹配项，请尝试完整搜索。|暂时无法提供建议。|搜索建议|全部结果|作者'
+}
+const hintLabel=i=>(lookupLabels[lang]||lookupLabels.en).split('|')[i]
+const topics=('lingvistika|aplikovaná lingvistika|český jazyk|ruský jazyk|anglický jazyk|výuka cizích jazyků|pedagogika|pedagogická psychologie|speciální pedagogika|psychologie|inkluzivní vzdělávání|didaktika|umělá inteligence|literatura|fonetika|morfologie|dějiny Ruska|Karlova univerzita|právo|medicína|ekonomie|linguistics|applied linguistics|English language teaching|language acquisition|Russian literature|Russian language|English phonetics|education|educational psychology|inclusive education|artificial intelligence|machine learning|social media|mental health|climate change|Charles University|public health|international law|лингвистика|прикладная лингвистика|русский язык|русская литература|русская фонетика|русская грамматика|английский язык|методика преподавания|педагогика|психология|история России|искусственный интеллект|лінгвістика|педагогіка|психологія|українська мова|англійська мова').split('|')
+const writers='Jan Amos Komenský|Lev Vygotsky|Лев Выготский|Ferdinand de Saussure|Roman Jakobson|František Čermák|Jiří Černý|Noam Chomsky|Jan Průcha|Jean Piaget|Александр Пушкин|Лев Толстой'.split('|')
+let recent=[],closeHints=()=>{}
+const catalogCache=new Map(),normal=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+function remember(q,src,field){
+ recent=[{q,src,field},...recent.filter(x=>x.src!==src||x.field!==field||normal(x.q)!==normal(q))].slice(0,12)
+}
+function attachHints(form){
+ const input=form.elements.q,menu=$('catalogMenu'),items=$('catalogItems'),status=$('catalogStatus')
+ let timer,controller,revision=0,active=-1,rows=[],composing=false
+ function close(){
+  revision++;clearTimeout(timer);controller?.abort();active=-1;rows=[]
+  input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');menu.hidden=true;items.replaceChildren();status.textContent=''
+ }
+ closeHints=close
+ function draw(message){
+  status.textContent=message
+  menu.hidden=!rows.length&&!message
+  input.setAttribute('aria-expanded',String(!menu.hidden))
+  items.innerHTML=rows.map((x,i)=>`<div role=option id="hint-${i}" aria-selected="${i===active}" data-index="${i}"><span><b>${esc(x.q)}</b>${x.meta?'<small>'+esc(x.meta)+'</small>':''}</span><small>${esc(x.label)}</small></div>`).join('')
+ }
+ function choose(i){
+  const x=rows[i];if(!x)return
+  close()
+  if(!x.record){input.value=x.q;form.requestSubmit();return}
+  query=input.value.trim();field=+form.elements.field.value;src=form.elements.src.value;page=0
+  shelfMode='results';remember(query,src,field);found={single:true,total:1,rows:[x.record]};render()
+  $('search').nextElementSibling?.focus({preventScroll:true})
+ }
+ function update(){
+  close()
+  const q=input.value.trim(),key=normal(q),f=+form.elements.field.value,source=form.elements.src.value,token=revision
+  if(!q||composing||pending||locked)return
+  const suggestions=recent.filter(x=>x.src===source&&x.field===f&&normal(x.q).includes(key)).map(x=>({q:x.q,label:hintLabel(0)}))
+  if(f!==1){
+   const pool=f===2?writers:topics
+   const matches=pool.filter(x=>normal(x).includes(key)).sort((a,b)=>Number(normal(b).startsWith(key))-Number(normal(a).startsWith(key)))
+   for(const v of matches)if(!suggestions.some(x=>normal(x.q)===normal(v)))suggestions.push({q:v,label:hintLabel(f===2?7:1)})
+  }
+  rows=suggestions.slice(0,3)
+  if(q.length<3){draw('');return}
+  const cacheKey=JSON.stringify([source,f,q.toLowerCase()])
+  function finish(data){
+   if(token!==revision)return
+   const seen=new Set()
+   for(const x of data){
+    if(!x.title||seen.has(x.title))continue
+    seen.add(x.title)
+    rows.push({q:x.title,record:x,label:source==='uk'?'UKAŽ':'Crossref',meta:[x.author,x.year].filter(Boolean).join(' · ')})
+   }
+   draw(rows.length?'':hintLabel(3))
+  }
+  if(catalogCache.has(cacheKey))return finish(catalogCache.get(cacheKey))
+  draw(hintLabel(2))
+  timer=setTimeout(async()=>{
+   controller=new AbortController()
+   try{
+    const response=await api('/papers?'+new URLSearchParams({q,src:source,field:f,suggest:1}),{signal:controller.signal})
+    if(!response.ok)throw Error()
+    const result=await response.json()
+    if(token!==revision)return
+    if(catalogCache.size>=24)catalogCache.delete(catalogCache.keys().next().value)
+    catalogCache.set(cacheKey,result.rows);finish(result.rows)
+   }catch{if(token===revision)draw(hintLabel(4))}
+  },320)
+ }
+ input.oncompositionstart=()=>{composing=true;close()}
+ input.oncompositionend=()=>{composing=false;update()}
+ input.oninput=update;input.onfocus=update
+ input.onclick=()=>{if(menu.hidden)update()}
+ input.onblur=close
+ form.onchange=e=>{if(e.target!==input&&input.value.trim())input.focus()}
+ items.onpointerdown=e=>{if(e.pointerType==='mouse')e.preventDefault()}
+ items.onmousedown=e=>e.preventDefault()
+ items.onclick=e=>{const el=e.target.closest('[data-index]');if(el)choose(+el.dataset.index)}
+ input.onkeydown=e=>{
+  if(e.isComposing||composing)return
+  if(e.key==='Escape'&&!menu.hidden){e.preventDefault();close();return}
+  if(e.key==='Enter'&&active>=0){e.preventDefault();choose(active);return}
+  if(!['ArrowDown','ArrowUp'].includes(e.key))return
+  if(menu.hidden)update()
+  if(!rows.length)return
+  e.preventDefault()
+  active=active<0?(e.key==='ArrowDown'?0:rows.length-1):(active+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length
+  for(const item of items.children)item.setAttribute('aria-selected',String(+item.dataset.index===active))
+  input.setAttribute('aria-activedescendant','hint-'+active)
+  items.children[active].scrollIntoView?.({block:'nearest'})
+ }
+}
+
+const shelfWords={
+ ru:'Моя литература|Вся литература|Без папки|Новая папка|Название папки|Сохранить|Сохранено|В папку|Переименовать|Удалить папку|Статьи останутся во «Всей литературе». Удалить папку?|Убрать из библиотеки|Убрать статью из всех папок и библиотеки?|Такая папка уже есть|Не удалось обновить библиотеку|Повторить|Здесь пока нет статей|Найди статью выше и нажми «Сохранить».|Результаты поиска|Выбери папки или просто сохрани статью в библиотеку.|Лимит библиотеки достигнут|Папки|Создать|Изменить папки|Название, автор или DOI',
+ cs:'Moje literatura|Všechny články|Bez složky|Nová složka|Název složky|Uložit|Uloženo|Do složky|Přejmenovat|Smazat složku|Články zůstanou v knihovně. Smazat složku?|Odebrat z knihovny|Odebrat článek ze všech složek a knihovny?|Složka už existuje|Knihovnu se nepodařilo aktualizovat|Zkusit znovu|Zatím žádné články|Najdi článek výše a klikni na Uložit.|Výsledky hledání|Vyber složky nebo ulož článek bez složky.|Knihovna je plná|Složky|Vytvořit|Upravit složky|Název, autor nebo DOI',
+ uk:'Моя література|Уся література|Без папки|Нова папка|Назва папки|Зберегти|Збережено|У папку|Перейменувати|Видалити папку|Статті залишаться в бібліотеці. Видалити папку?|Прибрати з бібліотеки|Прибрати статтю з усіх папок і бібліотеки?|Папка вже існує|Не вдалося оновити бібліотеку|Повторити|Тут ще немає статей|Знайди статтю вище й натисни «Зберегти».|Результати пошуку|Вибери папки або збережи статтю без папки.|Досягнуто ліміту|Папки|Створити|Змінити папки|Назва, автор або DOI',
+ en:'My library|All papers|Unfiled|New folder|Folder name|Save|Saved|Add to folder|Rename|Delete folder|Papers will stay in your library. Delete folder?|Remove from library|Remove this paper from your library and all folders?|Folder already exists|Could not update library|Retry|No papers here yet|Find a paper above and press Save.|Search results|Choose folders or save directly to your library.|Library limit reached|Folders|Create|Edit folders|Title, author or DOI'
+}
+const sw=i=>(shelfWords[lang]||shelfWords.en).split('|')[i]
+let shelf=null,shelfMode='all',shelfBusy=false,shelfError=false,shelfSession=0
+function savedItem(x){
+ const doi=(x.doi||'').replace(/^https?:\/\/(?:dx\.)?doi\.org\//i,'').toLowerCase()
+ return shelf?.papers.find(p=>x.id&&x.id===p.id||doi&&doi===p.doi.toLowerCase())
+}
+async function shelfRequest(data){
+ if(shelfBusy)return false
+ const session=shelfSession
+ shelfBusy=true;shelfError=false
+ try{
+  const response=await api('/shelf',data?{method:'POST',headers:{'Content-Type':'application/json','X-Folio':'1'},body:JSON.stringify(data)}:{})
+  const result=await response.json()
+  if(session!==shelfSession||locked)return false
+  if(!response.ok||!Array.isArray(result.papers)||!Array.isArray(result.folders))throw Error(result.error==='duplicate'?13:response.status===413?20:14)
+  shelf=result
+  return true
+ }catch(e){
+  if(session!==shelfSession||locked)return false
+  shelfError=true
+  const message=sw([13,20].includes(+e.message)?+e.message:14)
+  if(modal.open&&$('error'))$('error').textContent=message
+  else toast(message)
+  return false
+ }finally{
+  if(session===shelfSession){shelfBusy=false;paintShelf()}
+ }
+}
+function folderIcon(i){
+ return `<svg aria-hidden="true" width="46" height="37" viewBox="0 0 46 37" style="color:${['#b50c30','#837571','#446998','#207765','#a85422','#71569b'][i]}"><path fill="currentColor" d="M1 6Q1 2 5 2H16L22 7H40Q44 7 44 11V31H1Z"/><rect x="5" y="10" width="35" height="20" rx="2" fill="#fff"/><path fill="currentColor" d="M1 15H45L43 31Q43 35 39 35H6Q2 35 2 31Z"/><path fill="white" opacity=".18" d="M1 15H45L43 31Q43 35 39 35H6Q2 35 2 31Z"/></svg>`
+}
+function subset(id){return shelf.papers.filter(p=>id==='all'||(id==='loose'?!p.folders.length:p.folders.includes(id)))}
+const bookArt=`<svg viewBox="0 0 160 100" aria-hidden="true">
+ <ellipse cx="80" cy="89" rx="60" ry="5" fill="#eedbe0"/>
+ <g stroke-linejoin="round" stroke-linecap="round">
+ <path d="M37 67h91v20H37a10 10 0 0 1 0-20" fill="#92122e"/>
+ <path d="M126 71H38a6 6 0 0 0 0 12h88" fill="#fff"/>
+ <path d="M40 77h75" stroke="#ebced4" stroke-width="2"/>
+ <path d="M42 47h84a10 10 0 0 1 0 20H42" fill="#ec8093"/>
+ <path d="M44 51h80a6 6 0 0 1 0 12H44" fill="#fff"/>
+ <path d="M99 55h13v20l-7-5-6 5z" fill="#bd1030"/>
+ <g transform="rotate(-12 35 46)">
+ <rect x="28" y="23" width="91" height="23" rx="5" fill="#cc1538"/>
+ <path d="M37 23v23m7-23v23m65-23v23" stroke="#ffb5c3" stroke-width="3"/>
+ <path d="M60 34h30" stroke="#fff" stroke-width="4"/>
+ </g>
+ <path d="M18 29v12m-6-6h12m112-15v14m-7-7h14" stroke="#cc4057" stroke-width="3"/>
+ </g></svg>`
+function catalogWait(label){
+ return `<div class=catalogWait role=status>${esc(label)}<i class=loadTrack aria-hidden=true></i></div>`
+}
+function paintShelf(){
+ const area=$('shelf'),results=$('paperResults')
+ if(!area||!results||locked||tab!=='lib')return
+ if(!shelf){area.innerHTML=shelfError?btn('retryShelf',sw(15),'refresh'):catalogWait(sw(0));return}
+ const current=shelf.folders.find(f=>f.id===shelfMode)
+ if(!current&&!['all','loose','results'].includes(shelfMode))shelfMode='all'
+ const folderList=[{name:sw(1),id:'all'},{name:sw(2),id:'loose'},...shelf.folders]
+ const active=shelfMode==='results'
+ results.hidden=!active
+ const title=current?.name||sw(shelfMode==='loose'?2:1)
+ $('paperCount').textContent=shelf.papers.length
+ $('paperCount').hidden=false
+ const switcher=found||pending?`<div class=shelfSwitch><button data-a="openFolder:all" aria-pressed="${!active}">${sw(0)}</button><button data-a="openFolder:results" aria-pressed="${active}">${t('Výsledky','Результаты')}</button></div>`:''
+ area.innerHTML=switcher+(active?'':`<div class="row shelfTop"><h3>${sw(0)}</h3>${btn('newFolder',sw(3),'add','push soft')}</div>
+ <div class=folders>${folderList.map((f,i)=>`<button data-a="openFolder:${f.id}" aria-pressed="${shelfMode===f.id}" title="${esc(f.name)}">${folderIcon(i<2?i:i%4+2)}<span>${subset(f.id).length}</span><b>${esc(f.name)}</b></button>`).join('')}</div>
+ <div class="row wrap shelfTitle" ${!current&&!subset(shelfMode).length?'hidden':''}><h3>${esc(title)}</h3>${current?btn('renameFolder',sw(8),'pen','push')+btn('dropFolder','','trash','danger',sw(9)):''}</div><div id=readingList></div>`)
+ if(!active){
+  const papers=subset(shelfMode)
+  $('readingList').innerHTML=(papers.length>1?`<input type=search id=bookFilter placeholder="${sw(24)}" aria-label="${sw(24)}">`:'')+'<div id=bookRows></div>'
+  const show=q=>{
+   const list=papers.filter(x=>normal([x.title,x.author,x.doi].join(' ')).includes(normal(q.trim())))
+   $('bookRows').innerHTML=list.map(x=>paperCard(x,x.key,true)).join('')||`<div class=emptyBooks>${bookArt}<b>${q?msg(31):sw(16)}</b>${q?btn('clearBookFilter',savedLabel(6),'refresh','soft'):'<small>'+sw(17)+'</small>'+btn('focusCatalog',t('Hledat','Искать'),'search','primary')}</div>`
+  }
+  show('')
+  if($('bookFilter'))$('bookFilter').oninput=e=>show(e.target.value)
+ }
+ results.querySelectorAll('[data-save]').forEach(node=>{const i=+node.dataset.save;node.innerHTML=saveControl(found.rows[i],i)})
+}
+function saveControl(x,i){
+ const saved=savedItem(x)
+ return btn('filePaper:'+i,sw(saved?6:5),'saved',saved?'marked':'soft')
+}
+function paperCard(x,i,stored=false){
+ const href=x.id?base+'fulldisplay?'+new URLSearchParams({vid:'420CKIS_INST:UKAZ',docid:x.id,context:x.id.startsWith('cdi_')?'PC':'L',tab:'Everything',search_scope:'MyInst_and_CI'}):base+'search?vid=420CKIS_INST:UKAZ&query=any,contains,'+encodeURIComponent(x.doi)
+ return `<div class=paperCard><h3>${esc(x.title)}</h3><p class=muted>${esc([x.author,x.year].filter(Boolean).join(' · '))}</p>${x.summary?'<details><summary>Abstract</summary>'+esc(x.summary)+'</details>':''}
+ ${stored?'<div class=folderTags>'+shelf.folders.filter(f=>x.folders.includes(f.id)).map(f=>btn('openFolder:'+f.id,f.name)).join('')+'</div>':''}
+ <div class="row wrap">${link(href,'UKAŽ')} ${x.doi?link('https://doi.org/'+encodeURI(x.doi),'DOI'):''}
+ ${stored?btn('editPaper:'+i,sw(23),'saved','push soft')+btn('forgetPaper:'+i,'','trash','danger',sw(11)):`<span class=push data-save="${i}">${saveControl(x,i)}</span>${btn('share:'+i,'','add','',t('Sdílet','Поделиться'))}`}</div></div>`
+}
+function shelfDialog(x,folder){
+ const old=x&&savedItem(x)
+ const input=`<label>${sw(x?3:4)}<input name=folderName maxlength=60 value="${esc(folder?.name||'')}" ${x?'':'required'}></label>`
+ popup(sw(x?old?23:5:folder?8:3),x?`<p><b>${esc(x.title)}</b></p><small>${sw(19)}</small><div class=folderChoices>${shelf.folders.map(f=>`<label><input type=checkbox name=pick value="${f.id}" ${old?.folders.includes(f.id)?'checked':''}>${esc(f.name)}</label>`).join('')}</div>`+input:input,async values=>{
+  const form=$('dialogform'),name=values.folderName.trim()
+  const data=x?{op:'save',paper:{title:x.title,id:x.id,doi:x.doi,year:x.year,author:x.author},folders:new FormData(form).getAll('pick'),name}:{op:folder?'rename':'create',id:folder?.id,name}
+  if(await shelfRequest(data)){
+   if(!x&&!folder){shelfMode=shelf.folders[0].id;paintShelf()}
+   if($('dialogform')===form)modal.close()
+   toast(x?sw(6):name)
+  }
+ })
+ $('dialogform').querySelector('.primary').textContent=sw(!x&&!folder?22:5)
+ if(!x)$('dialogform').elements.folderName.focus()
+}
+async function shelfAction(op,id){
+ if(op==='retryShelf'){shelfError=false;paintShelf();return shelfRequest()}
+ if(shelfBusy||!shelf){if(!shelfBusy)await shelfRequest();if(!shelf||shelfBusy)return}
+ if(op==='openFolder'){shelfMode=id;paintShelf();return}
+ if(op==='newFolder')return shelfDialog()
+ if(op==='renameFolder')return shelfDialog(null,shelf.folders.find(f=>f.id===shelfMode))
+ if(op==='filePaper')return shelfDialog(found.rows[id])
+ if(op==='editPaper')return shelfDialog(shelf.papers.find(x=>x.key===id))
+ if(op==='dropFolder'&&confirm(sw(10)))await shelfRequest({op:'drop',id:shelfMode})
+ if(op==='forgetPaper'&&confirm(sw(12)))await shelfRequest({op:'forget',id})
+}
+
+function library(){
+ const uk=base+'search?'+new URLSearchParams({vid:'420CKIS_INST:UKAZ',tab:'Everything',search_scope:'MyInst_and_CI',query:['any','title','creator'][field]+',contains,'+query,facet:'rtype,include,articles,1'})
+ return `<div class=bookmarkHead><h2>${t('Knihovna','Библиотека')}</h2><b id=paperCount hidden></b></div><small class=bookmarkPrivate>${icon('lib')} UKAŽ · Crossref</small><form id=search class=box><div class="row queryRow"><input role=combobox autocomplete=off aria-label="${t('Téma, autor nebo DOI','Тема, автор или DOI')}" aria-autocomplete=list aria-controls=catalogItems aria-expanded=false required ${pending?"disabled":""} name=q maxlength=160 value="${esc(query)}" placeholder="${t('Téma, autor nebo DOI','Тема, автор или DOI')}"><button class=primary aria-label="${t('Hledat','Искать')}" ${pending?'disabled':''}>${icon('search')}<span>${t('Hledat','Искать')}</span></button><div id=catalogMenu hidden><div id=catalogItems role=listbox aria-label="${hintLabel(5)}"></div><div id=catalogStatus role=status></div></div></div><div class=row><select ${pending?"disabled":""} name=field aria-label="${t('Všechna pole','Все поля')}">${[t('Všechna pole','Все поля'),t('Název','Название'),t('Autor','Автор')].map((x,i)=>'<option value='+i+(i===field?' selected':'')+'>'+x+'</option>').join('')}</select><select ${pending?"disabled":""} name=src aria-label="UKAŽ / Crossref"><option value=uk>UKAŽ</option><option value=cross ${src==='cross'?'selected':''}>Crossref</option></select></div></form><div id=shelf></div><div id=paperResults>${query?link(uk,t('Hledat na UKAŽ','Искать в UKAŽ')):''}${pending?catalogWait(hintLabel(2)):found?.error?`<p>${t('Zdroj není dostupný. Vyzkoušej druhý katalog.','Источник не ответил. Выбери другой каталог.')}</p>`:found?(found.single?btn('allPapers',hintLabel(6),'','soft'):`<div class=row>${t('Výsledky','Результаты')} · ${found.total}<span class=push></span>${page?btn('prev','←'):''} ${page+1} ${(page+1)*15<found.total&&page<99?btn('next','→'):''}</div>`)+found.rows.map((x,i)=>paperCard(x,i)).join(''):''}</div>`
+}
+async function search(){
+ if(pending)return
+ shelfMode='results';pending=true;render()
+ try{const r=await api('/papers?'+new URLSearchParams({q:query,page,src,field}));found=r.ok?await r.json():{error:true}}catch{found={error:true}}
+ pending=false;if(!locked&&tab==='lib')render()
+}
+async function refresh(a){
+ if(busy){
+  if(!a)return false
+  await busy
+  if(busy)return refresh(a)
+ }
+ let release;busy=new Promise(ok=>release=ok)
+ try{
+ const r=await api('/feed',a?{method:'POST',headers:{'Content-Type':'application/json','X-Folio':'1'},body:JSON.stringify(a)}:{})
+ if(r.status===428)return false
+ if(!r.ok)throw Error(r.status)
+ const fresh=await r.json()
+ const keep=new Set([...fresh.authors,...fresh.stories].flatMap(i=>[i.photo,i.cover]))
+ for(const [id,url] of blobs)if(!keep.has(id)){URL.revokeObjectURL(url);blobs.delete(id)}
+ if(!a&&state&&($('settings')||JSON.stringify(state)===JSON.stringify(fresh)))return true
+ state=fresh;render();return true
+ }catch(e){
+ const s=e.message==='409'&&['attend','organize'].includes(a?.op)?msg(35):e.message==='429'&&a?.op==='comment'?( {cs:'Limit komentářů',ru:'Достигнут лимит комментариев',uk:'Досягнуто ліміту коментарів',de:'Kommentarlimit erreicht',fr:'Limite de commentaires atteinte',es:'Límite de comentarios alcanzado',pl:'Limit komentarzy',sk:'Limit komentárov',zh:'已达到评论上限'}[lang]||'Comment limit reached')+' (80)': ['400' ,'403','404','413'].includes(e.message)?t('Zkontroluj pole a obrázek.','Проверь поля и изображение.'):e.message==='401'?t('Přihlas se přes ChatGPT.','Войди через ChatGPT.'):e.message==='409'?t('Limit pilotu nebo souběžná změna.','Лимит пилота или одновременное изменение.'):t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.')
+ if(!state)$('main').innerHTML=`<div class=box>${s} ${btn('reload',t('Obnovit','Обновить'))}</div>`
+ if($('error'))$('error').textContent=s;else toast(s)
+ return false
+ }finally{busy=false;release()}
+}
+const modal=$('modal')
+modal.addEventListener('close',()=>{if(!modal.open){modal.replaceChildren();clearTimeout(storyTimer)}})
+function mediaPick(name,hint){
+ const caption=({cs:'Přidat fotku',ru:'Добавить фото',en:'Add photo',uk:'Додати фото',sk:'Pridať fotku',de:'Foto hinzufügen',es:'Añadir foto',fr:'Ajouter une photo',pl:'Dodaj zdjęcie',zh:'添加照片'})[lang]
+ return `<label class=mediaPick><svg viewBox="0 0 24 24" aria-hidden=true><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M3 17l5-4 4 3 4-5 5 5"/></svg><span>${caption}<small aria-live=polite>${hint}</small></span><input type=file name="${name}" aria-label="${caption}" accept="image/png,image/jpeg,image/webp"></label>`
+}
+function popup(title,body,save){
+ modal.innerHTML=`<div class=row><h2>${title}</h2>${btn('close','×','','push')}</div><form id=dialogform>${body}<p id=error></p>${save?'<button class=primary>'+t('Potvrdit','Подтвердить')+'</button>':''}</form>`
+ for(const input of modal.querySelectorAll('.mediaPick input')){
+  const label=input.parentElement.querySelector('small'),hint=label.textContent
+  input.addEventListener('change',()=>{label.textContent=input.files[0]?.name||hint})
+ }
+ modal.setAttribute('aria-labelledby','popupTitle')
+ modal.querySelector('h2').id='popupTitle'
+ modal.showModal()
+ $('dialogform').onsubmit=async e=>{
+ e.preventDefault();if(!save)return
+ const f=e.currentTarget,button=f.querySelector('.primary')
+ for(const field of f.querySelectorAll('textarea[required],input[required]')){if(!field.value.trim()){field.value='';field.reportValidity();return}}
+ button.disabled=true
+ try{const values=Object.fromEntries(new FormData(f))
+ const a=await save(values);if(a&&await refresh(a)){modal.close();if(a.op==='organize'){choice='mine';needle='';board();$('findActivity').scrollIntoView?.({block:'center'})}if(a.op==='post'){ranking='new';scope='';if(tab==='account'){privatePosts=!!a.hidden;render();scrollTo(0,0)}else visit('feed')}}}
+ catch{$('error').textContent=t('Zkontroluj pole a obrázek.','Проверь поля и изображение.')}
+ finally{button.disabled=false}
+ }
+}
+function nickname(){return `<label>${t('Přezdívka v komunitě','Имя в сообществе')}<input name=name maxlength=36 required pattern=".*\\S.*" value="${esc(state.name)}"></label>`}
+function create(category,text='',poll=false){
+ popup(t('Nový příspěvek','Новая публикация'),`<p><b>${state.profile.home} · ${faculties[state.profile.home]}</b></p><select name=cat>${Object.entries(labels()).slice(1).map(([k,v])=>`<option value=${k} ${category===k?'selected':''}>${v}</option>`).join('')}</select><label>${t('Text příspěvku','Текст поста')}<textarea required name=text maxlength=2400>${esc(text)}</textarea></label>${pollFields(poll)}<small>${t('Uvidí ho všichni s přístupem k pilotu.','Увидят все участники пилота.')}</small>`,v=>{
+ const options=[v.answer0,v.answer1,v.answer2,v.answer3].map(x=>(x||'').trim()).filter(Boolean)
+ if($('usePoll').checked&&(options.length<2||new Set(options.map(x=>x.toLowerCase())).size!==options.length)){$('error').textContent=tr(12);return}
+ return {name:state.name,op:'post',text:v.text,cat:v.cat,hidden:v.mask==='on',options:$('usePoll').checked?options:undefined}
+ })
+ $('usePoll').onchange=()=>{$('optionsBlock').hidden=!$('usePoll').checked}
+ $('dialogform').querySelector('.primary').textContent=tr(15)
+}
+async function image(file){
+ if(file.size>10000000)throw Error()
+ const im=await createImageBitmap(file),c=document.createElement('canvas'),s=Math.min(1,1200/im.width,720/im.height)
+ c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);im.close()
+ for(let n of [.83,.65,.42,.25]){const data=c.toDataURL('image/jpeg',n);if(data.length<415000)return data}throw Error()
+}
+function editBanner(){
+ const b=state.banner||{}
+ popup(t('Banner na nástěnce','Баннер в ленте'),`<label>${t('Nadpis','Заголовок')}<input name=title required maxlength=80 value="${esc(b.title)}"></label><label>${t('Popis','Описание')}<input name=text maxlength=145 value="${esc(b.text)}"></label><label>URL · https://<input type=url name=href pattern="https://.+" maxlength=500 value="${esc(b.href)}"></label>${mediaPick('file',t('Obrázek do 10 MB','Изображение до 10 МБ'))}${b.pic?'<label><input style="width:auto" type=checkbox name=drop> '+t('Bez obrázku','Убрать картинку')+'</label>':''}${state.banner?btn('reset',t('Obnovit původní','Вернуть стандартный'),'','danger'):''}`,async v=>({op:'banner',title:v.title,text:v.text,href:v.href,pic:v.drop?'':v.file.size?await image(v.file):b.pic||''}))
+}
+$('profile').dataset.a='account'
+$('lang').onchange=()=>{
+ const f=$('settings'),old=f?{newPhoto:f.newPhoto,bio:f.elements.bio.value,social:socials(f),showLinks:$('socials').open,expanded:$('options').open,home:f.elements.namedItem("home").value,name:f.elements.namedItem("name").value,follow:new FormData(f).getAll("follow")}:null
+ lang=$('lang').value;localStorage.folioLang=lang;if(locked)return lockUI();render()
+ if(old)settings(old)
+}
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='search')return
+ e.preventDefault();if(pending)return;if(!e.target.elements.q.value.trim()){e.target.elements.q.value='';e.target.reportValidity();return}
+ const f=new FormData(e.target);query=f.get('q').trim();field=+f.get('field');src=f.get('src');page=0;remember(query,src,field);search()
+})
+document.addEventListener('click',async e=>{
+ const action=e.target.closest('[data-a]')?.dataset.a;if(!action)return
+ const [op,id,cid]=action.split(':')
+ if(op==='reload')return refresh()
+ if(!state)return
+ if(!state.profile&&op!=='install'&&op!=='close')return
+ if(['openFolder','newFolder','renameFolder','dropFolder','editPaper','forgetPaper','filePaper','retryShelf'].includes(op))return shelfAction(op,id)
+ if(op==='discover'){scope='uk';visit('feed');cat=id;render();return}
+ if(op==='focusCatalog'){$('search').elements.q.focus();$('search').elements.q.select();return}
+ if(op==='clearBookFilter'){const field=$('bookFilter');field.value='';field.dispatchEvent(new Event('input'));field.focus();return}
+ if(op==='clearSaved'){savedQuery='';savedTopic='all';render();$('bookmarkSearch')?.focus();return}
+ if(op==='savedTopic'){savedTopic=id;render();return}
+ if(op==='sort'){ranking=id;render();return}
+ if(op==='launchCreate'){
+  popup(t('Nový příspěvek','Новая публикация'),`<div class=createMenu>${btn('create',t('Text příspěvku','Текст поста'),'pen')}${btn('poll',tr(3),'poll')}${btn('story',w(5),'camera')}${btn('campus',msg(1),'campus')}</div>`)
+  return
+ }
+ if(e.target.closest('.createMenu')){
+  if(op==='campus')modal.close()
+  else queueMicrotask(()=>{modal.scrollTop=0;modal.querySelector('textarea[name=text], [data-a=close]')?.focus({preventScroll:true})})
+ }
+ if(op==='poll')return create(cat,'',true)
+ if(op==='ballot')return refresh({op,id,option:Number(cid)})
+ if(op==='plan')return plan(id)
+ if(op==='resetBoard'){choice='all';needle='';board();$('findActivity').focus();return}
+ if(op==='filterBoard'){
+  choice=id
+  for(const button of document.querySelectorAll('.boardTabs button'))button.setAttribute('aria-pressed',String(button.dataset.a===action))
+  listBoard();return
+ }
+ if(['attend','withdraw','cancelActivity'].includes(op)){
+  if(op==='cancelActivity'&&!confirm(msg(34)))return
+  if(!await refresh({op,id}))await refresh()
+  return
+ }
+ if(op==='changeCover'&&tab==='account'&&state.authors[accountIndex()]?.mine)return changeCover()
+ if(op==='myPosts'){privatePosts=id==='private';return accountPage()}
+ if(['feed','campus','saved','lib','account','more'].includes(op)){if(op==='lib'&&tab!=='lib'&&shelf&&!shelfBusy)shelfRequest();visit(op);if(tab==='account'||tab==='campus'||tab==='feed'||tab==='saved')refresh();return}
+ if(op==='close')return modal.close()
+ if(op==='prefEdit'){
+  fromPrefs=true;fromAccount=false;tab='profile';render()
+  const block=$(id)
+  block.open=true;block.querySelector('summary').focus({preventScroll:true})
+  block.scrollIntoView?.({block:'center',behavior:reduce.matches?'instant':'smooth'})
+  return
+ }
+ if(op==='profile'){fromAccount=tab==='account';fromPrefs=tab==='more';if(location.hash==='#campus')history.pushState(null,'',location.pathname+location.search);tab='profile';render();scrollTo(0,0);return}
+ if(op==='person')return showPerson(+id)
+ if(op==='editself'){fromPrefs=false;if(location.hash==='#campus')history.pushState(null,'',location.pathname+location.search);modal.close();tab='profile';render();scrollTo(0,0);return}
+ if(op==='story')return composeStory()
+ if(op==='watch')return showStory(id)
+ if(op==='unstory'){if(confirm(t('Opravdu smazat?','Удалить безвозвратно?'))&&await refresh({op,id}))modal.close();return}
+ if(op==='begin'||op==='lock')return factor(op)
+ if(op==='disable'){
+  popup(w(10)+' · 2FA',codeInput(false)+`<button class=primary>${w(10)}</button>`)
+  $('dialogform').onsubmit=e=>{e.preventDefault();factor('disable',new FormData(e.target).get('code'))}
+  return
+ }
+ if(['pick','clearphoto'].includes(op))return
+ if(op==='banner')return editBanner()
+ if(op==='reset'){if(await refresh({op:'banner',clear:true}))modal.close();return}
+ if(op==='install')return popup(t('Přidat na plochu','Добавить на экран'),`<b>iPhone · Safari</b><p>${t('Sdílet → Přidat na plochu','Поделиться → На экран «Домой»')}</p><b>Android · Chrome</b><p>${t('Menu → Přidat na plochu','Меню → Добавить на главный экран')}</p><b>Windows · Edge</b><p>${t('Aplikace → Nainstalovat tento web jako aplikaci','Приложения → Установить этот сайт как приложение')}</p><input readonly value="${esc(location.origin)}">`)
+ if(op==='cat'){cat=id;render();document.querySelector('.chips .active')?.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduce.matches?'instant':'smooth'});return}
+ if(op==='create')return create(cat)
+ if(op==='idea')return create(id,id==='study'?t('Hledám parťáky na přípravu k zápočtu z ','Ищу компанию для подготовки к зачёту по '):t('Zveme vás na ','Приглашаем на '))
+ if(op==='allPapers'){page=0;return search()}
+ if(op==='share'){const x=found.rows[id];return create('study',x.title+'\n'+(x.doi?'https://doi.org/'+x.doi:base+'search?vid=420CKIS_INST:UKAZ&query=any,contains,'+encodeURIComponent(x.title)))}
+ if(op==='next'||op==='prev'){if(!pending)page+=op==='next'?1:-1;scrollTo(0,0);return search()}
+ if(op==='chat'){opened.has(id)?opened.delete(id):opened.add(id);return render()}
+ if(op==='comment')return popup(t('Komentář','Комментарий'),'<textarea name=text required maxlength=600></textarea>',v=>({...v,name:state.name,op,id}))
+ if(['remove','uncomment'].includes(op)&&!confirm(t('Opravdu smazat?','Удалить безвозвратно?')))return
+ await refresh({op,id,cid})
+})
+window.addEventListener('hashchange',()=>{if(state?.profile){tab=route();privatePosts=false;if(modal.open)modal.close();render();scrollTo(0,0)}})
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})
+refresh()
+setInterval(()=>{if(!document.hidden&&!modal.open&&state?.profile&&['feed','campus','account'].includes(tab)&&document.activeElement?.id!=='findActivity'&&!window.getSelection()?.toString())refresh()},180000)
+})()</script></body></html>
