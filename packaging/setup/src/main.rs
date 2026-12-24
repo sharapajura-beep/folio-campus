@@ -84,6 +84,10 @@ mod setup {
     }
 
     pub fn main() {
+        // There is no console here: the reason of a crash goes into a file.
+        std::panic::set_hook(Box::new(|reason| {
+            let _ = std::fs::write(std::env::temp_dir().join("folio-setup-error.txt"), format!("{VERSION} {reason}"));
+        }));
         // A folder with a random name: nobody can put a file of their own there in advance.
         let temp = tempfile::Builder::new().prefix("folio-campus-").tempdir().expect("temporary folder");
         let installer = temp.path().join("installer.exe");

@@ -11,7 +11,7 @@ mkdirSync(out,{recursive:true})
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 async function until(what,check,ms=25000){
  for(const end=Date.now()+ms;Date.now()<end;await sleep(100)){try{const x=await check();if(x)return x}catch{}}
- screen('timeout');throw Error('Timed out: '+what)
+ screen('timeout');console.log(shell("Get-Content $env:TEMP\\folio-setup-error.txt -ErrorAction SilentlyContinue; Get-Process *folio*,*installer*,msedgewebview2 -ErrorAction SilentlyContinue | Format-Table Id,ProcessName,MainWindowTitle -AutoSize | Out-String"));throw Error('Timed out: '+what)
 }
 const shell=command=>execFileSync('powershell',['-NoProfile','-Command',command],{encoding:'utf8'}).trim()
 const screen=name=>shell(`Add-Type -AssemblyName System.Drawing,System.Windows.Forms; $s=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $b=New-Object Drawing.Bitmap $s.Width,$s.Height; [Drawing.Graphics]::FromImage($b).CopyFromScreen(0,0,0,0,$b.Size); $b.Save('${out}\\${name}.png')`)
@@ -25,7 +25,7 @@ const leftovers=()=>readdirSync(tmpdir()).filter(f=>f.startsWith('folio-campus-'
 shell(`$k='HKLM:\\Software\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments'; New-Item $k -Force | Out-Null; Set-ItemProperty $k '${basename(exe)}' '--remote-debugging-port=${port}'`)
 
 async function launch(...args){
- const start=Date.now(),setup=spawn(exe,args,{stdio:'ignore'})
+ const start=Date.now(),setup=spawn(exe,args,{stdio:'ignore'});setup.on('exit',code=>console.log('installer exit',code))
  const target=await until('installer window',async()=>(await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type==='page'))
  const socket=new WebSocket(target.webSocketDebuggerUrl),waiting=new Map();let id=0
  await new Promise((ok,no)=>{socket.onopen=ok;socket.onerror=no})
