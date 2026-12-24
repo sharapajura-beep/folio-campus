@@ -624,7 +624,7 @@ let locked=false,expiry,storyTimer
 const blobs=new Map()
 function clearMedia(){for(const url of blobs.values())URL.revokeObjectURL(url);blobs.clear()}
 async function api(url,opts={}){
- return (await import('/device.js?v=a75612c59261')).run(url,opts)
+ return (await import('/device.js?v=e3156852c801')).run(url,opts)
 }
 async function loadPhotos(){
  const ids=new Set([...document.querySelectorAll('img[data-photo]')].map(img=>img.dataset.photo))
@@ -778,6 +778,7 @@ const blockWords={
  uk:'Заблокувати|Ви перестанете бачити дописи, коментарі, історії та події одне одного. Анонімні дописи залишаться: на них можна поскаржитися. Заблокувати|Користувача заблоковано|Заблоковані|Розблокувати|Конфіденційність|Політика конфіденційності та правила|Зв’язатися з нами',
  en:'Block|You will stop seeing each other’s posts, comments, stories and events. Anonymous posts stay: you can report them. Block|User blocked|Blocked users|Unblock|Privacy|Privacy policy and rules|Contact us'
 }
+const wordsRefused={ru:'Текст нарушает правила сообщества: оскорбления, угрозы и сексуальный спам запрещены. Измени его и попробуй снова.',cs:'Text porušuje pravidla komunity: urážky, výhrůžky a sexuální spam jsou zakázané. Uprav ho a zkus to znovu.',uk:'Текст порушує правила спільноти: образи, погрози та сексуальний спам заборонені. Зміни його та спробуй ще раз.',sk:'Text porušuje pravidlá komunity: urážky, vyhrážky a sexuálny spam sú zakázané. Uprav ho a skús to znova.',de:'Der Text verstößt gegen die Regeln: Beleidigungen, Drohungen und sexueller Spam sind verboten. Ändere ihn und versuche es erneut.',es:'El texto incumple las normas: se prohíben los insultos, las amenazas y el spam sexual. Cámbialo e inténtalo de nuevo.',fr:'Ce texte enfreint les règles : insultes, menaces et spam sexuel sont interdits. Modifie-le et réessaie.',pl:'Tekst narusza zasady: obelgi, groźby i spam seksualny są zabronione. Zmień go i spróbuj ponownie.',zh:'内容违反社区规则：禁止侮辱、威胁和色情垃圾信息。请修改后重试。',en:'This text breaks the community rules: slurs, threats and sexual spam are not allowed. Change it and try again.'}
 const bw=i=>(blockWords[lang]||blockWords.en).split('|')[i]
 const contact='sharapajura@icloud.com'
 async function blockPerson(i){
@@ -1756,7 +1757,7 @@ async function refresh(a,background=false){
  return true
  }catch(e){
  if(background)return false
- const s=e.message==='429'&&a?.op==='post'?retention(1):e.message==='409'&&['attend','organize'].includes(a?.op)?msg(35):e.message==='429'&&a?.op==='comment'?( {cs:'Limit komentářů',ru:'Достигнут лимит комментариев',uk:'Досягнуто ліміту коментарів',de:'Kommentarlimit erreicht',fr:'Limite de commentaires atteinte',es:'Límite de comentarios alcanzado',pl:'Limit komentarzy',sk:'Limit komentárov',zh:'已达到评论上限'}[lang]||'Comment limit reached')+' (80)': ['400' ,'403','404','413'].includes(e.message)?t('Zkontroluj pole a obrázek.','Проверь поля и изображение.'):e.message==='401'?t('Přihlášení vypršelo. Přihlas se znovu.','Сеанс истёк. Войди снова.'):e.message==='409'?t('Limit pilotu nebo souběžná změna.','Лимит пилота или одновременное изменение.'):t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.')
+ const s=e.message==='422'?wordsRefused[lang]||wordsRefused.en:e.message==='429'&&a?.op==='post'?retention(1):e.message==='409'&&['attend','organize'].includes(a?.op)?msg(35):e.message==='429'&&a?.op==='comment'?( {cs:'Limit komentářů',ru:'Достигнут лимит комментариев',uk:'Досягнуто ліміту коментарів',de:'Kommentarlimit erreicht',fr:'Limite de commentaires atteinte',es:'Límite de comentarios alcanzado',pl:'Limit komentarzy',sk:'Limit komentárov',zh:'已达到评论上限'}[lang]||'Comment limit reached')+' (80)': ['400' ,'403','404','413'].includes(e.message)?t('Zkontroluj pole a obrázek.','Проверь поля и изображение.'):e.message==='401'?t('Přihlášení vypršelo. Přihlas se znovu.','Сеанс истёк. Войди снова.'):e.message==='409'?t('Limit pilotu nebo souběžná změna.','Лимит пилота или одновременное изменение.'):t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.')
  if(!state)$('main').innerHTML=`<div class=box>${s} ${btn('reload',t('Obnovit','Обновить'))}</div>`
  if($('error'))$('error').textContent=s;else toast(s)
  return false

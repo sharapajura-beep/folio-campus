@@ -19,8 +19,13 @@ const doc=dom.window.document
 const f=doc.querySelector('#settings')
 const assert=(await import('node:assert/strict')).default
 assert(f)
-f.elements.namedItem('name').value='Test'
 f.elements.namedItem('home').value='PedF'
+// A refused text keeps the form and explains why.
+f.elements.namedItem('name').value='faggot'
+await f.onsubmit({preventDefault(){}})
+assert.equal(doc.querySelector('#settings'),f)
+assert.match([...doc.body.querySelectorAll('*')].filter(e=>e.tagName!=='SCRIPT'&&!e.children.length).map(e=>e.textContent).join(' '),/Текст нарушает правила сообщества: оскорбления/)
+f.elements.namedItem('name').value='Test'
 await f.onsubmit({preventDefault(){}})
 assert(!doc.querySelector('#settings'))
 assert(doc.querySelector('#profile').textContent.includes('Test'))

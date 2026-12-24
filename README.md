@@ -70,7 +70,7 @@ The iPhone app shares its Rust (Tauri) code with the Windows app in [`packaging/
 - [x] Trial build checked in the iPhone simulator
 - [ ] Sign-in through the system window on a real iPhone
 - [x] App Store rules for user posts: report a post, block a user, public contact address, account deletion
-- [ ] Filter for objectionable content
+- [x] Filter for slurs, threats and sexual spam in texts (photos are not checked)
 - [x] [Privacy policy and community rules](public/privacy.html)
 - [ ] A sign-in option that meets Apple's rule for apps with Google sign-in, for example Sign in with Apple
 - [ ] Features beyond the website, for example notifications
@@ -121,7 +121,7 @@ Aplikace pro iPhone sdílí kód v Rustu (Tauri) s aplikací pro Windows v adres
 - [x] Zkušební sestavení ověřené v simulátoru iPhonu
 - [ ] Přihlášení přes systémové okno na skutečném iPhonu
 - [x] Pravidla App Storu pro příspěvky uživatelů: nahlášení příspěvku, blokování uživatele, veřejný kontakt, smazání účtu
-- [ ] Filtr závadného obsahu
+- [x] Filtr urážek, výhrůžek a sexuálního spamu v textech (fotky se nekontrolují)
 - [x] [Zásady ochrany osobních údajů a pravidla komunity](public/privacy.html)
 - [ ] Způsob přihlášení, který splňuje pravidlo Applu pro aplikace s přihlášením přes Google, například Sign in with Apple
 - [ ] Funkce nad rámec webu, například oznámení
