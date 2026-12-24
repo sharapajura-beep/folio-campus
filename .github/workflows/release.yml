@@ -33,7 +33,7 @@ jobs:
     concurrency: production
     permissions:
       contents: write
-      deployments: read
+      statuses: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,15 +47,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha=$(git rev-parse HEAD)
+          site=https://folio-campus.vercel.app
           for _ in $(seq 60); do
-            id=$(gh api "repos/$GITHUB_REPOSITORY/deployments?sha=$sha&environment=Production" --jq '.[0].id // empty')
-            state=
-            if [ -n "$id" ]; then state=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --jq '.[0].state // empty'); fi
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/status" --jq '[.statuses[] | select(.context == "Vercel")][0].state // empty')
             case "$state" in
-              success) echo "Deployed"; exit 0 ;;
               failure|error) echo "::error::Vercel deployment failed"; exit 1 ;;
+              success)
+                # Also confirm that the live site serves the files of this release.
+                if curl -fsS "$site/" | cmp -s - public/index.html &&
+                   curl -fsS "$site/device.js" | cmp -s - public/device.js &&
+                   curl -fsS "$site/demo.html" | cmp -s - public/demo.html; then
+                  echo "Live site matches this release"; exit 0
+                fi ;;
             esac
             sleep 5
           done
-          echo "::error::No finished Vercel deployment after 5 minutes"
+          echo "::error::The live site does not match this release after 5 minutes"
           exit 1
