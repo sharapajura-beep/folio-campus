@@ -86,7 +86,14 @@ export default {async fetch(req){
  r.headers.append('set-cookie',cookie('google',{},0))
  return r
  }
- if(op==='logout'&&post)return reply({},303,{location:'/','set-cookie':cookie('folio',{},0)})
+ if(op==='logout'&&post){
+  const clear=cookie('folio',{},0)
+  if((req.headers.get('accept')||'').includes('text/html')){
+   const page=`<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=/"><title>Folio Campus</title><style>*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 50% 40%,#fff 24%,#eef3f7 85%);color:#1b222a}.brand{text-align:center}img{display:block;width:78px;height:78px;border-radius:23px;margin:0 auto 17px;box-shadow:0 10px 24px #00365724}b{font-size:32px;letter-spacing:-1.7px;color:#003657}b span{color:#bd1030}p{margin:12px 0 0;color:#003657;font-weight:600}.t{display:block;width:112px;height:4px;overflow:hidden;border-radius:9px;background:#d7e1e8;margin:24px auto 0}.t:after{content:'';display:block;width:44%;height:100%;border-radius:inherit;background:#003657;animation:w 1s ease-in-out infinite alternate}@keyframes w{to{transform:translateX(128%)}}</style><div class="brand" role="status"><img src="/192.png?v=dialog1" alt=""><b>Folio <span>Campus</span></b><p id="m">Odhlašování z účtu…</p><i class="t" role="progressbar"></i></div><script>const l=localStorage.folioLang||(navigator.language||'').split('-')[0];const t={cs:'Odhlašování z účtu…',ru:'Выход из аккаунта…',uk:'Вихід з акаунта…',en:'Signing out…'};document.getElementById('m').textContent=t[l]||t.en;location.replace('/');</script></html>`
+   return new Response(page,{status:200,headers:{'content-type':'text/html;charset=utf-8','cache-control':'private,no-store','referrer-policy':'no-referrer','set-cookie':clear}})
+  }
+  return reply({},303,{location:'/','set-cookie':clear})
+ }
  if(!post&&(op==='cuni-return'||q.get('provider')==='cuni')){
   if(!cuniEnabled())return reply({},404)
   if(session)return reply({},303,{location:'/api/campus'})

@@ -1704,6 +1704,15 @@ $('lang').onchange=()=>{
  if(old)settings(old)
 }
 document.addEventListener('submit',e=>{
+ if(e.target.matches?.('form.prefLogout')){
+  e.preventDefault()
+  const label=({cs:'Odhlašování z účtu…',ru:'Выход из аккаунта…',uk:'Вихід з акаунта…',en:'Signing out…'})[lang]||'Signing out…'
+  watchController?.abort()
+  sessionStorage.removeItem('folioProof')
+  document.body.innerHTML=`<div id="folioLaunch" role="status"><div class="brand"><img src="/192.png?v=dialog1" alt=""><b>Folio <span>Campus</span></b><p style="margin:12px 0 0;color:#003657;font-weight:600">${label}</p><i class="loadTrack" role="progressbar" aria-label="${label}"></i></div></div>`
+  fetch(e.target.action,{method:'POST',credentials:'same-origin',headers:{accept:'application/json'}}).finally(()=>location.replace('/'))
+  return
+ }
  if(e.target.id!=='search')return
  e.preventDefault();if(pending)return;if(!e.target.elements.q.value.trim()){e.target.elements.q.value='';e.target.reportValidity();return}
  const f=new FormData(e.target);query=f.get('q').trim();field=+f.get('field');src=f.get('src');page=0;remember(query,src,field);search()
