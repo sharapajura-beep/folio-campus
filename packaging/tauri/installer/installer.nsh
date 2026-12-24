@@ -54,6 +54,7 @@ Var FolioTitle
 Var FolioLabel
 Var FolioTitleFont
 Var FolioQuiet
+Var FolioHold
 
 ; Picks the picture drawn for this screen scale. WIDTH: the page width in pixels.
 !macro FOLIO_PICTURE WIDTH
@@ -93,6 +94,19 @@ Var FolioQuiet
   SetCtlColors $FolioLabel "1B1F24" "FFFFFF"
 !macroend
 
+; Keeps the last picture on the screen until the next page is drawn, so no empty grey window flashes
+; between the pages. FOLIO_SHOW ends it.
+!macro FOLIO_HOLD
+  StrCpy $FolioHold 1
+  LockWindow on
+!macroend
+!macro FOLIO_SHOW DIALOG
+  ShowWindow ${DIALOG} ${SW_SHOW}
+  Call muiPageLoadFullWindow
+  StrCpy $FolioHold ""
+  System::Call 'user32::RedrawWindow(p$HWNDPARENT,p0,p0,i0x185)'
+!macroend
+
 ; First page: what it is and the Install button.
 !macroundef MUI_FUNCTION_WELCOMEPAGE
 !macro MUI_FUNCTION_WELCOMEPAGE PRE LEAVE
@@ -105,9 +119,11 @@ Var FolioQuiet
     SetCtlColors $FolioLabel "5F6670" "FFFFFF"
     GetDlgItem $R1 $HWNDPARENT 1
     SendMessage $R1 ${WM_SETTEXT} 0 "STR:$(^InstallBtn)"
-    Call muiPageLoadFullWindow
+    !insertmacro FOLIO_SHOW $mui.WelcomePage
     nsDialogs::Show
-    Call muiPageUnloadFullWindow
+    ${If} $FolioHold != 1
+      Call muiPageUnloadFullWindow
+    ${EndIf}
     ${NSD_FreeImage} $FolioBitmap
   FunctionEnd
 
@@ -123,7 +139,10 @@ Var FolioQuiet
         StrCpy $FolioQuiet 1
         StrCpy $PassiveMode 1
         StrCpy $UpdateMode 1
+        !insertmacro FOLIO_HOLD
       ${EndIf}
+    ${ElseIf} $R1 == ""
+      !insertmacro FOLIO_HOLD
     ${EndIf}
   FunctionEnd
 !macroend
@@ -151,7 +170,6 @@ Var FolioQuiet
   !insertmacro MUI_PAGEDECLARATION_INSTFILES
 
   Function FolioProgress
-    Call muiPageLoadFullWindow
     ; Room for a full page: R2 x R3 at R4, R5.
     GetDlgItem $R0 $HWNDPARENT 1044
     System::Call '*(i,i,i,i)p.R1'
@@ -199,10 +217,11 @@ Var FolioQuiet
     ShowWindow $mui.InstFilesPage.ShowLogButton ${SW_HIDE}
     GetDlgItem $R0 $HWNDPARENT 3
     ShowWindow $R0 ${SW_HIDE}
+    !insertmacro FOLIO_SHOW $mui.InstFilesPage
   FunctionEnd
 
   Function FolioProgressEnd
-    Call muiPageUnloadFullWindow
+    !insertmacro FOLIO_HOLD
     ${NSD_FreeImage} $FolioBitmap
   FunctionEnd
 !macroend
@@ -231,7 +250,7 @@ Var FolioQuiet
     ShowWindow $R1 ${SW_HIDE}
     GetDlgItem $R1 $HWNDPARENT 3
     ShowWindow $R1 ${SW_HIDE}
-    Call muiPageLoadFullWindow
+    !insertmacro FOLIO_SHOW $mui.FinishPage
     nsDialogs::Show
     Call muiPageUnloadFullWindow
     ${NSD_FreeImage} $FolioBitmap
