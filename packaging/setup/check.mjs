@@ -26,7 +26,7 @@ shell(`$k='HKLM:\\Software\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrows
 
 async function launch(...args){
  const start=Date.now(),setup=spawn(exe,args,{stdio:'ignore'});setup.on('exit',code=>console.log('installer exit',code))
- const target=await until('installer window',async()=>(await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type==='page'))
+ const target=await until('installer window',async()=>(await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type==='page'),60000)
  const socket=new WebSocket(target.webSocketDebuggerUrl),waiting=new Map();let id=0
  await new Promise((ok,no)=>{socket.onopen=ok;socket.onerror=no})
  socket.onmessage=e=>{const m=JSON.parse(e.data);waiting.get(m.id)?.(m)}

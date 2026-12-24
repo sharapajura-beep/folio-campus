@@ -17,9 +17,10 @@ mod setup {
     use std::os::windows::process::CommandExt;
     use std::path::{Path, PathBuf};
     use std::process::Command;
-    use std::time::{Duration, Instant};
+    use std::sync::atomic::{AtomicU8, Ordering};
+    use std::time::Duration;
     use tao::dpi::{LogicalSize, PhysicalPosition};
-    use tao::event::{Event, StartCause, WindowEvent};
+    use tao::event::{Event, WindowEvent};
     use tao::event_loop::{ControlFlow, EventLoopBuilder};
     use tao::platform::windows::{WindowBuilderExtWindows, WindowExtWindows};
     use tao::window::WindowBuilder;
@@ -30,6 +31,19 @@ mod setup {
     static PAGE: &str = include_str!("../assets/page.html");
     const VERSION: &str = env!("FOLIO_VERSION");
     const KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Folio Campus";
+
+    /// The page is either shown in time or given up, whichever comes first.
+    static PAGE_STATE: AtomicU8 = AtomicU8::new(WAITING);
+    const WAITING: u8 = 0;
+    const SHOWN: u8 = 1;
+    const GIVEN_UP: u8 = 2;
+    fn settle(state: u8) -> bool {
+        PAGE_STATE.compare_exchange(WAITING, state, Ordering::SeqCst, Ordering::SeqCst).is_ok()
+    }
+
+    fn settled() -> bool {
+        PAGE_STATE.load(Ordering::SeqCst) != GIVEN_UP
+    }
 
     enum Message {
         Page(String),
@@ -132,6 +146,7 @@ mod setup {
             .with_maximizable(false)
             .with_decorations(false)
             .with_undecorated_shadow(true)
+            .with_background_color((11, 26, 48, 255))
             .with_visible(false)
             .build(&events);
         let Ok(window) = window else {
@@ -157,6 +172,22 @@ mod setup {
             );
         }
 
+        // The first start of the web view can take seconds: the window is there at once, and if the page
+        // does not come at all, the usual installer takes over.
+        window.set_visible(true);
+        window.set_focus();
+        {
+            let (installer, handle) = (installer.clone(), window.hwnd());
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_secs(30));
+                if settle(GIVEN_UP) {
+                    use windows_sys::Win32::UI::WindowsAndMessaging::{ShowWindowAsync, SW_HIDE};
+                    unsafe { ShowWindowAsync(handle as _, SW_HIDE) };
+                    std::process::exit(classic(&installer));
+                }
+            });
+        }
+
         let mut context = WebContext::new(Some(temp.path().join("view")));
         let proxy = events.create_proxy();
         let data = format!(
@@ -176,20 +207,24 @@ mod setup {
             .build(&window);
         let Ok(view) = view else {
             drop(window);
+            if !settle(GIVEN_UP) {
+                // The usual installer is already open.
+                loop {
+                    std::thread::park();
+                }
+            }
             let code = classic(&installer);
             finish(temp, code)
         };
 
         let proxy = events.create_proxy();
-        let deadline = Instant::now() + Duration::from_secs(15);
         let (mut temp, mut view) = (Some(temp), Some(view));
-        let (mut shown, mut working) = (false, false);
+        let mut working = false;
         events.run(move |event, _, flow| {
             let mut close: Option<bool> = None; // Some(true): continue with the usual installer
-            *flow = if shown { ControlFlow::Wait } else { ControlFlow::WaitUntil(deadline) };
+            *flow = ControlFlow::Wait;
             match event {
-                Event::NewEvents(StartCause::ResumeTimeReached { .. }) if !shown => close = Some(true),
-                Event::WindowEvent { event: WindowEvent::CloseRequested, .. } if !working => close = Some(false),
+                Event::WindowEvent { event: WindowEvent::CloseRequested, .. } if !working && settled() => close = Some(false),
                 Event::UserEvent(Message::Finished(ok)) => {
                     working = false;
                     if let Some(view) = &view {
@@ -197,10 +232,8 @@ mod setup {
                     }
                 }
                 Event::UserEvent(Message::Page(message)) => match message.as_str() {
-                    "ready" if !shown => {
-                        shown = true;
-                        window.set_visible(true);
-                        window.set_focus();
+                    "ready" => {
+                        settle(SHOWN);
                         if let Some(view) = &view {
                             let _ = view.focus();
                         }
