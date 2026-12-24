@@ -90,10 +90,11 @@ async function view(db,u,enabled){
  }
  author(u)
  const admin=false,barred=barredFor(db,u)
- const result={enabled,authors,activities:(db.activities||[]).filter(x=>!barred.has(x.uid)).map(({id,uid,fac,title,place,details,kind,limit,start,members})=>({
+ const reports=(x,mine)=>({flagged:!mine&&!!x.flags?.includes(u),reports:admin?(x.flags||[]).length:0})
+ const result={enabled,authors,activities:(db.activities||[]).filter(x=>!barred.has(x.uid)).map(({id,uid,fac,title,place,details,kind,limit,start,members,flags})=>({...reports({flags},uid===u),
   id,fac,title,place,details,kind,limit,start,host:author(uid),mine:uid===u,joined:members.includes(u),count:members.length,people:members.includes(u)||admin?members.filter(id=>!barred.has(id)).map(author):[]
- })),stories:db.stories.filter(i=>i.until>Date.now()&&!barred.has(i.uid)).map(i=>({id:i.id,at:i.at,until:i.until,photo:i.photo,text:i.text,who:author(i.uid),mine:i.uid===u})),profile:db.profiles[u]||null,admin,name:db.names[u]||"",banner:db.banner,posts:db.posts.filter(p=>p.hidden||!barred.has(p.uid)).map(p=>({hidden:!!p.hidden,who:p.hidden?null:author(p.uid),score:p.likes.length-(p.down||[]).length,down:(p.down||[]).includes(u),
- poll:p.poll?.map(o=>({label:o.label,count:o.ids.length,mine:o.ids.includes(u)})),fac:p.fac||'PedF',id:p.id,cat:p.cat,at:p.at,text:p.text,by:p.hidden?'':db.names[p.uid],mine:p.uid===u,likes:p.likes.length,liked:p.likes.includes(u),saved:p.saves.includes(u),reports:admin?p.flags.length:0,flagged:p.flags.includes(u),comments:p.comments.filter(c=>p.hidden&&p.uid===c.uid||!barred.has(c.uid)).map(c=>({id:c.id,who:p.hidden&&p.uid===c.uid?null:author(c.uid),by:p.hidden&&p.uid===c.uid?'':db.names[c.uid],text:c.text,mine:c.uid===u}))}))}
+ })),stories:db.stories.filter(i=>i.until>Date.now()&&!barred.has(i.uid)).map(i=>({...reports(i,i.uid===u),id:i.id,at:i.at,until:i.until,photo:i.photo,text:i.text,who:author(i.uid),mine:i.uid===u})),profile:db.profiles[u]||null,admin,name:db.names[u]||"",banner:db.banner,posts:db.posts.filter(p=>p.hidden||!barred.has(p.uid)).map(p=>({hidden:!!p.hidden,who:p.hidden?null:author(p.uid),score:p.likes.length-(p.down||[]).length,down:(p.down||[]).includes(u),
+ poll:p.poll?.map(o=>({label:o.label,count:o.ids.length,mine:o.ids.includes(u)})),fac:p.fac||'PedF',id:p.id,cat:p.cat,at:p.at,text:p.text,by:p.hidden?'':db.names[p.uid],mine:p.uid===u,likes:p.likes.length,liked:p.likes.includes(u),saved:p.saves.includes(u),reports:admin?p.flags.length:0,flagged:p.flags.includes(u),comments:p.comments.filter(c=>p.hidden&&p.uid===c.uid||!barred.has(c.uid)).map(c=>({...reports(c,c.uid===u),id:c.id,who:p.hidden&&p.uid===c.uid?null:author(c.uid),by:p.hidden&&p.uid===c.uid?'':db.names[c.uid],text:c.text,mine:c.uid===u}))}))}
  await Promise.all([...index].map(async ([uid,i])=>{authors[i].ref=await publicRef(uid)}))
  result.blocked=await Promise.all((db.blocks?.[u]||[]).map(async id=>({ref:await publicRef(id),name:db.names[id]||''})))
  return result
@@ -124,6 +125,7 @@ async function eraseAccount(b,u,notify){
   db.stories=(db.stories||[]).filter(s=>s.uid!==u)
   db.activities=(db.activities||[]).filter(x=>x.uid!==u)
   for(const x of db.activities)x.members=without(x.members)
+  for(const x of [...db.stories,...db.activities,...db.posts.flatMap(p=>p.comments)])if(x.flags)x.flags=without(x.flags)
   db.posts=db.posts.filter(p=>p.uid!==u)
   for(const p of db.posts){
    for(const key of ['likes','down','saves','flags'])if(p[key])p[key]=without(p[key])
@@ -218,6 +220,19 @@ async function feed(req,b,u,enabled,notify){
     }else if(!item.members.includes(u)){
      if(item.members.length>=item.limit||item.start&&item.start<=Date.now())return send({},409)
      item.members.push(u)
+    }
+   }
+   else if(a.op==='report'||a.op==='dismiss'){
+    const post=()=>db.posts.find(x=>x.id===a.id&&(x.hidden||!barred.has(x.uid)))
+    const item=a.kind==='post'?post():a.kind==='comment'?post()?.comments.find(c=>c.id===a.cid):a.kind==='story'?db.stories.find(x=>x.id===a.id):a.kind==='event'?db.activities.find(x=>x.id===a.id):null
+    // An anonymous author's own comments stay visible after blocking, so they can be reported too.
+    if(!item||barred.has(item.uid)&&!(a.kind==='post'||a.kind==='comment'&&post().hidden&&post().uid===item.uid))return send({},404)
+    if(a.op==='dismiss'){
+     if(!admin)return send({},403)
+     item.flags=[]
+    }else{
+     if(item.uid===u)return send({},403)
+     item.flags=item.flags?.includes(u)?item.flags.filter(id=>id!==u):[...item.flags||[],u]
     }
    }
    else if(a.op==='block'||a.op==='unblock'){

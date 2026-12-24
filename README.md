@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v0.5.9-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v0.5.10-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Lang-CS%20%7C%20EN%20%7C%20RU%20%7C%20UK-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -69,7 +69,7 @@ The iPhone app shares its Rust (Tauri) code with the Windows app in [`packaging/
 - [x] Shared Rust base for Windows and iPhone
 - [x] Trial build checked in the iPhone simulator
 - [ ] Sign-in through the system window on a real iPhone
-- [x] App Store rules for user posts: report a post, block a user, public contact address, account deletion
+- [x] App Store rules for user posts: report posts, comments, stories and events, block a user, public contact address, account deletion
 - [x] Filter for slurs, threats and sexual spam in texts (photos are not checked)
 - [x] [Privacy policy and community rules](public/privacy.html)
 - [ ] A sign-in option that meets Apple's rule for apps with Google sign-in, for example Sign in with Apple
@@ -120,7 +120,7 @@ Aplikace pro iPhone sdílí kód v Rustu (Tauri) s aplikací pro Windows v adres
 - [x] Společný základ v Rustu pro Windows a iPhone
 - [x] Zkušební sestavení ověřené v simulátoru iPhonu
 - [ ] Přihlášení přes systémové okno na skutečném iPhonu
-- [x] Pravidla App Storu pro příspěvky uživatelů: nahlášení příspěvku, blokování uživatele, veřejný kontakt, smazání účtu
+- [x] Pravidla App Storu pro příspěvky uživatelů: nahlášení příspěvků, komentářů, příběhů a akcí, blokování uživatele, veřejný kontakt, smazání účtu
 - [x] Filtr urážek, výhrůžek a sexuálního spamu v textech (fotky se nekontrolují)
 - [x] [Zásady ochrany osobních údajů a pravidla komunity](public/privacy.html)
 - [ ] Způsob přihlášení, který splňuje pravidlo Applu pro aplikace s přihlášením přes Google, například Sign in with Apple
