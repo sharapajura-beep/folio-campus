@@ -69,8 +69,9 @@ The iPhone app shares its Rust (Tauri) code with the Windows app in [`packaging/
 - [x] Shared Rust base for Windows and iPhone
 - [x] Trial build checked in the iPhone simulator
 - [ ] Sign-in through the system window on a real iPhone
-- [ ] App Store rules for user posts: block a user, filter objectionable content, public contact address (reporting and account deletion already work)
-- [ ] Privacy policy page
+- [x] App Store rules for user posts: report a post, block a user, public contact address, account deletion
+- [ ] Filter for objectionable content
+- [x] [Privacy policy and community rules](public/privacy.html)
 - [ ] A sign-in option that meets Apple's rule for apps with Google sign-in, for example Sign in with Apple
 - [ ] Features beyond the website, for example notifications
 - [ ] Apple Developer Program membership and a TestFlight beta
@@ -119,8 +120,9 @@ Aplikace pro iPhone sdílí kód v Rustu (Tauri) s aplikací pro Windows v adres
 - [x] Společný základ v Rustu pro Windows a iPhone
 - [x] Zkušební sestavení ověřené v simulátoru iPhonu
 - [ ] Přihlášení přes systémové okno na skutečném iPhonu
-- [ ] Pravidla App Storu pro příspěvky uživatelů: blokování uživatele, filtrování závadného obsahu, veřejný kontakt (nahlášení a smazání účtu už fungují)
-- [ ] Stránka se zásadami ochrany osobních údajů
+- [x] Pravidla App Storu pro příspěvky uživatelů: nahlášení příspěvku, blokování uživatele, veřejný kontakt, smazání účtu
+- [ ] Filtr závadného obsahu
+- [x] [Zásady ochrany osobních údajů a pravidla komunity](public/privacy.html)
 - [ ] Způsob přihlášení, který splňuje pravidlo Applu pro aplikace s přihlášením přes Google, například Sign in with Apple
 - [ ] Funkce nad rámec webu, například oznámení
 - [ ] Členství v Apple Developer Program a beta verze v TestFlightu

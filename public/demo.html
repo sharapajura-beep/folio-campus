@@ -379,7 +379,7 @@ body.userPage main{display:block;max-width:780px}
 .userActions .avatar{width:110px;height:110px;box-shadow:0 0 0 5px var(--card);font-size:34px}
 .userActions>.avatar,.liveFace{margin-top:-55px}
 .liveFace{padding:0;border-radius:50%;box-shadow:0 0 0 8px var(--accent);position:relative}
-.editUser{border:1px solid var(--rule);border-radius:24px;padding:10px 18px;font-size:14px}
+.editUser,.blockUser{border:1px solid var(--rule);border-radius:24px;padding:10px 18px;font-size:14px}
 .userInfo h1{margin:0 0 4px;line-height:1.2;font-size:32px;letter-spacing:-.04em}
 .userFaculty,.onlyMe{display:flex;align-items:center;gap:8px;color:var(--grey);font-size:15px}
 .userInfo .bio{margin:15px 0 0;line-height:1.52}
@@ -571,6 +571,7 @@ body.feedView.scrolledDown .launchCreate{transform:translateY(24px);opacity:0;po
 body.scrolledDown .launchCreate:focus-visible{transform:none;opacity:1;pointer-events:auto}
 @media(max-width:810px){body:not(.new) #lang{display:none}body:not(.new) header .profile{margin-left:auto}}
 #prefTheme{margin:0;width:auto;max-width:48%;font-size:14px;padding-block:8px;border-color:var(--rule);border-radius:10px}
+a.prefRow{color:var(--ink)}a.prefRow:hover{text-decoration:none}.blockedRow{padding:8px 0}
 .prefDelete{grid-column:2;font-size:14px;color:var(--grey);justify-self:start;padding-inline:5px}
 [data-theme=dark] :is(.emptyBooks,.quietBoard,.bookmarkIntro)>svg ellipse{opacity:.12}
 </style><body><header><div><img src="/192.png?v=dialog1" alt=""><b>Folio <span>Campus</span></b><nav id="nav"></nav><select class="push" aria-label="Language" id="lang"></select><button class="profile" id="profile"></button></div></header><div id="demomode" style="text-align:center;padding:7px 10px;background:var(--tint);color:var(--accent);font-size:13px"></div>
@@ -623,7 +624,7 @@ let locked=false,expiry,storyTimer
 const blobs=new Map()
 function clearMedia(){for(const url of blobs.values())URL.revokeObjectURL(url);blobs.clear()}
 async function api(url,opts={}){
- return (await import('/device.js?v=07cc29af8e8d')).run(url,opts)
+ return (await import('/device.js?v=a75612c59261')).run(url,opts)
 }
 async function loadPhotos(){
  const ids=new Set([...document.querySelectorAll('img[data-photo]')].map(img=>img.dataset.photo))
@@ -771,6 +772,22 @@ function changeCover(){
  modal.addEventListener('close',()=>{version++;image?.close();image=null},{once:true})
 }
 
+const blockWords={
+ ru:'Заблокировать|Вы перестанете видеть посты, комментарии, истории и события друг друга. Анонимные посты останутся: на них можно пожаловаться. Заблокировать|Пользователь заблокирован|Заблокированные|Разблокировать|Конфиденциальность|Политика конфиденциальности и правила|Связаться с нами',
+ cs:'Zablokovat|Přestanete vidět příspěvky, komentáře, příběhy a akce toho druhého. Anonymní příspěvky zůstanou, můžeš je nahlásit. Zablokovat|Uživatel je zablokován|Zablokovaní|Odblokovat|Soukromí|Zásady ochrany osobních údajů a pravidla|Kontakt',
+ uk:'Заблокувати|Ви перестанете бачити дописи, коментарі, історії та події одне одного. Анонімні дописи залишаться: на них можна поскаржитися. Заблокувати|Користувача заблоковано|Заблоковані|Розблокувати|Конфіденційність|Політика конфіденційності та правила|Зв’язатися з нами',
+ en:'Block|You will stop seeing each other’s posts, comments, stories and events. Anonymous posts stay: you can report them. Block|User blocked|Blocked users|Unblock|Privacy|Privacy policy and rules|Contact us'
+}
+const bw=i=>(blockWords[lang]||blockWords.en).split('|')[i]
+const contact='sharapajura@icloud.com'
+async function blockPerson(i){
+ const a=state.authors[i]
+ if(!a||a.mine||!confirm(bw(1)+' '+a.name+'?'))return
+ if(await refresh({op:'block',ref:a.ref})){visit('feed');toast(bw(2))}
+}
+function blockedList(){
+ popup(bw(3),state.blocked.map(x=>`<div class="row blockedRow">${avatar(x.name,'')}<b>${esc(x.name)}</b>${btn('unblock:'+x.ref,bw(4),'','soft push')}</div>`).join(''))
+}
 function accountPage(){
  clearTimeout(expiry)
  const i=accountIndex(),a=state.authors[i]
@@ -784,7 +801,7 @@ function accountPage(){
  $('main').innerHTML=`<div class=userPanel><div class=coverWrap>${coverFace(a)}${mine?btn('changeCover',cw(0),'poster','coverChange'):''}</div>
  <div class=userInfo>
  <div class="row userActions">${story?'<button class=liveFace data-a="watch:'+story.id+'" aria-label="'+esc(w(5))+'">'+face+'</button>':face}
- ${mine?btn('profile',t('Upravit profil','Изменить профиль'),'pen','push editUser'):''}</div>
+ ${mine?btn('profile',t('Upravit profil','Изменить профиль'),'pen','push editUser'):btn('block:'+i,bw(0),'ban','push blockUser')}</div>
  <h1>${esc(a.name)}</h1>
  <div class=userFaculty>${icon('cap')}${esc(faculties[a.home])}</div>
  ${a.bio?'<p class=bio>'+esc(a.bio)+'</p>':''}
@@ -1047,6 +1064,7 @@ Object.assign(paths,{
  shield:'M12 2L21 6V11Q21 18 12 22Q3 18 3 11V6ZM8 12L11 15L16 9',
  device:'M7 2H17Q19 2 19 4V20Q19 22 17 22H7Q5 22 5 20V4Q5 2 7 2M11 18H13',
  exit:'M10 3H4V21H10M9 12H22M17 7L22 12L17 17',
+ ban:'M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M5.6 5.6L18.4 18.4',letter:'M3 5H21V19H3ZM3 6L12 13L21 6',
  poster:'M3 5H21V19H3ZM3 17L9 11L14 16L17 13L21 17M15 9H16'
 })
 function preferences(){
@@ -1068,6 +1086,11 @@ function preferences(){
  <label class="prefRow themeRow"><span class=prefIcon>${icon('campusLight')}</span><span class=prefText>${themeLabels[lang].split('|')[0]}</span><select id=prefTheme>${['','light','dark'].map((v,i)=>`<option value="${v}">${themeLabels[lang].split('|')[i+1]}</option>`).join('')}</select></label>
  ${row('install','device',t('Jak přidat aplikaci','Как установить'))}
  ${state.admin?row('banner','poster',t('Správa banneru','Управление баннером')):''}
+ </div>
+ <h3>${bw(5)}</h3><div class=prefCard>
+ ${state.blocked?.length?row('blocked','ban',bw(3),String(state.blocked.length)):''}
+ <a class=prefRow href="https://folio-campus.vercel.app/privacy.html?lang=${lang}"><span class=prefIcon>${icon('shield')}</span><span class=prefText>${bw(6)}</span>${icon('arrow')}</a>
+ <a class=prefRow href="mailto:${contact}"><span class=prefIcon>${icon('letter')}</span><span class=prefText>${bw(7)}<small>${contact}</small></span>${icon('arrow')}</a>
  </div></div>
  <div class=prefLinks><h3>${t('Po ruce','Быстрые ссылки')}</h3><div class=prefCard>${external.map(([title,url])=>`<a href="${url}" rel="noopener noreferrer" target="_blank">${title}${icon('outward')}</a>`).join('')}</div></div>
  <form class=prefLogout action="/"><button type=submit>${icon('exit')}${pref(5)}</button></form>
@@ -1866,6 +1889,9 @@ document.addEventListener('click',async e=>{
  if(['pick','clearphoto'].includes(op))return
 
  if(op==='deleteAccount')return deleteAccount()
+ if(op==='block')return blockPerson(+id)
+ if(op==='blocked')return blockedList()
+ if(op==='unblock'){if(await refresh({op,ref:id}))state.blocked.length?blockedList():modal.close();return}
  if(op==='banner')return editBanner()
  if(op==='reset'){if(await refresh({op:'banner',clear:true}))modal.close();return}
  if(op==='install')return popup(t('Přidat na plochu','Добавить на экран'),`<b>iPhone · Safari</b><p>${t('Sdílet → Přidat na plochu','Поделиться → На экран «Домой»')}</p><b>Android · Chrome</b><p>${t('Menu → Přidat na plochu','Меню → Добавить на главный экран')}</p><b>Windows · Edge</b><p>${t('Aplikace → Nainstalovat tento web jako aplikaci','Приложения → Установить этот сайт как приложение')}</p><input readonly value="${esc(location.origin)}">`)

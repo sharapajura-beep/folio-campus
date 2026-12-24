@@ -108,7 +108,7 @@ fn demo(app: &AppHandle) {
     open(app, &format!("{LOCAL}/demo.html"));
 }
 fn external(app: &AppHandle, url: &Url) {
-    if matches!(url.scheme(), "http" | "https") {
+    if matches!(url.scheme(), "http" | "https" | "mailto") {
         let _ = app.opener().open_url(url.as_str(), None::<&str>);
     }
 }
