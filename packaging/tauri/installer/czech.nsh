@@ -1,4 +1,4 @@
-﻿; Tauri has no Czech texts of its own.
+; Tauri has no Czech texts of its own. Keep this file without a BOM: Tauri adds one.
 LangString addOrReinstall ${LANG_CZECH} "Přidat nebo přeinstalovat součásti"
 LangString alreadyInstalled ${LANG_CZECH} "Již nainstalováno"
 LangString alreadyInstalledLong ${LANG_CZECH} "${PRODUCTNAME} ${VERSION} je již nainstalován. Vyberte, co chcete udělat, a klikněte na Další."
