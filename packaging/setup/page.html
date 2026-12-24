@@ -41,6 +41,9 @@ input:checked{background:#c9173b}input:checked:before{transform:translateX(16px)
 .percent{font:650 64px/1 "Segoe UI Variable Display","Segoe UI",-apple-system,sans-serif;letter-spacing:-3px;font-variant-numeric:tabular-nums;margin-top:16px}
 .percent small{font-size:30px;letter-spacing:0;opacity:.7;margin-left:4px}
 .version{font-weight:400;font-size:12px;letter-spacing:0;color:#ffffffa8;padding-top:2px}
+#langs{position:absolute;right:20px;bottom:18px;display:flex;gap:2px;padding:4px;border-radius:13px;background:#0b1a30d9;box-shadow:0 6px 20px #0000003d,inset 0 0 0 1px #ffffff1f;z-index:2}
+#langs button{font:inherit;font-size:13px;line-height:1;color:#ffffffd9;background:none;border:0;border-radius:9px;padding:8px 11px;transition:background .15s}
+#langs button:hover{background:#ffffff1f}#langs button[aria-pressed=true]{background:#fff;color:#0b1a30;font-weight:600}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class=sky></div><div class="sky day"></div><div class=stars></div>
@@ -48,7 +51,7 @@ input:checked{background:#c9173b}input:checked:before{transform:translateX(16px)
 <!--scene-->
 <div class=brand><img alt="" src="<!--icon-->">Folio Campus<span class=version></span></div>
 <div class=win><button id=min tabindex=-1><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg></button><button id=close tabindex=-1><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></button></div>
-<main></main>
+<main></main><div id=langs role=group></div>
 <script>
 const T={
 en:{fresh:['Your campus in one app','Timetable, exams, study materials and chats. No administrator rights needed.','Install'],
@@ -76,12 +79,25 @@ uk:{fresh:['Увесь кампус в одному застосунку','Ро�
  work:'Встановлюємо Folio Campus',done:['Готово','Folio Campus встановлено. Вдалого семестру!','Відкрити Folio Campus'],
  fail:['Не вдалося встановити','Закрийте Folio Campus, якщо він відкритий, і спробуйте ще раз.','Спробувати ще раз','Звичайний інсталятор'],desktop:'Ярлик на робочому столі',close:'Закрити',min:'Згорнути'}}
 const setup=window.SETUP||{version:'0.0.0',state:'fresh'}
-const lang=(setup.lang||navigator.languages?.[0]||navigator.language||'en').slice(0,2),t=T[lang]||T.en
-document.documentElement.lang=T[lang]?lang:'en'
+// The language of Windows at first; the buttons at the bottom right change it.
+const names={cs:'Čeština',en:'English',ru:'Русский',uk:'Українська'}
+let lang=(setup.lang||navigator.languages?.[0]||navigator.language||'en').slice(0,2),t
+if(!T[lang])lang='en'
 const send=m=>window.ipc?window.ipc.postMessage(m):console.log(m)
 const $=s=>document.querySelector(s),body=document.body,main=$('main')
 $('.version').textContent=setup.version
-for(const id of ['min','close']){const b=$('#'+id);b.setAttribute('aria-label',t[id]);b.onclick=()=>send(id)}
+for(const id of ['min','close'])$('#'+id).onclick=()=>send(id)
+for(const [code,name] of Object.entries(names)){
+ const b=document.createElement('button');b.textContent=name;b.lang=code;b.dataset.lang=code
+ b.onclick=()=>{speak(code);const page=body.dataset.page;if(page==='work')$('h1').textContent=t.work;else{show(page);b.focus({preventScroll:true})}}
+ $('#langs').append(b)
+}
+function speak(code){
+ lang=code;t=T[code];document.documentElement.lang=code
+ for(const id of ['min','close'])$('#'+id).setAttribute('aria-label',t[id])
+ for(const b of document.querySelectorAll('#langs button'))b.setAttribute('aria-pressed',b.dataset.lang===code)
+}
+speak(lang)
 // Stars: always the same sky.
 $('.stars').innerHTML=Array.from({length:46},(_,i)=>{const s=1+i*7%3*.6;return `<i style="left:${i*61.8%100}%;top:${i*23.7%46}%;width:${s}px;height:${s}px;animation-delay:-${i*.37%4}s"></i>`}).join('')
 // The part of the bridge that is seen in this window, in units of the drawing.
@@ -90,7 +106,7 @@ const seen=innerWidth/Math.max(innerWidth/2000,236/270),from=1000-seen/2-10
 const road=document.createElementNS(ns,'path');road.setAttribute('class','road');art.append(road)
 const lamps=Array.from({length:16},(_,i)=>-7+i*136).filter(x=>x>from&&x<from+seen+20&&!(x>900&&x<1130)).map(x=>{
  const c=document.createElementNS(ns,'circle');c.setAttribute('class','lamp');c.setAttribute('cx',x);c.setAttribute('cy',DECK-28.5);c.setAttribute('r',3.6);art.append(c);return {x,c}})
-let part=0
+let part=0,wantDesktop=true
 function progress(p){
  part=p;body.style.setProperty('--p',p.toFixed(3))
  const x=from+(seen+20)*p;road.setAttribute('d',`M${from} ${DECK+6}H${x}`)
@@ -108,13 +124,12 @@ function show(page){
  const [title,text,button,second]=t[page],row=el('div','','row'),go=el('button',button,'go')
  go.onclick=()=>['done','same','newer'].includes(page)?send('open'):install()
  row.append(go)
- if(page==='fresh'){const l=el('label'),i=el('input');i.type='checkbox';i.checked=true;i.id='desktop';l.append(i,t.desktop);row.append(l)}
+ if(page==='fresh'){const l=el('label'),i=el('input');i.type='checkbox';i.checked=wantDesktop;i.onchange=()=>{wantDesktop=i.checked};i.id='desktop';l.append(i,t.desktop);row.append(l)}
  if(second){const b=el('button',second,'link');b.onclick=()=>page==='same'?install():send('classic');row.append(b)}
  main.append(el('h1',title),el('p',text),row);go.focus({preventScroll:true})
 }
-let answer,wantDesktop=true
+let answer
 function install(){
- const box=$('#desktop');if(box)wantDesktop=box.checked
  answer=undefined;show('work');progress(0)
  // The files are copied in a second or two without reports, so the line moves by time and stops
  // before the end until the installer has really finished.
