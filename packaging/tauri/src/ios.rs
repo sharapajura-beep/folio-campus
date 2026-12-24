@@ -23,7 +23,7 @@ pub fn store(window: &WebviewWindow, site: &Url, header: &str) -> Option<()> {
             let cookie: *mut AnyObject = msg_send![cookies, firstObject];
             // Without a cookie the sender is dropped and the caller reports a failed sign-in.
             if !cookie.is_null() {
-                let done = RcBlock::new(move || drop(send.send(())));
+                let done = RcBlock::new(move || { let _ = send.send(()); });
                 let _: () = msg_send![jar(view.inner()), setCookie: cookie, completionHandler: &*done];
             }
         })
