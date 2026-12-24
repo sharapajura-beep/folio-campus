@@ -1,0 +1,2 @@
+# Windows must not change line endings: the app builds patch these files.
+* text=auto eol=lf

@@ -1,1 +1,1 @@
-{"type":"module","name":"folio-campus","version":"0.5.7","private":true,"dependencies":{"@simplewebauthn/browser":"^13.3.0","@simplewebauthn/server":"^13.3.3","@vercel/blob":"3.0.0","google-auth-library":"^10.9.1","openid-client":"6.9.1"}}
+{"type":"module","name":"folio-campus","version":"0.5.8","private":true,"dependencies":{"@simplewebauthn/browser":"^13.3.0","@simplewebauthn/server":"^13.3.3","@vercel/blob":"3.0.0","google-auth-library":"^10.9.1","openid-client":"6.9.1"}}
