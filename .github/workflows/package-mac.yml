@@ -1,0 +1,110 @@
+name: Package universal 0.5.3 from unchanged Swift binary
+on:
+  push:
+    branches: [build/portable-053-9]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          set -euxo pipefail
+          git diff --exit-code v0.5.2 v0.5.3 -- packaging/mac
+          sudo apt-get update -qq
+          sudo apt-get install -y hfsprogs 7zip linux-modules-extra-$(uname -r)
+          sudo modprobe hfsplus
+          curl -fsSL https://github.com/sharapajura-beep/folio-campus/releases/download/v0.5.2/Folio-Campus-0.5.2.dmg -o old.dmg
+          echo 'aca2b316413e4165145e806914b5541702c0c47117e09abb799e203657863612  old.dmg' | sha256sum -c
+          7zz x -tdmg -oold old.dmg -xr!Applications >/dev/null
+          ls -lR old | head -50 || true
+          curl -fsSL https://github.com/ip7z/7zip/releases/download/26.06/7z2606-linux-x64.tar.xz -o 7z.tar.xz
+          echo '2b539cf067b2ad48e1baa5093dbaa8818b73542d1222a0ffde9dc5f2922ea62e  7z.tar.xz' | sha256sum -c
+          tar xf 7z.tar.xz 7zz
+          ./7zz x -tapfs -oold old/4.apfs -xr!Applications
+          find old | head -40 || true
+          app="$(find old -name 'Folio Campus.app' -type d | head -1)"
+          bin="$app/Contents/MacOS/Folio"
+          chmod 755 "$bin"
+          file "$bin"
+          npm ci --ignore-scripts --no-audit --no-fund
+          mkdir assets
+          cp packaging/catalog.txt assets/
+          FOLIO_DEMO_OUT="$PWD/assets" node scripts/build-demo.mjs
+          node packaging/mac/bundle.mjs "$PWD/assets"
+          cp assets/desktop.html "$app/Contents/Resources/"
+          sed -i 's|<string>0.5.2</string>|<string>0.5.3</string>|;s|<string>7</string>|<string>8</string>|' "$app/Contents/Info.plist"
+          grep '0.5.3' "$app/Contents/Info.plist"
+          curl -fsSL https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign/0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz | tar xz --strip-components=1 --wildcards '*/rcodesign'
+          ./rcodesign sign "$app"
+          cat > verify.py <<'PY'
+          import hashlib,struct,sys,pathlib
+          p=pathlib.Path(sys.argv[1])
+          data=p.read_bytes()
+          def u(b,i): return struct.unpack_from('>I',b,i)[0]
+          assert u(data,0)==0xcafebabe and u(data,4)==2
+          assert {u(data,i) for i in [8,28]}=={0x1000007,0x100000c}
+          for f in [8,28]:
+              off=u(data,f+8)
+              b=data[off:off+u(data,f+12)]
+              i=32
+              for _ in range(int.from_bytes(b[16:20],'little')):
+                  cmd,n=struct.unpack_from('<II',b,i)
+                  if cmd==29: break
+                  i+=n
+              assert cmd==29
+              start=struct.unpack_from('<I',b,i+8)[0]
+              sig=b[start:]
+              assert u(sig,0)==0xfade0cc0 and u(sig,12)==0
+              d=sig[u(sig,16):]
+              assert u(d,0)==0xfade0c02 and u(d,12)&2 and d[37]==2
+              h=u(d,16)
+              page=1<<d[39]
+              assert u(d,32)==start and u(d,28)==(start+page-1)//page
+              def check(k,raw):
+                  assert hashlib.sha256(raw).digest()==d[h+32*k:h+32*k+32],k
+              for k in range(u(d,28)): check(k,b[k*page:min(start,(k+1)*page)])
+              check(-1,(p.parents[1]/'Info.plist').read_bytes())
+              check(-3,(p.parents[1]/'_CodeSignature/CodeResources').read_bytes())
+              print('Verified ad hoc code and resource hashes',f)
+          PY
+          file "$bin"
+          curl -fsSL https://codeload.github.com/planetbeing/libdmg-hfsplus/tar.gz/7ac55ec64c96f7800d9818ce64c79670e7f02b67 | tar xz
+          cd libdmg-hfsplus-*
+          sed -i '/INCLUDE(FindOpenSSL)/d' dmg/CMakeLists.txt
+          cmake -DCMAKE_C_FLAGS="-fcommon -Wno-error" . >/dev/null
+          make -j4 dmg-bin >build.log
+          cd ..
+          truncate -s 64M volume.hfs
+          sudo mkfs.hfsplus -v 'Folio Campus' volume.hfs
+          mkdir disk
+          sudo mount -t hfsplus -o loop volume.hfs disk
+          sudo cp -R "$app" disk/
+          sudo ln -s /Applications disk/Applications
+          sudo umount disk
+          out=Folio-Campus-0.5.3.dmg
+          libdmg-hfsplus-*/dmg/dmg build volume.hfs "$out" >dmg.log
+          7zz t -tdmg "$out"
+          7zz x -tdmg -ocheck "$out" -xr!Applications >/dev/null
+          if ! find check -name '*.app' | grep -q .; then
+            sudo mount -t hfsplus -o loop,ro "$(find check -type f -size +1M | head -1)" disk
+            cp -R "disk/Folio Campus.app" check/
+            sudo umount disk
+          fi
+          final="$(find check -name 'Folio Campus.app' -type d | head -1)"
+          diff -r "$app" "$final"
+          python3 verify.py "$final/Contents/MacOS/Folio"
+          sha256sum "$out" | tee SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Folio-Campus-0.5.3-macOS
+          path: |
+            Folio-Campus-0.5.3.dmg
+            SHA256.txt
