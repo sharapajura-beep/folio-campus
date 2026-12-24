@@ -49,6 +49,7 @@ jobs:
           mkdir -p out
           cp packaging/tauri/target/release/bundle/nsis/*-setup.exe out/Folio-Campus-Windows-Setup.exe
           ls -l out packaging/tauri/target/release/*.exe
+          powershell -NoProfile -ExecutionPolicy Bypass -File packaging/tauri/installer/check.ps1 out/Folio-Campus-Windows-Setup.exe out/installer
           powershell -NoProfile -Command "Start-Process out/Folio-Campus-Windows-Setup.exe /S -Wait"
           node packaging/tauri/check.mjs "$(cygpath -w "$LOCALAPPDATA/Folio Campus/folio-campus.exe")" out/screens
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

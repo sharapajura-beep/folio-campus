@@ -9,8 +9,18 @@
     "targets": ["nsis"],
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.icns", "icons/icon.ico"],
     "publisher": "Folio Campus",
+    "copyright": "Folio Campus",
     "windows": {
-      "nsis": { "installMode": "currentUser", "languages": ["English", "Czech", "Russian"] }
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["English", "Czech", "Russian", "Ukrainian"],
+        "customLanguageFiles": { "Czech": "installer/czech.nsh" },
+        "installerHooks": "installer/installer.nsh",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "headerImage": "installer/header.bmp",
+        "uninstallerHeaderImage": "installer/header.bmp"
+      }
     }
   },
   "plugins": { "deep-link": { "desktop": { "schemes": ["app.vercel.foliocampus.windows"] } } }
