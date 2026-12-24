@@ -16,6 +16,7 @@ function folioDialog(title,choices){
  }
  for(const [text,link,on] of choices)row(tr(text),()=>{box.close();location.assign(link)},on)
  row(choices.length?tr({en:'Close',cs:'Zavřít',ru:'Закрыть',uk:'Закрити'}):'OK',()=>box.close())
+ if(!choices.length)box.lastChild.style.cssText+=';text-align:center;background:var(--tint);font-weight:700'
  box.onclose=()=>box.remove()
  document.body.append(box)
  box.showModal()

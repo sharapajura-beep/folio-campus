@@ -348,6 +348,7 @@ fn build(app: &AppHandle) -> tauri::Result<()> {
         .inner_size(1200.0, 820.0)
         .min_inner_size(380.0, 560.0)
         .center()
+        .prevent_overflow() // Small screens get a smaller window.
         .theme(window_theme(shell.number("mode")))
         .use_https_scheme(true)
         .on_navigation(move |url| allow(&moving, url))

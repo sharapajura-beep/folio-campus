@@ -13,10 +13,11 @@ async function until(what,check,ms=25000){
  throw Error('Timed out: '+what)
 }
 const shell=command=>execFileSync('powershell',['-NoProfile','-Command',command],{encoding:'utf8'})
-const env={...process.env,WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--remote-debugging-port='+port}
+// Only a system policy opens the port of this app: the web view ignores the environment variable here.
+shell(`$k='HKLM:\\Software\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments'; New-Item $k -Force | Out-Null; Set-ItemProperty $k 'folio-campus.exe' '--remote-debugging-port=${port}'`)
 const problems=[]
 async function launch(){
- const app=spawn(exe,[],{env,stdio:'ignore'})
+ const app=spawn(exe,[],{stdio:'ignore'})
  const target=await until('app window',async()=>(await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type==='page'&&x.url.includes('folio')))
  const socket=new WebSocket(target.webSocketDebuggerUrl),waiting=new Map()
  await new Promise((ok,no)=>{socket.onopen=ok;socket.onerror=no})
@@ -46,6 +47,7 @@ let app=await launch()
 const {run,shot}=app
 assert.equal(await run('location.href'),'https://folio.localhost/demo.html')
 assert.equal(await run('isSecureContext'),true)
+assert.ok(await run('innerWidth<=screen.availWidth&&innerHeight<=screen.availHeight'),'The window is larger than the screen')
 await shot('1-feed');console.log('demo opens OK')
 
 assert.ok(await run("fetch('/api/papers?q=biology').then(r=>r.ok&&r.json()).then(x=>!!x)"));console.log('library search through the app OK')
