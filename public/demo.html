@@ -624,7 +624,7 @@ let locked=false,expiry,storyTimer
 const blobs=new Map()
 function clearMedia(){for(const url of blobs.values())URL.revokeObjectURL(url);blobs.clear()}
 async function api(url,opts={}){
- return (await import('/device.js?v=a75612c59261')).run(url,opts)
+ return (await import('/device.js?v=55f6ab82bb4f')).run(url,opts)
 }
 async function loadPhotos(){
  const ids=new Set([...document.querySelectorAll('img[data-photo]')].map(img=>img.dataset.photo))
@@ -777,6 +777,32 @@ const blockWords={
  cs:'Zablokovat|Přestanete vidět příspěvky, komentáře, příběhy a akce toho druhého. Anonymní příspěvky zůstanou, můžeš je nahlásit. Zablokovat|Uživatel je zablokován|Zablokovaní|Odblokovat|Soukromí|Zásady ochrany osobních údajů a pravidla|Kontakt',
  uk:'Заблокувати|Ви перестанете бачити дописи, коментарі, історії та події одне одного. Анонімні дописи залишаться: на них можна поскаржитися. Заблокувати|Користувача заблоковано|Заблоковані|Розблокувати|Конфіденційність|Політика конфіденційності та правила|Зв’язатися з нами',
  en:'Block|You will stop seeing each other’s posts, comments, stories and events. Anonymous posts stay: you can report them. Block|User blocked|Blocked users|Unblock|Privacy|Privacy policy and rules|Contact us'
+}
+const wordsRefused={ru:'Текст нарушает правила сообщества: оскорбления, угрозы и сексуальный спам запрещены. Измени его и попробуй снова.',cs:'Text porušuje pravidla komunity: urážky, výhrůžky a sexuální spam jsou zakázané. Uprav ho a zkus to znovu.',uk:'Текст порушує правила спільноти: образи, погрози та сексуальний спам заборонені. Зміни його та спробуй ще раз.',sk:'Text porušuje pravidlá komunity: urážky, vyhrážky a sexuálny spam sú zakázané. Uprav ho a skús to znova.',de:'Der Text verstößt gegen die Regeln: Beleidigungen, Drohungen und sexueller Spam sind verboten. Ändere ihn und versuche es erneut.',es:'El texto incumple las normas: se prohíben los insultos, las amenazas y el spam sexual. Cámbialo e inténtalo de nuevo.',fr:'Ce texte enfreint les règles : insultes, menaces et spam sexuel sont interdits. Modifie-le et réessaie.',pl:'Tekst narusza zasady: obelgi, groźby i spam seksualny są zabronione. Zmień go i spróbuj ponownie.',zh:'内容违反社区规则：禁止侮辱、威胁和色情垃圾信息。请修改后重试。',en:'This text breaks the community rules: slurs, threats and sexual spam are not allowed. Change it and try again.'}
+const reportSent={ru:'Жалоба отправлена',cs:'Nahlášeno',uk:'Скаргу надіслано',sk:'Nahlásené',de:'Gemeldet',es:'Denunciado',fr:'Signalé',pl:'Zgłoszono',zh:'已举报',en:'Reported'}
+const reportButton=(kind,x,id,cid,cls='',text=true)=>{
+ if(x.mine)return ''
+ const label=x.flagged?reportSent[lang]||reportSent.en:t('Nahlásit','Пожаловаться')
+ return btn('report:'+kind+':'+id+(cid?':'+cid:''),text?label:x.reports||'','flag',cls+(x.flagged?' danger':''),label)
+}
+const judgeWords={ru:'Жалобы|Пост|Комментарий|История|Событие|Отклонить|Жалоб нет',cs:'Nahlášení|Příspěvek|Komentář|Příběh|Akce|Zamítnout|Žádná nahlášení',uk:'Скарги|Допис|Коментар|Історія|Подія|Відхилити|Скарг немає',en:'Reports|Post|Comment|Story|Event|Dismiss|No reports'}
+const jw=i=>(judgeWords[lang]||judgeWords.en).split('|')[i]
+const reported=()=>[
+ ...state.posts.flatMap(p=>[{kind:'post',n:1,op:'remove',x:p,id:p.id,text:p.text},...p.comments.map(c=>({kind:'comment',n:2,op:'uncomment',x:c,id:p.id,cid:c.id,text:c.text}))]),
+ ...state.stories.map(x=>({kind:'story',n:3,op:'unstory',x,id:x.id,text:x.text,photo:x.photo})),
+ ...state.activities.map(x=>({kind:'event',n:4,op:'cancelActivity',x,id:x.id,text:[x.title,x.place,x.details].filter(Boolean).join('\n')}))
+].filter(r=>r.x.reports).sort((a,b)=>b.x.reports-a.x.reports)
+function reportList(){
+ popup(jw(0),reported().map(r=>{
+  const who=r.kind==='event'?r.x.host:r.x.who,key=r.kind+':'+r.id+(r.cid?'/'+r.cid:'')
+  return `<div class=reply><div class=row><b>${jw(r.n)} · ${r.x.reports}</b><small>${who===null?masked():esc(state.authors[who].name)}</small></div>${r.photo?pic(r.photo):''}<p>${esc(r.text)}</p><div class=row>${btn('dismiss:'+key,jw(5),'','soft')}${btn('punish:'+key,t('Smazat','Удалить'),'trash','danger')}</div></div>`
+ }).join('')||`<p>${jw(6)}</p>`)
+}
+async function judge(op,kind,key){
+ const [id,cid]=key.split('/'),row=reported().find(r=>r.kind===kind&&r.id===id&&r.cid===cid)
+ if(!row)return reportList()
+ if(op==='punish'&&!confirm(t('Opravdu smazat?','Удалить безвозвратно?')))return
+ if(await refresh(op==='punish'?{op:row.op,id,cid}:{op,kind,id,cid}))reportList()
 }
 const bw=i=>(blockWords[lang]||blockWords.en).split('|')[i]
 const contact='sharapajura@icloud.com'
@@ -1007,7 +1033,7 @@ function showStory(id){
  if(!item){modal.close();render();return}
  clearTimeout(storyTimer)
  const a=state.authors[item.who]
- popup(w(5),`<div class=row>${author(item.who)}<small class=push>${new Date(item.at).toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'})}</small></div><div class="storyview ${item.photo?'withpic':''}">${item.photo?pic(item.photo):''}${item.text?'<p>'+esc(item.text)+'</p>':''}</div><div class=row>${i>0?btn('watch:'+list[i-1],w(23)):''}${i>=0&&i<list.length-1?btn('watch:'+list[i+1],w(22)):''}${item.mine||state.admin?btn('unstory:'+id,'','trash','push danger',t('Smazat','Удалить')):''}</div>`)
+ popup(w(5),`<div class=row>${author(item.who)}<small class=push>${new Date(item.at).toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'})}</small></div><div class="storyview ${item.photo?'withpic':''}">${item.photo?pic(item.photo):''}${item.text?'<p>'+esc(item.text)+'</p>':''}</div><div class=row>${i>0?btn('watch:'+list[i-1],w(23)):''}${i>=0&&i<list.length-1?btn('watch:'+list[i+1],w(22)):''}${reportButton('story',item,id,'','push')}${item.mine||state.admin?btn('unstory:'+id,'','trash',item.mine?'push danger':'danger',t('Smazat','Удалить')):''}</div>`)
  storyTimer=setTimeout(()=>{if(modal.querySelector('.storyview'))modal.close();if(tab==='feed'&&!locked)render()},item.until-Date.now())
 }
 
@@ -1085,6 +1111,7 @@ function preferences(){
  <label class=prefRow><span class=prefIcon>${icon('globe')}</span><span class=prefText>${pref(1)}</span><select id=prefLang>${$('lang').innerHTML}</select></label>
  <label class="prefRow themeRow"><span class=prefIcon>${icon('campusLight')}</span><span class=prefText>${themeLabels[lang].split('|')[0]}</span><select id=prefTheme>${['','light','dark'].map((v,i)=>`<option value="${v}">${themeLabels[lang].split('|')[i+1]}</option>`).join('')}</select></label>
  ${row('install','device',t('Jak přidat aplikaci','Как установить'))}
+ ${state.admin?row('reports','flag',jw(0),String(reported().length)):''}
  ${state.admin?row('banner','poster',t('Správa banneru','Управление баннером')):''}
  </div>
  <h3>${bw(5)}</h3><div class=prefCard>
@@ -1292,7 +1319,7 @@ function listBoard(){
  const d=x.start&&new Date(x.start),group=x.kind==='group',full=x.count>=x.limit,started=d&&d<=new Date()
  const control=x.mine?'':x.joined?btn('withdraw:'+x.id,msg(group?24:25)):started||full?`<small>${msg(started?28:27)}</small>`:btn('attend:'+x.id,msg(group?22:23),'','primary')
  const place=/^https:\/\/[^\s]+$/i.test(x.place)?`<a target="_blank" rel="noopener noreferrer" href="${esc(x.place)}">${esc(x.place)}</a>`:esc(x.place)
- return `<article class=activity><div class="stamp ${x.kind}">${d?`<strong>${d.getDate()}</strong>${d.toLocaleString(lang,{month:'short'})}`:icon('group')}</div><div><small>${x.fac} · ${msg(3+kinds.indexOf(x.kind))} ${d?' · '+d.toLocaleString(lang,{dateStyle:'medium',timeStyle:'short'}):''}</small><h3>${esc(x.title)}</h3><div>${place}</div><p>${esc(x.details)}</p><small>${msg(36)} · ${esc(state.authors[x.host].name)}</small></div><div class=manage>${x.people.length?'<details><summary>':'<div><small>'}${msg(29)} · ${x.count} / ${x.limit}${x.people.length?'</summary>':'</small></div>'}${x.people.map(i=>btn('person:'+i,state.authors[i].name)).join('')}${x.people.length?'</details>':''}${control}${x.mine||state.admin?btn('cancelActivity:'+x.id,msg(26),'trash'):''}</div></article>`
+ return `<article class=activity><div class="stamp ${x.kind}">${d?`<strong>${d.getDate()}</strong>${d.toLocaleString(lang,{month:'short'})}`:icon('group')}</div><div><small>${x.fac} · ${msg(3+kinds.indexOf(x.kind))} ${d?' · '+d.toLocaleString(lang,{dateStyle:'medium',timeStyle:'short'}):''}</small><h3>${esc(x.title)}</h3><div>${place}</div><p>${esc(x.details)}</p><small>${msg(36)} · ${esc(state.authors[x.host].name)}</small></div><div class=manage>${x.people.length?'<details><summary>':'<div><small>'}${msg(29)} · ${x.count} / ${x.limit}${x.people.length?'</summary>':'</small></div>'}${x.people.map(i=>btn('person:'+i,state.authors[i].name)).join('')}${x.people.length?'</details>':''}${control}${reportButton('event',x,x.id)}${x.mine||state.admin?btn('cancelActivity:'+x.id,msg(26),'trash'):''}</div></article>`
  }).join('')||`<div class=quietBoard>${campusArt}${needle.trim()||choice!=='all'?`<h3>${msg(31)}</h3>${btn('resetBoard',savedLabel(6),'refresh','soft')}`:`<h3>${msg(1)}</h3><p>${msg(30)}</p>`}</div>`
 }
 function plan(kind){
@@ -1436,7 +1463,7 @@ function webLink(v){
 }
 function card(p){
  const id=p.id,show=opened.has(id)
- return `<article class=box data-post="${esc(id)}"><div class=who><div>${p.hidden?masked():author(p.who)}<small class=meta>${p.fac} · ${relative(p.at)}</small></div><span class="tag push ${p.cat}">${labels()[p.cat]}</span></div><div class=post>${p.text.split(/(https?:\/\/[^\s]+)/gi).map(v=>/^https?:\/\//i.test(v)?webLink(v):esc(v)).join('')}</div>${pollView(p)}<div class="row foot">${votes(p)+btn('chat:'+id,p.comments.length,'chat',show?'marked':'',t('Komentáře','Комментарии'))+btn('saves:'+id,'','saved',p.saved?'push marked':'push',p.saved?savedLabel(7):t('Uložit','Сохранить'))+(!p.mine?btn('flags:'+id,p.reports||'','flag',p.flagged?'danger':'',t('Nahlásit','Пожаловаться')):'')+(state.admin||p.mine?btn('remove:'+id,'','trash','',t('Smazat','Удалить')):'')}</div>${show?p.comments.map(c=>`<div class=reply><div class=row>${c.who===null?masked():author(c.who)}${state.admin||c.mine?btn('uncomment:'+id+':'+c.id,'','trash','push',t('Smazat','Удалить')):''}</div><p>${esc(c.text)}</p></div>`).join('')+btn('comment:'+id,t('Přidat komentář','Комментировать'),'chat','marked'):''}</article>`
+ return `<article class=box data-post="${esc(id)}"><div class=who><div>${p.hidden?masked():author(p.who)}<small class=meta>${p.fac} · ${relative(p.at)}</small></div><span class="tag push ${p.cat}">${labels()[p.cat]}</span></div><div class=post>${p.text.split(/(https?:\/\/[^\s]+)/gi).map(v=>/^https?:\/\//i.test(v)?webLink(v):esc(v)).join('')}</div>${pollView(p)}<div class="row foot">${votes(p)+btn('chat:'+id,p.comments.length,'chat',show?'marked':'',t('Komentáře','Комментарии'))+btn('saves:'+id,'','saved',p.saved?'push marked':'push',p.saved?savedLabel(7):t('Uložit','Сохранить'))+(!p.mine?btn('flags:'+id,p.reports||'','flag',p.flagged?'danger':'',t('Nahlásit','Пожаловаться')):'')+(state.admin||p.mine?btn('remove:'+id,'','trash','',t('Smazat','Удалить')):'')}</div>${show?p.comments.map(c=>`<div class=reply><div class=row>${c.who===null?masked():author(c.who)}${reportButton('comment',c,id,c.id,'push',false)}${state.admin||c.mine?btn('uncomment:'+id+':'+c.id,'','trash',c.mine?'push':'',t('Smazat','Удалить')):''}</div><p>${esc(c.text)}</p></div>`).join('')+btn('comment:'+id,t('Přidat komentář','Комментировать'),'chat','marked'):''}</article>`
 }
 const base='https://cuni.primo.exlibrisgroup.com/discovery/'
 const lookupLabels={
@@ -1756,7 +1783,7 @@ async function refresh(a,background=false){
  return true
  }catch(e){
  if(background)return false
- const s=e.message==='429'&&a?.op==='post'?retention(1):e.message==='409'&&['attend','organize'].includes(a?.op)?msg(35):e.message==='429'&&a?.op==='comment'?( {cs:'Limit komentářů',ru:'Достигнут лимит комментариев',uk:'Досягнуто ліміту коментарів',de:'Kommentarlimit erreicht',fr:'Limite de commentaires atteinte',es:'Límite de comentarios alcanzado',pl:'Limit komentarzy',sk:'Limit komentárov',zh:'已达到评论上限'}[lang]||'Comment limit reached')+' (80)': ['400' ,'403','404','413'].includes(e.message)?t('Zkontroluj pole a obrázek.','Проверь поля и изображение.'):e.message==='401'?t('Přihlášení vypršelo. Přihlas se znovu.','Сеанс истёк. Войди снова.'):e.message==='409'?t('Limit pilotu nebo souběžná změna.','Лимит пилота или одновременное изменение.'):t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.')
+ const s=e.message==='422'?wordsRefused[lang]||wordsRefused.en:e.message==='429'&&a?.op==='post'?retention(1):e.message==='409'&&['attend','organize'].includes(a?.op)?msg(35):e.message==='429'&&a?.op==='comment'?( {cs:'Limit komentářů',ru:'Достигнут лимит комментариев',uk:'Досягнуто ліміту коментарів',de:'Kommentarlimit erreicht',fr:'Limite de commentaires atteinte',es:'Límite de comentarios alcanzado',pl:'Limit komentarzy',sk:'Limit komentárov',zh:'已达到评论上限'}[lang]||'Comment limit reached')+' (80)': ['400' ,'403','404','413'].includes(e.message)?t('Zkontroluj pole a obrázek.','Проверь поля и изображение.'):e.message==='401'?t('Přihlášení vypršelo. Přihlas se znovu.','Сеанс истёк. Войди снова.'):e.message==='409'?t('Limit pilotu nebo souběžná změna.','Лимит пилота или одновременное изменение.'):t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.')
  if(!state)$('main').innerHTML=`<div class=box>${s} ${btn('reload',t('Obnovit','Обновить'))}</div>`
  if($('error'))$('error').textContent=s;else toast(s)
  return false
@@ -1891,6 +1918,17 @@ document.addEventListener('click',async e=>{
  if(op==='deleteAccount')return deleteAccount()
  if(op==='block')return blockPerson(+id)
  if(op==='blocked')return blockedList()
+ if(op==='reports')return reportList()
+ if(op==='dismiss'||op==='punish')return judge(op,id,cid)
+ if(op==='report'){
+  const story=id==='story'
+  if(await refresh({op,kind:id,id:cid,cid:action.split(':')[3]})){
+   if(story)showStory(cid)
+   const row=story?null:id==='event'?state.activities.find(x=>x.id===cid):state.posts.find(x=>x.id===cid)?.comments.find(c=>c.id===action.split(':')[3])
+   if(row?.flagged)toast(reportSent[lang]||reportSent.en)
+  }
+  return
+ }
  if(op==='unblock'){if(await refresh({op,ref:id}))state.blocked.length?blockedList():modal.close();return}
  if(op==='banner')return editBanner()
  if(op==='reset'){if(await refresh({op:'banner',clear:true}))modal.close();return}

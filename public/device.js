@@ -33,6 +33,42 @@ const send=(d,s=200)=>Response.json(d,{status:s,headers:{"cache-control":"privat
 const cut=(v,n)=>typeof v==="string"?v.trim().slice(0,n):""
 const faculties={"PedF": "Pedagogická fakulta", "FF": "Filozofická fakulta", "FSV": "Fakulta sociálních věd", "PF": "Právnická fakulta", "MFF": "Matematicko-fyzikální fakulta", "PřF": "Přírodovědecká fakulta", "FHS": "Fakulta humanitních studií", "FTVS": "Fakulta tělesné výchovy a sportu", "1LF": "1. lékařská fakulta", "2LF": "2. lékařská fakulta", "3LF": "3. lékařská fakulta", "LFP": "Lékařská fakulta v Plzni", "LFHK": "Lékařská fakulta v Hradci Králové", "FaF": "Farmaceutická fakulta v Hradci Králové", "KTF": "Katolická teologická fakulta", "ETF": "Evangelická teologická fakulta", "HTF": "Husitská teologická fakulta"}
 const cats=["study","events","market","life"]
+// Word filter for everything people publish. It runs here, so texts are never sent to another service.
+// It stops slurs, threats and sexual spam. Ordinary swearing and study topics such as medicine pass.
+// Words are compared whole, without accents: "fagot" (bassoon), "Žid", "Niger" or "жидкий" must stay allowed.
+const BANNED_WORDS=new RegExp('^(?:'+[
+ 'nigg(?:er|a|uh)[sz]?','faggots?','trann(?:y|ies)','wetbacks?','cunts?','whores?','kys',
+ 'negr(?:i|u|um)?','buzerant\\p{L}*','buzn(?:a|y|o|u|ou|am|ach|ami)','teplous\\p{L}*','cigos(?:i|e|u|um|ovi)?',
+ 'czarnuch\\p{L}*','ciapat(?:y|ych|e|ego)','neger[sn]?','kanaken?','schwuchteln?','fotzen?','hurens(?:ohn|ohne)','maricon(?:es)?','sudacas?','encules?','bougnoule?s?',
+ 'п[иі]д[оа]р\\p{L}*','п[иі]др\\p{L}{0,3}','педик(?:а|и|у|ов|ом|ам|ів)?','ниггер\\p{L}*','нігер(?:и|ів)','жид(?:а|ы|и|у|ов|ів|ам|ами|овк\\p{L}*|овск\\p{L}*)?','хач(?:и|еи)','чурк(?:а|и|у|ои|ам|ами)','хохл(?:ы|ов|ам|ами)','кацап(?:а|ы|и|ов|ів|ам|ами)?','черножоп\\p{L}*','узкоглаз\\p{L}*','шлюх\\p{L}*',
+ 'pornhub','xvideos','xnxx','xhamster','chaturbate','onlyfans','childporn'
+].join('|')+')$','u')
+const BANNED_PHRASES=new RegExp(' (?:'+[
+ 'kill your ?self','i(?: will| ll) kill you','gas the jews','heil hitler','sieg heil','child porn\\p{L}*','send (?:me )?nudes',
+ 'zabij se','zabiju te','zabijem ta','zabi sa','zabij sie','zabije cie','detsk\\p{L}* porn\\p{L}*','sex za penize','erotick\\p{L}* masaz\\p{L}*',
+ 'bring dich um','ich bringe? dich um','ich tote dich','tue toi','je vais te tuer','te voy a matar',
+ 'убеи себя','убеитесь','я тебя убью','убью тебя','вбии себе','я тебе вб ю','зиг хаиль','смерть (?:жидам|хохлам|москалям|кацапам)','детск\\p{L}* порн\\p{L}*','дитяч\\p{L}* порн\\p{L}*','интим услуг\\p{L}*','скинь нюдсы'
+].join('|')+') ','u')
+const BANNED_ZH=/支那|黑鬼|操你妈|约炮|去死吧/
+const LEET={0:'o',1:'i',3:'e',4:'a',5:'s','@':'a','$':'s','!':'i'}
+const CYRILLIC={a:'а',b:'в',c:'с',e:'е',h:'н',i:'і',k:'к',m:'м',o:'о',p:'р',t:'т',x:'х',y:'у'}
+const LATIN=Object.fromEntries(Object.entries(CYRILLIC).map(([a,b])=>[b,a]))
+function banned(...texts){
+ return texts.some(text=>{
+  if(!text)return false
+  if(BANNED_ZH.test(text))return true
+  const plain=text.normalize('NFKD').replace(/[\p{M}\u00ad\u200b-\u200f\u2060\ufeff]/gu,'').toLowerCase()
+   .replace(/(?<=\p{L})[@$!](?=\p{L})/gu,c=>LEET[c])
+   // "b a d" and "b.a.d" become one word.
+   .replace(/(?<![\p{L}\p{N}])\p{L}(?:[\s.*_-]\p{L}){3,}(?![\p{L}\p{N}])/gu,s=>s.replace(/[^\p{L}]/gu,''))
+  return [2,1].some(keep=>{
+   const words=(plain.match(/[\p{L}\p{N}]+/gu)||[]).map(w=>(/\p{L}/u.test(w)?w.replace(/[01345]/g,c=>LEET[c]):w).replace(/(\p{L})\1{2,}/gu,(_,c)=>c.repeat(keep)))
+   // Look-alike letters from the other alphabet do not help either.
+   const spelled=w=>/[a-z]/.test(w)&&/[а-яіїєґ]/.test(w)?[w.replace(/[a-z]/g,c=>CYRILLIC[c]||c),w.replace(/[а-яі]/g,c=>LATIN[c]||c)]:[w]
+   return words.some(w=>spelled(w).some(v=>BANNED_WORDS.test(v)))||BANNED_PHRASES.test(' '+words.join(' ')+' ')
+  })
+ })
+}
 // Blocking works both ways, but the admin still sees everyone. Anonymous posts are not affected:
 // a post that disappears after blocking would reveal its author.
 function barredFor(db,u){
@@ -54,10 +90,11 @@ async function view(db,u,enabled){
  }
  author(u)
  const admin=false,barred=barredFor(db,u)
- const result={enabled,authors,activities:(db.activities||[]).filter(x=>!barred.has(x.uid)).map(({id,uid,fac,title,place,details,kind,limit,start,members})=>({
+ const reports=(x,mine)=>({flagged:!mine&&!!x.flags?.includes(u),reports:admin?(x.flags||[]).length:0})
+ const result={enabled,authors,activities:(db.activities||[]).filter(x=>!barred.has(x.uid)).map(({id,uid,fac,title,place,details,kind,limit,start,members,flags})=>({...reports({flags},uid===u),
   id,fac,title,place,details,kind,limit,start,host:author(uid),mine:uid===u,joined:members.includes(u),count:members.length,people:members.includes(u)||admin?members.filter(id=>!barred.has(id)).map(author):[]
- })),stories:db.stories.filter(i=>i.until>Date.now()&&!barred.has(i.uid)).map(i=>({id:i.id,at:i.at,until:i.until,photo:i.photo,text:i.text,who:author(i.uid),mine:i.uid===u})),profile:db.profiles[u]||null,admin,name:db.names[u]||"",banner:db.banner,posts:db.posts.filter(p=>p.hidden||!barred.has(p.uid)).map(p=>({hidden:!!p.hidden,who:p.hidden?null:author(p.uid),score:p.likes.length-(p.down||[]).length,down:(p.down||[]).includes(u),
- poll:p.poll?.map(o=>({label:o.label,count:o.ids.length,mine:o.ids.includes(u)})),fac:p.fac||'PedF',id:p.id,cat:p.cat,at:p.at,text:p.text,by:p.hidden?'':db.names[p.uid],mine:p.uid===u,likes:p.likes.length,liked:p.likes.includes(u),saved:p.saves.includes(u),reports:admin?p.flags.length:0,flagged:p.flags.includes(u),comments:p.comments.filter(c=>p.hidden&&p.uid===c.uid||!barred.has(c.uid)).map(c=>({id:c.id,who:p.hidden&&p.uid===c.uid?null:author(c.uid),by:p.hidden&&p.uid===c.uid?'':db.names[c.uid],text:c.text,mine:c.uid===u}))}))}
+ })),stories:db.stories.filter(i=>i.until>Date.now()&&!barred.has(i.uid)).map(i=>({...reports(i,i.uid===u),id:i.id,at:i.at,until:i.until,photo:i.photo,text:i.text,who:author(i.uid),mine:i.uid===u})),profile:db.profiles[u]||null,admin,name:db.names[u]||"",banner:db.banner,posts:db.posts.filter(p=>p.hidden||!barred.has(p.uid)).map(p=>({hidden:!!p.hidden,who:p.hidden?null:author(p.uid),score:p.likes.length-(p.down||[]).length,down:(p.down||[]).includes(u),
+ poll:p.poll?.map(o=>({label:o.label,count:o.ids.length,mine:o.ids.includes(u)})),fac:p.fac||'PedF',id:p.id,cat:p.cat,at:p.at,text:p.text,by:p.hidden?'':db.names[p.uid],mine:p.uid===u,likes:p.likes.length,liked:p.likes.includes(u),saved:p.saves.includes(u),reports:admin?p.flags.length:0,flagged:p.flags.includes(u),comments:p.comments.filter(c=>p.hidden&&p.uid===c.uid||!barred.has(c.uid)).map(c=>({...reports(c,c.uid===u),id:c.id,who:p.hidden&&p.uid===c.uid?null:author(c.uid),by:p.hidden&&p.uid===c.uid?'':db.names[c.uid],text:c.text,mine:c.uid===u}))}))}
  await Promise.all([...index].map(async ([uid,i])=>{authors[i].ref=await publicRef(uid)}))
  result.blocked=await Promise.all((db.blocks?.[u]||[]).map(async id=>({ref:await publicRef(id),name:db.names[id]||''})))
  return result
@@ -88,6 +125,7 @@ async function eraseAccount(b,u,notify){
   db.stories=(db.stories||[]).filter(s=>s.uid!==u)
   db.activities=(db.activities||[]).filter(x=>x.uid!==u)
   for(const x of db.activities)x.members=without(x.members)
+  for(const x of [...db.stories,...db.activities,...db.posts.flatMap(p=>p.comments)])if(x.flags)x.flags=without(x.flags)
   db.posts=db.posts.filter(p=>p.uid!==u)
   for(const p of db.posts){
    for(const key of ['likes','down','saves','flags'])if(p[key])p[key]=without(p[key])
@@ -133,6 +171,8 @@ async function feed(req,b,u,enabled,notify){
    const barred=barredFor(db,u)
    const p=db.posts.find(p=>p.id===a.id&&(p.hidden||!barred.has(p.uid))),name=cut(a.name,36),text=cut(a.text,2400)
    if((a.op==="post"||a.op==="comment")&&!text||a.op==="banner"&&!a.clear&&!cut(a.title,80))return send({error:'empty'},400)
+   const published={profile:[a.name,a.bio],organize:[a.title,a.place,a.details],story:[a.text],comment:[a.text],post:[a.text,...Array.isArray(a.options)?a.options:[]]}
+   if(Object.hasOwn(published,a.op)&&banned(...published[a.op].map(v=>cut(v,2400))))return send({error:'words'},422)
    if(a.op==="comment"&&p?.comments.length>=80)return send({error:'full'},429)
    if(a.op==="profile"&&name&&typeof a.home==='string'&&Object.hasOwn(faculties,a.home)&&Array.isArray(a.follow)){
      const old=db.profiles[u]||{},links=a.social===undefined?old.social||{}:socialLinks(a.social)
@@ -180,6 +220,19 @@ async function feed(req,b,u,enabled,notify){
     }else if(!item.members.includes(u)){
      if(item.members.length>=item.limit||item.start&&item.start<=Date.now())return send({},409)
      item.members.push(u)
+    }
+   }
+   else if(a.op==='report'||a.op==='dismiss'){
+    const post=()=>db.posts.find(x=>x.id===a.id&&(x.hidden||!barred.has(x.uid)))
+    const item=a.kind==='post'?post():a.kind==='comment'?post()?.comments.find(c=>c.id===a.cid):a.kind==='story'?db.stories.find(x=>x.id===a.id):a.kind==='event'?db.activities.find(x=>x.id===a.id):null
+    // An anonymous author's own comments stay visible after blocking, so they can be reported too.
+    if(!item||barred.has(item.uid)&&!(a.kind==='post'||a.kind==='comment'&&post().hidden&&post().uid===item.uid))return send({},404)
+    if(a.op==='dismiss'){
+     if(!admin)return send({},403)
+     item.flags=[]
+    }else{
+     if(item.uid===u)return send({},403)
+     item.flags=item.flags?.includes(u)?item.flags.filter(id=>id!==u):[...item.flags||[],u]
     }
    }
    else if(a.op==='block'||a.op==='unblock'){
