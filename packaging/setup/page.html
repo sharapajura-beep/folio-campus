@@ -1,0 +1,141 @@
+<!doctype html><html><head><meta charset=utf-8><title>Folio Campus</title>
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#0b1a30;color:#fff;font:15px/1.45 "Segoe UI Variable Text","Segoe UI",-apple-system,sans-serif;user-select:none;-webkit-user-select:none;cursor:default}
+body{--p:0;position:relative}
+.sky{position:absolute;inset:0;background:linear-gradient(#0a1930 0%,#17294d 38%,#4b3358 62%,#a04a5c 78%)}
+.sky.day{background:linear-gradient(#123a69 0%,#3b5f93 32%,#c57b86 60%,#ffc09a 78%);opacity:var(--p);transition:opacity .5s linear}
+.stars{position:absolute;inset:0;opacity:calc(1 - var(--p));transition:opacity .5s linear}
+.stars i{position:absolute;border-radius:50%;background:#fff;animation:twinkle 4s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.75}to{opacity:.2}}
+.water{position:absolute;left:0;right:0;bottom:0;height:92px;background:linear-gradient(#5b3a58,#14233f)}
+.water.day{background:linear-gradient(#e59b8c,#41608f);opacity:var(--p);transition:opacity .5s linear}
+svg.pragueScene{position:absolute;left:0;bottom:0;width:100%;height:236px}
+.sceneSun{transform:translateY(calc((1 - var(--p))*72px));transition:transform .5s linear;fill:color-mix(in srgb,#fff0c4 calc(var(--p)*100%),#ffb196);filter:drop-shadow(0 0 26px #ffcf9fbb)}
+.sceneWater{animation:drift 5s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateX(-9px)}to{transform:translateX(9px)}}
+.lamp{fill:#ffe2a6;opacity:0;transition:opacity .4s;filter:drop-shadow(0 0 7px #ffc861) drop-shadow(0 0 16px #ffb03a)}.lamp.on{opacity:1}
+.road{stroke:#ffd98c;stroke-width:4;stroke-linecap:round;opacity:0;transition:opacity .4s;filter:drop-shadow(0 0 5px #ffb84a)}
+[data-page=work] .road,[data-page=done] .road{opacity:1}
+.brand{position:absolute;left:40px;top:30px;display:flex;align-items:center;gap:11px;font-weight:650;font-size:16px;letter-spacing:-.2px}
+.brand img{width:34px;height:34px;border-radius:9px;display:block}
+.win{position:absolute;right:0;top:0;display:flex;z-index:2}
+.win button{all:unset;width:46px;height:36px;display:grid;place-items:center;opacity:.8}
+.win button:hover{background:#ffffff24;opacity:1}.win #close:hover{background:#c42b1c}
+.win svg{width:10px;height:10px;stroke:#fff;fill:none}
+[data-page=work] .win #close{opacity:.25;pointer-events:none}
+main{position:absolute;left:40px;top:92px;width:640px}
+main>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}main>:nth-child(2){animation-delay:.05s}main>:nth-child(3){animation-delay:.1s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+h1{font:650 38px/1.12 "Segoe UI Variable Display","Segoe UI",-apple-system,sans-serif;letter-spacing:-1px;text-wrap:balance}
+p{margin-top:10px;color:#ffffffd9;font-size:16px;max-width:520px}
+.row{display:flex;align-items:center;gap:22px;margin-top:24px}
+.go{font:600 16px/1 "Segoe UI Variable Text","Segoe UI",-apple-system,sans-serif;color:#fff;background:#c9173b;border:0;border-radius:14px;height:50px;padding:0 30px;box-shadow:0 10px 28px #00000047,inset 0 1px #ffffff38;transition:transform .15s,background .15s}
+.go:hover{background:#de2349;transform:translateY(-1px)}.go:active{transform:scale(.98)}
+:focus-visible{outline:2px solid #fff!important;outline-offset:3px}
+.link{font:inherit;color:#ffffffd9;background:none;border:0;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+label{display:flex;align-items:center;gap:11px;font-size:14px;color:#ffffffe6}
+input{appearance:none;width:38px;height:22px;border-radius:11px;background:#ffffff38;position:relative;transition:background .2s}
+input:before{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+input:checked{background:#c9173b}input:checked:before{transform:translateX(16px)}
+.percent{font:650 64px/1 "Segoe UI Variable Display","Segoe UI",-apple-system,sans-serif;letter-spacing:-3px;font-variant-numeric:tabular-nums;margin-top:16px}
+.percent small{font-size:30px;letter-spacing:0;opacity:.7;margin-left:4px}
+.version{font-weight:400;font-size:12px;letter-spacing:0;color:#ffffffa8;padding-top:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class=sky></div><div class="sky day"></div><div class=stars></div>
+<div class=water></div><div class="water day"></div>
+<!--scene-->
+<div class=brand><img alt="" src="<!--icon-->">Folio Campus<span class=version></span></div>
+<div class=win><button id=min tabindex=-1><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg></button><button id=close tabindex=-1><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></button></div>
+<main></main>
+<script>
+const T={
+en:{fresh:['Your campus in one app','Timetable, exams, study materials and chats. No administrator rights needed.','Install'],
+ update:['A fresh version is ready','Your account and settings stay as they are.','Update'],
+ same:['Folio Campus is already here','This version is installed. You can open it or install it again.','Open Folio Campus','Install again'],
+ newer:['You have a newer version','It is better to keep it. Just open Folio Campus.','Open Folio Campus'],
+ work:'Installing Folio Campus',done:['All set','Folio Campus is installed. Have a good semester!','Open Folio Campus'],
+ fail:['It did not work','Close Folio Campus if it is open and try again.','Try again','Use the standard installer'],desktop:'Desktop shortcut',close:'Close',min:'Minimize'},
+cs:{fresh:['Celý kampus v jedné aplikaci','Rozvrh, zkoušky, studijní materiály a chaty. Práva správce nejsou potřeba.','Nainstalovat'],
+ update:['Nová verze je připravená','Účet i nastavení zůstanou beze změny.','Aktualizovat'],
+ same:['Folio Campus už tu je','Tato verze je nainstalovaná. Můžete ji otevřít nebo nainstalovat znovu.','Otevřít Folio Campus','Nainstalovat znovu'],
+ newer:['Máte novější verzi','Doporučujeme si ji nechat. Stačí Folio Campus otevřít.','Otevřít Folio Campus'],
+ work:'Instaluje se Folio Campus',done:['Hotovo','Folio Campus je nainstalovaný. Hodně štěstí v semestru!','Otevřít Folio Campus'],
+ fail:['Instalace se nezdařila','Pokud je Folio Campus otevřený, zavřete ho a zkuste to znovu.','Zkusit znovu','Použít běžný instalátor'],desktop:'Zástupce na ploše',close:'Zavřít',min:'Minimalizovat'},
+ru:{fresh:['Весь кампус в одном приложении','Расписание, экзамены, материалы и чаты. Права администратора не нужны.','Установить'],
+ update:['Новая версия готова','Аккаунт и настройки останутся на месте.','Обновить'],
+ same:['Folio Campus уже установлен','Можно открыть его или установить эту версию ещё раз.','Открыть Folio Campus','Установить ещё раз'],
+ newer:['У вас версия новее','Лучше оставить её. Просто откройте Folio Campus.','Открыть Folio Campus'],
+ work:'Устанавливаем Folio Campus',done:['Готово','Folio Campus установлен. Удачного семестра!','Открыть Folio Campus'],
+ fail:['Не получилось установить','Закройте Folio Campus, если он открыт, и попробуйте ещё раз.','Попробовать ещё раз','Обычный установщик'],desktop:'Ярлык на рабочем столе',close:'Закрыть',min:'Свернуть'},
+uk:{fresh:['Увесь кампус в одному застосунку','Розклад, іспити, матеріали й чати. Права адміністратора не потрібні.','Встановити'],
+ update:['Нова версія готова','Акаунт і налаштування залишаться на місці.','Оновити'],
+ same:['Folio Campus уже встановлено','Можна відкрити його або встановити цю версію ще раз.','Відкрити Folio Campus','Встановити ще раз'],
+ newer:['У вас новіша версія','Краще залишити її. Просто відкрийте Folio Campus.','Відкрити Folio Campus'],
+ work:'Встановлюємо Folio Campus',done:['Готово','Folio Campus встановлено. Вдалого семестру!','Відкрити Folio Campus'],
+ fail:['Не вдалося встановити','Закрийте Folio Campus, якщо він відкритий, і спробуйте ще раз.','Спробувати ще раз','Звичайний інсталятор'],desktop:'Ярлик на робочому столі',close:'Закрити',min:'Згорнути'}}
+const setup=window.SETUP||{version:'0.0.0',state:'fresh'}
+const lang=(setup.lang||navigator.languages?.[0]||navigator.language||'en').slice(0,2),t=T[lang]||T.en
+document.documentElement.lang=T[lang]?lang:'en'
+const send=m=>window.ipc?window.ipc.postMessage(m):console.log(m)
+const $=s=>document.querySelector(s),body=document.body,main=$('main')
+$('.version').textContent=setup.version
+for(const id of ['min','close']){const b=$('#'+id);b.setAttribute('aria-label',t[id]);b.onclick=()=>send(id)}
+// Stars: always the same sky.
+$('.stars').innerHTML=Array.from({length:46},(_,i)=>{const s=1+i*7%3*.6;return `<i style="left:${i*61.8%100}%;top:${i*23.7%46}%;width:${s}px;height:${s}px;animation-delay:-${i*.37%4}s"></i>`}).join('')
+// The part of the bridge that is seen in this window, in units of the drawing.
+const art=$('svg.pragueScene'),ns='http://www.w3.org/2000/svg',DECK=172
+const seen=innerWidth/Math.max(innerWidth/2000,236/270),from=1000-seen/2-10
+const road=document.createElementNS(ns,'path');road.setAttribute('class','road');art.append(road)
+const lamps=Array.from({length:16},(_,i)=>-7+i*136).filter(x=>x>from&&x<from+seen+20&&!(x>900&&x<1130)).map(x=>{
+ const c=document.createElementNS(ns,'circle');c.setAttribute('class','lamp');c.setAttribute('cx',x);c.setAttribute('cy',DECK-28.5);c.setAttribute('r',3.6);art.append(c);return {x,c}})
+let part=0
+function progress(p){
+ part=p;body.style.setProperty('--p',p.toFixed(3))
+ const x=from+(seen+20)*p;road.setAttribute('d',`M${from} ${DECK+6}H${x}`)
+ lamps.forEach(l=>l.c.classList.toggle('on',p>0&&x>=l.x))
+ const n=$('.percent b');if(n)n.textContent=Math.floor(p*100)
+}
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function show(page){
+ body.dataset.page=page;main.replaceChildren()
+ if(page==='work'){
+  const n=el('div','','percent');n.innerHTML='<b style="font-weight:inherit">0</b><small>%</small>'
+  main.append(el('h1',t.work),n);main.setAttribute('aria-busy','true');return
+ }
+ main.removeAttribute('aria-busy')
+ const [title,text,button,second]=t[page],row=el('div','','row'),go=el('button',button,'go')
+ go.onclick=()=>['done','same','newer'].includes(page)?send('open'):install()
+ row.append(go)
+ if(page==='fresh'){const l=el('label'),i=el('input');i.type='checkbox';i.checked=true;i.id='desktop';l.append(i,t.desktop);row.append(l)}
+ if(second){const b=el('button',second,'link');b.onclick=()=>page==='same'?install():send('classic');row.append(b)}
+ main.append(el('h1',title),el('p',text),row);go.focus({preventScroll:true})
+}
+let answer,wantDesktop=true
+function install(){
+ const box=$('#desktop');if(box)wantDesktop=box.checked
+ answer=undefined;show('work');progress(0)
+ // The files are copied in a second or two without reports, so the line moves by time and stops
+ // before the end until the installer has really finished.
+ const start=performance.now()
+ let shown=0
+ const step=now=>{
+  const s=(now-start)/1000
+  if(answer===false){progress(0);show('fail');return}
+  const goal=answer&&s>1.4?1:.92*(1-Math.exp(-s/1.6))
+  shown=goal===1?Math.min(1,shown+.018):Math.max(shown,goal)
+  progress(shown)
+  if(shown>=1){setTimeout(()=>show('done'),450);return}
+  requestAnimationFrame(step)
+ }
+ requestAnimationFrame(step)
+ send(wantDesktop?'install':'install-without-shortcut')
+}
+window.finished=ok=>{answer=ok}
+document.addEventListener('mousedown',e=>{if(e.button===0&&!e.target.closest('button,label,input'))send('drag')})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&body.dataset.page!=='work')send('close');if(e.key==='F5'||e.ctrlKey&&/^[rpfRPF]$/.test(e.key))e.preventDefault()})
+document.addEventListener('contextmenu',e=>e.preventDefault())
+progress(0);show(setup.state)
+send('ready')
+</script></body></html>
