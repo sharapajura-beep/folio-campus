@@ -88,6 +88,7 @@ struct WebCampus:NSViewRepresentable {
 @MainActor final class Bridge:NSObject,WKNavigationDelegate,WKUIDelegate,WKScriptMessageHandlerWithReply,ASWebAuthenticationPresentationContextProviding {
     weak var web:WKWebView?
     var auth:ASWebAuthenticationSession?
+    var attempt=0
     var html="",theme="",dark=false,tone=0
     func resource(_ file:String,_ ext:String)->String{
         guard let url=Bundle.main.url(forResource:file,withExtension:ext),let text=try? String(contentsOf:url,encoding:.utf8) else{return ""}
@@ -206,14 +207,18 @@ struct WebCampus:NSViewRepresentable {
     }
     func presentationAnchor(for session:ASWebAuthenticationSession)->ASPresentationAnchor{web!.window!}
     func login(google:Bool=false){
-        guard auth==nil,web?.window != nil else{return}
+        guard web?.window != nil else{return}
+        // A forgotten browser window must not block the next attempt.
+        auth?.cancel();auth=nil
+        attempt+=1
+        let current=attempt
         func encode(_ bytes:Data)->String{bytes.base64EncodedString().replacingOccurrences(of:"+",with:"-").replacingOccurrences(of:"/",with:"_").replacingOccurrences(of:"=",with:"")}
         func random()->String{encode(Data((0..<32).map{_ in UInt8.random(in:0...255)}))}
         let verifier=random(),state=random(),challenge=encode(Data(SHA256.hash(data:Data(verifier.utf8))))
         let start=URL(string:server+"/android.html?lang="+folioLanguage+"#"+challenge+"."+state+(google ? ".mac.google" : ".mac"))!
         auth=ASWebAuthenticationSession(url:start,callbackURLScheme:callback){[weak self] url,error in
             Task{@MainActor in
-                guard let self else{return}
+                guard let self,self.attempt==current else{return}
                 self.auth=nil
                 guard let url else{return}
                 let args=URLComponents(url:url,resolvingAgainstBaseURL:false)?.queryItems ?? []

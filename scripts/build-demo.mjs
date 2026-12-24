@@ -28,6 +28,8 @@ replace(/async function api\(url,opts=\{\}\)\{[\s\S]*?\n\}/,`async function api(
  return (await import('/device.js?v=${version}')).run(url,opts)
 }`)
 replace(/ <h3>\$\{pref\(2\)\}<\/h3>[\s\S]*?(?= <h3>\$\{pref\(6\))/,'')
+// The demo has no authenticator, so its code screen is never shown.
+replace(/<form class="prefLogout unlockExit".*?<\/form>/,'')
 replace(/<form class=prefLogout[^>]*>/,'<form class=prefLogout action="/">')
 replace('</header>',`</header><div id="demomode" style="text-align:center;padding:7px 10px;background:var(--tint);color:var(--accent);font-size:13px"></div>`)
 replace('document.documentElement.lang=lang',`document.documentElement.lang=lang

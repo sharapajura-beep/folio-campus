@@ -127,7 +127,7 @@ body.new #main{display:block}.welcome{min-height:0;padding:19px;margin-bottom:25
 .stories button>span:last-child{white-space:nowrap;max-width:80px;text-overflow:ellipsis;overflow:hidden}
 .newstory,.ring{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;border:2px solid var(--accent);color:var(--accent)}.newstory{background:var(--tint);border:1px dashed var(--accent)}
 .ring .avatar{width:50px;height:50px}.storyview{border-radius:12px;overflow:auto;max-height:58vh;margin:16px 0;background:#003657;color:white;font-size:23px}.storyview p{padding:30px 22px;margin:0}.storyview.withpic{background:#1b191a;font-size:16px}.withpic p{padding:12px 16px}.storyview img,.cover{width:100%;display:block;max-height:48vh;object-fit:contain}.cover{max-height:180px;margin-bottom:12px}
-dialog{max-height:91dvh}dialog h2{font-size:24px;overflow-wrap:anywhere}.qr svg{display:block;width:min(205px,100%);height:auto;margin:auto}code{display:block;overflow-wrap:anywhere;background:var(--soft);padding:10px;font-size:15px;user-select:all;margin:8px 0}#main:has(#unlock){display:block}#unlock{max-width:470px;margin:50px auto}#main>.links+h3{margin-top:27px}
+dialog{max-height:91dvh}dialog h2{font-size:24px;overflow-wrap:anywhere}.qr svg{display:block;width:min(205px,100%);height:auto;margin:auto}code{display:block;overflow-wrap:anywhere;background:var(--soft);padding:10px;font-size:15px;user-select:all;margin:8px 0}#main:has(#unlock){display:block}#unlock{max-width:470px;margin:50px auto 0}.unlockExit{max-width:470px;margin:14px auto 50px}#unlock .primary{width:100%}#main>.links+h3{margin-top:27px}
 
 .launchers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
 .launchers button{display:grid;grid-template-columns:1fr auto;align-content:start;align-items:center;justify-items:start;gap:10px;padding:16px;text-align:left;background:var(--card);border:1px solid var(--rule);border-radius:18px;overflow-wrap:anywhere;white-space:normal}
@@ -1075,6 +1075,12 @@ function preferences(){
  </div><small class=prefNote>${t('Neoficiální prototyp. Přístup je omezený. Nezveřejňuj citlivé údaje ani cizí práce bez souhlasu.','Неофициальный закрытый прототип. Не публикуй личные данные и чужие работы без разрешения.')}</small>`
 }
 
+const unlockHints={
+ ru:'Открой приложение-аутентификатор и введи текущие 6 цифр для Folio Campus. Каждый код действует один раз.',
+ cs:'Otevři ověřovací aplikaci a zadej aktuálních 6 číslic pro Folio Campus. Každý kód platí jen jednou.',
+ uk:'Відкрий застосунок-автентифікатор і введи поточні 6 цифр для Folio Campus. Кожен код діє один раз.',
+ en:'Open your authenticator app and enter the current 6 digits for Folio Campus. Each code works once.'
+}
 function lockUI(){
  watchController?.abort()
  shelfSession++;shelf=null;shelfMode='all';shelfBusy=shelfError=false;closeHints();recent=[];catalogCache.clear();query=""
@@ -1082,15 +1088,24 @@ function lockUI(){
  modal.close();modal.replaceChildren()
  document.body.classList.add('new');$('nav').replaceChildren();priorNav=''
  $('right').replaceChildren();$('profile').replaceChildren()
- $('main').innerHTML=`<form id=unlock><h2>${w(8)}</h2>${codeInput(false)}<p id=error></p><button class=primary>${t('Potvrdit','Подтвердить')}</button></form>`
- $('unlock').onsubmit=async e=>{e.preventDefault();await factor('unlock',new FormData(e.target).get('code'))}
+ $('main').innerHTML=`<form id=unlock><h2>${w(8)}</h2><p class=muted>${unlockHints[lang]||unlockHints.en}</p>${codeInput(false)}<p id=error role=alert></p><button class=primary>${t('Potvrdit','Подтвердить')}</button></form>`
+ $('unlock').elements.code.focus()
+ $('unlock').onsubmit=async e=>{
+  e.preventDefault()
+  // A second click would send the same one-time code again and show an error.
+  const button=e.target.querySelector('.primary')
+  if(button.disabled)return
+  button.disabled=true;$('error').textContent=''
+  await factor('unlock',new FormData(e.target).get('code'))
+  button.disabled=false
+ }
 }
 async function factor(op,code,proof){
  try{
  const res=await api('/factor',{method:'POST',headers:{'x-folio':'1','content-type':'application/json'},body:JSON.stringify({op,code,proof})})
  const v=await res.json()
  if(!res.ok){
- const msg=res.status===429?w(16):res.status>=500?t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.'):w(15)
+ const msg=res.status===429?w(16):res.status>=500||v.error==='retry'?t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.'):w(15)
  if($('error'))$('error').textContent=msg;else toast(msg)
  return
  }
@@ -1105,7 +1120,8 @@ async function factor(op,code,proof){
   const until=Date.now()+8*3600000
   sessionStorage.setItem('proofUntil',String(until));scheduleLock()
  }else sessionStorage.removeItem('folioProof')
- modal.close();locked=false;tab='more';history.replaceState(null,'',location.pathname+location.search+'#settings');state=null
+ const entering=op==='unlock'
+ modal.close();locked=false;tab=entering?'feed':'more';history.replaceState(null,'',location.pathname+location.search+(entering?'':'#settings'));state=null
  await refresh()
  if(v.recovered)toast(w(14)+' · 0')
  }catch{const message=t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.');if($('error'))$('error').textContent=message;else toast(message)}
@@ -1781,7 +1797,7 @@ document.addEventListener('submit',e=>{
   const label=({cs:'Odhlašování z účtu…',ru:'Выход из аккаунта…',uk:'Вихід з акаунта…',en:'Signing out…'})[lang]||'Signing out…'
   watchController?.abort()
   sessionStorage.removeItem('folioProof')
-  document.body.innerHTML=`<div id="folioLaunch" role="status"><div class="brand"><img src="/192.png?v=dialog1" alt=""><b>Folio <span>Campus</span></b><p style="margin:12px 0 0;color:#003657;font-weight:600">${label}</p><i class="loadTrack" role="progressbar" aria-label="${label}"></i></div></div>`
+  document.body.innerHTML=`<div id="folioLaunch" role="status"><div class="brand"><img src="/192.png?v=dialog1" alt=""><b>Folio <span>Campus</span></b><p style="margin:12px 0 0;color:var(--accent);font-weight:600">${label}</p><i class="loadTrack" role="progressbar" aria-label="${label}"></i></div></div>`
   fetch(e.target.action,{method:'POST',credentials:'same-origin',headers:{accept:'application/json'}}).finally(()=>location.replace('/'))
   return
  }
