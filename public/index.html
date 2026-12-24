@@ -1,13 +1,26 @@
 <!doctype html><html lang="cs"><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Folio Campus</title><link rel="icon" sizes="32x32" href="/32.png?v=dialog1"><link rel="apple-touch-icon" href="/180.png?v=dialog1"><link rel="manifest" href="/manifest.webmanifest?v=dialog1">
-<meta name="theme-color" content="#ffffff"><style>
+<meta name="theme-color" content="#ffffff">
+<script id="theme">(()=>{
+ const system=window.matchMedia?.('(prefers-color-scheme: dark)')
+ window.folioTheme=()=>{
+  let choice='';try{choice=localStorage.folioTheme}catch{}
+  const dark=choice==='dark'||choice!=='light'&&!!system?.matches
+  document.documentElement.dataset.theme=dark?'dark':'light'
+  document.querySelector('meta[name=theme-color]').content=dark?'#1c2229':'#ffffff'
+ }
+ folioTheme();system?.addEventListener?.('change',folioTheme)
+})()</script>
+<style>
+:root{color-scheme:light;--red:#bd1030;--primary:#bd1030;--accent:#003657;--solid:#003657;--ink:#1b222a;--grey:#5f6670;--rule:#dfe4e8;--edge:#cdd3d9;--card:#fff;--bg:#f3f5f7;--soft:#f2f4f6}
+:root[data-theme=dark]{color-scheme:dark;--red:#ff8b9f;--primary:#c71f40;--accent:#9ccbee;--solid:#235f8d;--ink:#edf1f5;--grey:#a8b2bd;--rule:#343d47;--edge:#4a5561;--card:#1c2229;--bg:#12171c;--soft:#29313a}
 *{box-sizing:border-box}
-body{margin:0;color:#1b222a;background:#f3f5f7;font:16px/1.45 system-ui,sans-serif}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.45 system-ui,sans-serif}
 header,footer{display:flex;align-items:center;justify-content:space-between;padding:18px max(5vw,calc(50vw - 548px));gap:10px}
-header{background:white;border-bottom:1px solid #dfe4e8}
-header b{font-size:21px;letter-spacing:-1px;display:flex;align-items:center;gap:4px;color:#003657}
+header{background:var(--card);border-bottom:1px solid var(--rule)}
+header b{font-size:21px;letter-spacing:-1px;display:flex;align-items:center;gap:4px;color:var(--accent)}
 header img{border-radius:9px;margin-right:6px}
-span,a{color:#bd1030}
-select{font:500 14px system-ui;border:0;background:#f6f5f7;border-radius:20px;padding:9px;color:inherit;max-width:38vw}
+span{color:var(--red)}a{color:var(--accent)}
+select{font:500 14px system-ui;border:0;background:var(--soft);border-radius:20px;padding:9px;color:inherit;max-width:38vw}
 main{width:min(1096px,90%);min-height:calc(100svh - 145px);padding:44px 0;margin:auto;display:grid;grid-template-columns:1.16fr 1fr;align-items:center;gap:clamp(24px,5vw,78px)}
 article{position:relative;isolation:isolate;overflow:hidden;padding:clamp(26px,4vw,54px) clamp(26px,3vw,44px) 140px;background:linear-gradient(145deg,#003657,#004a75 58%,#9e0c27);color:white;border-radius:32px}
 article small{display:flex;gap:9px;align-items:center;font-size:14px;font-weight:600}
@@ -15,22 +28,23 @@ article small:before{content:'';width:8px;height:8px;border-radius:50%;backgroun
 article svg{position:absolute;inset:auto 0 0;width:100%;z-index:-1}
 h1{font-size:clamp(40px,4.7vw,68px);line-height:1.02;letter-spacing:-.055em;margin:28px 0 18px;text-wrap:balance;overflow-wrap:anywhere}
 p{margin:0;color:#fff4f5;max-width:395px;font-size:17px}
-section{min-width:0;background:white;border-radius:26px;padding:clamp(20px,3vw,38px);box-shadow:0 6px 30px #33112108;border:1px solid #ebe8ec}
+section{min-width:0;background:var(--card);border-radius:26px;padding:clamp(20px,3vw,38px);box-shadow:0 6px 30px #33112108;border:1px solid var(--rule)}
 h2{font-size:26px;letter-spacing:-.045em;margin:0 0 20px}
-button,.provider,#demo{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;gap:9px;font:600 15px/1.28 system-ui;cursor:pointer;background:white;color:#282125;border:1px solid #dedbe0;border-radius:15px;width:100%;padding:13px 10px;min-height:48px;margin:10px 0}
-#enter{background:#bd1030;color:white;border-color:#bd1030}
+button,.provider,#demo{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;gap:9px;font:600 15px/1.28 system-ui;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--edge);border-radius:15px;width:100%;padding:13px 10px;min-height:48px;margin:10px 0}
+.main{background:var(--primary);color:white;border-color:var(--primary)}
 #enter:before{content:'';background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='8' cy='12' r='5'/%3E%3Cpath d='M13 12h9m-2 0v5m-4-5v3'/%3E%3C/svg%3E") center/contain no-repeat;width:21px;height:21px;flex:none}
 #cuniLogin:empty{display:none}
-#cuniLogin .provider{background:#003657;color:white;border:0;border-radius:15px;margin-bottom:5px}
+#cuniLogin .provider{background:var(--solid);color:white;border:0;border-radius:15px;margin-bottom:5px}
 #cuniLogin small{margin:0 0 16px;text-align:center}
-#googleLogin:empty{display:none}#demo{background:#eef3f7;color:#003657;border:none;margin:0 0 16px}
-button:hover,a:hover{box-shadow:0 3px 14px #420b131a}
+#googleLogin:empty{display:none!important}#googleLogin.ready{display:grid!important;min-height:44px}#demo{background:none;color:var(--accent);border:0;border-top:1px solid var(--rule);border-radius:0;margin:18px 0 0;padding:16px 0 0;min-height:0}
+#demo:hover{box-shadow:none;text-decoration:underline}
+button:hover,a:hover{box-shadow:0 3px 14px #00203524}
 button:disabled{opacity:.55}
-:focus-visible{outline:3px solid #ca2443;outline-offset:3px}
-section small,footer{font-size:13px;color:#68646b}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+section small,footer{font-size:13px;color:var(--grey)}
 section small{display:block;margin-top:16px}
-#msg{color:#a20d24;font-size:14px}
-footer{border-top:1px solid #e8e5e9;text-align:right}
+#msg{color:var(--red);font-size:14px}
+footer{border-top:1px solid var(--rule);text-align:right}
 footer b{white-space:nowrap}
 @media(max-width:780px){
  header{padding:10px 4vw}header b{font-size:18px}header img{width:29px;height:29px}
@@ -52,7 +66,7 @@ footer b{white-space:nowrap}
 <path fill="#9e1030" d="M0 91h560v17h-10q-38-4-42 32h-16q-5-41-53-33-30 3-34 33h-16q-5-41-53-33-30 3-34 33h-16q-5-41-53-33-30 3-34 33h-16q-5-41-53-33-30 3-34 33H80Q76 101 29 107 4 110 0 134Z"/>
 <path fill="#9e1030" d="M372 91V39l-5 5 5-29 6 22 16-33 16 33 6-22 5 29-5-5v52h-12V73q-10-19-20 0v18Z"/>
 <path d="M371 43h46m-37 8v7m14-7v7m14-7v7M0 97h560M27 140h29m151-6h40m74 8h35m62-10h41m-15 7h30M252 28q8-2 14 6 2-9 12-10m14 15q5-2 9 3 2-6 7-6"/>
-</svg></article><section><h2 id="heading"></h2><a id="demo" href="/demo.html"></a><div id="cuniLogin"></div><div id="googleLogin" style="display:grid;justify-items:center;margin-bottom:12px"></div><div id="providers"></div><button id="enter" disabled></button><button id="create" disabled></button><small id="hint"></small><div role="status" id="msg"></div></section></main>
+</svg></article><section><h2 id="heading"></h2><div id="cuniLogin"></div><div id="googleLogin" style="display:grid;justify-items:center;margin-bottom:12px"></div><div id="providers"></div><button id="enter" disabled></button><button id="create" disabled></button><small id="hint"></small><div role="status" id="msg"></div><a id="demo" href="/demo.html"></a></section></main>
 <footer><b>Folio Campus</b><div id="pilot"></div></footer>
 <script src="/passkey.js"></script><script>
 const el=id=>document.getElementById(id)
@@ -88,6 +102,8 @@ function draw(){
  }
  const a=document.createElement('a');a.className='provider';a.textContent=words[9]+' '+({google:'Google',microsoft:'Microsoft (Outlook)',yahoo:'Yahoo'})[p];a.href='/api/campus?provider='+p;el('providers').append(a)
  }
+ el('googleLogin').className=data?.googleId?'ready':''
+ el('enter').className=data&&(data.signedIn||!data.googleId&&!data.providers?.length)?'main':''
  if(data?.signedIn){el('enter').textContent=words[10];el('create').style.display='none'}
 }
 lang.onchange=()=>{localStorage.folioLang=lang.value;el('msg').textContent='';draw();redrawGoogle?.()}
@@ -142,7 +158,7 @@ function googleLogin(){
  }
  }})
  const box=el('googleLogin')
- redrawGoogle=()=>{box.replaceChildren();const w=box.parentElement?Math.floor(box.parentElement.getBoundingClientRect().width-parseFloat(getComputedStyle(box.parentElement).paddingLeft)-parseFloat(getComputedStyle(box.parentElement).paddingRight)):320;gis.renderButton(box,{click_listener:()=>{opening=Date.now()},type:'standard',size:'large',theme:'outline',shape:'pill',text:'continue_with',width:Math.max(200,Math.min(360,w||320)),locale:lang.value})}
+ redrawGoogle=()=>{box.replaceChildren();const w=box.parentElement?Math.floor(box.parentElement.getBoundingClientRect().width-parseFloat(getComputedStyle(box.parentElement).paddingLeft)-parseFloat(getComputedStyle(box.parentElement).paddingRight)):320;gis.renderButton(box,{click_listener:()=>{opening=Date.now()},type:'standard',size:'large',theme:document.documentElement.dataset?.theme==='dark'?'filled_black':'outline',shape:'pill',text:'continue_with',width:Math.max(200,Math.min(360,w||320)),locale:lang.value})}
  redrawGoogle()
  }
  js.onerror=()=>{el('msg').textContent=words[8]}

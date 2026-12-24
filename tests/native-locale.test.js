@@ -47,7 +47,7 @@ test('Android and Mac bundles translate existing demo records and sync the nativ
    assert.deepEqual(content.match(/.{0,14}\p{Script=Cyrillic}+.{0,14}/gu),null)
    assert.deepEqual(errors,[])
   }
-  await pause()
+  for(let i=0;i<40&&!get('article');i++)await pause()
   assert.deepEqual(errors,[])
   assert.match(get('main').textContent,/психологии/)
   const mobile=w.eval('('+read('packaging/android/mobile.js')+')')

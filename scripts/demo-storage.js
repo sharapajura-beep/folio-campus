@@ -22,6 +22,7 @@ function demo(){
  return async(path,opts)=>{
  const uri=new URL(path,location.origin)
  if(uri.pathname==='/shelf')return shelfApi(new Request(uri,opts),bucket,'visitor')
+ if(uri.pathname==='/account'){await eraseAccount(bucket,'visitor');return send({ok:true})}
  if(uri.pathname==='/feed')return feed(new Request(uri,opts),bucket,'visitor',false)
  if(uri.pathname.startsWith('/photo/'))return media(bucket,uri.pathname.slice(7))
  if(uri.pathname==='/papers'){try{const r=await fetch('/api/papers'+uri.search);if(r.ok&&r.headers.get('content-type')?.includes('application/json'))return r}catch{}return papers(uri)}

@@ -1,1 +1,1 @@
-{"name":"folio-campus-tests","private":true,"type":"module","dependencies":{"fake-indexeddb":"^6.2.9","jsdom":"^26.1.0"}}
+{"name":"folio-campus-tests","private":true,"type":"module","dependencies":{"fake-indexeddb":"^6.2.9","jsdom":"^31.3.0"}}

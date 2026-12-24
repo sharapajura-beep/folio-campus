@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v0.5.3-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v0.5.4-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Lang-CS%20%7C%20EN%20%7C%20RU%20%7C%20UK-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -33,6 +33,12 @@ Folio Campus is an independent student project for Charles University. Share stu
 ### Live updates and account security
 
 Active tabs receive new posts, comments and reactions through HTTP long polling. Server instances check for changes every three seconds. Returning to a tab refreshes the feed. Under **Profile → Settings → Security**, you can end all other sessions. The current session keeps its original expiry time.
+
+### Data retention and account deletion
+
+Posts are deleted after 60 days, or after 180 days if someone bookmarked them. When the shared feed is full (300 posts or 3 MB), the oldest posts go first, but never those from the last 24 hours. An author can publish 10 posts a day and keep 60. Limits are set in `POSTS` in `lib/app.js`. The demo keeps its posts.
+
+**Profile → Settings → Delete account** permanently erases the user's content, library, 2FA data and passkey record, and ends all sessions. Only a random session marker remains.
 
 ### Run locally
 
@@ -63,6 +69,12 @@ Folio Campus je nezávislý studentský projekt pro studenty Univerzity Karlovy.
 ### Živé aktualizace a zabezpečení účtu
 
 Aktivní karty přijímají nové příspěvky, komentáře a reakce pomocí dlouhých HTTP požadavků. Jednotlivé instance serveru kontrolují změny každé tři sekundy. Po návratu na kartu se nástěnka znovu načte. V nabídce **Profil → Nastavení → Zabezpečení** můžete ukončit všechny ostatní relace. Platnost aktuální relace se tím nemění.
+
+### Uchovávání dat a smazání účtu
+
+Příspěvky se mažou po 60 dnech, uložené po 180 dnech. Když je nástěnka plná (300 příspěvků nebo 3 MB), mažou se nejstarší, nikdy však příspěvky z posledních 24 hodin. Autor může zveřejnit 10 příspěvků denně a mít jich nejvýše 60. Limity jsou v konstantě `POSTS` v souboru `lib/app.js`. V ukázce se příspěvky nemažou.
+
+**Profil → Nastavení → Smazat účet** trvale odstraní obsah uživatele, knihovnu, údaje 2FA i záznam přístupového klíče a ukončí všechny relace. Zůstane jen náhodná značka relace.
 
 ### Místní spuštění
 

@@ -26,6 +26,8 @@ function read(req,key){
  if(data.exp>Date.now())return data
  }catch{}
 }
+// Lets account deletion find the passkey, which is stored under its credential ID.
+const linkPasskey=(uid,key)=>bucket.put('passkey-index/'+uid,JSON.stringify({key}),{onlyIf:{etagDoesNotMatch:'*'}}).catch(()=>{})
 const reply=(data,status=200,extra={})=>Response.json(data,{status,headers:{'cache-control':'private,no-store',...extra}})
 async function login(uid,redirect=false,expected){
  const {version}=await versionFor(bucket,uid)
@@ -89,7 +91,7 @@ export default {async fetch(req){
  if(op==='logout'&&post){
   const clear=cookie('folio',{},0)
   if((req.headers.get('accept')||'').includes('text/html')){
-   const page=`<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=/"><title>Folio Campus</title><style>*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 50% 40%,#fff 24%,#eef3f7 85%);color:#1b222a}.brand{text-align:center}img{display:block;width:78px;height:78px;border-radius:23px;margin:0 auto 17px;box-shadow:0 10px 24px #00365724}b{font-size:32px;letter-spacing:-1.7px;color:#003657}b span{color:#bd1030}p{margin:12px 0 0;color:#003657;font-weight:600}.t{display:block;width:112px;height:4px;overflow:hidden;border-radius:9px;background:#d7e1e8;margin:24px auto 0}.t:after{content:'';display:block;width:44%;height:100%;border-radius:inherit;background:#003657;animation:w 1s ease-in-out infinite alternate}@keyframes w{to{transform:translateX(128%)}}</style><div class="brand" role="status"><img src="/192.png?v=dialog1" alt=""><b>Folio <span>Campus</span></b><p id="m">Odhlašování z účtu…</p><i class="t" role="progressbar"></i></div><script>const l=localStorage.folioLang||(navigator.language||'').split('-')[0];const t={cs:'Odhlašování z účtu…',ru:'Выход из аккаунта…',uk:'Вихід з акаунта…',en:'Signing out…'};document.getElementById('m').textContent=t[l]||t.en;location.replace('/');</script></html>`
+   const page=`<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=/"><title>Folio Campus</title><style>*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 50% 40%,#fff 24%,#eef3f7 85%);color:#1b222a}.brand{text-align:center}img{display:block;width:78px;height:78px;border-radius:23px;margin:0 auto 17px;box-shadow:0 10px 24px #00365724}b{font-size:32px;letter-spacing:-1.7px;color:#003657}b span{color:#bd1030}p{margin:12px 0 0;color:#003657;font-weight:600}.t{display:block;width:112px;height:4px;overflow:hidden;border-radius:9px;background:#d7e1e8;margin:24px auto 0}.t:after{content:'';display:block;width:44%;height:100%;border-radius:inherit;background:#003657;animation:w 1s ease-in-out infinite alternate}@keyframes w{to{transform:translateX(128%)}}@media(prefers-color-scheme:dark){body{background:#12171c;color:#edf1f5}b,p{color:#9ccbee}b span{color:#ff8b9f}.t{background:#343d47}.t:after{background:#9ccbee}}</style><div class="brand" role="status"><img src="/192.png?v=dialog1" alt=""><b>Folio <span>Campus</span></b><p id="m">Odhlašování z účtu…</p><i class="t" role="progressbar"></i></div><script>const l=localStorage.folioLang||(navigator.language||'').split('-')[0];const t={cs:'Odhlašování z účtu…',ru:'Выход из аккаунта…',uk:'Вихід з акаунта…',en:'Signing out…'};document.getElementById('m').textContent=t[l]||t.en;location.replace('/');</script></html>`
    return new Response(page,{status:200,headers:{'content-type':'text/html;charset=utf-8','cache-control':'private,no-store','referrer-policy':'no-referrer','set-cookie':clear}})
   }
   return reply({},303,{location:'/','set-cookie':clear})
@@ -132,7 +134,9 @@ export default {async fetch(req){
  if(id!==response.id)return reply({},403)
  const stored=await bucket.put(key,JSON.stringify({id,publicKey:Buffer.from(publicKey).toString('base64url'),counter}))
  if(!stored)return reply({},409)
- return login(hash('passkey:'+id))
+ const uid=hash('passkey:'+id)
+ await linkPasskey(uid,key)
+ return login(uid)
  }
  const obj=await bucket.get(key)
  if(!obj)return reply({},401)
@@ -141,17 +145,36 @@ export default {async fetch(req){
  const v=await verifyAuthenticationResponse({...expected,credential:{...c,publicKey:Buffer.from(c.publicKey,'base64url')}})
  if(!v.verified)return reply({},403)
  if(!await bucket.put(key,JSON.stringify({...c,counter:v.authenticationInfo.newCounter,last:flow.challenge}),{onlyIf:{etagMatches:obj.etag}}))return reply({},409)
- return login(hash('passkey:'+c.id))
+ const uid=hash('passkey:'+c.id)
+ await linkPasskey(uid,key)
+ return login(uid)
  }
  if(!session)return reply({},!op&&!post?303:401,!op&&!post?{location:'/'}:{})
  const target=new URL(q.get('path')||'/',origin)
- if(target.origin!==origin||!/^\/(?:feed|changes|factor|sessions|papers|shelf|photo\/[a-f0-9-]{36})?$/.test(target.pathname))return reply({},404)
+ if(target.origin!==origin||!/^\/(?:feed|changes|factor|sessions|account|papers|shelf|photo\/[a-f0-9-]{36})?$/.test(target.pathname))return reply({},404)
  const headers=new Headers({'oai-authenticated-user-id':session.uid})
  for(const k of ['content-type','x-folio-ticket','x-folio','origin'])if(req.headers.has(k))headers.set(k,req.headers.get(k))
  return await app.fetch(new Request(target,{method:req.method,headers,body:post?await req.arrayBuffer():undefined}),{
   BUCKET:bucket,FOLIO_TOTP_KEY:process.env.FOLIO_TOTP_KEY,
   watchFeed:since=>feedWatch.watch(since,req.signal),
   notifyFeed:feedWatch.publish,
+  async deleteAccount(erase){
+   if(!post||op!=='app')return reply({},403)
+   const {uid}=session,ttl=Math.floor((session.exp-Date.now())/1000)
+   if(ttl<1)return reply({},401)
+   // Rotate first so no other device can write while data is being erased.
+   const version=await rotate(bucket,record)
+   if(!version)return reply({},409)
+   try{
+    await erase()
+    const index='passkey-index/'+uid,link=await bucket.get(index)
+    if(link)await bucket.delete([(await link.json()).key,index])
+   }catch(e){
+    console.error('delete',e.name)
+    return reply({error:'failed'},500,{'set-cookie':cookie('folio',{uid,version},ttl)})
+   }
+   return reply({ok:true},200,{'set-cookie':cookie('folio',{},0)})
+  },
   async revokeOthers(){
    if(!post||op!=='app'||req.headers.get('x-folio')!=='1')return reply({},403)
    const ttl=Math.floor((session.exp-Date.now())/1000)

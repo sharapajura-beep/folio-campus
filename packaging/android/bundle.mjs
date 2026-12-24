@@ -17,6 +17,10 @@ html=patch(html,'  shelf=result','  shelf=result;localizeSamples(null,shelf,lang
 html=patch(html,/^ \$\('demomode'\).textContent=.*$/m,
  " $('demomode').innerHTML='<span>'+({ru:'Демо',cs:'Ukázka'}[lang]||'Demo')+'</span><a href=\"/google\">'+({ru:'Войти через Google',cs:'Přihlásit přes Google'}[lang]||'Sign in with Google')+' →</a>'")
 html=patch(html,/^if\('serviceWorker'.*$/m,'')
+// The native shell owns the theme and passes it to mobile.js.
+html=patch(html,/<script id="theme">[\s\S]*?<\/script>\n/,'')
+html=patch(html,/^ <label class="prefRow themeRow">.*<\/label>$/m,'')
+html=patch(html,/^  \$\('prefTheme'\).*\n.*prefTheme.*$/m,'')
 html=patch(html,/<form class=prefLogout.*?<\/form>/,`<a class=prefLogout href="/online">\${({cs:'Další možnosti přihlášení',ru:'Другие способы входа'}[lang]||'Other sign-in options')}</a>`)
 html=patch(html,"t('Uvidí ho všichni s přístupem k pilotu.','Увидят все участники пилота.')",
  "({ru:'Демо · сохранится только на этом устройстве',cs:'Ukázka · pouze v tomto zařízení'}[lang]||'Demo · only on this device')")
@@ -24,8 +28,8 @@ html=patch(html,'Сервер хранит автора.','Автор сохра
 html=patch(html,/^ if\(op==='install'\).*$/m," if(op==='install')return location.assign('/appearance')")
 html=patch(html,"t('Jak přidat aplikaci','Как установить')","({cs:'Vzhled',ru:'Оформление'}[lang]||'Appearance')")
 html=patch(html,'</style>',`
-#demomode{display:flex;justify-content:center;align-items:center;gap:14px;background:var(--rose)!important;color:var(--ink)!important;padding:4px!important}
-#demomode a{font-weight:750;color:var(--red);padding:5px}
+#demomode{display:flex;justify-content:center;align-items:center;gap:14px;background:var(--tint)!important;color:var(--ink)!important;padding:4px!important}
+#demomode a{font-weight:750;color:var(--accent);padding:5px}
 .prefLogout{font-weight:700;color:var(--red);padding:14px}
 </style>`)
 device=patch(device,' return async(path,opts)=>{',`

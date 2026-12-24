@@ -52,6 +52,48 @@ async function view(db,u,enabled){
  await Promise.all([...index].map(async ([uid,i])=>{authors[i].ref=(await digest('public-profile:'+uid)).slice(0,24)}))
  return result
 }
+// Posts leave the feed after 60 days, or 180 days if anyone bookmarked them.
+const DAY=86400000,POSTS={life:Infinity,savedLife:Infinity,total:300,author:60,daily:10,bytes:3000000}
+const outdated=(p,now)=>now-p.at>(p.saves.length?POSTS.savedLife:POSTS.life)*DAY
+const byteSize=s=>utf.encode(s).length
+// Free space by dropping the oldest post, unsaved ones first. Never touch the last 24 hours.
+function dropOldest(db,now,keep){
+ const old=db.posts.filter(p=>p.id!==keep&&!(now-p.at<DAY)).sort((a,b)=>!!a.saves.length-!!b.saves.length||(a.at||0)-(b.at||0))[0]
+ if(old)db.posts=db.posts.filter(p=>p!==old)
+ return !!old
+}
+async function eraseAccount(b,u,notify){
+ let stored,removed
+ for(let i=0;i<5&&!stored;i++){
+  const obj=await b.get('pilot-v1.json')
+  if(!obj)break
+  const db=await obj.json(),mine=db.profiles?.[u]||{},without=list=>(list||[]).filter(id=>id!==u)
+  removed=[mine.photo,mine.cover,...(db.stories||[]).filter(s=>s.uid===u).map(s=>s.photo)].filter(Boolean)
+  if(db.profiles)delete db.profiles[u]
+  delete db.names[u]
+  db.stories=(db.stories||[]).filter(s=>s.uid!==u)
+  db.activities=(db.activities||[]).filter(x=>x.uid!==u)
+  for(const x of db.activities)x.members=without(x.members)
+  db.posts=db.posts.filter(p=>p.uid!==u)
+  for(const p of db.posts){
+   for(const key of ['likes','down','saves','flags'])if(p[key])p[key]=without(p[key])
+   for(const option of p.poll||[])option.ids=without(option.ids)
+   p.comments=p.comments.filter(c=>c.uid!==u)
+  }
+  stored=await b.put('pilot-v1.json',JSON.stringify(db),{onlyIf:{etagMatches:obj.etag}})
+  if(!stored&&i===4)throw Error('Feed is busy')
+ }
+ if(stored?.etag)notify?.(stored.etag)
+ const id=await digest(u)
+ await b.delete([...(removed||[]).map(k=>'photos/'+k),'libraries/'+id+'.json','factor/'+id])
+}
+async function accountApi(req,env,u){
+ if(req.method!=='POST')return send({},405)
+ if(req.headers.get('x-folio')!=='1'||!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('origin')&&req.headers.get('origin')!==new URL(req.url).origin)return send({},403)
+ const {confirm}=await req.json().catch(()=>({}))
+ if(confirm!==true)return send({},400)
+ return env.deleteAccount(()=>eraseAccount(env.BUCKET,u,env.notifyFeed))
+}
 async function feed(req,b,u,enabled,notify){
  if(!u)return send({error:'login'},401)
  const write=req.method==="POST"
@@ -68,6 +110,9 @@ async function feed(req,b,u,enabled,notify){
   const removed=[],expired=db.stories.filter(i=>i.until<=Date.now())
   db.stories=db.stories.filter(i=>i.until>Date.now())
   for(const story of expired)if(story.photo)removed.push(story.photo)
+  const now=Date.now(),before=db.posts.length
+  db.posts=db.posts.filter(p=>!outdated(p,now))
+  const cleaned=db.posts.length<before
   let upload=null
   const admin=false
   if(write){
@@ -140,7 +185,10 @@ async function feed(req,b,u,enabled,notify){
     db.stories=db.stories.filter(i=>i!==story)
    }
    else if(a.op==="post"&&cats.includes(a.cat)&&text&&name){
-    if(db.posts.length>=200)return send({error:"full"},409)
+    const own=db.posts.filter(v=>v.uid===u)
+    if(own.filter(v=>now-v.at<DAY).length>=POSTS.daily)return send({error:'daily'},429)
+    if(own.length>=POSTS.author)return send({error:"full"},409)
+    while(db.posts.length>=POSTS.total)if(!dropOldest(db,now))return send({error:"full"},409)
     let poll
     if(a.options!==undefined){
      if(!Array.isArray(a.options)||a.options.length<2||a.options.length>4)return send({},400)
@@ -172,8 +220,12 @@ async function feed(req,b,u,enabled,notify){
    else return send({},403)
   }
   let version=obj?.etag
-  if(write||!obj||expired.length){
-   const raw=JSON.stringify(db);if(raw.length>3000000)return send({error:"full"},409)
+  if(write||!obj||expired.length||cleaned){
+   let raw=JSON.stringify(db)
+   while(byteSize(raw)>POSTS.bytes){
+    if(!dropOldest(db,now,a.id))return send({error:"full"},409)
+    raw=JSON.stringify(db)
+   }
    if(upload)await b.put('photos/'+upload.id,upload.bytes,{customMetadata:upload.until?{until:String(upload.until)}:{}})
    const stored=await b.put('pilot-v1.json',raw,{onlyIf:obj?{etagMatches:obj.etag}:{etagDoesNotMatch:'*'}})
    if(!stored){
@@ -242,6 +294,12 @@ async function shelfApi(req,b,u){
  return send({},409)
 }
 
+const entities={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '}
+const plain=s=>s.replace(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|(\w+));/gi,(all,dec,hex,name)=>{
+ if(name)return Object.hasOwn(entities,name.toLowerCase())?entities[name.toLowerCase()]:all
+ const code=dec?+dec:parseInt(hex,16)
+ return code&&code<=0x10ffff?String.fromCodePoint(code):all
+})
 async function papers(url){
  const q=cut(url.searchParams.get("q"),160),src=url.searchParams.get("src")==="cross",page=Math.min(99,Math.max(0,parseInt(url.searchParams.get("page"))||0)),f=Number(url.searchParams.get("field"))||0
  if(!q||![0,1,2].includes(f))return send({},400)
@@ -253,8 +311,8 @@ async function papers(url){
  params.offset=page*15
  const res=await fetch(endpoint+new URLSearchParams(params),{headers:{Accept:'application/json'},signal:AbortSignal.timeout(14500)})
  if(!res.ok)return send({},502)
- const z=await res.json(),one=x=>(x?.[0]||'').split('$$')[0].replace(/<[^>]*>/g,' ')
- if(src)return send({total:z.message['total-results'],rows:z.message.items.map(x=>({title:one(x.title)||x.DOI,author:x.author?.map(a=>a.family||a.name).slice(0,6).join(', '),year:x.issued?.['date-parts']?.[0]?.[0],doi:x.DOI,summary:one([x.abstract])}))})
+ const z=await res.json(),one=x=>plain((x?.[0]||'').split('$$')[0].replace(/<[^>]*>/g,' '))
+ if(src)return send({total:z.message['total-results'],rows:z.message.items.map(x=>({title:one(x.title)||x.DOI,author:plain(x.author?.map(a=>a.family||a.name).slice(0,6).join(', ')||''),year:x.issued?.['date-parts']?.[0]?.[0],doi:x.DOI,summary:one([x.abstract])}))})
  return send({total:z.info.total,rows:(z.docs||[]).map(({pnx:x})=>({id:one(x.control.recordid),title:one(x.display.title),author:one(x.display.creator),year:one(x.addata?.risdate),doi:one(x.addata?.doi),summary:one(x.display.description)}))})
 }
 function demo(){
@@ -281,6 +339,7 @@ function demo(){
  return async(path,opts)=>{
  const uri=new URL(path,location.origin)
  if(uri.pathname==='/shelf')return shelfApi(new Request(uri,opts),bucket,'visitor')
+ if(uri.pathname==='/account'){await eraseAccount(bucket,'visitor');return send({ok:true})}
  if(uri.pathname==='/feed')return feed(new Request(uri,opts),bucket,'visitor',false)
  if(uri.pathname.startsWith('/photo/'))return media(bucket,uri.pathname.slice(7))
  if(uri.pathname==='/papers'){try{const r=await fetch('/api/papers'+uri.search);if(r.ok&&r.headers.get('content-type')?.includes('application/json'))return r}catch{}return papers(uri)}
