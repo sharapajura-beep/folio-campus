@@ -23,20 +23,25 @@ function mobile(dark,accent,preferred){
  skin.id='androidTheme'
  if(!skin.isConnected)document.head.append(skin)
  root.dataset.theme=dark?'dark':'light'
+ // The app owns the theme: keep the website's own setting in step and hide its switch.
+ try{localStorage.folioTheme=root.dataset.theme}catch{}
  const light={'#be1035':'#ff94a7','#6638c8':'#c6acff','#135cbe':'#95c3ff','#00755e':'#72dfbe','#a34406':'#ffb77a'}[accent]
- skin.textContent=`
+ // An empty accent keeps the website palette.
+ skin.textContent=(accent?`
  :root:root{--accent:${dark?light:accent};--primary:${accent};--primary-hover:${accent};--solid:${accent};--tint:color-mix(in srgb,${accent} ${dark?24:8}%,var(--card))}
  button.primary,.primary{background:${accent}!important;color:white!important}
+ .feedView .launchCreate{background:${accent}!important;color:white!important}`:'')+`
  .prefGrid{isolation:isolate}.accountCard{contain:paint}
- .feedView .launchCreate{background:${accent}!important;color:white!important}
- [data-a="install"]{display:none!important}
- #androidLook{display:flex;width:100%;color:var(--ink);background:var(--card);font-weight:650;justify-content:space-between}`
+ [data-a="install"],.themeRow{display:none!important}
+ #androidLook{color:var(--ink)}#androidLook:hover{text-decoration:none}`
  const add=()=>{
   const group=document.querySelector('.prefOptions .prefCard')
   if(!group||document.getElementById('androidLook'))return
   const link=document.createElement('a')
   link.id='androidLook';link.className='prefRow';link.href='/appearance'
-  link.textContent=({ru:'Оформление',cs:'Vzhled',uk:'Оформлення'}[root.lang]||'Appearance')+'  ›'
+  const svg=d=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'
+  link.innerHTML='<span class=prefIcon>'+svg('M12 3A9 9 0 1 0 12 21ZM12 3A9 9 0 0 1 12 21')+'</span><span class=prefText>'+
+   ({ru:'Оформление',cs:'Vzhled',uk:'Оформлення'}[root.lang]||'Appearance')+'</span>'+svg('M9 5L16 12L9 19')
   group.prepend(link)
  }
  if(!window.folioMobile){

@@ -16,7 +16,10 @@ aapt2 compile --dir "$res" -o "$work/res.zip"
 cp packaging/catalog*.txt public/{32,180,192,512}.png public/manifest.webmanifest packaging/android/mobile.js "$work/assets/"
 FOLIO_DEMO_OUT="$work/assets" node scripts/build-demo.mjs
 node packaging/android/bundle.mjs "$work/assets"
-aapt2 link --java "$work" -A "$work/assets" -I "$ANDROID_JAR" --manifest packaging/android/AndroidManifest.xml -o "$work/app.apk" "$work/res.zip"
+version=$(node -p "require('./package.json').version")
+# 0.5.5 becomes 505, so every release installs over the previous one.
+code=$(node -p "const [a,b,c]='$version'.split('.').map(Number);a*10000+b*100+c")
+aapt2 link --version-name "$version" --version-code "$code" --java "$work" -A "$work/assets" -I "$ANDROID_JAR" --manifest packaging/android/AndroidManifest.xml -o "$work/app.apk" "$work/res.zip"
 javac -encoding UTF-8 --release 8 -classpath "$ANDROID_JAR" -d "$work/classes" packaging/android/*.java "$work/app/vercel/foliocampus/R.java"
 d8 --min-api 24 --lib "$ANDROID_JAR" --output "$work" "$work"/classes/app/vercel/foliocampus/*.class
 (cd "$work"; zip -q app.apk classes.dex)

@@ -4,7 +4,7 @@
 
 ## English
 
-Run builds from the repository root. Output goes to `release/native/`. Keep signing keys outside the repository. Installers are excluded from Vercel deployments.
+Run builds from the repository root. Output goes to `release/native/`. Keep signing keys outside the repository. Installers are excluded from Vercel deployments. Both apps take their version from `package.json`.
 
 | Platform | Requirements | Build command |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ The shared demo catalogue in `packaging/catalog.txt` contains five fields separa
 
 ## Česky
 
-Sestavení spouštějte z kořenového adresáře repozitáře. Výsledné soubory najdete v `release/native/`. Podpisové klíče uchovávejte mimo repozitář. Instalační balíčky se na Vercel nenahrávají.
+Sestavení spouštějte z kořenového adresáře repozitáře. Výsledné soubory najdete v `release/native/`. Podpisové klíče uchovávejte mimo repozitář. Instalační balíčky se na Vercel nenahrávají. Obě aplikace přebírají verzi z `package.json`.
 
 | Platforma | Požadavky | Příkaz pro sestavení |
 | --- | --- | --- |

@@ -18,7 +18,9 @@ for size in 16 32 128 256 512; do
 done
 cp "$work/assets/desktop.html" packaging/android/mobile.js packaging/catalog.txt packaging/dialog.png "$app/Contents/Resources/"
 iconutil -c icns "$work/Icon.iconset" -o "$app/Contents/Resources/Icon.icns"
-cat > "$app/Contents/Info.plist" <<'PLIST'
+version=$(node -p "require('./package.json').version")
+code=$(node -p "const [a,b,c]='$version'.split('.').map(Number);a*10000+b*100+c")
+cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
 <key>CFBundleName</key><string>Folio Campus</string>
@@ -26,8 +28,8 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>CFBundleIdentifier</key><string>app.vercel.foliocampus</string>
 <key>CFBundleIconFile</key><string>Icon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.5.2</string>
-<key>CFBundleVersion</key><string>7</string>
+<key>CFBundleShortVersionString</key><string>$version</string>
+<key>CFBundleVersion</key><string>$code</string>
 <key>NSCameraUsageDescription</key><string>Take a photo for a Folio Campus story</string>
 <key>LSMinimumSystemVersion</key><string>12.0</string>
 </dict></plist>

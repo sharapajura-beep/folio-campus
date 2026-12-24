@@ -16,8 +16,8 @@ public class MainActivity extends Activity {
     static final int[] ICONS={R.drawable.feed,R.drawable.campus,R.drawable.books,R.drawable.saved,R.drawable.person};
     String[][] FILTERS;
     String[] COLORS;
-    static final int[] DAY={0xffbe1035,0xff6638c8,0xff135cbe,0xff00755e,0xffa34406};
-    static final int[] NIGHT={0xffff879e,0xffbea4ff,0xff87bcff,0xff60dfbc,0xffffb575};
+    static final int[] DAY={0xff003657,0xff6638c8,0xff135cbe,0xff00755e,0xffa34406,0xffbe1035};
+    static final int[] NIGHT={0xff9ccbee,0xffbea4ff,0xff87bcff,0xff60dfbc,0xffffb575,0xffff879e};
     final List<String[]> items=new ArrayList<>();
     SharedPreferences prefs;
     String tr(String en,String cs,String ru){return FolioLanguage.text(prefs,en,cs,ru);}
@@ -85,7 +85,7 @@ public class MainActivity extends Activity {
         TABS=new String[]{tr("Feed","Nástěnka","Лента"),tr("Campus","Kampus","Кампус"),tr("Library","Knihovna","Библиотека"),tr("Saved","Uložené","Закладки"),tr("Profile","Profil","Профиль")};
         FILTERS=new String[][]{{tr("All","Vše","Все"),tr("Study","Studium","Учёба"),tr("Events","Akce","События"),tr("Campus","Kampus","Кампус"),tr("Marketplace","Bazar","Барахолка")},{tr("All","Vše","Все"),tr("Study","Studium","Учёба"),tr("Events","Akce","События"),tr("Groups","Skupiny","Группы"),tr("Mine","Moje","Мои")},
         {tr("All","Vše","Все"),tr("Psychology","Psychologie","Психология"),tr("Research","Výzkum","Исследования"),tr("Languages","Jazyky","Языки")},{tr("All","Vše","Все"),tr("Feed","Nástěnka","Лента"),tr("Campus","Kampus","Кампус"),tr("Library","Knihovna","Библиотека")},{tr("Posts","Příspěvky","Посты"),tr("Anonymous","Anonymně","Без имени"),tr("Meetups","Setkání","Встречи")}};
-        COLORS=new String[]{tr("Carmine","Karmínová","Кармин"),tr("Indigo","Indigová","Индиго"),tr("Ocean","Oceánská","Океан"),tr("Mint","Mátová","Мята"),tr("Amber","Jantarová","Янтарь")};
+        COLORS=new String[]{"Folio",tr("Indigo","Indigová","Индиго"),tr("Ocean","Oceánská","Океан"),tr("Mint","Mátová","Мята"),tr("Amber","Jantarová","Янтарь"),tr("Carmine","Karmínová","Кармин")};
         library=new Library(this);
         try(BufferedReader input=new BufferedReader(new InputStreamReader(getAssets().open(FolioLanguage.catalog(prefs)),"UTF-8"))){
             String line;while((line=input.readLine())!=null)items.add(line.split("[|]",5));

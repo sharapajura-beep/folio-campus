@@ -8,7 +8,7 @@ private let server="https://folio-campus.vercel.app"
 private let local="https://folio-device.invalid"
 private let callback="app.vercel.foliocampus.mac"
 private let defaults=UserDefaults.standard
-private let accents=["#be1035","#6638c8","#135cbe","#00755e","#a34406"]
+private let accents=["","#6638c8","#135cbe","#00755e","#a34406","#be1035"]
 private let navigate=Notification.Name("folio.navigate")
 
 private let supportedLocales=["en","cs","ru","uk","de","fr","pl","es","sk","zh"]
@@ -48,7 +48,7 @@ struct CampusCommands:Commands {
                 Text(label("System","Systémový","Системная")).tag(0);Text(label("Light","Světlý","Светлая")).tag(1);Text(label("Dark","Tmavý","Тёмная")).tag(2)
             }
             Picker(label("Accent colour","Barva zvýraznění","Акцент"),selection:$tone){
-                Text(label("Carmine","Karmínová","Кармин")).tag(0);Text(label("Indigo","Indigová","Индиго")).tag(1);Text(label("Ocean","Oceánská","Океан")).tag(2);Text(label("Mint","Mátová","Мята")).tag(3);Text(label("Amber","Jantarová","Янтарь")).tag(4)
+                Text("Folio").tag(0);Text(label("Indigo","Indigová","Индиго")).tag(1);Text(label("Ocean","Oceánská","Океан")).tag(2);Text(label("Mint","Mátová","Мята")).tag(3);Text(label("Amber","Jantarová","Янтарь")).tag(4);Text(label("Carmine","Karmínová","Кармин")).tag(5)
             }
         }
     }
@@ -185,7 +185,7 @@ struct WebCampus:NSViewRepresentable {
         let a=NSAlert();a.messageText=tr("Appearance","Vzhled","Оформление")
         let mode=NSPopUpButton(),tone=NSPopUpButton()
         mode.addItems(withTitles:[tr("System","Systémový","Системная"),tr("Light","Světlý","Светлая"),tr("Dark","Tmavý","Тёмная")])
-        tone.addItems(withTitles:[tr("Carmine","Karmínová","Кармин"),tr("Indigo","Indigová","Индиго"),tr("Ocean","Oceánská","Океан"),tr("Mint","Mátová","Мята"),tr("Amber","Jantarová","Янтарь")])
+        tone.addItems(withTitles:["Folio",tr("Indigo","Indigová","Индиго"),tr("Ocean","Oceánská","Океан"),tr("Mint","Mátová","Мята"),tr("Amber","Jantarová","Янтарь"),tr("Carmine","Karmínová","Кармин")])
         mode.selectItem(at:defaults.integer(forKey:"folio.mode"));tone.selectItem(at:self.tone)
         let box=NSStackView(views:[mode,tone]);box.frame=NSRect(x:0,y:0,width:300,height:36)
         a.accessoryView=box;a.addButton(withTitle:tr("Apply","Použít","Применить"));a.addButton(withTitle:tr("Cancel","Zrušit","Отмена"))

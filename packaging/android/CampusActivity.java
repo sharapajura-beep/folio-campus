@@ -71,19 +71,20 @@ public final class CampusActivity extends Activity {
     void applyTheme(){
         int mode=prefs.getInt("mode",0),tone=prefs.getInt("tone",0);
         dark=mode==2||mode==0&&(getResources().getConfiguration().uiMode&48)==32;
-        int color=dark?0xff19191e:Color.WHITE;
+        int color=dark?0xff1c2229:Color.WHITE;
         root.setBackgroundColor(color);web.setBackgroundColor(color);
         getWindow().setStatusBarColor(color);
         getWindow().setNavigationBarColor(android.os.Build.VERSION.SDK_INT>=26?color:Color.BLACK);
         getWindow().getDecorView().setSystemUiVisibility(dark?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|
             (android.os.Build.VERSION.SDK_INT>=26?View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR:0));
         if(web.getUrl()!=null&&trusted(Uri.parse(web.getUrl()))){
-            String accent=String.format(Locale.ROOT,"#%06x",MainActivity.DAY[tone]&0xffffff);
+            // The first choice keeps the colours of the website.
+            String accent=tone==0?"":String.format(Locale.ROOT,"#%06x",MainActivity.DAY[tone]&0xffffff);
             web.evaluateJavascript("("+mobile+")("+dark+",'"+accent+"',"+JSONObject.quote(prefs.getString("folioLang",""))+")",null);
         }
     }
     void appearance(){
-        String[] choices={tr("System theme","Systémový motiv","Системная тема"),tr("Light theme","Světlý motiv","Светлая тема"),tr("Dark theme","Tmavý motiv","Тёмная тема"),tr("Carmine","Karmínová","Кармин"),tr("Indigo","Indigová","Индиго"),tr("Ocean","Oceánská","Океан"),tr("Mint","Mátová","Мята"),tr("Amber","Jantarová","Янтарь")};
+        String[] choices={tr("System theme","Systémový motiv","Системная тема"),tr("Light theme","Světlý motiv","Светлая тема"),tr("Dark theme","Tmavý motiv","Тёмная тема"),"Folio",tr("Indigo","Indigová","Индиго"),tr("Ocean","Oceánská","Океан"),tr("Mint","Mátová","Мята"),tr("Amber","Jantarová","Янтарь"),tr("Carmine","Karmínová","Кармин")};
         int mode=prefs.getInt("mode",0),tone=prefs.getInt("tone",0);
         for(int i=0;i<choices.length;i++)if(i==mode||i==tone+3)choices[i]="✓  "+choices[i];
         new AlertDialog.Builder(this,dark?android.R.style.Theme_Material_Dialog_Alert:android.R.style.Theme_Material_Light_Dialog_Alert)
