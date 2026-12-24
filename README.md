@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v0.5.10-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v0.5.11-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Lang-CS%20%7C%20EN%20%7C%20RU%20%7C%20UK-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -21,6 +21,7 @@
 ---
 
 - **Live feed & stories** across Charles University faculties (HTTP long polling, instant refresh)
+- **Private & group chats** — message requests, groups of up to 50 people, reports and blocking
 - **Study board & polls** — organise events, study groups and faculty discussions
 - **UKAŽ research & personal shelf** — search academic papers and save bookmarks
 - **Security** — Passkeys (WebAuthn), Google Sign-In, optional 2FA (TOTP), remote session revocation
@@ -32,13 +33,21 @@ Folio Campus is an independent student project for Charles University. Share stu
 
 ### Live updates and account security
 
-Active tabs receive new posts, comments and reactions through HTTP long polling. Server instances check for changes every three seconds. Returning to a tab refreshes the feed. Under **Profile → Settings → Security**, you can end all other sessions. The current session keeps its original expiry time.
+Active tabs receive new posts, comments and reactions through HTTP long polling. Server instances check for changes every three to four seconds. Returning to a tab refreshes the feed. Under **Profile → Settings → Security**, you can end all other sessions. The current session keeps its original expiry time.
 
 ### Data retention and account deletion
 
 Posts are deleted after 60 days, or after 180 days if someone bookmarked them. When the shared feed is full (300 posts or 3 MB), the oldest posts go first, but never those from the last 24 hours. An author can publish 10 posts a day and keep 60. Limits are set in `POSTS` in `lib/app.js`. The demo keeps its posts.
 
 **Profile → Settings → Delete account** permanently erases the user's content, library, 2FA data and passkey record, and ends all sessions. Only a random session marker remains.
+
+### Chats
+
+People find each other by name. A stranger can send one message, and the chat starts once the other person accepts it. Groups are joined by accepting an invitation. Blocking closes a chat for both people. The moderator sees only reported messages.
+
+Chats are stored in Upstash Redis, encrypted with a server key (AES-256-GCM). This is not end-to-end encryption. A chat keeps about its last 500 messages and is deleted after 180 days without activity. Limits are set in `CHAT` in `lib/chats.js`.
+
+The same database keeps short-lived encrypted copies of session markers, 2FA records and the feed, so the site makes far fewer reads from Vercel Blob. If Redis fails, the site reads Blob directly. Until it returns, chats, ending other sessions and account deletion do not work.
 
 ### Run locally
 
@@ -58,7 +67,7 @@ node scripts/test.mjs
 
 Server code lives in `api/` and `lib/`. Static files and the offline demo live in `public/`. See the [native build guide](packaging/README.md#english).
 
-Configure `FOLIO_SESSION_KEY`, `FOLIO_TOTP_KEY` and the private Blob token `BLOB_READ_WRITE_TOKEN` in the Vercel project `folio-campus`. Google sign-in also requires `GOOGLE_CLIENT_ID`. Keep environment files, tokens and signing keys out of Git.
+Configure `FOLIO_SESSION_KEY`, `FOLIO_TOTP_KEY` and the private Blob token `BLOB_READ_WRITE_TOKEN` in the Vercel project `folio-campus`. Google sign-in also requires `GOOGLE_CLIENT_ID`. Chats need an Upstash Redis database connected to the project (`KV_REST_API_URL`, `KV_REST_API_TOKEN`). Without it the site works, but chats are hidden. Keep environment files, tokens and signing keys out of Git.
 
 Publishing a GitHub release runs the tests and moves the `production` branch to that release. Vercel deploys only this branch, so a push to `main` does not change the live site. Do not commit to `production` directly.
 
@@ -69,7 +78,7 @@ The iPhone app shares its Rust (Tauri) code with the Windows app in [`packaging/
 - [x] Shared Rust base for Windows and iPhone
 - [x] Trial build checked in the iPhone simulator
 - [ ] Sign-in through the system window on a real iPhone
-- [x] App Store rules for user posts: report posts, comments, stories and events, block a user, public contact address, account deletion
+- [x] App Store rules for user posts: report posts, comments, stories, events and messages, block a user, public contact address, account deletion
 - [x] Filter for slurs, threats and sexual spam in texts (photos are not checked)
 - [x] [Privacy policy and community rules](public/privacy.html)
 - [ ] A sign-in option that meets Apple's rule for apps with Google sign-in, for example Sign in with Apple
@@ -109,7 +118,7 @@ node scripts/test.mjs
 
 Serverový kód najdete v adresářích `api/` a `lib/`. Statické soubory a offline demo jsou v `public/`. Viz [návod k sestavení aplikací](packaging/README.md#česky).
 
-V projektu `folio-campus` na Vercelu nastavte `FOLIO_SESSION_KEY`, `FOLIO_TOTP_KEY` a token pro soukromé úložiště Blob `BLOB_READ_WRITE_TOKEN`. Přihlášení přes Google vyžaduje také `GOOGLE_CLIENT_ID`. Soubory s proměnnými prostředí, tokeny ani podpisové klíče neukládejte do Gitu.
+V projektu `folio-campus` na Vercelu nastavte `FOLIO_SESSION_KEY`, `FOLIO_TOTP_KEY` a token pro soukromé úložiště Blob `BLOB_READ_WRITE_TOKEN`. Přihlášení přes Google vyžaduje také `GOOGLE_CLIENT_ID`. Soukromé a skupinové chaty potřebují databázi Upstash Redis připojenou k projektu (`KV_REST_API_URL`, `KV_REST_API_TOKEN`). Bez ní web funguje, ale chaty jsou skryté. Soubory s proměnnými prostředí, tokeny ani podpisové klíče neukládejte do Gitu.
 
 Vydání verze na GitHubu spustí testy a posune větev `production` na danou verzi. Vercel nasazuje pouze tuto větev, takže push do `main` ostrou verzi nezmění. Do větve `production` necommitujte přímo.
 

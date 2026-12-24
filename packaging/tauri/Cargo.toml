@@ -33,6 +33,10 @@ objc2 = "0.6"
 objc2-foundation = "0.3"
 tauri-plugin-web-auth = "1.0.0"
 
+# tauri-plugin-web-auth 1.0.0 with one fix, see web-auth/ios/Sources/WebAuthPlugin.swift.
+[patch.crates-io]
+tauri-plugin-web-auth = { path = "web-auth" }
+
 [profile.release]
 codegen-units = 1
 lto = true

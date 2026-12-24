@@ -109,7 +109,7 @@ function dropOldest(db,now,keep){
  if(old)db.posts=db.posts.filter(p=>p!==old)
  return !!old
 }
-async function eraseAccount(b,u,notify){
+async function eraseAccount(b,u,notify,chats){
  let stored,removed
  for(let i=0;i<5&&!stored;i++){
   const obj=await b.get('pilot-v1.json')
@@ -136,6 +136,7 @@ async function eraseAccount(b,u,notify){
   if(!stored&&i===4)throw Error('Feed is busy')
  }
  if(stored?.etag)notify?.(stored.etag)
+ if(chats)await eraseChats(chats,u)
  const id=await digest(u)
  await b.delete([...(removed||[]).map(k=>'photos/'+k),'libraries/'+id+'.json','factor/'+id])
 }
@@ -144,7 +145,7 @@ async function accountApi(req,env,u){
  if(req.headers.get('x-folio')!=='1'||!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('origin')&&req.headers.get('origin')!==new URL(req.url).origin)return send({},403)
  const {confirm}=await req.json().catch(()=>({}))
  if(confirm!==true)return send({},400)
- return env.deleteAccount(()=>eraseAccount(env.BUCKET,u,env.notifyFeed))
+ return env.deleteAccount(()=>eraseAccount(env.BUCKET,u,env.notifyFeed,env.CHATS))
 }
 async function feed(req,b,u,enabled,notify){
  if(!u)return send({error:'login'},401)
@@ -397,6 +398,396 @@ async function papers(url){
  if(src)return send({total:z.message['total-results'],rows:z.message.items.map(x=>({title:one(x.title)||x.DOI,author:plain(x.author?.map(a=>a.family||a.name).slice(0,6).join(', ')||''),year:x.issued?.['date-parts']?.[0]?.[0],doi:x.DOI,summary:one([x.abstract])}))})
  return send({total:z.info.total,rows:(z.docs||[]).map(({pnx:x})=>({id:one(x.control.recordid),title:one(x.display.title),author:one(x.display.creator),year:one(x.addata?.risdate),doi:one(x.addata?.doi),summary:one(x.display.description)}))})
 }
+
+
+// Private and group chats. The store is Redis on the server and IndexedDB in the demo.
+const CHAT={people:50,text:1000,tail:60,page:30,pages:16,days:180,open:150}
+const chatKey=id=>'chat/'+id,pageKey=(id,n)=>'page/'+id+'/'+n
+const chatId=v=>typeof v==='string'&&/^[a-f0-9-]{36}$|^d[\w+=-]{30}$/.test(v)
+// Blocking works both ways here, for the admin too.
+const severed=(db,u)=>new Set([...db.blocks?.[u]||[],...Object.entries(db.blocks||{}).filter(([,list])=>list.includes(u)).map(([id])=>id)])
+const unreadChats=inbox=>Object.entries(inbox).filter(([k,n])=>k!=='v'&&n>0).length
+const inboxHeader=inbox=>(inbox.v||'0')+':'+unreadChats(inbox)
+async function editChat(store,id,change){
+ for(let i=0;i<8;i++){
+  const obj=await store.get(chatKey(id))
+  if(!obj)return {error:404}
+  const chat=obj.data,out=await change(chat)
+  if(out?.error||out?.skip)return out
+  // Old messages move to their own pages, so sending stays quick in a long chat.
+  let stale
+  if(chat.messages.length>CHAT.tail){
+   const page=await store.get(pageKey(id,chat.pages))
+   if(!await store.put(pageKey(id,chat.pages),{messages:chat.messages.slice(0,CHAT.page)},page?.etag||'',CHAT.days))continue
+   chat.messages=chat.messages.slice(CHAT.page)
+   chat.pages++
+   if(chat.pages>CHAT.pages)stale=pageKey(id,chat.pages-CHAT.pages-1)
+  }
+  chat.messages=chat.messages.filter(m=>Date.now()-m.at<CHAT.days*86400000)
+  if(await store.put(chatKey(id),chat,obj.etag,CHAT.days)){
+   if(stale)await store.delete([stale])
+   return {chat,...out}
+  }
+ }
+ return {error:409}
+}
+const firstPage=chat=>Math.max(0,chat.pages-CHAT.pages)
+const pageKeys=chat=>Array.from({length:chat.pages-firstPage(chat)},(_,i)=>pageKey(chat.id,firstPage(chat)+i))
+const addMessage=(chat,u,rest)=>{chat.seq++;chat.at=Date.now();chat.messages.push({n:chat.seq,u,at:chat.at,...rest})}
+const wake=(chat,except)=>[...chat.members,...chat.invited].filter(id=>id!==except).map(id=>[id,chat.id,'add',0])
+async function destroyChat(store,chat){
+ await store.delete([chatKey(chat.id),...pageKeys(chat)])
+ await store.mark([...chat.members,...chat.invited].map(id=>[id,chat.id,'del']))
+}
+// Changes or removes one message, wherever it is stored. "change" returns null to remove it.
+async function editMessage(store,id,n,change){
+ const apply=list=>{
+  const i=list.findIndex(m=>m.n===n&&!m.e)
+  if(i<0)return {error:404}
+  const next=change(list[i])
+  if(next?.error)return next
+  next?list[i]=next:list.splice(i,1)
+ }
+ const result=await editChat(store,id,chat=>apply(chat.messages))
+ if(result.error!==404)return result
+ const obj=await store.get(chatKey(id))
+ if(!obj)return result
+ for(const key of pageKeys(obj.data).reverse())for(let i=0;i<5;i++){
+  const page=await store.get(key)
+  if(!page||!page.data.messages.some(m=>m.n===n))break
+  const out=apply(page.data.messages)
+  if(out?.error)return out
+  if(await store.put(key,page.data,page.etag,CHAT.days))return {chat:obj.data}
+ }
+ return result
+}
+async function editReports(store,change){
+ for(let i=0;i<8;i++){
+  const obj=await store.get('reports'),list=obj?.data||[],next=change(list)
+  if(!next)return list
+  if(await store.put('reports',next.slice(-300),obj?.etag||'',CHAT.days))return next
+ }
+ throw Error('Reports are busy')
+}
+function removeMember(chat,u){
+ chat.members=chat.members.filter(id=>id!==u)
+ chat.invited=chat.invited.filter(id=>id!==u)
+ if(chat.owner===u)chat.owner=chat.members[0]
+}
+async function eraseChats(store,u){
+ const inbox=await store.inbox(u)
+ for(const id of Object.keys(inbox).filter(chatId)){
+  const obj=await store.get(chatKey(id))
+  if(!obj)continue
+  if(obj.data.kind==='direct'){await destroyChat(store,obj.data);continue}
+  for(const key of pageKeys(obj.data))for(let i=0;;i++){
+   const page=await store.get(key)
+   if(!page?.data.messages.some(m=>m.u===u))break
+   page.data.messages=page.data.messages.filter(m=>m.u!==u)
+   if(await store.put(key,page.data,page.etag,CHAT.days))break
+   if(i>5)throw Error('Chat is busy')
+  }
+  const r=await editChat(store,id,chat=>{removeMember(chat,u);chat.messages=chat.messages.filter(m=>m.u!==u)})
+  if(r.error===409)throw Error('Chat is busy')
+  if(r.chat)r.chat.members.length?await store.mark(wake(r.chat)):await destroyChat(store,r.chat)
+ }
+ await editReports(store,list=>list.some(r=>r.uid===u||r.by.includes(u))?list.filter(r=>r.uid!==u).map(r=>({...r,by:r.by.filter(id=>id!==u)})).filter(r=>r.by.length):null)
+ await store.forget(u)
+}
+async function chatApi(req,store,b,u){
+ if(!store)return send({error:'off'},503)
+ let a={op:'list'}
+ if(req.method==='POST'){
+  if(req.headers.get('x-folio')!=='1'||!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('origin')&&req.headers.get('origin')!==new URL(req.url).origin)return send({},403)
+  const raw=await req.text()
+  if(raw.length>12000)return send({},413)
+  try{a=JSON.parse(raw)||{}}catch{return send({},400)}
+ }else if(req.method!=='GET')return send({},405)
+ const file=await b.get('pilot-v1.json'),db=file?await file.json():{profiles:{},names:{}}
+ if(!db.profiles?.[u])return send({},403)
+ const admin=false,barred=severed(db,u),text=cut(a.text,CHAT.text),name=cut(a.name,60).replace(/\s+/g,' ')
+ const fail=(status,error)=>send(error?{error}:{},status)
+ const people=[],index=new Map()
+ const person=id=>{
+  if(!index.has(id)){
+   const x=db.profiles[id]||{}
+   index.set(id,people.length)
+   people.push({name:db.names[id]||'',home:x.home,bio:x.bio||'',social:x.social||{},photo:x.photo||'',cover:x.cover||'',theme:x.theme||'',mine:u===id})
+  }
+  return index.get(id)
+ }
+ async function answer(body){
+  await Promise.all([...index].map(async([id,i])=>{people[i].ref=await publicRef(id)}))
+  const res=send({...body,people})
+  res.headers.set('x-folio-chats',inboxHeader(await store.inbox(u)))
+  return res
+ }
+ async function targets(refs){
+  const wanted=new Set(refs),found=[]
+  for(const id of Object.keys(db.profiles))if(id!==u&&!barred.has(id)&&wanted.has(await publicRef(id)))found.push(id)
+  return found
+ }
+ const other=chat=>chat.members.find(id=>id!==u)
+ // A chat with a blocked person disappears for both, until they are unblocked.
+ const visible=chat=>chat.kind==='direct'?chat.members.includes(u)&&!barred.has(other(chat)):chat.members.includes(u)||chat.invited.includes(u)&&!barred.has(chat.owner)
+ const stateOf=chat=>chat.kind==='group'?chat.members.includes(u)?'open':'invite':chat.state==='open'?'open':chat.asker===u?'asked':'request'
+ const messages=list=>list.filter(m=>!barred.has(m.u)).map(m=>({n:m.n,who:person(m.u),at:m.at,text:m.text||'',event:m.e||'',mine:m.u===u,flagged:!!m.f?.includes(u)}))
+ const summary=chat=>{
+  const state=stateOf(chat),last=state==='invite'?null:chat.messages.findLast(m=>!barred.has(m.u))
+  return {id:chat.id,kind:chat.kind,name:chat.name||'',state,count:chat.members.length,who:person(chat.kind==='direct'?other(chat):chat.owner),mine:chat.owner===u,at:chat.at,last:last?{who:person(last.u),text:(last.text||'').slice(0,120),event:last.e||'',mine:last.u===u}:null}
+ }
+ const detail=chat=>{
+  const state=stateOf(chat),group=chat.kind==='group'&&state==='open'
+  return {...summary(chat),messages:state==='invite'?[]:messages(chat.messages),older:state!=='invite'&&chat.pages>firstPage(chat)?chat.pages-1:-1,members:group?chat.members.map(person):[],invited:group?chat.invited.map(person):[]}
+ }
+ async function show(chat){
+  if(await seen(chat.id))await store.mark([[u,chat.id,'set',0]])
+  return answer({chat:detail(chat)})
+ }
+ const seen=async id=>(await store.inbox(u))[id]>0
+ const tooFast=async(what,limit,seconds)=>await store.hit(what+':'+u,seconds)>limit
+ const heard=(chat,n=1)=>chat.members.filter(id=>id!==u&&!barred.has(id)).map(id=>[id,chat.id,'add',n])
+ // Adds a message to a direct chat or a group and says who should be told.
+ function say(chat){
+  if(!visible(chat)||!chat.members.includes(u))return {error:404}
+  if(chat.kind==='direct'&&!db.profiles[other(chat)])return {error:404}
+  let reopened=false
+  if(chat.kind==='direct'&&chat.state!=='open'){
+   // The asker is never told that the request was declined.
+   if(chat.asker===u)return {error:409,why:'wait'}
+   chat.state='open';reopened=true
+  }
+  addMessage(chat,u,{text})
+  return {reopened}
+ }
+ async function sent(r){
+  if(r.error)return fail(r.error,r.why)
+  await store.mark([[u,r.chat.id,'set',0],...heard(r.chat)])
+  return answer({chat:detail(r.chat)})
+ }
+ if(['write','send'].includes(a.op)){
+  if(!text)return fail(400,'empty')
+  if(banned(text))return fail(422,'words')
+  if(await tooFast('minute',20,60)||await tooFast('day',600,86400))return fail(429,'fast')
+ }
+ if(a.id!==undefined&&!chatId(a.id))return fail(404)
+ const load=async()=>{const obj=await store.get(chatKey(a.id));return obj&&visible(obj.data)?obj.data:null}
+
+ if(a.op==='list'){
+  const inbox=await store.inbox(u),ids=Object.keys(inbox).filter(k=>chatId(k)&&inbox[k]>=0)
+  const rows=await store.many(ids.map(chatKey)),shown=[],clean=[]
+  rows.forEach((obj,i)=>{
+   const unread=+inbox[ids[i]]
+   if(!obj)clean.push([u,ids[i],'del'])
+   else if(!visible(obj.data)){if(unread)clean.push([u,ids[i],'set',0])}
+   else shown.push({...summary(obj.data),unread})
+  })
+  if(clean.length)await store.mark(clean)
+  return answer({chats:shown.sort((x,y)=>y.at-x.at)})
+ }
+ if(a.op==='open'){const chat=await load();return chat?show(chat):fail(404)}
+ if(a.op==='older'){
+  const chat=await load(),n=Number(a.page)
+  if(!chat||!chat.members.includes(u)||!Number.isInteger(n)||n<firstPage(chat)||n>=chat.pages)return fail(404)
+  const page=await store.get(pageKey(chat.id,n))
+  return answer({messages:messages(page?.data.messages||[]),older:n>firstPage(chat)?n-1:-1})
+ }
+ if(a.op==='find'){
+  const plainName=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),q=plainName(cut(a.q,36))
+  if(q.length<3)return answer({found:[]})
+  if(await tooFast('find',40,60))return fail(429,'fast')
+  const ids=Object.keys(db.profiles).filter(id=>id!==u&&!barred.has(id)&&plainName(db.names[id]||'').includes(q)).slice(0,15)
+  return answer({found:ids.map(person)})
+ }
+ if(a.op==='with'||a.op==='write'){
+  const [target]=await targets([a.ref])
+  if(!target)return fail(404)
+  const id='d'+(await digest('direct:'+[u,target].sort().join(':'))).slice(0,30),old=await store.get(chatKey(id))
+  if(a.op==='with')return old&&!(old.data.state==='declined'&&old.data.asker!==u)?show(old.data):answer({chat:null,who:person(target)})
+  if(old)return sent(await editChat(store,id,say))
+  if(await tooFast('ask',15,86400))return fail(429,'asks')
+  if(Object.values(await store.inbox(target)).filter(n=>n>=0).length>CHAT.open)return fail(429,'full')
+  const chat={id,kind:'direct',members:[u,target],invited:[],asker:u,state:'asked',seq:0,pages:0,messages:[]}
+  addMessage(chat,u,{text})
+  if(!await store.put(chatKey(id),chat,'',CHAT.days))return sent(await editChat(store,id,say))
+  await store.mark([[u,id,'set',0],[target,id,'set',1]])
+  return answer({chat:detail(chat)})
+ }
+ if(a.op==='send')return sent(await editChat(store,a.id,say))
+ if(a.op==='accept'||a.op==='decline'){
+  const yes=a.op==='accept'
+  const r=await editChat(store,a.id,chat=>{
+   if(!visible(chat))return {error:404}
+   if(chat.kind==='direct'){
+    if(chat.asker===u)return {error:403}
+    if(chat.state==='open')return {skip:true,chat}
+    chat.state=yes?'open':'declined'
+   }else{
+    if(!chat.invited.includes(u))return {skip:true,chat}
+    if(yes&&chat.members.length>=CHAT.people)return {error:409,why:'full'}
+    chat.invited=chat.invited.filter(id=>id!==u)
+    if(yes){chat.members.push(u);addMessage(chat,u,{e:'join'})}
+   }
+  })
+  if(r.error)return fail(r.error,r.why)
+  if(!yes&&!r.skip)await store.mark([r.chat.kind==='direct'?[u,a.id,'set',-1]:[u,a.id,'del']])
+  if(yes&&!r.skip)await store.mark([[u,a.id,'set',0],...wake(r.chat,u)])
+  return yes?answer({chat:detail(r.chat)}):answer({})
+ }
+ if(a.op==='group'||a.op==='invite'){
+  if(!Array.isArray(a.refs)||a.refs.length>=CHAT.people)return fail(400)
+  const ids=await targets(a.refs.map(String))
+  if(!ids.length)return fail(400,'people')
+  if(await tooFast(a.op,a.op==='group'?5:20,86400))return fail(429,'fast')
+  if(a.op==='group'){
+   if(!name)return fail(400,'empty')
+   if(banned(name))return fail(422,'words')
+   const chat={id:crypto.randomUUID(),kind:'group',name,owner:u,members:[u],invited:ids,seq:0,pages:0,messages:[]}
+   addMessage(chat,u,{e:'made'})
+   if(!await store.put(chatKey(chat.id),chat,'',CHAT.days))return fail(409)
+   await store.mark([[u,chat.id,'set',0],...ids.map(id=>[id,chat.id,'set',1])])
+   return answer({chat:detail(chat)})
+  }
+  let fresh
+  const r=await editChat(store,a.id,chat=>{
+   if(chat.kind!=='group'||chat.owner!==u)return {error:403}
+   fresh=ids.filter(id=>!chat.members.includes(id)&&!chat.invited.includes(id))
+   if(chat.members.length+chat.invited.length+fresh.length>CHAT.people)return {error:409,why:'full'}
+   chat.invited.push(...fresh)
+  })
+  if(r.error)return fail(r.error,r.why)
+  await store.mark([...wake(r.chat,u).filter(([id])=>!fresh.includes(id)),...fresh.map(id=>[id,a.id,'set',1])])
+  return answer({chat:detail(r.chat)})
+ }
+ if(a.op==='rename'){
+  if(!name)return fail(400,'empty')
+  if(banned(name))return fail(422,'words')
+  const r=await editChat(store,a.id,chat=>{
+   if(chat.kind!=='group'||chat.owner!==u)return {error:403}
+   if(chat.name===name)return {skip:true,chat}
+   chat.name=name;addMessage(chat,u,{e:'name',text:name})
+  })
+  if(r.error)return fail(r.error)
+  await store.mark(wake(r.chat,u))
+  return answer({chat:detail(r.chat)})
+ }
+ if(a.op==='kick'||a.op==='leave'){
+  let gone=u,member=true
+  if(a.op==='kick'){
+   const chat=await load()
+   gone=null
+   for(const id of chat?[...chat.members,...chat.invited]:[])if(id!==u&&await publicRef(id)===a.ref)gone=id
+   if(!gone)return fail(404)
+  }
+  const r=await editChat(store,a.id,chat=>{
+   if(chat.kind!=='group'||a.op==='kick'&&chat.owner!==u)return {error:403}
+   if(!chat.members.includes(gone)&&!chat.invited.includes(gone))return {error:404}
+   member=chat.members.includes(gone)
+   removeMember(chat,gone)
+   if(member)addMessage(chat,gone,{e:'left'})
+  })
+  if(r.error)return fail(r.error)
+  // Hidden, not deleted: account deletion still has to find messages left in the group.
+  await store.mark([member?[gone,a.id,'set',-1]:[gone,a.id,'del'],...wake(r.chat,u)])
+  if(!r.chat.members.length)await destroyChat(store,r.chat)
+  return a.op==='kick'?answer({chat:detail(r.chat)}):answer({})
+ }
+ if(a.op==='drop'){
+  const chat=await load()
+  if(!chat)return fail(404)
+  if(chat.kind!=='group'||chat.owner!==u)return fail(403)
+  await destroyChat(store,chat)
+  return answer({})
+ }
+ if(a.op==='unsend'){
+  if(!await load())return fail(404)
+  const r=await editMessage(store,a.id,a.n,m=>m.u===u?null:{error:403})
+  if(r.error)return fail(r.error)
+  await store.mark(wake(r.chat,u))
+  return answer({})
+ }
+ if(a.op==='report'){
+  const chat=await load()
+  if(!chat||!chat.members.includes(u))return fail(404)
+  let copy
+  const r=await editMessage(store,a.id,a.n,m=>{
+   if(m.u===u||barred.has(m.u))return {error:403}
+   copy=m
+   return {...m,f:[...new Set([...m.f||[],u])]}
+  })
+  if(r.error)return fail(r.error)
+  // The admin gets a copy of this one message and cannot open the chat.
+  await editReports(store,list=>{
+   const old=list.find(x=>x.id===a.id&&x.n===a.n)
+   if(old?.by.includes(u))return null
+   return old?list.map(x=>x===old?{...x,by:[...x.by,u]}:x):[...list,{id:a.id,n:a.n,uid:copy.u,text:copy.text,at:copy.at,by:[u]}]
+  })
+  return answer({})
+ }
+ if(a.op==='reports'||a.op==='judge'){
+  if(!admin)return fail(403)
+  if(a.op==='judge'){
+   if(a.remove){
+    const r=await editMessage(store,a.id,a.n,()=>null)
+    if(r.error&&r.error!==404)return fail(r.error)
+    if(r.chat)await store.mark(wake(r.chat))
+   }
+   await editReports(store,list=>list.filter(x=>x.id!==a.id||x.n!==a.n))
+  }
+  const list=(await store.get('reports'))?.data||[]
+  return answer({reports:list.map(r=>({id:r.id,n:r.n,text:r.text,at:r.at,count:r.by.length,who:person(r.uid)}))})
+ }
+ return fail(400)
+}
+// Chats of the demo stay in this browser. "Folio" is a sample person who writes first and answers.
+const demoWords={
+ ru:['Привет! Это пример чата. Прими запрос и напиши что-нибудь.','Сообщение дошло. В настоящем Folio здесь ответит твой однокурсник.'],
+ cs:['Ahoj! Tohle je ukázka chatu. Přijmi žádost a něco napiš.','Zpráva dorazila. Ve skutečném Foliu ti tu odpoví spolužák.'],
+ uk:['Привіт! Це приклад чату. Прийми запит і напиши щось.','Повідомлення дійшло. У справжньому Folio тут відповість однокурсник.'],
+ en:['Hi! This is a sample chat. Accept the request and write something.','Your message arrived. In the real Folio a classmate will answer here.']
+}
+function demoChats(bucket){
+ const read=async k=>{const obj=await bucket.get('im:'+k);return obj?{etag:obj.etag,data:await obj.json()}:null}
+ const save=(k,data,etag)=>bucket.put('im:'+k,JSON.stringify(data),{onlyIf:etag?{etagMatches:etag}:{etagDoesNotMatch:'*'}})
+ const inbox=async u=>(await read('inbox/'+u))?.data||{}
+ const store={
+  get:read,many:keys=>Promise.all(keys.map(read)),put:save,
+  delete:keys=>bucket.delete(keys.map(k=>'im:'+k)),
+  inbox,hit:async()=>1,forget:u=>bucket.delete('im:inbox/'+u),
+  async mark(rows){for(const [u,chat,op,n=0] of rows)for(let done=false;!done;){
+   const old=await read('inbox/'+u),box=old?.data||{}
+   if(op==='del')delete box[chat]
+   else if(op==='set')box[chat]=n
+   else if(box[chat]>=0)box[chat]+=n
+   box.v=(box.v||0)+1
+   done=await save('inbox/'+u,box,old?.etag)
+  }},
+  async wait(since,signal){
+   for(let i=0;i<25&&!signal?.aborted;i++){
+    if(String((await inbox('visitor')).v||0)!==since)return new Response(null)
+    await new Promise(r=>setTimeout(r,800))
+   }
+   return new Response(null,{status:204})
+  }
+ }
+ return store
+}
+async function demoTalk(uri,opts,bucket,store){
+ let lang='en';try{lang=localStorage.folioLang||navigator.language.split('-')[0]}catch{}
+ const say=demoWords[lang]||demoWords.en,obj=await bucket.get('pilot-v1.json'),db=obj&&await obj.json(),friend='demo-friend'
+ const friendly=body=>chatApi(new Request(new URL('/chats',uri),{method:'POST',headers:{'x-folio':'1','content-type':'application/json'},body:JSON.stringify(body)}),store,bucket,friend)
+ if(db?.profiles?.visitor&&!db.profiles[friend]&&!Object.keys(await store.inbox('visitor')).length){
+  db.profiles[friend]={home:'FF',follow:[]};db.names[friend]='Folio'
+  if(await bucket.put('pilot-v1.json',JSON.stringify(db),{onlyIf:{etagMatches:obj.etag}}))await friendly({op:'write',ref:await publicRef('visitor'),text:say[0]})
+ }
+ const sent=opts?.body?JSON.parse(opts.body):{},res=await chatApi(new Request(uri,opts),store,bucket,'visitor')
+ if(res.ok){
+  const {chat}=await res.clone().json()
+  if(['send','write'].includes(sent.op)&&chat?.kind==='direct')setTimeout(()=>friendly({op:'send',id:chat.id,text:say[1]}),1200)
+  if(['group','invite'].includes(sent.op))setTimeout(()=>friendly({op:'accept',id:chat.id}),1200)
+ }
+ return res
+}
 function demo(){
  const opened=new Promise((resolve,reject)=>{
   const req=indexedDB.open('folioLocalV1',1)
@@ -418,11 +809,17 @@ function demo(){
  os.put({body,etag:crypto.randomUUID(),customMetadata:options.customMetadata||{}},k);done(true)}}),
  delete:keys=>transact((os,done)=>{for(const k of [keys].flat())os.delete(k);done(true)})
  }
+ const chats=demoChats(bucket)
  return async(path,opts)=>{
  const uri=new URL(path,location.origin)
  if(uri.pathname==='/shelf')return shelfApi(new Request(uri,opts),bucket,'visitor')
- if(uri.pathname==='/account'){await eraseAccount(bucket,'visitor');return send({ok:true})}
- if(uri.pathname==='/feed')return feed(new Request(uri,opts),bucket,'visitor',false)
+ if(uri.pathname==='/account'){await eraseAccount(bucket,'visitor',null,chats);return send({ok:true})}
+ if(uri.pathname==='/feed'){
+  const res=await feed(new Request(uri,opts),bucket,'visitor',false)
+  res.headers.set('x-folio-chats',inboxHeader(await chats.inbox('visitor')))
+  return res
+ }
+ if(uri.pathname==='/chats')return uri.searchParams.has('since')?chats.wait(uri.searchParams.get('since'),opts?.signal):demoTalk(uri,opts,bucket,chats)
  if(uri.pathname.startsWith('/photo/'))return media(bucket,uri.pathname.slice(7))
  if(uri.pathname==='/papers'){try{const r=await fetch('/api/papers'+uri.search);if(r.ok&&r.headers.get('content-type')?.includes('application/json'))return r}catch{}return papers(uri)}
  return send({},404)
