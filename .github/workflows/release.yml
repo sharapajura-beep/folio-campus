@@ -1,0 +1,61 @@
+# Tests every push to main. Publishing a GitHub release also moves the
+# "production" branch to that release, and Vercel deploys only that branch.
+name: Test and release
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [released]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm ci --prefix tests
+      - run: node scripts/test.mjs
+      - name: Check that the committed demo is current
+        run: node scripts/build-demo.mjs && git diff --exit-code -- public
+  deploy:
+    if: github.event_name == 'release'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: production
+    permissions:
+      contents: write
+      deployments: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Move production to this release
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          git push origin HEAD:refs/heads/production
+      - name: Wait for Vercel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          for _ in $(seq 60); do
+            id=$(gh api "repos/$GITHUB_REPOSITORY/deployments?sha=$sha&environment=Production" --jq '.[0].id // empty')
+            state=
+            if [ -n "$id" ]; then state=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --jq '.[0].state // empty'); fi
+            case "$state" in
+              success) echo "Deployed"; exit 0 ;;
+              failure|error) echo "::error::Vercel deployment failed"; exit 1 ;;
+            esac
+            sleep 5
+          done
+          echo "::error::No finished Vercel deployment after 5 minutes"
+          exit 1

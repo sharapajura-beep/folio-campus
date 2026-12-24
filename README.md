@@ -60,7 +60,7 @@ Server code lives in `api/` and `lib/`. Static files and the offline demo live i
 
 Configure `FOLIO_SESSION_KEY`, `FOLIO_TOTP_KEY` and the private Blob token `BLOB_READ_WRITE_TOKEN` in the Vercel project `folio-campus`. Google sign-in also requires `GOOGLE_CLIENT_ID`. Keep environment files, tokens and signing keys out of Git.
 
-Check the branch and test results before running `vercel deploy --prod` from the repository root. Deployment is currently manual.
+Publishing a GitHub release runs the tests and moves the `production` branch to that release. Vercel deploys only this branch, so a push to `main` does not change the live site. Do not commit to `production` directly.
 
 ## Česky
 
@@ -96,4 +96,4 @@ Serverový kód najdete v adresářích `api/` a `lib/`. Statické soubory a off
 
 V projektu `folio-campus` na Vercelu nastavte `FOLIO_SESSION_KEY`, `FOLIO_TOTP_KEY` a token pro soukromé úložiště Blob `BLOB_READ_WRITE_TOKEN`. Přihlášení přes Google vyžaduje také `GOOGLE_CLIENT_ID`. Soubory s proměnnými prostředí, tokeny ani podpisové klíče neukládejte do Gitu.
 
-Před spuštěním příkazu `vercel deploy --prod` v kořenovém adresáři repozitáře zkontrolujte větev a výsledky testů. Nasazení zatím probíhá ručně.
+Vydání verze na GitHubu spustí testy a posune větev `production` na danou verzi. Vercel nasazuje pouze tuto větev, takže push do `main` ostrou verzi nezmění. Do větve `production` necommitujte přímo.
