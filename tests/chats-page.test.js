@@ -49,6 +49,8 @@ test('two people chat through the page, make a group and report a message',async
  await nap(3300);assert(a.$('#say'),'the other page notices the acceptance by itself')
  a.type('#say textarea','second');a.$('#say').requestSubmit?.();if(!a.$('#talkLog').textContent.includes('second'))await a.click('im:send')
  await nap(3300);assert.match(b.$('#talkLog').textContent,/second/);assert.equal(b.$('#say textarea').value,'draft stays')
+ a.type('#say textarea','third');a.$('#say [data-a="im:send"]').click();a.type('#say textarea','typed meanwhile');await nap(150)
+ assert.match(a.$('#talkLog').textContent,/third/);assert.equal(a.$('#say textarea').value,'typed meanwhile')
  await b.click('im:report');assert(b.$('.tool.danger'))
  await b.click('im:person');assert.match(b.text(),/Alice <b>/);await b.click('im:to');assert.match(b.text(),/second/)
  await a.click('im:unsend');await a.click('im:list')
@@ -57,4 +59,18 @@ test('two people chat through the page, make a group and report a message',async
  await a.click('im:about');assert.match(a.$('#modal').textContent,/Invited · 1/);await a.click('im:kick');assert.doesNotMatch(a.$('#modal').textContent,/Invited/);await a.click('im:drop');assert.doesNotMatch(a.text(),/Trip/)
  const boss=await page('boss','en',t);await boss.click('account');await boss.click('more');assert.equal(boss.$('[data-a=reports] small').textContent,'1')
  await boss.click('reports');assert.match(boss.$('#modal').textContent,/Chat · 1/);await boss.click('punish:im');assert.match(boss.$('#modal').textContent,/No reports/)
+})
+
+test('a page that slept through many messages shows no gap',async t=>{
+ const ask=(uid,body)=>call(uid,'/chats',{method:'POST',body:JSON.stringify(body)}).then(r=>r.json())
+ const {chatStore}=await import('../lib/chat-store.js');chatStore.hit=async()=>1
+ const find=await ask('alice',{op:'find',q:'boss'}),{chat}=await ask('alice',{op:'write',ref:find.people[find.found[0]].ref,text:'m0'});await ask('boss',{op:'accept',id:chat.id})
+ for(let i=1;i<70;i++)await ask('alice',{op:'send',id:chat.id,text:'m'+i})
+ const p=await page('boss','en',t),seen=()=>[...p.doc.querySelectorAll('.bubble p')].map(e=>e.firstChild.textContent)
+ await p.click('chats');await p.click('im:go');await p.click('im:older');assert.deepEqual(seen(),Array.from({length:70},(_,i)=>'m'+i))
+ Object.defineProperty(p.doc,'hidden',{value:true,configurable:true});p.doc.dispatchEvent(new p.doc.defaultView.Event('visibilitychange'))
+ for(let i=70;i<170;i++)await ask('alice',{op:'send',id:chat.id,text:'m'+i})
+ Object.defineProperty(p.doc,'hidden',{value:false,configurable:true});p.doc.dispatchEvent(new p.doc.defaultView.Event('visibilitychange'));await nap(200)
+ for(let i=0;i<9&&p.$('[data-a="im:older"]');i++)await p.click('im:older')
+ assert.deepEqual(seen(),Array.from({length:170},(_,i)=>'m'+i))
 })
