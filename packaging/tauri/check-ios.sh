@@ -17,13 +17,13 @@ for step in 1-feed 2-settings 3-appearance 4-dark 5-library 6-google; do
  echo "$step $(cat "$out/$step.txt")"
  touch "$out/$step.done"
 done
-for _ in $(seq 60); do [ -e "$out/cookie.txt" ] && break; sleep 0.5; done
+for _ in $(seq 60); do [ -s "$out/cookie.txt" ] && break; sleep 0.5; done
 cat "$out/cookie.txt"; echo
 node - "$out" <<'JS'
 const fs=require('fs'),out=process.argv[2]
 // The web view returns the result of a script as a JSON string.
 const read=n=>{let x=JSON.parse(fs.readFileSync(out+'/'+n+'.txt','utf8'));return JSON.stringify(typeof x==='string'?JSON.parse(x):x)}
-const want={'1-feed':'["folio://localhost/demo.html",true,true,true]','2-settings':'[true,true]','3-appearance':'[10]','4-dark':'["dark",true]','5-library':'[200,true]','6-google':'["/demo.html"]'}
+const want={'1-feed':'["folio://localhost/demo.html",true,true,true,true]','2-settings':'[true,true]','3-appearance':'[10]','4-dark':'["dark",true]','5-library':'[200,true]','6-google':'["/demo.html"]'}
 const bad=Object.keys(want).filter(n=>read(n)!==want[n])
 if(fs.readFileSync(out+'/cookie.txt','utf8')!=='stored=true kept=true')bad.push('cookie')
 if(bad.length){console.error('Failed: '+bad.join(', '));process.exit(1)}

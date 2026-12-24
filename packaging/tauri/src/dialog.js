@@ -2,7 +2,7 @@ function folioDialog(title,choices){
  const tr=x=>typeof x==='string'?x:x[document.documentElement.lang]||x.en
  const css=(el,style)=>{el.style.cssText=style;return el}
  document.getElementById('folioDialog')?.remove()
- const box=css(document.createElement('dialog'),'border:0;border-radius:20px;padding:22px;width:min(360px,90vw);background:var(--card);color:var(--ink);font:inherit')
+ const box=css(document.createElement('dialog'),'margin:auto;border:0;border-radius:20px;padding:22px;width:min(360px,90vw);background:var(--card);color:var(--ink);font:inherit')
  box.id='folioDialog'
  const head=css(document.createElement('h2'),'margin:0 0 14px;font-size:19px;line-height:1.35')
  head.textContent=tr(title)

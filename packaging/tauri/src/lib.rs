@@ -11,10 +11,13 @@ use std::{
 };
 use tauri::{
     http::{Request, Response},
-    webview::{Cookie, NewWindowResponse, PageLoadEvent},
+    webview::{NewWindowResponse, PageLoadEvent},
     AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
 };
 use tauri_plugin_opener::OpenerExt;
+
+#[cfg(target_os = "ios")]
+mod ios;
 
 const SITE: &str = "https://folio-campus.vercel.app";
 #[cfg(not(target_os = "ios"))]
@@ -286,8 +289,13 @@ fn redeem(code: &str, verifier: &str) -> Option<String> {
     let cookies = response.headers().get_all("set-cookie");
     cookies.iter().filter_map(|value| value.to_str().ok()).find(|value| value.starts_with("__Host-folio=")).map(Into::into)
 }
+#[cfg(target_os = "ios")]
 fn store(app: &AppHandle, header: &str) -> Option<()> {
-    let mut cookie = Cookie::parse(header.to_owned()).ok()?;
+    ios::store(&window(app)?, &Url::parse(SITE).ok()?, header)
+}
+#[cfg(not(target_os = "ios"))]
+fn store(app: &AppHandle, header: &str) -> Option<()> {
+    let mut cookie = tauri::webview::Cookie::parse(header.to_owned()).ok()?;
     cookie.set_domain("folio-campus.vercel.app");
     window(app)?.set_cookie(cookie).ok()
 }
@@ -416,8 +424,14 @@ fn selftest(app: AppHandle) {
     #[cfg(target_os = "ios")]
     screens(&app, &output);
     let stored = store(&app, "__Host-folio=selftest.value; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600");
-    let cookies = window(&app).unwrap().cookies_for_url(Url::parse(SITE).unwrap()).unwrap_or_default();
-    let kept = cookies.iter().any(|c| {
+    #[cfg(target_os = "ios")]
+    let kept = {
+        let text = ios::cookies(&window(&app).unwrap());
+        fs::write(output.join("cookies.log"), &text).unwrap();
+        ["__Host-folio", "selftest.value", "folio-campus.vercel.app", "isSecure:TRUE", "isHTTPOnly: YES"].iter().all(|part| text.contains(part))
+    };
+    #[cfg(not(target_os = "ios"))]
+    let kept = window(&app).unwrap().cookies_for_url(Url::parse(SITE).unwrap()).unwrap_or_default().iter().any(|c| {
         c.name() == "__Host-folio" && c.value() == "selftest.value" && c.secure() == Some(true) && c.http_only() == Some(true)
     });
     let result = format!("stored={} kept={kept}", stored.is_some());
@@ -436,7 +450,16 @@ fn screens(app: &AppHandle, output: &std::path::Path) {
     let step = |name: &str, script: &str, check: &str| {
         run(script);
         thread::sleep(Duration::from_secs(2));
-        fs::write(output.join(format!("{name}.txt")), run(check)).unwrap();
+        let mut result = run(check);
+        for _ in 0..40 {
+            // An empty value means that the page is still loading something.
+            if !result.contains(r#"\"\""#) {
+                break;
+            }
+            thread::sleep(Duration::from_millis(250));
+            result = run(check);
+        }
+        fs::write(output.join(format!("{name}.txt")), result).unwrap();
         for _ in 0..100 {
             if output.join(format!("{name}.done")).exists() {
                 break;
@@ -445,12 +468,12 @@ fn screens(app: &AppHandle, output: &std::path::Path) {
         }
     };
     let (dark, wide) = ("document.documentElement.dataset.theme", "document.documentElement.scrollWidth<=innerWidth");
-    step("1-feed", "0", &format!("JSON.stringify([location.href,isSecureContext,document.querySelector('main').innerText.length>200,{wide}])"));
+    step("1-feed", "0", &format!("JSON.stringify([location.href,isSecureContext,document.querySelector('main').innerText.length>200,{wide},document.querySelector('header img').getBoundingClientRect().top>=40])"));
     // Settings first: a system dialog of the web view would block the later steps.
     step("2-settings", "location.hash='settings';0", &format!("JSON.stringify([!!document.querySelector('#androidLook'),{wide}])"));
     step("3-appearance", "document.querySelector('#androidLook').click();0", "JSON.stringify([document.querySelectorAll('#folioDialog button').length])");
     step("4-dark", "document.querySelectorAll('#folioDialog button')[2].click();0", &format!("JSON.stringify([{dark},matchMedia('(prefers-color-scheme:dark)').matches])"));
-    step("5-library", "document.querySelector('#nav [data-a=lib]').click();window.papers='';fetch('/api/papers?q=biology').then(r=>window.papers=r.status);0", &format!("JSON.stringify([window.papers,{wide}])"));
+    step("5-library", "document.querySelector('#nav [data-a=lib]').click();window.papers='';fetch('/api/papers?q=biology').then(r=>window.papers=r.status,e=>window.papers=String(e));0", &format!("JSON.stringify([window.papers,{wide}])"));
     // The sign-in window covers the app, so this step comes last.
     step("6-google", "location.assign('/google');0", "JSON.stringify([location.pathname])");
 }

@@ -67,7 +67,7 @@ Publishing a GitHub release runs the tests and moves the `production` branch to 
 The iPhone app shares its Rust (Tauri) code with the Windows app in [`packaging/tauri`](packaging/tauri).
 
 - [x] Shared Rust base for Windows and iPhone
-- [ ] Trial build checked in the iPhone simulator
+- [x] Trial build checked in the iPhone simulator
 - [ ] Sign-in through the system window on a real iPhone
 - [ ] App Store rules for user posts: block a user, filter objectionable content, public contact address (reporting and account deletion already work)
 - [ ] Privacy policy page
@@ -117,7 +117,7 @@ Vydání verze na GitHubu spustí testy a posune větev `production` na danou ve
 Aplikace pro iPhone sdílí kód v Rustu (Tauri) s aplikací pro Windows v adresáři [`packaging/tauri`](packaging/tauri).
 
 - [x] Společný základ v Rustu pro Windows a iPhone
-- [ ] Zkušební sestavení ověřené v simulátoru iPhonu
+- [x] Zkušební sestavení ověřené v simulátoru iPhonu
 - [ ] Přihlášení přes systémové okno na skutečném iPhonu
 - [ ] Pravidla App Storu pro příspěvky uživatelů: blokování uživatele, filtrování závadného obsahu, veřejný kontakt (nahlášení a smazání účtu už fungují)
 - [ ] Stránka se zásadami ochrany osobních údajů

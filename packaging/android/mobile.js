@@ -31,6 +31,7 @@ function mobile(dark,accent,preferred){
  :root:root{--accent:${dark?light:accent};--primary:${accent};--primary-hover:${accent};--solid:${accent};--tint:color-mix(in srgb,${accent} ${dark?24:8}%,var(--card))}
  button.primary,.primary{background:${accent}!important;color:white!important}
  .feedView .launchCreate{background:${accent}!important;color:white!important}`:'')+`
+ header{padding-top:env(safe-area-inset-top)}
  .prefGrid{isolation:isolate}.accountCard{contain:paint}
  [data-a="install"],.themeRow{display:none!important}
  #androidLook{color:var(--ink)}#androidLook:hover{text-decoration:none}`

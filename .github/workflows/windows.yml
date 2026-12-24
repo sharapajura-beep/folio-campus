@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - run: node packaging/tauri/prepare.mjs
+      - run: npm ci --prefix packaging/tauri && node packaging/tauri/prepare.mjs
       - run: cargo test --locked
         working-directory: packaging/tauri
       - name: Check that the web view keeps the session cookie
@@ -41,8 +41,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - run: node packaging/tauri/prepare.mjs
-      - run: npx --yes @tauri-apps/cli@2.13.1 build -- --locked
+      - run: npm ci --prefix packaging/tauri && node packaging/tauri/prepare.mjs
+      - run: npm run tauri -- build -- --locked
         working-directory: packaging/tauri
       - name: Install and check the app
         run: |
