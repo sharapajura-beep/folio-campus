@@ -62,6 +62,20 @@ Configure `FOLIO_SESSION_KEY`, `FOLIO_TOTP_KEY` and the private Blob token `BLOB
 
 Publishing a GitHub release runs the tests and moves the `production` branch to that release. Vercel deploys only this branch, so a push to `main` does not change the live site. Do not commit to `production` directly.
 
+### Roadmap: iPhone and App Store
+
+The iPhone app shares its Rust (Tauri) code with the Windows app in [`packaging/tauri`](packaging/tauri).
+
+- [x] Shared Rust base for Windows and iPhone
+- [ ] Trial build checked in the iPhone simulator
+- [ ] Sign-in through the system window on a real iPhone
+- [ ] App Store rules for user posts: block a user, filter objectionable content, public contact address (reporting and account deletion already work)
+- [ ] Privacy policy page
+- [ ] A sign-in option that meets Apple's rule for apps with Google sign-in, for example Sign in with Apple
+- [ ] Features beyond the website, for example notifications
+- [ ] Apple Developer Program membership and a TestFlight beta
+- [ ] App Store review and release
+
 ## Česky
 
 Folio Campus je nezávislý studentský projekt pro studenty Univerzity Karlovy. Sdílejte poznámky, pořádejte akce, vytvářejte ankety a diskutujte se studenty z jiných fakult. Pokud chcete vidět příspěvky ze všech fakult, vyberte na nástěnce **Univerzita Karlova**.
@@ -97,3 +111,17 @@ Serverový kód najdete v adresářích `api/` a `lib/`. Statické soubory a off
 V projektu `folio-campus` na Vercelu nastavte `FOLIO_SESSION_KEY`, `FOLIO_TOTP_KEY` a token pro soukromé úložiště Blob `BLOB_READ_WRITE_TOKEN`. Přihlášení přes Google vyžaduje také `GOOGLE_CLIENT_ID`. Soubory s proměnnými prostředí, tokeny ani podpisové klíče neukládejte do Gitu.
 
 Vydání verze na GitHubu spustí testy a posune větev `production` na danou verzi. Vercel nasazuje pouze tuto větev, takže push do `main` ostrou verzi nezmění. Do větve `production` necommitujte přímo.
+
+### Plán: iPhone a App Store
+
+Aplikace pro iPhone sdílí kód v Rustu (Tauri) s aplikací pro Windows v adresáři [`packaging/tauri`](packaging/tauri).
+
+- [x] Společný základ v Rustu pro Windows a iPhone
+- [ ] Zkušební sestavení ověřené v simulátoru iPhonu
+- [ ] Přihlášení přes systémové okno na skutečném iPhonu
+- [ ] Pravidla App Storu pro příspěvky uživatelů: blokování uživatele, filtrování závadného obsahu, veřejný kontakt (nahlášení a smazání účtu už fungují)
+- [ ] Stránka se zásadami ochrany osobních údajů
+- [ ] Způsob přihlášení, který splňuje pravidlo Applu pro aplikace s přihlášením přes Google, například Sign in with Apple
+- [ ] Funkce nad rámec webu, například oznámení
+- [ ] Členství v Apple Developer Program a beta verze v TestFlightu
+- [ ] Schválení a vydání v App Storu

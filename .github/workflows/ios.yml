@@ -1,0 +1,61 @@
+# Builds the trial iPhone app and checks it in a simulator.
+name: iPhone app
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['packaging/tauri/**', 'packaging/android/bundle.mjs', 'packaging/android/mobile.js', '.github/workflows/ios.yml']
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - &prepare
+        name: Create the Xcode project
+        run: |
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+          mkdir -p packaging/tauri/icons packaging/tauri/assets
+          node packaging/tauri/prepare.mjs
+          cd packaging/tauri
+          npx --yes @tauri-apps/cli@2.13.1 ios init --ci
+          npx --yes @tauri-apps/cli@2.13.1 icon ../../public/512.png -o icons --ios-color '#c30032'
+      - name: Build for the simulator
+        working-directory: packaging/tauri
+        run: npx --yes @tauri-apps/cli@2.13.1 ios build --ci --debug --target aarch64-sim --features selftest
+      - name: Open every screen
+        run: bash packaging/tauri/check-ios.sh "$(find packaging/tauri/gen/apple/build -name '*.app' -maxdepth 4 | head -1)" out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: iPhone-screens
+          path: out
+          retention-days: 14
+  device:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - *prepare
+      - name: Build for a real iPhone without a signature
+        working-directory: packaging/tauri
+        run: |
+          npx --yes @tauri-apps/cli@2.13.1 ios build --ci --no-sign
+          find gen/apple/build -maxdepth 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: iPhone-unsigned
+          path: packaging/tauri/gen/apple/build/**/*.ipa
+          if-no-files-found: warn
+          retention-days: 14
