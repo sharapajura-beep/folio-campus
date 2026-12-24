@@ -137,7 +137,7 @@ public final class CampusActivity extends Activity {
                 if("/demo.html".equals(path)&&origin(u,SITE)){v.loadUrl(DEMO);return true;}
                 return false;
             }
-            if("https".equals(u.getScheme())||"http".equals(u.getScheme())){
+            if("https".equals(u.getScheme())||"http".equals(u.getScheme())||"mailto".equals(u.getScheme())){
                 try{startActivity(new Intent(Intent.ACTION_VIEW,u));}
                 catch(ActivityNotFoundException e){
                     ((ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Folio",u.toString()));

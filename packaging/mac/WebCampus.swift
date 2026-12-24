@@ -159,7 +159,7 @@ struct WebCampus:NSViewRepresentable {
             reply(.allow);return
         }
         reply(.cancel)
-        if action.navigationType == .linkActivated,["http","https"].contains(u.scheme){NSWorkspace.shared.open(u)}
+        if action.navigationType == .linkActivated,["http","https","mailto"].contains(u.scheme){NSWorkspace.shared.open(u)}
     }
     func userContentController(_ controller:WKUserContentController,didReceive message:WKScriptMessage,replyHandler reply:@escaping(Any?,String?)->Void){
         if message.name=="folioLocale"{

@@ -33,6 +33,15 @@ const send=(d,s=200)=>Response.json(d,{status:s,headers:{"cache-control":"privat
 const cut=(v,n)=>typeof v==="string"?v.trim().slice(0,n):""
 const faculties={"PedF": "Pedagogická fakulta", "FF": "Filozofická fakulta", "FSV": "Fakulta sociálních věd", "PF": "Právnická fakulta", "MFF": "Matematicko-fyzikální fakulta", "PřF": "Přírodovědecká fakulta", "FHS": "Fakulta humanitních studií", "FTVS": "Fakulta tělesné výchovy a sportu", "1LF": "1. lékařská fakulta", "2LF": "2. lékařská fakulta", "3LF": "3. lékařská fakulta", "LFP": "Lékařská fakulta v Plzni", "LFHK": "Lékařská fakulta v Hradci Králové", "FaF": "Farmaceutická fakulta v Hradci Králové", "KTF": "Katolická teologická fakulta", "ETF": "Evangelická teologická fakulta", "HTF": "Husitská teologická fakulta"}
 const cats=["study","events","market","life"]
+// Blocking works both ways, but the admin still sees everyone. Anonymous posts are not affected:
+// a post that disappears after blocking would reveal its author.
+function barredFor(db,u){
+ const barred=new Set(db.blocks?.[u])
+ if(false)return barred
+ for(const [id,list] of Object.entries(db.blocks||{}))if(list.includes(u))barred.add(id)
+ return barred
+}
+const publicRef=async id=>(await digest('public-profile:'+id)).slice(0,24)
 async function view(db,u,enabled){
  const authors=[],index=new Map()
  function author(id){
@@ -44,12 +53,13 @@ async function view(db,u,enabled){
   return index.get(id)
  }
  author(u)
- const admin=false
- const result={enabled,authors,activities:(db.activities||[]).map(({id,uid,fac,title,place,details,kind,limit,start,members})=>({
-  id,fac,title,place,details,kind,limit,start,host:author(uid),mine:uid===u,joined:members.includes(u),count:members.length,people:members.includes(u)||admin?members.map(author):[]
- })),stories:db.stories.filter(i=>i.until>Date.now()).map(i=>({id:i.id,at:i.at,until:i.until,photo:i.photo,text:i.text,who:author(i.uid),mine:i.uid===u})),profile:db.profiles[u]||null,admin,name:db.names[u]||"",banner:db.banner,posts:db.posts.map(p=>({hidden:!!p.hidden,who:p.hidden?null:author(p.uid),score:p.likes.length-(p.down||[]).length,down:(p.down||[]).includes(u),
- poll:p.poll?.map(o=>({label:o.label,count:o.ids.length,mine:o.ids.includes(u)})),fac:p.fac||'PedF',id:p.id,cat:p.cat,at:p.at,text:p.text,by:p.hidden?'':db.names[p.uid],mine:p.uid===u,likes:p.likes.length,liked:p.likes.includes(u),saved:p.saves.includes(u),reports:admin?p.flags.length:0,flagged:p.flags.includes(u),comments:p.comments.map(c=>({id:c.id,who:p.hidden&&p.uid===c.uid?null:author(c.uid),by:p.hidden&&p.uid===c.uid?'':db.names[c.uid],text:c.text,mine:c.uid===u}))}))}
- await Promise.all([...index].map(async ([uid,i])=>{authors[i].ref=(await digest('public-profile:'+uid)).slice(0,24)}))
+ const admin=false,barred=barredFor(db,u)
+ const result={enabled,authors,activities:(db.activities||[]).filter(x=>!barred.has(x.uid)).map(({id,uid,fac,title,place,details,kind,limit,start,members})=>({
+  id,fac,title,place,details,kind,limit,start,host:author(uid),mine:uid===u,joined:members.includes(u),count:members.length,people:members.includes(u)||admin?members.filter(id=>!barred.has(id)).map(author):[]
+ })),stories:db.stories.filter(i=>i.until>Date.now()&&!barred.has(i.uid)).map(i=>({id:i.id,at:i.at,until:i.until,photo:i.photo,text:i.text,who:author(i.uid),mine:i.uid===u})),profile:db.profiles[u]||null,admin,name:db.names[u]||"",banner:db.banner,posts:db.posts.filter(p=>p.hidden||!barred.has(p.uid)).map(p=>({hidden:!!p.hidden,who:p.hidden?null:author(p.uid),score:p.likes.length-(p.down||[]).length,down:(p.down||[]).includes(u),
+ poll:p.poll?.map(o=>({label:o.label,count:o.ids.length,mine:o.ids.includes(u)})),fac:p.fac||'PedF',id:p.id,cat:p.cat,at:p.at,text:p.text,by:p.hidden?'':db.names[p.uid],mine:p.uid===u,likes:p.likes.length,liked:p.likes.includes(u),saved:p.saves.includes(u),reports:admin?p.flags.length:0,flagged:p.flags.includes(u),comments:p.comments.filter(c=>p.hidden&&p.uid===c.uid||!barred.has(c.uid)).map(c=>({id:c.id,who:p.hidden&&p.uid===c.uid?null:author(c.uid),by:p.hidden&&p.uid===c.uid?'':db.names[c.uid],text:c.text,mine:c.uid===u}))}))}
+ await Promise.all([...index].map(async ([uid,i])=>{authors[i].ref=await publicRef(uid)}))
+ result.blocked=await Promise.all((db.blocks?.[u]||[]).map(async id=>({ref:await publicRef(id),name:db.names[id]||''})))
  return result
 }
 // Posts leave the feed after 60 days, or 180 days if anyone bookmarked them.
@@ -70,6 +80,10 @@ async function eraseAccount(b,u,notify){
   const db=await obj.json(),mine=db.profiles?.[u]||{},without=list=>(list||[]).filter(id=>id!==u)
   removed=[mine.photo,mine.cover,...(db.stories||[]).filter(s=>s.uid===u).map(s=>s.photo)].filter(Boolean)
   if(db.profiles)delete db.profiles[u]
+  if(db.blocks){
+   delete db.blocks[u]
+   for(const [id,list] of Object.entries(db.blocks))db.blocks[id]=without(list)
+  }
   delete db.names[u]
   db.stories=(db.stories||[]).filter(s=>s.uid!==u)
   db.activities=(db.activities||[]).filter(x=>x.uid!==u)
@@ -116,7 +130,8 @@ async function feed(req,b,u,enabled,notify){
   let upload=null
   const admin=false
   if(write){
-   const p=db.posts.find(p=>p.id===a.id),name=cut(a.name,36),text=cut(a.text,2400)
+   const barred=barredFor(db,u)
+   const p=db.posts.find(p=>p.id===a.id&&(p.hidden||!barred.has(p.uid))),name=cut(a.name,36),text=cut(a.text,2400)
    if((a.op==="post"||a.op==="comment")&&!text||a.op==="banner"&&!a.clear&&!cut(a.title,80))return send({error:'empty'},400)
    if(a.op==="comment"&&p?.comments.length>=80)return send({error:'full'},429)
    if(a.op==="profile"&&name&&typeof a.home==='string'&&Object.hasOwn(faculties,a.home)&&Array.isArray(a.follow)){
@@ -155,7 +170,7 @@ async function feed(req,b,u,enabled,notify){
     db.activities.unshift({id:crypto.randomUUID(),uid:u,fac:db.profiles[u].home,title,place,details,kind,limit,start,members:[u]})
    }else if(['attend','withdraw','cancelActivity'].includes(a.op)){
     const item=db.activities.find(v=>v.id===a.id)
-    if(!item)return send({},404)
+    if(!item||barred.has(item.uid))return send({},404)
     if(a.op==='cancelActivity'){
      if(item.uid!==u&&!admin)return send({},403)
      db.activities=db.activities.filter(v=>v!==item)
@@ -166,6 +181,20 @@ async function feed(req,b,u,enabled,notify){
      if(item.members.length>=item.limit||item.start&&item.start<=Date.now())return send({},409)
      item.members.push(u)
     }
+   }
+   else if(a.op==='block'||a.op==='unblock'){
+    const list=(db.blocks??={})[u]??=[]
+    let target
+    for(const id of a.op==='block'?Object.keys(db.profiles):list)if(await publicRef(id)===a.ref){target=id;break}
+    if(!target||target===u)return send({},404)
+    db.blocks[u]=list.filter(id=>id!==target)
+    if(a.op==='block'){
+     if(list.length>=500)return send({error:'full'},409)
+     db.blocks[u].push(target)
+     // Neither side stays on the other's guest list.
+     for(const x of db.activities)if(x.uid===u||x.uid===target)x.members=x.members.filter(id=>id===x.uid||id!==u&&id!==target)
+    }
+    if(!db.blocks[u].length)delete db.blocks[u]
    }
    else if(a.op==='story'){
     if(db.stories.filter(i=>i.uid===u).length>=10||db.stories.length>=250)return send({error:'full'},409)
