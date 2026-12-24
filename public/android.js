@@ -1,7 +1,7 @@
 const el=id=>document.getElementById(id)
 const requested=new URLSearchParams(location.search).get('lang')
 const fromApp=['en','cs','ru','uk'].includes(requested)?requested:null
-const preferred=fromApp||(location.hash==='#confirm'&&sessionStorage.folioReturnLanguage)||globalThis.localStorage?.folioLang||globalThis.navigator?.language?.split('-')[0]
+const preferred=fromApp||(/^#(confirm$|(.*&)?(id_token|error)=)/.test(location.hash)&&sessionStorage.folioReturnLanguage)||globalThis.localStorage?.folioLang||globalThis.navigator?.language?.split('-')[0]
 const locale=['cs','ru','uk'].includes(preferred)?preferred:'en'
 const tr=(en,cs,ru,uk)=>({en,cs,ru,uk})[locale]
 if(document.documentElement)document.documentElement.lang=locale
@@ -10,7 +10,7 @@ const heading=document.querySelector?.('h1')
 if(heading)heading.textContent=tr('Sign in to Folio Campus','Přihlášení do Folio Campus','Вход в приложение Folio Campus','Вхід у Folio Campus')
 const checking=tr('Checking sign-in…','Ověřuji přihlášení…','Проверяем вход…','Перевіряємо вхід…')
 el('note').textContent=checking
-el('retry').textContent=tr('Try Google again','Zkusit znovu přes Google','Повторить вход через Google','Повторити вхід через Google')
+el('google').textContent=tr('Continue with Google','Pokračovat přes Google','Войти через Google','Увійти через Google')
 el('approve').textContent=tr('Confirm sign-in','Potvrdit přihlášení','Подтвердить вход','Підтвердити вхід')
 el('open').textContent=tr('Return to the app','Zpět do aplikace','Вернуться в приложение','Повернутися до застосунку')
 el('cancel').textContent=tr('Cancel','Zrušit','Отмена','Скасувати')
@@ -37,42 +37,35 @@ function finish(result,state,mac){
    el('approve').hidden=true;link.hidden=false
    el('note').textContent=tr('Return to the app within 90 seconds.','Vraťte se do aplikace do 90 sekund.','Вернись в приложение в течение 90 секунд.','Поверніться до застосунку протягом 90 секунд.')
 }
-let loading
+// Google opens in this same tab and returns here: pop-up windows fail on iPhones and with blockers.
 function googleFlow(challenge,state,mac){
- const box=el('google'),retry=el('retry')
  el('note').textContent=tr('Choose a Google account for Folio Campus','Vyberte účet Google pro Folio Campus','Выбери аккаунт Google для Folio Campus','Виберіть обліковий запис Google для Folio Campus')+(mac?' (Mac)':' (Android)')
- function error(){
-  box.replaceChildren()
-  el('note').textContent=tr('Check your connection and allow the Google sign-in window to open.','Zkontrolujte připojení a povolte otevření přihlašovacího okna Google.','Не удалось завершить вход. Проверь подключение и разреши открытие окна Google.','Перевірте з’єднання та дозвольте відкриття вікна Google.')
-  retry.hidden=false
- }
- retry.onclick=()=>{location.hash=challenge+'.'+state+'.'+(mac?'mac':'android')+'.google';location.reload()}
- const script=document.createElement('script')
- script.src='https://accounts.google.com/gsi/client'
- script.onerror=error
- script.onload=async()=>{
+ const button=el('google')
+ button.hidden=false
+ button.onclick=async()=>{
+  button.disabled=true
   try{
    const {googleId,nonce}=await call('start',{challenge,state,provider:'google'})
    if(!googleId||!nonce)throw Error()
-   const gis=window.google.accounts.id
-   gis.initialize({client_id:googleId,nonce,auto_select:false,callback:async ({credential})=>{
-    if(loading)return
-    loading=true
-    el('note').textContent=checking
-    try{
-     const result=await call('google-app',{credential,state})
-     box.replaceChildren()
-     finish(result,state,mac)
-    }catch{loading=false;error()}
-   }})
-   gis.renderButton(box,{type:'standard',size:'large',theme:'outline',shape:'pill',text:'continue_with',locale,width:Math.min(350,box.clientWidth)})
-  }catch{error()}
+   sessionStorage.folioGoogle=JSON.stringify({challenge,state,mac})
+   sessionStorage.folioReturnLanguage=locale
+   location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:googleId,redirect_uri:location.origin+'/android.html',response_type:'id_token',scope:'openid',nonce,state,prompt:'select_account',hl:locale}))
+  }catch{button.disabled=false;failed()}
  }
- document.head.append(script)
+}
+async function googleReturn(answer){
+ const saved=JSON.parse(sessionStorage.folioGoogle||'null')
+ sessionStorage.removeItem('folioGoogle');sessionStorage.removeItem('folioReturnLanguage')
+ if(!saved||answer.get('state')!==saved.state)throw Error()
+ if(answer.get('error')==='access_denied')return googleFlow(saved.challenge,saved.state,saved.mac)
+ if(!answer.get('id_token'))throw Error()
+ finish(await call('google-app',{credential:answer.get('id_token'),state:saved.state}),saved.state,saved.mac)
 }
 async function start(){
  const hash=location.hash.slice(1)
  history.replaceState(null,'','/android.html'+(fromApp?'?lang='+fromApp:''))
+ const answer=new URLSearchParams(hash)
+ if(answer.has('id_token')||answer.has('error'))return googleReturn(answer)
  if(hash!=='confirm'){
   const [challenge,state,platform,provider]=hash.split('.')
   if(provider==='google'){

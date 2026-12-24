@@ -36,7 +36,7 @@ button,.provider,#demo{display:flex;align-items:center;justify-content:center;te
 #cuniLogin:empty{display:none}
 #cuniLogin .provider{background:var(--solid);color:white;border:0;border-radius:15px;margin-bottom:5px}
 #cuniLogin small{margin:0 0 16px;text-align:center}
-#googleLogin:empty{display:none!important}#googleLogin.ready{display:grid!important;min-height:44px;color-scheme:light}#demo{background:none;color:var(--accent);border:0;border-top:1px solid var(--rule);border-radius:0;margin:18px 0 0;padding:16px 0 0;min-height:0}
+#googleLogin{margin:0;display:none}#googleLogin.ready{display:flex}#googleLogin svg{width:20px;height:20px;flex:none}#demo{background:none;color:var(--accent);border:0;border-top:1px solid var(--rule);border-radius:0;margin:18px 0 0;padding:16px 0 0;min-height:0}
 #demo:hover{box-shadow:none;text-decoration:underline}
 button:hover,a:hover{box-shadow:0 3px 14px #00203524}
 button:disabled{opacity:.55}
@@ -66,7 +66,7 @@ footer b{white-space:nowrap}
 <path fill="#9e1030" d="M0 91h560v17h-10q-38-4-42 32h-16q-5-41-53-33-30 3-34 33h-16q-5-41-53-33-30 3-34 33h-16q-5-41-53-33-30 3-34 33h-16q-5-41-53-33-30 3-34 33H80Q76 101 29 107 4 110 0 134Z"/>
 <path fill="#9e1030" d="M372 91V39l-5 5 5-29 6 22 16-33 16 33 6-22 5 29-5-5v52h-12V73q-10-19-20 0v18Z"/>
 <path d="M371 43h46m-37 8v7m14-7v7m14-7v7M0 97h560M27 140h29m151-6h40m74 8h35m62-10h41m-15 7h30M252 28q8-2 14 6 2-9 12-10m14 15q5-2 9 3 2-6 7-6"/>
-</svg></article><section><h2 id="heading"></h2><div id="cuniLogin"></div><div id="googleLogin" style="display:grid;justify-items:center;margin-bottom:12px"></div><div id="providers"></div><button id="enter" disabled></button><button id="create" disabled></button><small id="hint"></small><div role="status" id="msg"></div><a id="demo" href="/demo.html"></a></section></main>
+</svg></article><section><h2 id="heading"></h2><div id="cuniLogin"></div><button id="googleLogin" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><b id="googleText"></b></button><div id="providers"></div><button id="enter" disabled></button><button id="create" disabled></button><small id="hint"></small><div role="status" id="msg"></div><a id="demo" href="/demo.html"></a></section></main>
 <footer><b>Folio Campus</b><div id="pilot"></div></footer>
 <script src="/passkey.js"></script><script>
 const el=id=>document.getElementById(id)
@@ -76,7 +76,7 @@ ru:['Что нового на факультете?','Читай посты од
 uk:['Що нового на факультеті?','Читай дописи однокурсників, ділися конспектами й шукай наукові статті в UKAŽ.','Вітаємо у Folio','Увійти з ключем доступу','Створити акаунт із ключем','Збережи ключ на пристрої або в менеджері паролів. Дописи бачать усі зареєстровані користувачі.','Відкрити демо без акаунта →','Незалежний студентський проєкт','Не вдалося увійти. Спробуй ще раз у Safari або Chrome.','Увійти через','Відкрити Folio','У разі втрати ключа відновити акаунт неможливо.'],
 en:['What’s on at your faculty?','Follow classmates, share notes and find research articles in UKAŽ.','Welcome to Folio','Sign in with a passkey','Create account with a passkey','Save your passkey on your device or in a password manager. All registered users can see your posts.','Try the demo without an account →','Independent student project','Sign-in failed. Try again in Safari or Chrome.','Continue with','Open Folio','If you lose your passkey, you cannot recover your account.']
 }
-let data,words,redrawGoogle
+let data,words
 const nativeLang=new URLSearchParams(location.search).get('nativeLang')
 const lang=el('lang'),pref=(Object.hasOwn(copy,nativeLang)&&nativeLang)||localStorage.folioLang||navigator.language.split('-')[0]
 lang.value=Object.hasOwn(copy,pref)?pref:'en'
@@ -102,13 +102,14 @@ function draw(){
  }
  const a=document.createElement('a');a.className='provider';a.textContent=words[9]+' '+({google:'Google',microsoft:'Microsoft (Outlook)',yahoo:'Yahoo'})[p];a.href='/api/campus?provider='+p;el('providers').append(a)
  }
+ el('googleText').textContent=words[9]+' Google'
  el('googleLogin').className=data?.googleId?'ready':''
  el('enter').className=data&&(data.signedIn||!data.googleId&&!data.providers?.length)?'main':''
  if(data?.signedIn){el('enter').textContent=words[10];el('create').style.display='none'}
 }
-lang.onchange=()=>{localStorage.folioLang=lang.value;el('msg').textContent='';draw();redrawGoogle?.()}
+lang.onchange=()=>{localStorage.folioLang=lang.value;el('msg').textContent='';draw()}
 draw()
-const busy=b=>{el('enter').disabled=el('create').disabled=b}
+const busy=b=>{el('enter').disabled=el('create').disabled=el('googleLogin').disabled=b}
 async function call(op,body){
  const r=await fetch('/api/campus?op='+op,op==='status'?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})})
  if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||'failed')
@@ -126,44 +127,33 @@ async function auth(op){
 el('enter').onclick=()=>auth('login')
 el('create').onclick=()=>auth('register')
 if(location.search.includes('failed'))el('msg').textContent=words[8]
-const popupHelp={ru:'Если окно Google не открылось, разреши всплывающие окна для этого сайта и нажми ещё раз.',uk:'Якщо вікно Google не відкрилося, дозволь спливні вікна для цього сайту й натисни ще раз.',cs:'Pokud se okno Google neotevřelo, povol pro tento web vyskakovací okna a klikni znovu.',en:'If the Google window did not open, allow pop-ups for this site and try again.'}
 const renewed={ru:'Время входа истекло. Кнопка обновлена. Выбери аккаунт Google ещё раз.',uk:'Час входу минув. Вибери обліковий запис Google ще раз.',cs:'Přihlášení vypršelo. Vyber znovu účet Google.',en:'Sign-in expired. Choose your Google account again.'}
 if(location.search==='?renewed'){
  el('msg').textContent=renewed[lang.value]
  history.replaceState(null,'','/')
 }
-function googleLogin(){
- if(!data.googleId)return
- const refreshAt=Date.now()+1000*(data.refreshAfter||600)
- let opening=0,refreshing=false
- function checkAge(){
-  if(refreshing||Date.now()<refreshAt||document.hidden||el('enter').disabled||Date.now()-opening<240000)return
-  refreshing=true
-  location.reload()
- }
- setInterval(checkAge,15000)
- document.addEventListener('visibilitychange',checkAge)
- window.addEventListener('pageshow',checkAge)
- window.addEventListener('focus',()=>setTimeout(checkAge,500))
- 
- const js=document.createElement('script')
- js.src='https://accounts.google.com/gsi/client'
- js.onload=()=>{
- const gis=window.google.accounts.id
- gis.initialize({client_id:data.googleId,nonce:data.nonce,auto_select:false,callback:async ({credential})=>{
- busy(true)
- try{await call('google',{credential});sessionStorage.removeItem('folioProof');location.replace('/api/campus')}
- catch(e){
-  if(e.message==='restart_google'){location.replace('/?renewed');return}
-  el('msg').textContent=words[8];busy(false)
- }
- }})
- const box=el('googleLogin')
- redrawGoogle=()=>{box.replaceChildren();const w=box.parentElement?Math.floor(box.parentElement.getBoundingClientRect().width-parseFloat(getComputedStyle(box.parentElement).paddingLeft)-parseFloat(getComputedStyle(box.parentElement).paddingRight)):320;gis.renderButton(box,{click_listener:()=>{opening=Date.now();el('msg').textContent='';setTimeout(()=>{if(document.hasFocus()&&!el('enter').disabled)el('msg').textContent=popupHelp[lang.value]||popupHelp.en},2000)},type:'standard',size:'large',theme:document.documentElement.dataset?.theme==='dark'?'filled_black':'outline',shape:'pill',text:'continue_with',width:Math.max(200,Math.min(360,w||320)),locale:lang.value})}
- redrawGoogle()
- }
- js.onerror=()=>{el('msg').textContent=words[8]}
- document.head.append(js)
+// Google opens in this same tab and returns here: pop-up windows fail on iPhones and with blockers.
+el('googleLogin').onclick=async()=>{
+ busy(true);el('msg').textContent=''
+ try{
+  data=await call('status')
+  if(data.signedIn)return location.assign('/api/campus')
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:data.googleId,redirect_uri:location.origin+'/',response_type:'id_token',scope:'openid',nonce:data.nonce,prompt:'select_account',hl:lang.value}))
+ }catch{el('msg').textContent=words[8];busy(false)}
 }
-call('status').then(d=>{data=d;draw();busy(false);googleLogin()}).catch(()=>el('msg').textContent=words[8])
+async function googleReturn(credential){
+ busy(true)
+ try{await call('google',{credential});sessionStorage.removeItem('folioProof');location.replace('/api/campus');return true}
+ catch(e){el('msg').textContent=e.message==='restart_google'?renewed[lang.value]:words[8]}
+}
+// Coming back with the browser's Back button must not leave the buttons disabled.
+window.addEventListener('pageshow',e=>{if(e.persisted)busy(false)})
+async function start(){
+ const answer=new URLSearchParams(location.hash.slice(1)),credential=answer.get('id_token'),failure=answer.get('error')
+ if(credential||failure)history.replaceState(null,'','/')
+ if(credential&&await googleReturn(credential))return
+ if(failure&&failure!=='access_denied')el('msg').textContent=words[8]
+ data=await call('status');draw();busy(false)
+}
+start().catch(()=>{el('msg').textContent=words[8]})
 </script></html>

@@ -80,13 +80,10 @@ for(const lang of ['en','cs']){
   t.after(()=>dom.window.close())
   await tick()
   const {document:doc}=dom.window
-  let locale
-  dom.window.google={accounts:{id:{initialize(){},renderButton(_,o){locale=o.locale}}}}
-  doc.querySelector('script[src*="accounts.google"]').onload()
   const select=doc.querySelector('#lang')
   select.value=lang
   select.onchange()
-  assert.equal(locale,lang)
+  assert.match(doc.querySelector('#googleLogin').textContent,lang==='cs'?/^Pokračovat přes Google$/:/^Continue with Google$/)
   check(doc,lang,'login')
   for(const platform of ['mac','android']){
    const native=new JSDOM(read('android.html'),{url:origin+'/android.html?lang='+lang+'#confirm',runScripts:'outside-only'})

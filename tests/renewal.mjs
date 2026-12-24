@@ -2,22 +2,33 @@ import vm from 'node:vm'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 const code=fs.readFileSync('public/index.html','utf8').split('<script>')[1].split('</script>')[0]
-const elements={},events={},now=Date.now()
-let focused=false,time=now,timer,reload=0,callback,link,click
-const context={URLSearchParams,localStorage:{},navigator:{language:'ru'},Date:{now:()=>time},
- location:{search:'',reload:()=>reload++,replace:x=>link=x},
- fetch:async(_,opts)=>opts.method?Response.json({error:'restart_google'},{status:403}):Response.json({googleId:'test',nonce:'test',refreshAfter:600}),
- setInterval:f=>timer=f,setTimeout:f=>f(),
- window:{addEventListener:(k,f)=>events[k]=f,google:{accounts:{id:{initialize:o=>callback=o.callback,renderButton:(_,o)=>click=o.click_listener}}}},
- document:{hasFocus:()=>focused,documentElement:{},getElementById:id=>elements[id]??={replaceChildren(){}},addEventListener:(k,f)=>events[k]=f,createElement:()=>({}),head:{append:x=>x.onload()}}}
-vm.runInNewContext(code,context)
-await new Promise(r=>setImmediate(r))
-timer();assert.equal(reload,0)
-time+=590000;click();assert.equal(elements.msg.textContent,'')
-focused=true;click();assert.match(elements.msg.textContent,/Google/)
-time+=30000;timer();assert.equal(reload,0)
-time+=250000;context.document.hidden=true;timer();assert.equal(reload,0)
-context.document.hidden=false;events.visibilitychange();assert.equal(reload,1)
-await callback({credential:'test'})
-assert.equal(link,'/?renewed')
-console.log('Button refresh, background tab, popup and retry checks passed')
+async function open(hash,answer=()=>Response.json({ok:true})){
+ const page={elements:{},calls:[],urls:[]}
+ const context={URLSearchParams,localStorage:{},sessionStorage:{removeItem(){}},navigator:{language:'ru'},
+  location:{search:'',hash,origin:'https://folio-campus.vercel.app',assign:x=>page.assigned=x,replace:x=>page.replaced=x},
+  history:{replaceState:(_,__,x)=>page.urls.push(x)},
+  fetch:async(url,opts)=>{page.calls.push([url,opts.body]);return opts.method?answer():Response.json({googleId:'client',nonce:'nonce'+page.calls.length,providers:[]})},
+  window:{addEventListener(){}},
+  document:{documentElement:{},getElementById:id=>page.elements[id]??={replaceChildren(){}},createElement:()=>({})}}
+ vm.runInNewContext(code,context)
+ for(let i=0;i<5;i++)await new Promise(r=>setImmediate(r))
+ return page
+}
+// The button asks for a fresh nonce on every click, so an old tab still works.
+const page=await open('')
+await page.elements.googleLogin.onclick()
+const url=new URL(page.assigned),q=url.searchParams
+assert.equal(url.origin+url.pathname,'https://accounts.google.com/o/oauth2/v2/auth')
+assert.equal(q.get('redirect_uri'),'https://folio-campus.vercel.app/')
+assert.equal(q.get('client_id'),'client');assert.equal(q.get('response_type'),'id_token');assert.equal(q.get('nonce'),'nonce2')
+// Returning from Google: the token leaves the address bar and goes to our server only.
+const back=await open('#id_token=token&authuser=0')
+assert.deepEqual(back.urls,['/'])
+assert.equal(back.calls[0][0],'/api/campus?op=google');assert.equal(JSON.parse(back.calls[0][1]).credential,'token')
+assert.equal(back.replaced,'/api/campus')
+const late=await open('#id_token=token',()=>Response.json({error:'restart_google'},{status:403}))
+assert.match(late.elements.msg.textContent,/истекло/);assert.equal(late.replaced,undefined);assert.equal(late.elements.googleLogin.disabled,false)
+const cancelled=await open('#error=access_denied')
+assert.ok(!cancelled.elements.msg?.textContent);assert.equal(cancelled.elements.googleLogin.disabled,false)
+assert.match((await open('#error=server_error')).elements.msg.textContent,/Не удалось/)
+console.log('Google redirect, return, expiry and cancel checks passed')
