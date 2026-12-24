@@ -1,12 +1,17 @@
 import {versionFor,rotate} from '../lib/sessions.js'
 import {createFeedWatch} from '../lib/realtime.js'
-const feedWatch=createFeedWatch(()=>bucket.feedVersion())
+const bucket=cached(blob)
+const feedWatch=createFeedWatch(()=>bucket.feedVersion(),{interval:4000})
+const chatWatch=createFeedWatch(uids=>chatStore.versions(uids))
 import {android,grantAppCode} from '../lib/android.js'
 import {OAuth2Client} from 'google-auth-library'
 const googleClient=new OAuth2Client()
 import {createHmac,timingSafeEqual,createHash,randomUUID} from 'node:crypto'
 import {generateRegistrationOptions,generateAuthenticationOptions,verifyRegistrationResponse,verifyAuthenticationResponse} from '@simplewebauthn/server'
-import {bucket} from '../lib/storage.js'
+import {bucket as blob} from '../lib/storage.js'
+import {cached} from '../lib/cache.js'
+import {redis} from '../lib/redis.js'
+import {chatStore} from '../lib/chat-store.js'
 import {available,connect} from '../lib/providers.js'
 import {cuniEnabled,cuniLogin,cuniIdentity} from '../lib/cuni.js'
 import app from '../lib/app.js'
@@ -52,7 +57,7 @@ export default {async fetch(req){
  if(!op&&!post&&session&&pending?.state&&!pending.nonce&&!q.has('path')&&!q.has('code')&&!q.has('provider')&&!q.has('error'))
   return reply({},303,{location:'/android.html#confirm'})
  if(op==='status'){
- const data={signedIn:!!session,providers:available()}
+ const data={signedIn:!!session,providers:available(),chats:redis.enabled()}
  if(cuniEnabled()&&!session)data.providers.unshift('cuni')
  if(!session&&process.env.GOOGLE_CLIENT_ID){
  const nonce=randomUUID(),now=Date.now(),ttl=900
@@ -151,12 +156,14 @@ export default {async fetch(req){
  }
  if(!session)return reply({},!op&&!post?303:401,!op&&!post?{location:'/'}:{})
  const target=new URL(q.get('path')||'/',origin)
- if(target.origin!==origin||!/^\/(?:feed|changes|factor|sessions|account|papers|shelf|photo\/[a-f0-9-]{36})?$/.test(target.pathname))return reply({},404)
+ if(target.origin!==origin||!/^\/(?:feed|changes|factor|sessions|account|papers|shelf|chats|photo\/[a-f0-9-]{36})?$/.test(target.pathname))return reply({},404)
  const headers=new Headers({'oai-authenticated-user-id':session.uid})
  for(const k of ['content-type','x-folio-ticket','x-folio','origin'])if(req.headers.has(k))headers.set(k,req.headers.get(k))
  return await app.fetch(new Request(target,{method:req.method,headers,body:post?await req.arrayBuffer():undefined}),{
   BUCKET:bucket,FOLIO_TOTP_KEY:process.env.FOLIO_TOTP_KEY,
+  CHATS:redis.enabled()?chatStore:null,
   watchFeed:since=>feedWatch.watch(since,req.signal),
+  watchChats:(uid,since)=>chatWatch.watch(since,req.signal,uid),
   notifyFeed:feedWatch.publish,
   async deleteAccount(erase){
    if(!post||op!=='app')return reply({},403)

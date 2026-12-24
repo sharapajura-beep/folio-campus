@@ -1,3 +1,52 @@
+// Chats of the demo stay in this browser. "Folio" is a sample person who writes first and answers.
+const demoWords={
+ ru:['Привет! Это пример чата. Прими запрос и напиши что-нибудь.','Сообщение дошло. В настоящем Folio здесь ответит твой однокурсник.'],
+ cs:['Ahoj! Tohle je ukázka chatu. Přijmi žádost a něco napiš.','Zpráva dorazila. Ve skutečném Foliu ti tu odpoví spolužák.'],
+ uk:['Привіт! Це приклад чату. Прийми запит і напиши щось.','Повідомлення дійшло. У справжньому Folio тут відповість однокурсник.'],
+ en:['Hi! This is a sample chat. Accept the request and write something.','Your message arrived. In the real Folio a classmate will answer here.']
+}
+function demoChats(bucket){
+ const read=async k=>{const obj=await bucket.get('im:'+k);return obj?{etag:obj.etag,data:await obj.json()}:null}
+ const save=(k,data,etag)=>bucket.put('im:'+k,JSON.stringify(data),{onlyIf:etag?{etagMatches:etag}:{etagDoesNotMatch:'*'}})
+ const inbox=async u=>(await read('inbox/'+u))?.data||{}
+ const store={
+  get:read,many:keys=>Promise.all(keys.map(read)),put:save,
+  delete:keys=>bucket.delete(keys.map(k=>'im:'+k)),
+  inbox,hit:async()=>1,forget:u=>bucket.delete('im:inbox/'+u),
+  async mark(rows){for(const [u,chat,op,n=0] of rows)for(let done=false;!done;){
+   const old=await read('inbox/'+u),box=old?.data||{}
+   if(op==='del')delete box[chat]
+   else if(op==='set')box[chat]=n
+   else if(box[chat]>=0)box[chat]+=n
+   box.v=(box.v||0)+1
+   done=await save('inbox/'+u,box,old?.etag)
+  }},
+  async wait(since,signal){
+   for(let i=0;i<25&&!signal?.aborted;i++){
+    if(String((await inbox('visitor')).v||0)!==since)return new Response(null)
+    await new Promise(r=>setTimeout(r,800))
+   }
+   return new Response(null,{status:204})
+  }
+ }
+ return store
+}
+async function demoTalk(uri,opts,bucket,store){
+ let lang='en';try{lang=localStorage.folioLang||navigator.language.split('-')[0]}catch{}
+ const say=demoWords[lang]||demoWords.en,obj=await bucket.get('pilot-v1.json'),db=obj&&await obj.json(),friend='demo-friend'
+ const friendly=body=>chatApi(new Request(new URL('/chats',uri),{method:'POST',headers:{'x-folio':'1','content-type':'application/json'},body:JSON.stringify(body)}),store,bucket,friend)
+ if(db?.profiles?.visitor&&!db.profiles[friend]&&!Object.keys(await store.inbox('visitor')).length){
+  db.profiles[friend]={home:'FF',follow:[]};db.names[friend]='Folio'
+  if(await bucket.put('pilot-v1.json',JSON.stringify(db),{onlyIf:{etagMatches:obj.etag}}))await friendly({op:'write',ref:await publicRef('visitor'),text:say[0]})
+ }
+ const sent=opts?.body?JSON.parse(opts.body):{},res=await chatApi(new Request(uri,opts),store,bucket,'visitor')
+ if(res.ok){
+  const {chat}=await res.clone().json()
+  if(['send','write'].includes(sent.op)&&chat?.kind==='direct')setTimeout(()=>friendly({op:'send',id:chat.id,text:say[1]}),1200)
+  if(['group','invite'].includes(sent.op))setTimeout(()=>friendly({op:'accept',id:chat.id}),1200)
+ }
+ return res
+}
 function demo(){
  const opened=new Promise((resolve,reject)=>{
   const req=indexedDB.open('folioLocalV1',1)
@@ -19,11 +68,17 @@ function demo(){
  os.put({body,etag:crypto.randomUUID(),customMetadata:options.customMetadata||{}},k);done(true)}}),
  delete:keys=>transact((os,done)=>{for(const k of [keys].flat())os.delete(k);done(true)})
  }
+ const chats=demoChats(bucket)
  return async(path,opts)=>{
  const uri=new URL(path,location.origin)
  if(uri.pathname==='/shelf')return shelfApi(new Request(uri,opts),bucket,'visitor')
- if(uri.pathname==='/account'){await eraseAccount(bucket,'visitor');return send({ok:true})}
- if(uri.pathname==='/feed')return feed(new Request(uri,opts),bucket,'visitor',false)
+ if(uri.pathname==='/account'){await eraseAccount(bucket,'visitor',null,chats);return send({ok:true})}
+ if(uri.pathname==='/feed'){
+  const res=await feed(new Request(uri,opts),bucket,'visitor',false)
+  res.headers.set('x-folio-chats',inboxHeader(await chats.inbox('visitor')))
+  return res
+ }
+ if(uri.pathname==='/chats')return uri.searchParams.has('since')?chats.wait(uri.searchParams.get('since'),opts?.signal):demoTalk(uri,opts,bucket,chats)
  if(uri.pathname.startsWith('/photo/'))return media(bucket,uri.pathname.slice(7))
  if(uri.pathname==='/papers'){try{const r=await fetch('/api/papers'+uri.search);if(r.ok&&r.headers.get('content-type')?.includes('application/json'))return r}catch{}return papers(uri)}
  return send({},404)

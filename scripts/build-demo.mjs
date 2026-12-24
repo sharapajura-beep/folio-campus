@@ -10,7 +10,7 @@ const un64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0))
 const utf=new TextEncoder()
 const as64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)))
 async function digest(s){return as64(await crypto.subtle.digest('SHA-256',utf.encode(s))).replaceAll('/','_')}
-`+core.replaceAll('process.env.FOLIO_ADMIN_ID===u','false').replace('life:60,savedLife:180','life:Infinity,savedLife:Infinity').replace('Buffer.byteLength(raw)','utf.encode(raw).length')+await read('scripts/demo-storage.js')
+`+core.concat((await read('lib/chats.js')).replace(/^(?:import|export) .*$/gm,'')).replaceAll('process.env.FOLIO_ADMIN_ID===u','false').replace('life:60,savedLife:180','life:Infinity,savedLife:Infinity').replace('Buffer.byteLength(raw)','utf.encode(raw).length')+await read('scripts/demo-storage.js')
 if(!device.includes('life:Infinity')||!device.includes('async function feed(')||/process\.env|Buffer\.|FOLIO_TOTP_KEY/.test(device))throw Error('Check demo adapter')
 const version=createHash('sha256').update(device).digest('hex').slice(0,12)
 let page=await (await app.fetch(new Request('https://localhost/'))).text()
@@ -25,13 +25,18 @@ replace(" if(op==='revokeOthers')return endOthers()", '')
 replace(' ${retention(0)}','')
 replace("function leaveAccount(){location.replace('/')}",'function leaveAccount(){history.replaceState(null,"",location.pathname);location.reload()}')
 replace(/async function api\(url,opts=\{\}\)\{[\s\S]*?\n\}/,`async function api(url,opts={}){
+ const res=await localApi(url,opts)
+ if(url==='/feed')noteChats({url:'feed',headers:res.headers})
+ return res
+}
+async function localApi(url,opts){
  return (await import('/device.js?v=${version}')).run(url,opts)
 }`)
 replace(/ <h3>\$\{pref\(2\)\}<\/h3>[\s\S]*?(?= <h3>\$\{pref\(6\))/,'')
 // The demo has no authenticator, so its code screen is never shown.
 replace(/<form class="prefLogout unlockExit".*?<\/form>/,'')
 replace(/<form class=prefLogout[^>]*>/,'<form class=prefLogout action="/">')
-replace('</header>',`</header><div id="demomode" style="text-align:center;padding:7px 10px;background:var(--tint);color:var(--accent);font-size:13px"></div>`)
+replace('</header>',`</header><style>:root{--strip:34px}</style><div id="demomode" style="text-align:center;height:34px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:7px 10px;background:var(--tint);color:var(--accent);font-size:13px"></div>`)
 replace('document.documentElement.lang=lang',`document.documentElement.lang=lang
  $('demomode').textContent=({cs:"Ukázka · Data jen v tomto prohlížeči",ru:"Демо · Данные только в этом браузере",uk:"Демо · Дані лише в цьому браузері",sk:"Ukážka · Údaje iba v tomto prehliadači",de:"Demo · Daten nur in diesem Browser",es:"Demo · Datos solo en este navegador",fr:"Démo · Données dans ce navigateur uniquement",pl:"Demo · Dane tylko w tej przeglądarce",zh:"演示 · 数据仅保存在此浏览器中"})[lang]||"Demo · Data stays in this browser"`)
 if(page.includes('/api/campus')||!page.includes('launchCreate'))throw Error('Check demo routes')
