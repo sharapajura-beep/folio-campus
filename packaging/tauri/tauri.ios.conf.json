@@ -1,0 +1,4 @@
+{
+  "identifier": "app.vercel.foliocampus",
+  "bundle": { "iOS": { "minimumSystemVersion": "16.0" } }
+}

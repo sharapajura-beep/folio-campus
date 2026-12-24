@@ -9,9 +9,10 @@ Run builds from the repository root. Output goes to `release/native/`. Keep sign
 | Platform | Requirements | Build command |
 | --- | --- | --- |
 | macOS 0.5 | Xcode, Node.js and project dependencies | `bash packaging/mac/build.sh` |
-| iOS | Xcode and shared SwiftUI code in `packaging/mac/main.swift` | `bash packaging/ios/build.sh` for the simulator, append `device` for an unsigned device build |
+| Old iOS demo | Xcode and shared SwiftUI code in `packaging/mac/main.swift` | `bash packaging/ios/build.sh` for the simulator, append `device` for an unsigned device build |
 | Android 0.5 | Node.js, project dependencies, `JAVA_HOME` (JDK 17), `ANDROID_BUILD_TOOLS` (Build Tools 35 directory) and `ANDROID_JAR` (platform 35 android.jar) | `bash packaging/android/build.sh` |
-| Windows (trial) | On Windows with Rust and Node.js. GitHub Actions builds and checks it in the `Windows app` workflow | `node packaging/windows-tauri/prepare.mjs`, then `npx @tauri-apps/cli@2.13.1 build` in `packaging/windows-tauri` |
+| Windows (trial) | On Windows with Rust and Node.js. GitHub Actions builds and checks it in the `Windows app` workflow | `npm ci --prefix packaging/tauri` and `node packaging/tauri/prepare.mjs`, then `npm run tauri -- build` in `packaging/tauri` |
+| iPhone (trial) | Xcode, Rust and Node.js. GitHub Actions builds it and checks it in a simulator in the `iPhone app` workflow, which lists all commands | `npm run tauri -- ios build` in `packaging/tauri` |
 | Old Windows demo | On macOS with .NET SDK 8, set `DOTNET` to the dotnet executable, `CSC` to Roslyn/bincore/csc.dll and `REF` to the .NET Framework 4.8 reference assemblies directory | `bash packaging/windows/build.sh` |
 
 ### Demo and sign-in
@@ -31,9 +32,10 @@ Sestavení spouštějte z kořenového adresáře repozitáře. Výsledné soubo
 | Platforma | Požadavky | Příkaz pro sestavení |
 | --- | --- | --- |
 | macOS 0.5 | Xcode, Node.js a závislosti projektu | `bash packaging/mac/build.sh` |
-| iOS | Xcode a sdílený kód SwiftUI v `packaging/mac/main.swift` | `bash packaging/ios/build.sh` pro simulátor, pro nepodepsanou verzi na zařízení přidejte argument `device` |
+| Staré demo pro iOS | Xcode a sdílený kód SwiftUI v `packaging/mac/main.swift` | `bash packaging/ios/build.sh` pro simulátor, pro nepodepsanou verzi na zařízení přidejte argument `device` |
 | Android 0.5 | Node.js, závislosti projektu, `JAVA_HOME` (JDK 17), `ANDROID_BUILD_TOOLS` (adresář Build Tools 35) a `ANDROID_JAR` (soubor android.jar pro platformu 35) | `bash packaging/android/build.sh` |
-| Windows (zkušební) | Ve Windows s Rustem a Node.js. GitHub Actions ji sestaví a ověří ve workflow `Windows app` | `node packaging/windows-tauri/prepare.mjs`, potom `npx @tauri-apps/cli@2.13.1 build` v adresáři `packaging/windows-tauri` |
+| Windows (zkušební) | Ve Windows s Rustem a Node.js. GitHub Actions ji sestaví a ověří ve workflow `Windows app` | `npm ci --prefix packaging/tauri` a `node packaging/tauri/prepare.mjs`, potom `npm run tauri -- build` v adresáři `packaging/tauri` |
+| iPhone (zkušební) | Xcode, Rust a Node.js. GitHub Actions ji sestaví a ověří v simulátoru ve workflow `iPhone app`, kde jsou všechny příkazy | `npm run tauri -- ios build` v adresáři `packaging/tauri` |
 | Staré demo pro Windows | Na macOS s .NET SDK 8 nastavte `DOTNET` na cestu ke spustitelnému souboru dotnet, `CSC` na Roslyn/bincore/csc.dll a `REF` na adresář referenčních sestavení .NET Framework 4.8 | `bash packaging/windows/build.sh` |
 
 ### Demo a přihlášení

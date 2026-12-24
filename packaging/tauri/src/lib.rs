@@ -1,5 +1,4 @@
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-// Folio Campus for Windows: a small shell around the same pages as the website.
+// Folio Campus for Windows and iPhone: a small shell around the same pages as the website.
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -12,12 +11,23 @@ use std::{
 };
 use tauri::{
     http::{Request, Response},
-    webview::{Cookie, NewWindowResponse, PageLoadEvent},
-    AppHandle, Manager, Theme, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
+    webview::{NewWindowResponse, PageLoadEvent},
+    AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
 };
+use tauri_plugin_opener::OpenerExt;
+
+#[cfg(target_os = "ios")]
+mod ios;
 
 const SITE: &str = "https://folio-campus.vercel.app";
+#[cfg(not(target_os = "ios"))]
+const PLATFORM: &str = "windows";
+#[cfg(target_os = "ios")]
+const PLATFORM: &str = "ios";
+#[cfg(not(target_os = "ios"))]
 const SCHEME: &str = "app.vercel.foliocampus.windows";
+#[cfg(target_os = "ios")]
+const SCHEME: &str = "app.vercel.foliocampus.ios";
 // WebView2 cannot open custom schemes directly, so Tauri maps them to a local https address.
 #[cfg(windows)]
 const LOCAL: &str = "https://folio.localhost";
@@ -97,9 +107,9 @@ fn demo(app: &AppHandle) {
     app.state::<Shell>().set("online", json!(false));
     open(app, &format!("{LOCAL}/demo.html"));
 }
-fn external(url: &Url) {
+fn external(app: &AppHandle, url: &Url) {
     if matches!(url.scheme(), "http" | "https") {
-        let _ = tauri_plugin_opener::open_url(url.as_str(), None::<&str>);
+        let _ = app.opener().open_url(url.as_str(), None::<&str>);
     }
 }
 fn dialog(app: &AppHandle, title: Value, choices: Value) {
@@ -115,25 +125,37 @@ fn message(app: &AppHandle, en: &str, cs: &str, ru: &str, uk: &str) {
 fn style(app: &AppHandle) {
     let shell = app.state::<Shell>();
     let Some(window) = window(app) else { return };
-    let dark = match shell.number("mode") {
-        1 => false,
-        2 => true,
-        _ => window.theme().is_ok_and(|theme| theme == Theme::Dark),
-    };
     if !window.url().is_ok_and(|url| page(&url) != Page::Other) {
         return;
     }
     let accent = ACCENTS.get(shell.number("tone")).unwrap_or(&"");
     let language = shell.get("language");
+    // Mode 0 follows the system, also when the system changes later.
     let _ = window.eval(format!(
-        "({})({dark},{},{})",
+        "(()=>{{const system=window.folioSystem??=matchMedia('(prefers-color-scheme:dark)'),mode={},
+         apply=()=>({})(mode?mode===2:system.matches,{},{});system.onchange=mode?null:apply;apply()}})()",
+        shell.number("mode"),
         include_str!("../assets/mobile.js"),
         json!(accent),
         json!(language.as_str().unwrap_or(""))
     ));
 }
-fn window_theme(mode: usize) -> Option<Theme> {
-    [None, Some(Theme::Light), Some(Theme::Dark)][mode.min(2)]
+#[cfg(desktop)]
+fn window_theme(mode: usize) -> Option<tauri::Theme> {
+    [None, Some(tauri::Theme::Light), Some(tauri::Theme::Dark)][mode.min(2)]
+}
+/// Applies the theme to the parts drawn by the system, such as the title bar or the iPhone clock.
+fn system_theme(window: &WebviewWindow, mode: usize) {
+    #[cfg(desktop)]
+    let _ = window.set_theme(window_theme(mode));
+    #[cfg(target_os = "ios")]
+    let _ = window.with_webview(move |view| unsafe {
+        use objc2::{msg_send, runtime::AnyObject};
+        let view: *mut AnyObject = view.inner().cast();
+        let window: *mut AnyObject = msg_send![view, window];
+        // UIUserInterfaceStyle has the same order: system, light, dark.
+        let _: () = msg_send![window, setOverrideUserInterfaceStyle: mode.min(2) as isize];
+    });
 }
 fn appearance(app: &AppHandle, url: &Url) {
     let shell = app.state::<Shell>();
@@ -149,7 +171,7 @@ fn appearance(app: &AppHandle, url: &Url) {
     }
     if changed {
         if let Some(window) = window(app) {
-            let _ = window.set_theme(window_theme(shell.number("mode")));
+            system_theme(&window, shell.number("mode"));
         }
         return style(app);
     }
@@ -188,19 +210,30 @@ fn random() -> String {
 fn challenge(verifier: &str) -> String {
     URL_SAFE_NO_PAD.encode(Sha256::digest(verifier))
 }
-/// Sign-in runs in the normal browser, which returns a one-time code to this app.
+/// Sign-in runs in the browser, which returns a one-time code to this app.
 fn login(app: &AppHandle, google: bool) {
     let shell = app.state::<Shell>();
     let (verifier, state) = (random(), random());
     let language = shell.get("language");
     let address = format!(
-        "{SITE}/android.html?lang={}#{}.{state}.windows{}",
+        "{SITE}/android.html?lang={}#{}.{state}.{PLATFORM}{}",
         language.as_str().unwrap_or("en"),
         challenge(&verifier),
         if google { ".google" } else { "" }
     );
     *shell.attempt.lock().unwrap() = Some(Attempt { verifier, state, started: Instant::now() });
-    if tauri_plugin_opener::open_url(address, None::<&str>).is_err() {
+    // iPhone shows Safari inside the app and hands the answer back directly.
+    #[cfg(target_os = "ios")]
+    {
+        use tauri_plugin_web_auth::{AuthenticateRequest, WebAuthExt};
+        let request = AuthenticateRequest { url: address, callback_scheme: SCHEME.into() };
+        // An error means that the user closed the sign-in window.
+        if let Ok(answer) = app.web_auth().authenticate(request) {
+            receive(app, &answer.callback_url);
+        }
+    }
+    #[cfg(desktop)]
+    if app.opener().open_url(address, None::<&str>).is_err() {
         message(app, "A browser is required to sign in", "K přihlášení je potřeba prohlížeč", "Для входа нужен браузер", "Для входу потрібен браузер");
     }
 }
@@ -256,8 +289,13 @@ fn redeem(code: &str, verifier: &str) -> Option<String> {
     let cookies = response.headers().get_all("set-cookie");
     cookies.iter().filter_map(|value| value.to_str().ok()).find(|value| value.starts_with("__Host-folio=")).map(Into::into)
 }
+#[cfg(target_os = "ios")]
 fn store(app: &AppHandle, header: &str) -> Option<()> {
-    let mut cookie = Cookie::parse(header.to_owned()).ok()?;
+    ios::store(&window(app)?, &Url::parse(SITE).ok()?, header)
+}
+#[cfg(not(target_os = "ios"))]
+fn store(app: &AppHandle, header: &str) -> Option<()> {
+    let mut cookie = tauri::webview::Cookie::parse(header.to_owned()).ok()?;
     cookie.set_domain("folio-campus.vercel.app");
     window(app)?.set_cookie(cookie).ok()
 }
@@ -309,7 +347,7 @@ fn allow(app: &AppHandle, url: &Url) -> bool {
         if url.as_str() == "about:blank" {
             return true;
         }
-        external(url);
+        external(app, url);
         return false;
     }
     let command: fn(&AppHandle, &Url) = match (url.path(), place) {
@@ -342,18 +380,12 @@ fn build(app: &AppHandle) -> tauri::Result<()> {
     let start = if shell.online() { format!("{SITE}/api/campus") } else { format!("{LOCAL}/demo.html") };
     let start = Url::parse(&start).unwrap();
     let start = if page(&start) == Page::Local { WebviewUrl::CustomProtocol(start) } else { WebviewUrl::External(start) };
-    let (moving, finished) = (app.clone(), app.clone());
-    let window = WebviewWindowBuilder::new(app, "main", start)
-        .title("Folio Campus")
-        .inner_size(1200.0, 820.0)
-        .min_inner_size(380.0, 560.0)
-        .center()
-        .prevent_overflow() // Small screens get a smaller window.
-        .theme(window_theme(shell.number("mode")))
+    let (moving, opening, finished) = (app.clone(), app.clone(), app.clone());
+    let builder = WebviewWindowBuilder::new(app, "main", start)
         .use_https_scheme(true)
         .on_navigation(move |url| allow(&moving, url))
-        .on_new_window(|url, _| {
-            external(&url);
+        .on_new_window(move |url, _| {
+            external(&opening, &url);
             NewWindowResponse::Deny
         })
         .on_document_title_changed(|window, title| {
@@ -368,35 +400,93 @@ fn build(app: &AppHandle) -> tauri::Result<()> {
                 let (app, url) = (finished.clone(), load.url().clone());
                 thread::spawn(move || loaded(&app, &url));
             }
-        })
-        .build()?;
-    let app = app.clone();
-    window.on_window_event(move |event| {
-        if let WindowEvent::ThemeChanged(_) = event {
-            let app = app.clone();
-            thread::spawn(move || style(&app));
-        }
-    });
+        });
+    #[cfg(desktop)]
+    let builder = builder
+        .title("Folio Campus")
+        .inner_size(1200.0, 820.0)
+        .min_inner_size(380.0, 560.0)
+        .center()
+        .prevent_overflow() // Small screens get a smaller window.
+        .theme(window_theme(shell.number("mode")));
+    let window = builder.build()?;
+    #[cfg(target_os = "ios")]
+    system_theme(&window, shell.number("mode"));
+    let _ = window;
     Ok(())
 }
 
-/// Checks on a real Windows computer that the web view accepts and keeps the session cookie.
+/// Checks on a real system that the web view accepts and keeps the session cookie.
 #[cfg(feature = "selftest")]
 fn selftest(app: AppHandle) {
+    let output = PathBuf::from(std::env::var("FOLIO_SELFTEST").expect("FOLIO_SELFTEST"));
     thread::sleep(Duration::from_secs(8));
+    #[cfg(target_os = "ios")]
+    screens(&app, &output);
     let stored = store(&app, "__Host-folio=selftest.value; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600");
-    let cookies = window(&app).unwrap().cookies_for_url(Url::parse(SITE).unwrap()).unwrap_or_default();
-    let kept = cookies.iter().any(|c| {
+    #[cfg(target_os = "ios")]
+    let kept = {
+        let text = ios::cookies(&window(&app).unwrap());
+        fs::write(output.join("cookies.log"), &text).unwrap();
+        ["__Host-folio", "selftest.value", "folio-campus.vercel.app", "isSecure:TRUE", "isHTTPOnly: YES"].iter().all(|part| text.contains(part))
+    };
+    #[cfg(not(target_os = "ios"))]
+    let kept = window(&app).unwrap().cookies_for_url(Url::parse(SITE).unwrap()).unwrap_or_default().iter().any(|c| {
         c.name() == "__Host-folio" && c.value() == "selftest.value" && c.secure() == Some(true) && c.http_only() == Some(true)
     });
     let result = format!("stored={} kept={kept}", stored.is_some());
-    fs::write(std::env::var("FOLIO_SELFTEST").expect("FOLIO_SELFTEST"), result).unwrap();
+    let file = if output.is_dir() { output.join("cookie.txt") } else { output };
+    fs::write(file, result).unwrap();
     app.exit(0);
 }
+/// Walks through the iPhone screens. check-ios.sh takes a picture after every step.
+#[cfg(all(feature = "selftest", target_os = "ios"))]
+fn screens(app: &AppHandle, output: &std::path::Path) {
+    let run = |script: &str| {
+        let (send, receive) = std::sync::mpsc::channel();
+        window(app).unwrap().eval_with_callback(script, move |x| drop(send.send(x))).unwrap();
+        receive.recv_timeout(Duration::from_secs(10)).unwrap_or_else(|_| "no answer".into())
+    };
+    let step = |name: &str, script: &str, check: &str| {
+        run(script);
+        thread::sleep(Duration::from_secs(2));
+        let mut result = run(check);
+        for _ in 0..40 {
+            // An empty value means that the page is still loading something.
+            if !result.contains(r#"\"\""#) {
+                break;
+            }
+            thread::sleep(Duration::from_millis(250));
+            result = run(check);
+        }
+        fs::write(output.join(format!("{name}.txt")), result).unwrap();
+        for _ in 0..100 {
+            if output.join(format!("{name}.done")).exists() {
+                break;
+            }
+            thread::sleep(Duration::from_millis(200));
+        }
+    };
+    let (dark, wide) = ("document.documentElement.dataset.theme", "document.documentElement.scrollWidth<=innerWidth");
+    step("1-feed", "0", &format!("JSON.stringify([location.href,isSecureContext,document.querySelector('main').innerText.length>200,{wide},document.querySelector('header img').getBoundingClientRect().top>=40])"));
+    // Settings first: a system dialog of the web view would block the later steps.
+    step("2-settings", "location.hash='settings';0", &format!("JSON.stringify([!!document.querySelector('#androidLook'),{wide}])"));
+    step("3-appearance", "document.querySelector('#androidLook').click();0", "JSON.stringify([document.querySelectorAll('#folioDialog button').length])");
+    step("4-dark", "document.querySelectorAll('#folioDialog button')[2].click();0", &format!("JSON.stringify([{dark},matchMedia('(prefers-color-scheme:dark)').matches])"));
+    step("5-library", "document.querySelector('#nav [data-a=lib]').click();window.papers='';fetch('/api/papers?q=biology').then(r=>window.papers=r.status,e=>window.papers=String(e));0", &format!("JSON.stringify([window.papers,{wide}])"));
+    // The sign-in window covers the app, so this step comes last.
+    step("6-google", "location.assign('/google');0", "JSON.stringify([location.pathname])");
+}
 
-fn main() {
-    tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, args, _| {
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    let builder = tauri::Builder::default()
+        // The page must not call the plugin: allow() and external() decide what opens.
+        .plugin(tauri_plugin_opener::Builder::new().open_js_links_on_click(false).build());
+    #[cfg(target_os = "ios")]
+    let builder = builder.plugin(tauri_plugin_web_auth::init());
+    #[cfg(desktop)]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _| {
             if let Some(window) = window(app) {
                 let _ = window.unminimize();
                 let _ = window.set_focus();
@@ -404,7 +494,8 @@ fn main() {
             if let Some(address) = args.get(1).filter(|arg| arg.starts_with(SCHEME)) {
                 receive(app, address);
             }
-        }))
+        }));
+    builder
         .register_asynchronous_uri_scheme_protocol("folio", |_, request, responder| {
             thread::spawn(move || responder.respond(local(&request)));
         })

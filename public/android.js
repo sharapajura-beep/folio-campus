@@ -27,9 +27,9 @@ el('cancel').onclick=async()=>{
  sessionStorage.removeItem('androidState')
  try{await call('cancel');location.replace('/')}catch{failed()}
 }
-// Windows and macOS open their own address. Android uses an intent, which names the exact app.
-const devices={mac:' (Mac)',windows:' (Windows)',android:' (Android)'}
-const known=name=>name==='mac'||name==='windows'?name:'android'
+// Windows, macOS and iPhone open their own address. Android uses an intent, which names the exact app.
+const devices={mac:' (Mac)',windows:' (Windows)',ios:' (iPhone)',android:' (Android)'}
+const known=name=>['mac','windows','ios'].includes(name)?name:'android'
 function finish(result,state,platform){
  if(result.state!==state||!result.code)throw Error()
  sessionStorage.removeItem('androidState')
@@ -86,6 +86,7 @@ async function start(){
  const state=sessionStorage.androidState
  if(platform==='mac'){document.title='Folio Campus · Mac';heading.textContent=tr('Sign in on Mac','Přihlášení na Macu','Вход в приложение для Mac','Вхід на Mac')}
  if(platform==='windows'){document.title='Folio Campus · Windows';heading.textContent=tr('Sign in on Windows','Přihlášení ve Windows','Вход в приложение для Windows','Вхід у Windows')}
+ if(platform==='ios'){document.title='Folio Campus · iPhone';heading.textContent=tr('Sign in on iPhone','Přihlášení na iPhonu','Вход в приложение для iPhone','Вхід на iPhone')}
  if(!state)throw Error()
  el('note').textContent=tr('Confirm only if you opened Folio Campus on this device. The app will get access to your account. Do not share the link.','Přihlášení potvrďte pouze v případě, že jste na tomto zařízení otevřeli Folio Campus. Aplikace získá přístup k vašemu účtu. Odkaz nikomu neposílejte.','Подтверди вход только если сам открыл Folio Campus на этом устройстве. Приложение получит доступ к твоему аккаунту. Не пересылай ссылку.','Підтвердьте вхід, лише якщо ви відкрили Folio Campus на цьому пристрої. Застосунок отримає доступ до вашого облікового запису. Не пересилайте посилання.')
  el('approve').hidden=false

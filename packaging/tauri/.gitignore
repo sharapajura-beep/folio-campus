@@ -2,3 +2,4 @@ target/
 gen/
 assets/
 icons/
+node_modules/
