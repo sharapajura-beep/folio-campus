@@ -383,7 +383,42 @@ const plain=s=>s.replace(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|(\w+));/gi,(all,dec,he
  const code=dec?+dec:parseInt(hex,16)
  return code&&code<=0x10ffff?String.fromCodePoint(code):all
 })
+// Menus of the university canteens, from the public page of Koleje a menzy. That page has no official
+// API, so everything is checked and an older copy is kept in case it fails. Nobody's data is sent there.
+// The way to read it comes from github.com/kasnerz/troja-lunch (Apache-2.0).
+const MENZA={site:'https://kam-septim-fe.is.cuni.cz/webcarecanteenapiweb',fresh:1200000,stale:43200000,retry:60000,days:7}
+let menzaCopy={at:0,next:0,data:null},menzaBusy=null
+async function readMenza(){
+ const ask=async(path,opts)=>{
+  const res=await fetch(MENZA.site+path,{...opts,signal:AbortSignal.timeout(5000)})
+  if(!res.ok)throw Error('Canteens '+res.status)
+  return res.json()
+ }
+ const {sessionToken}=await ask('/core/1.0/sessionStart',{method:'POST'})
+ const opts={headers:{'X-SESSION-TOKEN':sessionToken}},list=(await ask('/canteen/1.0/canteenList',opts)).filter(c=>Number.isInteger(c.id))
+ const day=n=>new Date(Date.now()+n*86400000).toLocaleDateString('sv-SE',{timeZone:'Europe/Prague'})
+ const boards=await ask('/canteen/1.0/menuBoard?canteenIds='+list.map(c=>c.id)+'&from='+day(0)+'&to='+day(MENZA.days),opts)
+ const price=v=>typeof v==='number'&&v>=0?v:null
+ return {canteens:list.map(c=>({id:c.id,name:cut(c.name,80),menu:(boards.find(b=>b.canteenId===c.id)?.menu||[])
+  .filter(m=>/^\d{4}-\d\d-\d\d$/.test(m.date)&&m.product?.name)
+  .map(m=>({day:m.date,kind:cut(m.name,60),soup:m.group==='Polévka',dish:cut(m.product.name,200),price:price(m.price),
+   student:price(m.otherPrices?.find(o=>o.categoryKey==='student')?.price),kcal:price(m.product.nutritionalInfo?.energy?.totalKcal),
+   allergens:(m.product.allergens||[]).map(a=>[cut(a.shortName,4),cut(a.longName,80)])}))
+  .sort((a,b)=>a.day.localeCompare(b.day)||b.soup-a.soup||a.kind.localeCompare(b.kind,'cs',{numeric:true}))}))
+  .sort((a,b)=>a.name.localeCompare(b.name,'cs'))}
+}
+async function menza(){
+ if(Date.now()>=menzaCopy.next)await (menzaBusy??=readMenza().then(data=>{
+  const at=Date.now()
+  menzaCopy={at,next:at+MENZA.fresh,data}
+ }).catch(e=>{
+  console.error('menza',e.name)
+  menzaCopy.next=Date.now()+MENZA.retry
+ }).finally(()=>{menzaBusy=null}))
+ return menzaCopy.data&&Date.now()-menzaCopy.at<MENZA.stale?send(menzaCopy.data):send({error:'menza'},502)
+}
 async function papers(url){
+ if(url.searchParams.get('src')==='menza')return menza()
  const q=cut(url.searchParams.get("q"),160),src=url.searchParams.get("src")==="cross",page=Math.min(99,Math.max(0,parseInt(url.searchParams.get("page"))||0)),f=Number(url.searchParams.get("field"))||0
  if(!q||![0,1,2].includes(f))return send({},400)
  const endpoint=src?'https://api.crossref.org/works?':'https://cuni.primo.exlibrisgroup.com/primaws/rest/pub/pnxs?'

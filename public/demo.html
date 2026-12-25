@@ -330,6 +330,25 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring)}
 }
 @media(max-width:374px){.launchers button{padding:10px 8px}.launchers strong{font-size:12px;line-height:16px}}
 
+.menzaCard{display:flex;align-items:center;gap:16px;width:100%;padding:16px;margin-bottom:16px;text-align:left;color:var(--ink)}
+.menzaCard span{flex:1;min-width:0}
+.menzaCard :is(strong,small){display:block}
+.menzaCard strong{font:800 16px/22px var(--title)}
+.menzaCard small{font-weight:400;color:var(--grey)}
+.menzaCard .i:first-child{color:var(--coralf)}
+.dishes{list-style:none;margin:0 0 16px;padding:0}
+.dishes li{display:flex;gap:16px;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--rule)}
+.dishes li>div:first-child{min-width:0;overflow-wrap:anywhere}
+.dishes :is(b,li>div>small){display:block}
+.dishes small{color:var(--grey);font-size:12px}
+.dishes abbr{text-decoration:none}
+.cost{flex:none;display:grid;align-content:start;justify-items:end;font-size:14px;font-variant-numeric:tabular-nums}
+.cost span:first-child{font-weight:700}
+.noMenu{padding:24px 0;text-align:center}
+.noMenu :is(h3,p){margin:0 0 4px}
+.calendarLinks{display:grid;gap:8px;margin:16px 0}
+.calendarLinks a{padding:12px 16px;border:1px solid var(--rule);border-radius:var(--r);font-weight:600}
+
 /* Library */
 #search{position:relative;padding:12px;margin-bottom:24px}
 #search .row{gap:8px}
@@ -816,7 +835,7 @@ function languageNames(){
 $('lang').value=lang
 }
 languageNames()
-const paths={folder:'M3 6A2 2 0 0 1 5 4H9L12 7H19A2 2 0 0 1 21 9V18A2 2 0 0 1 19 20H5A2 2 0 0 1 3 18Z',bubble:'M4 4H20A2 2 0 0 1 22 6V15A2 2 0 0 1 20 17H11L6 21V17H4A2 2 0 0 1 2 15V6A2 2 0 0 1 4 4Z',search:'M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10M16 16L22 22',marketBag:'M5 8H19L21 21H3ZM9 10V6A3 3 0 0 1 15 6V10',camera:'M3 7H7L9 4H15L17 7H21V20H3ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13',account:'M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4 21V19Q4 14 12 14T20 19V21Z',up:'M5 15L12 8L19 15',down:'M5 9L12 16L19 9',poll:'M4 20V12M12 20V4M20 20V9',pen:'M4 16L16 4L20 8L8 20H4ZM13 7L17 11',campus:'M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21M8 15H11M14 15H16',event:'M2 6H22V10A2 2 0 0 0 22 14V18H2V14A2 2 0 0 0 2 10ZM15 6V18',study:'M2 5Q8 3 12 7Q16 3 22 5V20Q16 18 12 21Q8 18 2 20ZM12 7V21',group:'M3 21V18Q3 14 9 14T15 18V21M13 8A4 4 0 1 1 5 8A4 4 0 1 1 13 8M16 5Q22 8 16 11M18 15Q22 16 21 21',feed:"M3 10 12 3 21 10V21H15V14H9V21H3Z",saved:"M6 3H18V21L12 17 6 21Z",lib:"M3 4H9Q12 4 12 7Q12 4 15 4H21V19H15Q12 19 12 21Q12 19 9 19H3Z M12 7V21",add:"M4 12H20M12 4V20",heart:"M12 21 4 13C-3 5 7 0 12 7C17 0 27 5 20 13Z",chat:"M4 4H20V17H11L5 21V17H4Z",more:"M4 6H20M4 12H20M4 18H20",trash:"M4 6H20M9 6V3H15V6M6 6L7 21H17L18 6",flag:"M5 22V3H19L16 8 19 13H5",refresh:"M20 5V11H14M20 11A8 8 0 1 0 19 17"}
+const paths={menza:'M7 11V21M4 3V8A3 3 0 0 0 10 8V3M7 3V8M17 21V3Q13 6 13 14H17',folder:'M3 6A2 2 0 0 1 5 4H9L12 7H19A2 2 0 0 1 21 9V18A2 2 0 0 1 19 20H5A2 2 0 0 1 3 18Z',bubble:'M4 4H20A2 2 0 0 1 22 6V15A2 2 0 0 1 20 17H11L6 21V17H4A2 2 0 0 1 2 15V6A2 2 0 0 1 4 4Z',search:'M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10M16 16L22 22',marketBag:'M5 8H19L21 21H3ZM9 10V6A3 3 0 0 1 15 6V10',camera:'M3 7H7L9 4H15L17 7H21V20H3ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13',account:'M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4 21V19Q4 14 12 14T20 19V21Z',up:'M5 15L12 8L19 15',down:'M5 9L12 16L19 9',poll:'M4 20V12M12 20V4M20 20V9',pen:'M4 16L16 4L20 8L8 20H4ZM13 7L17 11',campus:'M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21M8 15H11M14 15H16',event:'M2 6H22V10A2 2 0 0 0 22 14V18H2V14A2 2 0 0 0 2 10ZM15 6V18',study:'M2 5Q8 3 12 7Q16 3 22 5V20Q16 18 12 21Q8 18 2 20ZM12 7V21',group:'M3 21V18Q3 14 9 14T15 18V21M13 8A4 4 0 1 1 5 8A4 4 0 1 1 13 8M16 5Q22 8 16 11M18 15Q22 16 21 21',feed:"M3 10 12 3 21 10V21H15V14H9V21H3Z",saved:"M6 3H18V21L12 17 6 21Z",lib:"M3 4H9Q12 4 12 7Q12 4 15 4H21V19H15Q12 19 12 21Q12 19 9 19H3Z M12 7V21",add:"M4 12H20M12 4V20",heart:"M12 21 4 13C-3 5 7 0 12 7C17 0 27 5 20 13Z",chat:"M4 4H20V17H11L5 21V17H4Z",more:"M4 6H20M4 12H20M4 18H20",trash:"M4 6H20M9 6V3H15V6M6 6L7 21H17L18 6",flag:"M5 22V3H19L16 8 19 13H5",refresh:"M20 5V11H14M20 11A8 8 0 1 0 19 17"}
 const icon=k=>`<svg class=i viewBox="0 0 24 24" aria-hidden=true><path d="${paths[k]}"/></svg>`
 const star=(x,y,k=1)=>`<path class=twinkle d="M${x} ${y-8*k}l${2.4*k} ${5.6*k} ${5.6*k} ${2.4*k}-${5.6*k} ${2.4*k}-${2.4*k} ${5.6*k}-${2.4*k}-${5.6*k}-${5.6*k}-${2.4*k} ${5.6*k}-${2.4*k}z"/>`
 const drawings={
@@ -858,7 +877,7 @@ async function api(url,opts={}){
  return res
 }
 async function localApi(url,opts){
- return (await import('/device.js?v=0edbdf14aa10')).run(url,opts)
+ return (await import('/device.js?v=1d48a141251b')).run(url,opts)
 }
 async function loadPhotos(){
  const ids=new Set([...document.querySelectorAll('img[data-photo]')].map(img=>img.dataset.photo))
@@ -1875,23 +1894,90 @@ const copyBoard={
  en:'Campus|Groups & events|Find a project team, study together or host an event across faculties.|Study group|Study session|Event|A course, a project or a weekly group|Set a time and place to revise together|A talk, a tournament or a city walk|Around campus|Search by topic, place or faculty|All|Groups|Study|Events|Mine|Title|Location or meeting link|Date and time|Capacity including you|Description|Create|Join group|Sign up|Leave|Withdraw|Cancel|Full|Started|Participants|Nothing scheduled yet. Choose a format above to get started.|No matches|Choose a future time.|Visible to all students in the app. Times are local.|Cancel for everyone?|Check availability and capacity.|Hosted by'
 }
 const msg=i=>(copyBoard[lang]||copyBoard.en).split('|')[i]
+const menzaWords={
+ cs:'Menza|Co dnes uvaří univerzitní menzy|Vyber menzu|Student|Ostatní|Alergeny|Jídelníček zatím není|Menza ho ještě nezveřejnila nebo má zavřeno, třeba o prázdninách.|Jídelníček se nepodařilo načíst.|Zkusit znovu|Do kalendáře|Google Kalendář|Apple, Outlook a další (soubor .ics)|V kalendáři bude akce trvat hodinu. Délku si tam můžeš upravit.|Zdroj: Koleje a menzy UK',
+ ru:'Менза|Что сегодня готовят университетские столовые|Выбери мензу|Студент|Остальные|Аллергены|Меню пока нет|Менза ещё не опубликовала его или закрыта, например на каникулах.|Не удалось загрузить меню.|Повторить|В календарь|Google Календарь|Apple, Outlook и другие (файл .ics)|В календаре событие займёт один час. Время можно изменить там.|Источник: Koleje a menzy UK',
+ uk:'Менза|Що сьогодні готують університетські їдальні|Обери мензу|Студент|Інші|Алергени|Меню поки немає|Менза ще не опублікувала його або зачинена, наприклад на канікулах.|Не вдалося завантажити меню.|Повторити|До календаря|Google Календар|Apple, Outlook та інші (файл .ics)|У календарі подія триватиме годину. Тривалість можна змінити там.|Джерело: Koleje a menzy UK',
+ en:'Canteens|What the university canteens serve today|Choose a canteen|Student|Others|Allergens|No menu yet|The canteen has not published it or is closed, for example during holidays.|Could not load the menu.|Try again|Add to calendar|Google Calendar|Apple, Outlook and others (.ics file)|The event will take one hour in your calendar. You can change that there.|Source: Koleje a menzy UK',
+ sk:'Menza|Čo dnes varia univerzitné menzy|Vyber menzu|Študent|Ostatní|Alergény|Jedálny lístok zatiaľ nie je|Menza ho ešte nezverejnila alebo má zatvorené, napríklad cez prázdniny.|Jedálny lístok sa nepodarilo načítať.|Skúsiť znova|Do kalendára|Google Kalendár|Apple, Outlook a ďalšie (súbor .ics)|V kalendári bude akcia trvať hodinu. Dĺžku si tam môžeš upraviť.|Zdroj: Koleje a menzy UK',
+ de:'Mensa|Was die Uni-Mensen heute kochen|Mensa wählen|Studierende|Andere|Allergene|Noch kein Speiseplan|Die Mensa hat ihn noch nicht veröffentlicht oder ist geschlossen, etwa in den Ferien.|Speiseplan konnte nicht geladen werden.|Erneut versuchen|In den Kalender|Google Kalender|Apple, Outlook und andere (.ics-Datei)|Im Kalender dauert der Termin eine Stunde. Du kannst das dort ändern.|Quelle: Koleje a menzy UK',
+ es:'Comedor|Qué sirven hoy los comedores universitarios|Elige un comedor|Estudiante|Otros|Alérgenos|Aún no hay menú|El comedor no lo ha publicado o está cerrado, por ejemplo en vacaciones.|No se pudo cargar el menú.|Reintentar|Al calendario|Google Calendar|Apple, Outlook y otros (archivo .ics)|En el calendario el evento durará una hora. Puedes cambiarlo allí.|Fuente: Koleje a menzy UK',
+ fr:'Restos U|Au menu des restaurants universitaires|Choisis un restaurant|Étudiant|Autres|Allergènes|Pas encore de menu|Le restaurant ne l’a pas publié ou est fermé, par exemple pendant les vacances.|Impossible de charger le menu.|Réessayer|Ajouter au calendrier|Google Agenda|Apple, Outlook et autres (fichier .ics)|L’événement durera une heure dans ton calendrier. Tu peux le modifier là-bas.|Source : Koleje a menzy UK',
+ pl:'Stołówka|Co dziś gotują uczelniane stołówki|Wybierz stołówkę|Student|Pozostali|Alergeny|Nie ma jeszcze menu|Stołówka go nie opublikowała albo jest zamknięta, na przykład w ferie.|Nie udało się wczytać menu.|Spróbuj ponownie|Do kalendarza|Kalendarz Google|Apple, Outlook i inne (plik .ics)|W kalendarzu wydarzenie potrwa godzinę. Możesz to tam zmienić.|Źródło: Koleje a menzy UK',
+ zh:'食堂|今日大学食堂菜单|选择食堂|学生|其他人|过敏原|暂无菜单|食堂尚未公布菜单，或因假期等原因关闭。|无法加载菜单。|重试|添加到日历|Google 日历|Apple、Outlook 等（.ics 文件）|日历中的活动时长为一小时，可在日历中修改。|来源：Koleje a menzy UK'
+}
+const mz=i=>(menzaWords[lang]||menzaWords.en).split('|')[i]
+let menus=null,menzaDay=''
+async function openMenza(){
+ popup(mz(0),`<div id=menzaBody>${catalogWait(mz(1))}</div>`)
+ const body=$('menzaBody')
+ try{
+  const res=await api('/papers?src=menza'),data=res.ok?await res.json():null
+  if(!Array.isArray(data?.canteens)||!data.canteens.length)throw Error()
+  menus=data.canteens;menzaDay=''
+ }catch{
+  if(body.isConnected)body.innerHTML=`<p>${mz(8)}</p>${btn('menza',mz(9),'refresh','soft')}`
+  return
+ }
+ if(body.isConnected)paintMenza()
+}
+function paintMenza(){
+ const saved=Number(localStorage.folioMenza),place=menus.find(c=>c.id===saved)||menus.find(c=>c.menu.length)||menus[0]
+ const days=[...new Set(place.menu.map(m=>m.day))]
+ if(!days.includes(menzaDay))menzaDay=days[0]||''
+ const money=n=>n.toLocaleString(lang,{style:'currency',currency:'CZK',currencyDisplay:'narrowSymbol',minimumFractionDigits:0,maximumFractionDigits:2})
+ const cost=(n,label)=>n===null?'':`<span><small>${label}</small> ${money(n)}</span>`
+ $('menzaBody').innerHTML=`<label>${mz(2)}<select id=menzaPlace>${menus.map(c=>`<option value=${c.id} ${c===place?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+ ${days.length?`<div class=boardTabs>${days.map(d=>`<button type=button data-a="menzaDay:${d}" aria-pressed="${d===menzaDay}">${new Date(d+'T12:00Z').toLocaleDateString(lang,{weekday:'short',day:'numeric',month:'numeric',timeZone:'UTC'})}</button>`).join('')}</div>
+ <ul class=dishes>${place.menu.filter(m=>m.day===menzaDay).map(m=>`<li><div><small lang=cs>${esc(m.kind)}</small><b lang=cs>${esc(m.dish)}</b><small>${[m.kcal===null?'':Math.round(m.kcal)+' kcal',m.allergens.length?`${mz(5)}: `+m.allergens.map(([n,name])=>`<abbr title="${esc(name)}">${esc(n)}</abbr>`).join(', '):''].filter(Boolean).join(' · ')}</small></div><div class=cost>${m.student===m.price?cost(m.price,''):cost(m.student,mz(3))+cost(m.price,mz(4))}</div></li>`).join('')}</ul>`
+ :`<div class=noMenu><h3>${mz(6)}</h3><p>${mz(7)}</p></div>`}
+ <small>${link('https://kam-septim-fe.is.cuni.cz/menu?view=day&canteen='+place.id,mz(14))}</small>`
+ $('menzaPlace').onchange=e=>{localStorage.folioMenza=e.target.value;paintMenza();$('menzaPlace').focus()}
+}
+// The .ics format allows 75 bytes in a line; longer lines go on after a space.
+function calendarFile(x,from,to){
+ const text=v=>String(v||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,'\\$&')
+ const fold=line=>{
+  let out='',size=0
+  for(const c of line){
+   const n=new TextEncoder().encode(c).length
+   if(size+n>74){out+='\r\n ';size=1}
+   out+=c;size+=n
+  }
+  return out
+ }
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Folio Campus//EN','BEGIN:VEVENT','UID:'+x.id+'@folio-campus.vercel.app','DTSTAMP:'+calendarTime(Date.now()),
+  'DTSTART:'+from,'DTEND:'+to,'SUMMARY:'+text(x.title),'LOCATION:'+text(x.place),'DESCRIPTION:'+text(x.details),'END:VEVENT','END:VCALENDAR'].map(fold).join('\r\n')+'\r\n'
+}
+const calendarTime=at=>new Date(at).toISOString().replace(/[-:]|\.\d+/g,'')
+// The apps and pages opened from the Home Screen cannot save files, only full browsers can.
+const savesFiles=()=>!window.__TAURI_INTERNALS__&&!/; wv\)/.test(navigator.userAgent)&&/Safari|Firefox/.test(navigator.userAgent)&&!navigator.standalone
+function addToCalendar(x){
+ if(!x?.start)return
+ const from=calendarTime(x.start),to=calendarTime(x.start+3600000)
+ const google='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:x.title,dates:from+'/'+to,location:x.place,details:x.details||''})
+ const file=savesFiles()?URL.createObjectURL(new Blob([calendarFile(x,from,to)],{type:'text/calendar;charset=utf-8'})):''
+ popup(mz(10),`<p><b>${esc(x.title)}</b><br><small>${new Date(x.start).toLocaleString(lang,{dateStyle:'full',timeStyle:'short'})}</small></p><div class=calendarLinks>${link(google,mz(11))}${file?`<a href="${file}" download="folio.ics">${esc(mz(12))}</a>`:''}</div><small>${mz(13)}</small>`)
+ if(file)modal.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(file),60000),{once:true})
+}
 const kinds=['group','study','event'],filters=['all',...kinds,'mine']
 function board(){
  $('main').innerHTML=`<div class=bookmarkHead><h2>${msg(0)}</h2>${state.activities.length?`<b>${state.activities.length}</b>`:''}</div>
  <small class=bookmarkPrivate>${icon('campus')}${msg(1)}</small>
  <div class=launchers>${kinds.map((k,i)=>`<button data-a="plan:${k}" title="${esc(msg(6+i))}">${draw(k)}<strong>${msg(3+i)}</strong><small>${msg(6+i)}</small></button>`).join('')}</div>
+ <button type=button class="box menzaCard" data-a=menza>${icon('menza')}<span><strong>${mz(0)}</strong><small>${mz(1)}</small></span>${icon('arrow')}</button>
  <div class=boardSearch>${icon('search')}<input id=findActivity type=search aria-label="${msg(10)}" placeholder="${({ru:'Тема, место или факультет',cs:'Téma, místo či fakulta',uk:'Тема, місце або факультет',en:'Topic, place or faculty',de:'Thema, Ort oder Fakultät',es:'Tema, lugar o facultad',fr:'Sujet, lieu ou faculté',pl:'Temat, miejsce lub wydział',sk:'Téma, miesto či fakulta',zh:'主题、地点或院系'})[lang]||msg(10)}" value="${esc(needle)}"></div>
  <div class=boardTabs>${filters.map((v,i)=>`<button data-a="filterBoard:${v}" aria-pressed="${choice===v}">${msg(11+i)}</button>`).join('')}</div><div id=resultsBoard aria-live=polite></div>`
  $('findActivity').oninput=e=>{needle=e.target.value;listBoard()}
  listBoard()
 }
 function listBoard(){
- const items=state.activities.filter(x=>(choice==='all'||(choice==='mine'?x.joined:x.kind===choice))&&[x.title,x.place,x.details,x.fac,faculties[x.fac],state.authors[x.host].name].join(' ').toLowerCase().includes(needle.trim().toLowerCase())).sort((a,b)=>(a.start||Infinity)-(b.start||Infinity))
+ const items=state.activities.filter(x=>(choice==='all'||(choice==='mine'?x.joined:x.kind===choice))&&normal([x.title,x.place,x.details,x.fac,faculties[x.fac],state.authors[x.host].name].join(' ')).includes(normal(needle.trim()))).sort((a,b)=>(a.start||Infinity)-(b.start||Infinity))
  $('resultsBoard').innerHTML=items.map(x=>{
  const d=x.start&&new Date(x.start),group=x.kind==='group',full=x.count>=x.limit,started=d&&d<=new Date()
  const control=x.mine?'':x.joined?btn('withdraw:'+x.id,msg(group?24:25)):started||full?`<small>${msg(started?28:27)}</small>`:btn('attend:'+x.id,msg(group?22:23),'','primary')
  const place=/^https:\/\/[^\s]+$/i.test(x.place)?`<a target="_blank" rel="noopener noreferrer" href="${esc(x.place)}">${esc(x.place)}</a>`:esc(x.place)
- return `<article class=activity><div class="stamp ${x.kind}">${d?`<strong>${d.getDate()}</strong>${d.toLocaleString(lang,{month:'short'})}`:icon('group')}</div><div><small>${x.fac} · ${msg(3+kinds.indexOf(x.kind))} ${d?' · '+d.toLocaleString(lang,{dateStyle:'medium',timeStyle:'short'}):''}</small><h3>${esc(x.title)}</h3><div>${place}</div><p>${esc(x.details)}</p><small>${msg(36)} · ${esc(state.authors[x.host].name)}</small></div><div class=manage>${x.people.length?'<details><summary>':'<div><small>'}${msg(29)} · ${x.count} / ${x.limit}${x.people.length?'</summary>':'</small></div>'}${x.people.map(i=>btn('person:'+i,state.authors[i].name)).join('')}${x.people.length?'</details>':''}${control}${reportButton('event',x,x.id)}${x.mine||state.admin?btn('cancelActivity:'+x.id,msg(26),'trash'):''}</div></article>`
+ return `<article class=activity><div class="stamp ${x.kind}">${d?`<strong>${d.getDate()}</strong>${d.toLocaleString(lang,{month:'short'})}`:icon('group')}</div><div><small>${x.fac} · ${msg(3+kinds.indexOf(x.kind))} ${d?' · '+d.toLocaleString(lang,{dateStyle:'medium',timeStyle:'short'}):''}</small><h3>${esc(x.title)}</h3><div>${place}</div><p>${esc(x.details)}</p><small>${msg(36)} · ${esc(state.authors[x.host].name)}</small></div><div class=manage>${x.people.length?'<details><summary>':'<div><small>'}${msg(29)} · ${x.count} / ${x.limit}${x.people.length?'</summary>':'</small></div>'}${x.people.map(i=>btn('person:'+i,state.authors[i].name)).join('')}${x.people.length?'</details>':''}${d&&!started?btn('calendar:'+x.id,mz(10),'campus'):''}${control}${reportButton('event',x,x.id)}${x.mine||state.admin?btn('cancelActivity:'+x.id,msg(26),'trash'):''}</div></article>`
  }).join('')||`<div class=quietBoard>${blank('event')}${needle.trim()||choice!=='all'?`<h3>${msg(31)}</h3>${btn('resetBoard',savedLabel(6),'refresh','soft')}`:`<h3>${msg(1)}</h3><p>${msg(30)}</p>`}</div>`
 }
 function plan(kind){
@@ -2472,6 +2558,9 @@ document.addEventListener('click',async e=>{
  if(op==='poll')return create(cat,'',true)
  if(op==='ballot')return refresh({op,id,option:Number(cid)})
  if(op==='plan')return plan(id)
+ if(op==='menza')return openMenza()
+ if(op==='menzaDay'){menzaDay=id;return paintMenza()}
+ if(op==='calendar')return addToCalendar(state.activities.find(x=>x.id===id))
  if(op==='resetBoard'){choice='all';needle='';board();$('findActivity').focus();return}
  if(op==='filterBoard'){
   choice=id

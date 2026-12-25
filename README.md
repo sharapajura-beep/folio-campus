@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v6.1.1-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v6.2.0-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Lang-CS%20%7C%20EN%20%7C%20RU%20%7C%20UK-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -23,6 +23,7 @@
 - **Live feed & stories** across Charles University faculties (HTTP long polling, instant refresh)
 - **Private & group chats** — message requests, groups of up to 50 people, reports and blocking
 - **Study board & polls** — organise events, study groups and faculty discussions
+- **Canteen menus** — dishes, prices and allergens of the university canteens; events can be added to a calendar
 - **UKAŽ research & personal shelf** — search academic papers and save bookmarks
 - **Security** — Passkeys (WebAuthn), Google Sign-In, optional 2FA (TOTP), remote session revocation
 - **4 languages** — Czech, English, Russian, Ukrainian
@@ -48,6 +49,10 @@ People find each other by name. A stranger can send one message, and the chat st
 Chats are stored in Upstash Redis, encrypted with a server key (AES-256-GCM). This is not end-to-end encryption. A chat keeps about its last 500 messages and is deleted after 180 days without activity. Limits are set in `CHAT` in `lib/chats.js`.
 
 The same database keeps short-lived encrypted copies of session markers, 2FA records and the feed, so the site makes far fewer reads from Vercel Blob. If Redis fails, the site reads Blob directly. Until it returns, chats, ending other sessions and account deletion do not work.
+
+### Canteen menus
+
+The server reads menus from the public page of Koleje a menzy and keeps them for 20 minutes. The page has no official API, so the menus may stop working if it changes. No user data is sent there. The method comes from [troja-lunch](https://github.com/kasnerz/troja-lunch) (Apache-2.0). Limits are set in `MENZA` in `lib/app.js`.
 
 ### Run locally
 
@@ -99,6 +104,10 @@ Aktivní karty přijímají nové příspěvky, komentáře a reakce pomocí dlo
 Příspěvky se mažou po 60 dnech, uložené po 180 dnech. Když je nástěnka plná (300 příspěvků nebo 3 MB), mažou se nejstarší, nikdy však příspěvky z posledních 24 hodin. Autor může zveřejnit 10 příspěvků denně a mít jich nejvýše 60. Limity jsou v konstantě `POSTS` v souboru `lib/app.js`. V ukázce se příspěvky nemažou.
 
 **Profil → Nastavení → Smazat účet** trvale odstraní obsah uživatele, knihovnu, údaje 2FA i záznam přístupového klíče a ukončí všechny relace. Zůstane jen náhodná značka relace.
+
+### Jídelníčky menz
+
+Server čte jídelníčky z veřejné stránky Kolejí a menz a uchovává je 20 minut. Stránka nemá oficiální API, takže po její změně mohou přestat fungovat. Žádné údaje uživatelů se tam neposílají. Postup vychází z projektu [troja-lunch](https://github.com/kasnerz/troja-lunch) (Apache-2.0). Limity jsou v konstantě `MENZA` v souboru `lib/app.js`.
 
 ### Místní spuštění
 
