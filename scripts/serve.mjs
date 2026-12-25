@@ -1,6 +1,6 @@
 import http from 'node:http'
 import {readFile} from 'node:fs/promises'
-const types={html:'text/html; charset=utf-8',png:'image/png',webmanifest:'application/manifest+json',js:'text/javascript'}
+const types={woff2:'font/woff2',html:'text/html; charset=utf-8',png:'image/png',webmanifest:'application/manifest+json',js:'text/javascript'}
 http.createServer(async(req,res)=>{
   const path=req.url.split('?')[0]
   // Use the production origin for its passkeys and authenticated session.
@@ -9,7 +9,7 @@ http.createServer(async(req,res)=>{
     'Cache-Control':'no-store'
   }).end()
   const file=path.slice(1)
-  if(!/^(demo\.html|manifest\.webmanifest|sw\.js|device\.js|\d+\.png)$/.test(file)) return res.writeHead(404).end()
+  if(!/^(demo\.html|manifest\.webmanifest|sw\.js|device\.js|\d+\.png|manrope-[a-z-]+\.woff2)$/.test(file)) return res.writeHead(404).end()
   try {
     const data=await readFile(new URL('../public/'+file,import.meta.url))
     if(file==='demo.html'){

@@ -27,6 +27,11 @@ html=patch(html,"t('Uvidí ho všichni s přístupem k pilotu.','Увидят в
 html=patch(html,'Сервер хранит автора.','Автор сохранён на устройстве.')
 html=patch(html,/^ if\(op==='install'\).*$/m," if(op==='install')return location.assign('/appearance')")
 html=patch(html,"t('Jak přidat aplikaci','Как установить')","({cs:'Vzhled',ru:'Оформление'}[lang]||'Appearance')")
+// The apps have no server for the font files, so the page carries them.
+for(const name of ['latin','latin-ext','cyrillic']){
+ const font=await readFile(new URL('../../public/manrope-'+name+'.woff2',import.meta.url))
+ html=patch(html,'url(/manrope-'+name+'.woff2)','url(data:font/woff2;base64,'+font.toString('base64')+')')
+}
 html=patch(html,'</style>',`
 #demomode{display:flex;justify-content:center;align-items:center;gap:14px;background:var(--tint)!important;color:var(--ink)!important;padding:4px!important}
 #demomode a{font-weight:750;color:var(--accent);padding:5px}
