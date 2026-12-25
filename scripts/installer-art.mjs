@@ -17,9 +17,9 @@ socket.onmessage=m=>{const d=JSON.parse(m.data);waiting[d.id]?.(d.result)}
 const send=(method,params={})=>new Promise(r=>{waiting[++id]=r;socket.send(JSON.stringify({id,method,params}))})
 const run=async expression=>(await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true})).result.value
 const icon='data:image/png;base64,'+readFileSync(root+'public/512.png','base64')
-const top=`<style>*{margin:0}body{width:580px;height:200px;overflow:hidden;position:relative;background:linear-gradient(#e4edf6,#fff 78%);font-family:"Segoe UI",-apple-system,Arial}
+const top=`<style>*{margin:0}body{width:580px;height:200px;overflow:hidden;position:relative;background:linear-gradient(#fff 30%,#ece5ff 70%,#ffd9c9);font-family:"Segoe UI",-apple-system,Arial}
 .brand{position:absolute;left:0;right:0;top:20px;display:flex;justify-content:center;align-items:center;gap:14px;z-index:1}.brand img{width:54px;border-radius:15px;box-shadow:0 5px 14px #00365730}
-b{font-size:34px;letter-spacing:-1.700px;color:#003657}b i{font-style:normal;color:#bd1030}svg{position:absolute;left:0;bottom:0;width:100%;height:112px}</style>
+b{font-size:34px;letter-spacing:-.5px;font-weight:600;color:#003657}b i{font-style:normal;color:#b80f2e}svg{position:absolute;left:0;bottom:0;width:100%;height:112px}</style>
 <div class=brand><img src="${icon}"><b>Folio <i>Campus</i></b></div>${scene()}`
 const small=`<style>*{margin:0}body{width:150px;height:57px;overflow:hidden;background:#fff}svg{position:absolute;left:0;bottom:0;width:150px;height:57px}</style>${scene()}`
 // 24-bit BMP, the only format the installer reads.

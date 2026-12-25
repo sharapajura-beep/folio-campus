@@ -1,49 +1,70 @@
 <!doctype html><html><head><meta charset=utf-8><title>Folio Campus</title>
 <style>
+/* Same system as the site: text 12 14 16 24, weights 400 500 600, corners 10 and 16, evening Prague */
 *{margin:0;box-sizing:border-box}
-html,body{height:100%;overflow:hidden;background:#0b1a30;color:#fff;font:15px/1.45 "Segoe UI Variable Text","Segoe UI",-apple-system,sans-serif;user-select:none;-webkit-user-select:none;cursor:default}
+html,body{height:100%;overflow:hidden;background:#14264f;color:#17202a;font:14px/1.45 "Segoe UI Variable Text","Segoe UI",-apple-system,sans-serif;user-select:none;-webkit-user-select:none;cursor:default}
 body{--p:0;position:relative}
-.sky{position:absolute;inset:0;background:linear-gradient(#0a1930 0%,#17294d 38%,#4b3358 62%,#a04a5c 78%)}
-.sky.day{background:linear-gradient(#123a69 0%,#3b5f93 32%,#c57b86 60%,#ffc09a 78%);opacity:var(--p);transition:opacity .5s linear}
+.sky{position:absolute;inset:0;background:linear-gradient(#14264f 0%,#513a7d 48%,#d9657a 80%,#f59b78)}
+.sky.day{background:linear-gradient(#3568a8 0%,#8f8fc9 40%,#f3a7a0 70%,#ffd9a8);opacity:var(--p);transition:opacity .5s linear}
 .stars{position:absolute;inset:0;opacity:calc(1 - var(--p));transition:opacity .5s linear}
-.stars i{position:absolute;border-radius:50%;background:#fff;animation:twinkle 4s ease-in-out infinite alternate}
-@keyframes twinkle{from{opacity:.75}to{opacity:.2}}
-.water{position:absolute;left:0;right:0;bottom:0;height:92px;background:linear-gradient(#5b3a58,#14233f)}
-.water.day{background:linear-gradient(#e59b8c,#41608f);opacity:var(--p);transition:opacity .5s linear}
+.stars i{position:absolute;border-radius:50%;background:#fff;animation:blink 4s ease-in-out infinite alternate}
+@keyframes blink{from{opacity:.75}to{opacity:.2}}
+.water{position:absolute;left:0;right:0;bottom:0;height:92px;background:linear-gradient(#d9657a,#513a7d)}
+.water.day{background:linear-gradient(#ffc79c,#8f8fc9);opacity:var(--p);transition:opacity .5s linear}
 svg.pragueScene{position:absolute;left:0;bottom:0;width:100%;height:236px}
-.sceneSun{transform:translateY(calc((1 - var(--p))*72px));transition:transform .5s linear;fill:color-mix(in srgb,#fff0c4 calc(var(--p)*100%),#ffb196);filter:drop-shadow(0 0 26px #ffcf9fbb)}
+svg.pragueScene :is([fill="#c3a9d6"],[fill="#dccbe8"],[fill="#b59ccc"]){fill:#7b4a86}
+.sceneSun{transform:translateY(calc((1 - var(--p))*72px));transition:transform .5s linear;fill:color-mix(in srgb,#fff0c4 calc(var(--p)*100%),#ffd18f);filter:drop-shadow(0 0 26px #ffcf9fbb)}
 .sceneWater{animation:drift 5s ease-in-out infinite alternate}
 @keyframes drift{from{transform:translateX(-9px)}to{transform:translateX(9px)}}
 .lamp{fill:#ffe2a6;opacity:0;transition:opacity .4s;filter:drop-shadow(0 0 7px #ffc861) drop-shadow(0 0 16px #ffb03a)}.lamp.on{opacity:1}
 .road{stroke:#ffd98c;stroke-width:4;stroke-linecap:round;opacity:0;transition:opacity .4s;filter:drop-shadow(0 0 5px #ffb84a)}
 [data-page=work] .road,[data-page=done] .road{opacity:1}
-.brand{position:absolute;left:40px;top:30px;display:flex;align-items:center;gap:11px;font-weight:650;font-size:16px;letter-spacing:-.2px}
-.brand img{width:34px;height:34px;border-radius:9px;display:block}
+.brand{position:absolute;left:32px;top:24px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:16px;letter-spacing:-.01em;color:#fff}
+.brand img{width:32px;height:32px;border-radius:10px;display:block}
+.version{font-weight:400;font-size:12px;letter-spacing:0;color:#ffffffb8;padding-top:2px}
 .win{position:absolute;right:0;top:0;display:flex;z-index:2}
 .win button{all:unset;width:46px;height:36px;display:grid;place-items:center;opacity:.8}
 .win button:hover{background:#ffffff24;opacity:1}.win #close:hover{background:#c42b1c}
 .win svg{width:10px;height:10px;stroke:#fff;fill:none}
 [data-page=work] .win #close{opacity:.25;pointer-events:none}
-main{position:absolute;left:40px;top:92px;width:640px}
-main>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}main>:nth-child(2){animation-delay:.05s}main>:nth-child(3){animation-delay:.1s}
+main{position:absolute;left:32px;top:76px;width:432px;padding:24px;background:#fff;border-radius:16px;box-shadow:0 16px 48px #0f1b2859;animation:rise .6s cubic-bezier(.3,1.4,.5,1) both}
+main>*{animation:rise .42s cubic-bezier(.22,.75,.23,1) both}
+main>:nth-child(2){animation-delay:.05s}main>:nth-child(3){animation-delay:.1s}main>:nth-child(4){animation-delay:.15s}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
-h1{font:650 38px/1.12 "Segoe UI Variable Display","Segoe UI",-apple-system,sans-serif;letter-spacing:-1px;text-wrap:balance}
-p{margin-top:10px;color:#ffffffd9;font-size:16px;max-width:600px;text-wrap:balance}
-.row{display:flex;align-items:center;gap:22px;margin-top:24px}
-.go{font:600 16px/1 "Segoe UI Variable Text","Segoe UI",-apple-system,sans-serif;color:#fff;background:#c9173b;border:0;border-radius:14px;height:50px;padding:0 30px;box-shadow:0 10px 28px #00000047,inset 0 1px #ffffff38;transition:transform .15s,background .15s}
-.go:hover{background:#de2349;transform:translateY(-1px)}.go:active{transform:scale(.98)}
-:focus-visible{outline:2px solid #fff!important;outline-offset:3px}
-.link{font:inherit;color:#ffffffd9;background:none;border:0;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
-label{display:flex;align-items:center;gap:11px;font-size:14px;color:#ffffffe6}
-input{appearance:none;width:38px;height:22px;border-radius:11px;background:#ffffff38;position:relative;transition:background .2s}
-input:before{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
-input:checked{background:#c9173b}input:checked:before{transform:translateX(16px)}
-.percent{font:650 64px/1 "Segoe UI Variable Display","Segoe UI",-apple-system,sans-serif;letter-spacing:-3px;font-variant-numeric:tabular-nums;margin-top:16px}
-.percent small{font-size:30px;letter-spacing:0;opacity:.7;margin-left:4px}
-.version{font-weight:400;font-size:12px;letter-spacing:0;color:#ffffffa8;padding-top:2px}
-#langs{position:absolute;right:20px;bottom:18px;display:flex;gap:2px;padding:4px;border-radius:13px;background:#0b1a30d9;box-shadow:0 6px 20px #0000003d,inset 0 0 0 1px #ffffff1f;z-index:2}
-#langs button{font:inherit;font-size:13px;line-height:1;color:#ffffffd9;background:none;border:0;border-radius:9px;padding:8px 11px;transition:background .15s}
-#langs button:hover{background:#ffffff1f}#langs button[aria-pressed=true]{background:#fff;color:#0b1a30;font-weight:600}
+h1{font:600 24px/1.25 "Segoe UI Variable Display","Segoe UI",-apple-system,sans-serif;letter-spacing:-.015em;text-wrap:balance}
+p{margin-top:8px;color:#5a6572}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.tiles span{display:grid;place-items:center;height:76px;border-radius:12px;background:var(--kb);color:var(--kf);animation:rise .5s cubic-bezier(.3,1.6,.5,1) both}
+.tiles span:nth-child(1){--kb:#e2edff;--kf:#1d57b8;animation-delay:.15s}
+.tiles span:nth-child(2){--kb:#ece5ff;--kf:#6340c4;animation-delay:.23s}
+.tiles span:nth-child(3){--kb:#ffe6df;--kf:#b23514;animation-delay:.31s}
+.tiles svg{width:72px;height:54px;fill:currentColor;overflow:visible}
+:is(.floatA,.floatB){animation:float 2.4s ease-in-out infinite alternate}.floatB{animation-delay:-1.2s}
+@keyframes float{to{transform:translateY(-4px)}}
+.twinkle{transform-box:fill-box;transform-origin:center;animation:twinkle 2.6s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.25;transform:scale(.7)}}
+.row{display:flex;align-items:center;gap:16px;margin-top:20px}
+.go{font:600 14px/20px "Segoe UI Variable Text","Segoe UI",-apple-system,sans-serif;color:#fff;background:#b80f2e;border:0;border-radius:10px;padding:12px 20px;transition:transform .2s cubic-bezier(.3,1.6,.5,1),background .15s}
+.go:hover{background:#980b25}.go:active{transform:scale(.95)}
+:focus-visible{outline:2px solid #003657!important;outline-offset:2px}
+.win :focus-visible{outline-color:#fff!important}
+.link{font:inherit;font-weight:500;color:#003657;background:none;border:0;border-radius:10px;padding:12px;margin-left:-8px}
+.link:hover{background:#f0f2f5}
+label{display:flex;align-items:center;gap:8px;color:#5a6572}
+input{appearance:none;flex:none;width:36px;height:20px;border-radius:10px;background:#c9d0d8;position:relative;transition:background .2s}
+input:before{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+input:checked{background:#003657}input:checked:before{transform:translateX(16px)}
+.percent{font:600 48px/1 "Segoe UI Variable Display","Segoe UI",-apple-system,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#003657;margin-top:20px}
+.percent small{font-size:24px;letter-spacing:0;color:#5a6572;margin-left:4px}
+.bar{height:8px;border-radius:4px;background:#f0f2f5;margin-top:16px;overflow:hidden}
+.bar i{display:block;height:100%;width:calc(var(--p)*100%);border-radius:4px;background:linear-gradient(90deg,#513a7d,#d9657a,#f59b78)}
+.ok{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#d9f5e6;margin-bottom:16px;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both!important}
+.ok path{fill:none;stroke:#0c6e49;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;animation:tick .4s .25s ease-out both}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+@keyframes tick{from{stroke-dashoffset:24}}
+#langs{position:absolute;right:16px;bottom:16px;display:flex;gap:2px;padding:4px;border-radius:12px;background:#fff;box-shadow:0 6px 20px #0f1b2840;z-index:2}
+#langs button{font:inherit;font-size:12px;font-weight:500;line-height:16px;color:#5a6572;background:none;border:0;border-radius:8px;padding:6px 10px;transition:background .15s,color .15s}
+#langs button:hover{background:#f0f2f5}#langs button[aria-pressed=true]{background:#eaf0f5;color:#003657;font-weight:600}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class=sky></div><div class="sky day"></div><div class=stars></div>
@@ -51,28 +72,29 @@ input:checked{background:#c9173b}input:checked:before{transform:translateX(16px)
 <!--scene-->
 <div class=brand><img alt="" src="<!--icon-->">Folio Campus<span class=version></span></div>
 <div class=win><button id=min tabindex=-1><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg></button><button id=close tabindex=-1><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></button></div>
+<template id=tiles><span><svg viewBox="0 0 96 72" aria-hidden=true><g class=floatA><path d="M48 24Q34 13 10 17V60Q34 56 48 67Z"/><path opacity=".5" d="M48 24Q62 13 86 17V60Q62 56 48 67Z"/><path fill="none" stroke="var(--kb)" stroke-width="3" stroke-linecap="round" d="M19 29q11-1 20 4M19 40q11-1 20 4M58 33q9-5 19-4M58 44q9-5 19-4"/></g><path class=twinkle d="M66.0 1.0l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z"/><path class=twinkle d="M82.0 1.5999999999999996l1.32 3.08 3.08 1.32-3.08 1.32-1.32 3.08-1.32-3.08-3.08-1.32 3.08-1.32z"/></svg></span><span><svg viewBox="0 0 96 72" aria-hidden=true><path class=floatB opacity=".4" d="M48 30h36a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8h-2v9l-11-9H48a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8z"/><g class=floatA><path stroke="var(--kb)" stroke-width="3" d="M12 5h46a9 9 0 0 1 9 9v19a9 9 0 0 1-9 9H30L18 53V42h-6a9 9 0 0 1-9-9V14a9 9 0 0 1 9-9z"/><g class=typing fill="var(--kb)"><circle cx="22" cy="24" r="4"/><circle cx="35" cy="24" r="4"/><circle cx="48" cy="24" r="4"/></g></g></svg></span><span><svg viewBox="0 0 96 72" aria-hidden=true><g class=floatA><g transform="rotate(-9 48 40)"><path d="M12 20h72a5 5 0 0 1 5 5v8a7 7 0 0 0 0 14v8a5 5 0 0 1-5 5H12a5 5 0 0 1-5-5v-8a7 7 0 0 0 0-14v-8a5 5 0 0 1 5-5z"/><path fill="none" stroke="var(--kb)" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7" d="M64 27v28"/><path fill="var(--kb)" d="M36 27l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/></g></g><g opacity=".5"><circle class=twinkle cx="12" cy="8" r="3"/><circle class=twinkle cx="88" cy="70" r="3"/></g><path class=twinkle d="M78.0 2.4000000000000004l1.68 3.92 3.92 1.68-3.92 1.68-1.68 3.92-1.68-3.92-3.92-1.68 3.92-1.68z"/></svg></span></template>
 <main></main><div id=langs role=group></div>
 <script>
 const T={
-en:{fresh:['Your campus in one app','Timetable, exams, study materials and chats. No administrator rights needed.','Install'],
+en:{fresh:['Your campus in one app','Posts, events, study materials and chats. No administrator rights needed.','Install'],
  update:['A fresh version is ready','Your account and settings stay as they are.','Update'],
  same:['Folio Campus is already here','This version is installed. You can open it or install it again.','Open Folio Campus','Install again'],
  newer:['You have a newer version','It is better to keep it. Just open Folio Campus.','Open Folio Campus'],
  work:'Installing Folio Campus',done:['All set','Folio Campus is installed. Have a good semester!','Open Folio Campus'],
  fail:['It did not work','Close Folio Campus if it is open and try again.','Try again','Use the standard installer'],desktop:'Desktop shortcut',close:'Close',min:'Minimize'},
-cs:{fresh:['Celý kampus v jedné aplikaci','Rozvrh, zkoušky, studijní materiály a chaty. Práva správce nejsou potřeba.','Nainstalovat'],
+cs:{fresh:['Celý kampus v jedné aplikaci','Příspěvky, akce, studijní materiály a chaty. Práva správce nejsou potřeba.','Nainstalovat'],
  update:['Nová verze je připravená','Účet i nastavení zůstanou beze změny.','Aktualizovat'],
  same:['Folio Campus už tu je','Tato verze je nainstalovaná. Můžete ji otevřít nebo nainstalovat znovu.','Otevřít Folio Campus','Nainstalovat znovu'],
  newer:['Máte novější verzi','Doporučujeme si ji nechat. Stačí Folio Campus otevřít.','Otevřít Folio Campus'],
  work:'Instaluje se Folio Campus',done:['Hotovo','Folio Campus je nainstalovaný. Hodně štěstí v semestru!','Otevřít Folio Campus'],
  fail:['Instalace se nezdařila','Pokud je Folio Campus otevřený, zavřete ho a zkuste to znovu.','Zkusit znovu','Použít běžný instalátor'],desktop:'Zástupce na ploše',close:'Zavřít',min:'Minimalizovat'},
-ru:{fresh:['Весь кампус в одном приложении','Расписание, экзамены, материалы и чаты. Права администратора не нужны.','Установить'],
+ru:{fresh:['Весь кампус в одном приложении','Лента, события, материалы и чаты. Права администратора не нужны.','Установить'],
  update:['Новая версия готова','Аккаунт и настройки останутся на месте.','Обновить'],
  same:['Folio Campus уже установлен','Можно открыть его или установить эту версию ещё раз.','Открыть Folio Campus','Установить ещё раз'],
  newer:['У вас версия новее','Лучше оставить её. Просто откройте Folio Campus.','Открыть Folio Campus'],
  work:'Устанавливаем Folio Campus',done:['Готово','Folio Campus установлен. Удачного семестра!','Открыть Folio Campus'],
  fail:['Не получилось установить','Закройте Folio Campus, если он открыт, и попробуйте ещё раз.','Попробовать ещё раз','Обычный установщик'],desktop:'Ярлык на рабочем столе',close:'Закрыть',min:'Свернуть'},
-uk:{fresh:['Увесь кампус в одному застосунку','Розклад, іспити, матеріали й чати. Права адміністратора не потрібні.','Встановити'],
+uk:{fresh:['Увесь кампус в одному застосунку','Стрічка, події, матеріали й чати. Права адміністратора не потрібні.','Встановити'],
  update:['Нова версія готова','Акаунт і налаштування залишаться на місці.','Оновити'],
  same:['Folio Campus уже встановлено','Можна відкрити його або встановити цю версію ще раз.','Відкрити Folio Campus','Встановити ще раз'],
  newer:['У вас новіша версія','Краще залишити її. Просто відкрийте Folio Campus.','Відкрити Folio Campus'],
@@ -118,7 +140,7 @@ function show(page){
  body.dataset.page=page;main.replaceChildren()
  if(page==='work'){
   const n=el('div','','percent');n.innerHTML='<b style="font-weight:inherit">0</b><small>%</small>'
-  main.append(el('h1',t.work),n);main.setAttribute('aria-busy','true');return
+  const bar=el('div','','bar');bar.append(el('i'));main.append(el('h1',t.work),n,bar);main.setAttribute('aria-busy','true');return
  }
  main.removeAttribute('aria-busy')
  const [title,text,button,second]=t[page],row=el('div','','row'),go=el('button',button,'go')
@@ -126,7 +148,10 @@ function show(page){
  row.append(go)
  if(page==='fresh'){const l=el('label'),i=el('input');i.type='checkbox';i.checked=wantDesktop;i.onchange=()=>{wantDesktop=i.checked};i.id='desktop';l.append(i,t.desktop);row.append(l)}
  if(second){const b=el('button',second,'link');b.onclick=()=>page==='same'?install():send('classic');row.append(b)}
- main.append(el('h1',title),el('p',text),row);go.focus({preventScroll:true})
+ if(page==='done'){const ok=el('div','','ok');ok.innerHTML='<svg width=24 height=24 viewBox="0 0 24 24"><path d="M5 13l5 5L19 7"/></svg>';main.append(ok)}
+ main.append(el('h1',title),el('p',text))
+ if(page==='fresh'||page==='update'){const tiles=el('div','','tiles');tiles.append($('#tiles').content.cloneNode(true));main.append(tiles)}
+ main.append(row);go.focus({preventScroll:true})
 }
 let answer
 function install(){
