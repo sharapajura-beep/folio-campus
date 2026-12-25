@@ -11,60 +11,67 @@
  folioTheme();system?.addEventListener?.('change',folioTheme)
 })()</script>
 <style>
-:root{color-scheme:light;--red:#bd1030;--primary:#bd1030;--accent:#003657;--solid:#003657;--ink:#1b222a;--grey:#5f6670;--rule:#dfe4e8;--edge:#cdd3d9;--card:#fff;--bg:#f3f5f7;--soft:#f2f4f6}
-:root[data-theme=dark]{color-scheme:dark;--red:#ff8b9f;--primary:#c71f40;--accent:#9ccbee;--solid:#235f8d;--ink:#edf1f5;--grey:#a8b2bd;--rule:#343d47;--edge:#4a5561;--card:#1c2229;--bg:#12171c;--soft:#29313a}
+:root{color-scheme:light;--red:#b80f2e;--primary:#b80f2e;--primary-hover:#980b25;--accent:#003657;--solid:#003657;--tint:#eaf0f5;--ink:#17202a;--grey:#5a6572;--rule:#e2e6eb;--edge:#c9d0d8;--paper:#fff;--card:#fff;--field:#fff;--bg:#f6f7f9;--soft:#f0f2f5;--rose:#fdf0f2;--ok:#126946;--ok-tint:#e5f5ee;--ease:cubic-bezier(.22,.75,.23,1);--r:10px;--rl:16px;--dusk:linear-gradient(#14264f,#513a7d 52%,#d9657a 88%,#f59b78);--shadow:0 12px 40px #0f1b2826;--top:0px}
+:root[data-theme=dark]{color-scheme:dark;--red:#ff8b9f;--primary:#c71f40;--primary-hover:#db3354;--accent:#9ccbee;--solid:#235f8d;--tint:#22323f;--ink:#e9edf1;--grey:#9fabb7;--rule:#2b343d;--edge:#46525e;--paper:#11161b;--card:#181e24;--field:#1e252c;--bg:#11161b;--soft:#232b33;--rose:#43242d;--ok:#8bdcb4;--ok-tint:#1d3b30;--shadow:0 12px 40px #0009}
 *{box-sizing:border-box}
-body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.45 system-ui,sans-serif}
-header,footer{display:flex;align-items:center;justify-content:space-between;padding:18px max(5vw,calc(50vw - 548px));gap:10px}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px max(5vw,calc(50vw - 500px))}
 header{background:var(--card);border-bottom:1px solid var(--rule)}
-header b{font-size:21px;letter-spacing:-1px;display:flex;align-items:center;gap:4px;color:var(--accent)}
-header img{border-radius:9px;margin-right:6px}
+header b{font-size:16px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:4px;color:var(--accent)}
+header img{border-radius:var(--r);margin-right:8px}
 span{color:var(--red)}a{color:var(--accent)}
-select{font:500 14px system-ui;border:0;background:var(--soft);border-radius:20px;padding:9px;color:inherit;max-width:38vw}
-main{width:min(1096px,90%);min-height:calc(100svh - 145px);padding:44px 0;margin:auto;display:grid;grid-template-columns:1.16fr 1fr;align-items:center;gap:clamp(24px,5vw,78px)}
-article{position:relative;isolation:isolate;overflow:hidden;padding:clamp(26px,4vw,54px) clamp(26px,3vw,44px) 140px;background:linear-gradient(145deg,#003657,#004a75 58%,#9e0c27);color:white;border-radius:32px}
-article small{display:flex;gap:9px;align-items:center;font-size:14px;font-weight:600}
-article small:before{content:'';width:8px;height:8px;border-radius:50%;background:#ffcfb7;box-shadow:0 0 0 4px #ffffff20}
+select{font:inherit;font-size:14px;border:1px solid var(--edge);background:var(--card);border-radius:var(--r);padding:7px 8px;color:inherit;max-width:38vw}
+main{width:min(1000px,90%);min-height:calc(100svh - 145px);padding:40px 0;margin:auto;display:grid;grid-template-columns:1.1fr 1fr;align-items:stretch;align-content:center;gap:32px}
+article{position:relative;isolation:isolate;overflow:hidden;padding:40px 40px 180px;background:var(--dusk);color:#fff;border-radius:var(--rl)}
+article small{font-size:14px;font-weight:500;opacity:.8}
 article svg{position:absolute;inset:auto 0 0;width:100%;z-index:-1}
-h1{font-size:clamp(40px,4.7vw,68px);line-height:1.02;letter-spacing:-.055em;margin:28px 0 18px;text-wrap:balance;overflow-wrap:anywhere}
-p{margin:0;color:#fff4f5;max-width:395px;font-size:17px}
-section{min-width:0;background:var(--card);border-radius:26px;padding:clamp(20px,3vw,38px);box-shadow:0 6px 30px #33112108;border:1px solid var(--rule)}
-h2{font-size:26px;letter-spacing:-.045em;margin:0 0 20px}
-button,.provider,#demo{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;gap:9px;font:600 15px/1.28 system-ui;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--edge);border-radius:15px;width:100%;padding:13px 10px;min-height:48px;margin:10px 0}
-.main{background:var(--primary);color:white;border-color:var(--primary)}
+h1{font-size:40px;font-weight:600;line-height:1.15;letter-spacing:-.02em;margin:16px 0;text-wrap:balance;overflow-wrap:anywhere}
+p{margin:0;opacity:.85;max-width:400px}
+section{min-width:0;background:var(--card);border:1px solid var(--rule);border-radius:var(--rl);padding:32px}
+h2{font-size:24px;font-weight:600;letter-spacing:-.015em;margin:0 0 20px}
+button,.provider,#demo{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;gap:8px;font:inherit;font-size:14px;font-weight:500;line-height:20px;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--edge);border-radius:var(--r);width:100%;padding:11px 12px;min-height:44px;margin:12px 0}
+button b{font-weight:500}
+button:hover,.provider:hover{background:var(--soft)}
+.main{background:var(--primary);color:#fff;border-color:var(--primary)}
+.main:hover{background:var(--primary-hover)}
 #enter:before{content:'';background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='8' cy='12' r='5'/%3E%3Cpath d='M13 12h9m-2 0v5m-4-5v3'/%3E%3C/svg%3E") center/contain no-repeat;width:21px;height:21px;flex:none}
 #cuniLogin:empty{display:none}
-#cuniLogin .provider{background:var(--solid);color:white;border:0;border-radius:15px;margin-bottom:5px}
+#cuniLogin .provider{background:var(--solid);color:#fff;border:0;margin-bottom:4px}
 #cuniLogin small{margin:0 0 16px;text-align:center}
-#googleLogin{margin:0;display:none}#googleLogin.ready{display:flex}#googleLogin svg{width:20px;height:20px;flex:none}#demo{background:none;color:var(--accent);border:0;border-top:1px solid var(--rule);border-radius:0;margin:18px 0 0;padding:16px 0 0;min-height:0}
-#demo:hover{box-shadow:none;text-decoration:underline}
-button:hover,a:hover{box-shadow:0 3px 14px #00203524}
-button:disabled{opacity:.55}
-:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-section small,footer{font-size:13px;color:var(--grey)}
+#googleLogin{margin:0;display:none}#googleLogin.ready{display:flex}#googleLogin svg{width:20px;height:20px;flex:none}
+#demo{background:none;color:var(--accent);border:0;border-top:1px solid var(--rule);border-radius:0;margin:20px 0 0;padding:16px 0 0;min-height:0}
+#demo:hover{text-decoration:underline}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+@keyframes sunrise{from{opacity:0;transform:translateY(60px)}}
+article,section{animation:in .5s cubic-bezier(.22,.75,.23,1) backwards}section{animation-delay:.1s}
+article svg circle{animation:sunrise 1.4s .2s cubic-bezier(.22,.75,.23,1) backwards}
+button{transition:transform .2s,background .15s}button:active:not(:disabled){transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section small,footer{font-size:12px;color:var(--grey)}
 section small{display:block;margin-top:16px}
 #msg{color:var(--red);font-size:14px}
 footer{border-top:1px solid var(--rule);text-align:right}
-footer b{white-space:nowrap}
+footer b{white-space:nowrap;font-weight:600}
 @media(max-width:780px){
- header{padding:10px 4vw}header b{font-size:18px}header img{width:29px;height:29px}
- main{width:min(94%,510px);grid-template-columns:minmax(0,1fr);gap:12px;padding:12px 0 24px;min-height:0}
- article{padding:19px 20px 65px;border-radius:22px}
- article svg{height:58px;width:auto;left:auto}
- article small{font-size:12px}
- h1{font-size:clamp(29px,8.5vw,40px);margin:14px 0 9px}
- p{font-size:14px;line-height:1.36}
- section{border-radius:22px;padding:18px}
- h2{font-size:22px;margin-bottom:12px}
- footer{font-size:11px;padding:16px 5vw}
+ header{padding:12px 16px}header img{width:28px;height:28px}
+ main{width:min(calc(100% - 32px),510px);grid-template-columns:minmax(0,1fr);gap:16px;padding:16px 0 24px;min-height:0}
+ article{padding:20px 20px 72px}
+ article svg{height:56px;width:auto;left:auto}
+ h1{font-size:24px;margin:8px 0}
+ p{font-size:14px}
+ section{padding:20px 16px}
+ h2{font-size:20px;margin-bottom:16px}
+ footer{padding:16px}
 }
 </style>
 <header><b><img src="/192.png?v=dialog1" width="32" height="32" alt="">Folio <span>Campus</span></b><select aria-label="Language" id="lang"><option value="cs">Čeština</option><option value="ru">Русский</option><option value="uk">Українська</option><option value="en">English</option></select></header>
-<main><article><small>Univerzita Karlova · Praha</small><h1 id="hero"></h1><p id="desc"></p><svg aria-hidden="true" viewBox="0 0 560 148" fill="none" stroke="#ffd0c2" stroke-width="1.5" stroke-linejoin="round">
-<circle cx="418" cy="50" r="31" fill="#ffb196" stroke="none"/>
+<main><article><small>Univerzita Karlova · Praha</small><h1 id="hero"></h1><p id="desc"></p><svg aria-hidden="true" viewBox="0 0 560 148" fill="none" stroke="#ffc9a0" stroke-width="1.5" stroke-linejoin="round">
+<circle cx="418" cy="50" r="31" fill="#ffd18f" stroke="none"/>
 <path opacity=".45" d="M0 98h52V70l23-19 23 19v28h22V52l18-16 18 16v46h36V74l22-18 22 18v24h64V62l23-15 23 15v36h214"/>
-<path fill="#9e1030" d="M0 91h560v17h-10q-38-4-42 32h-16q-5-41-53-33-30 3-34 33h-16q-5-41-53-33-30 3-34 33h-16q-5-41-53-33-30 3-34 33h-16q-5-41-53-33-30 3-34 33H80Q76 101 29 107 4 110 0 134Z"/>
-<path fill="#9e1030" d="M372 91V39l-5 5 5-29 6 22 16-33 16 33 6-22 5 29-5-5v52h-12V73q-10-19-20 0v18Z"/>
+<path fill="#171d45" d="M0 91h560v17h-10q-38-4-42 32h-16q-5-41-53-33-30 3-34 33h-16q-5-41-53-33-30 3-34 33h-16q-5-41-53-33-30 3-34 33h-16q-5-41-53-33-30 3-34 33H80Q76 101 29 107 4 110 0 134Z"/>
+<path fill="#171d45" d="M372 91V39l-5 5 5-29 6 22 16-33 16 33 6-22 5 29-5-5v52h-12V73q-10-19-20 0v18Z"/>
 <path d="M371 43h46m-37 8v7m14-7v7m14-7v7M0 97h560M27 140h29m151-6h40m74 8h35m62-10h41m-15 7h30M252 28q8-2 14 6 2-9 12-10m14 15q5-2 9 3 2-6 7-6"/>
 </svg></article><section><h2 id="heading"></h2><div id="cuniLogin"></div><button id="googleLogin" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><b id="googleText"></b></button><div id="providers"></div><button id="enter" disabled></button><button id="create" disabled></button><small id="hint"></small><div role="status" id="msg"></div><a id="demo" href="/demo.html"></a></section></main>
 <footer><b>Folio Campus</b><div><div id="pilot"></div><a id="privacy" href="/privacy.html"></a></div></footer>
