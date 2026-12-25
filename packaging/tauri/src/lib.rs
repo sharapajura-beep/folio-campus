@@ -36,7 +36,7 @@ const LOCAL: &str = "folio://localhost";
 // The first colour is empty: it keeps the palette of the website.
 const ACCENTS: [&str; 6] = ["", "#6638c8", "#135cbe", "#00755e", "#a34406", "#be1035"];
 const LANGUAGES: [&str; 10] = ["cs", "en", "ru", "uk", "de", "fr", "pl", "es", "sk", "zh"];
-const POLICY: &str = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; frame-src 'none'; object-src 'none'; base-uri 'none'";
+const POLICY: &str = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src data:; media-src blob:; frame-src 'none'; object-src 'none'; base-uri 'none'";
 
 struct Attempt {
     verifier: String,

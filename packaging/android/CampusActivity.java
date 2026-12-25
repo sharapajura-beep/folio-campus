@@ -118,7 +118,7 @@ public final class CampusActivity extends Activity {
             String type=path.endsWith("png")?"image/png":path.endsWith("html")?"text/html":path.endsWith("js")?"text/javascript":"application/manifest+json";
             Map<String,String> headers=new HashMap<>();
             headers.put("Cache-Control","no-store");
-            headers.put("Content-Security-Policy","default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; frame-src 'none'; object-src 'none'; base-uri 'none'");
+            headers.put("Content-Security-Policy","default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src data:; media-src blob:; frame-src 'none'; object-src 'none'; base-uri 'none'");
             return new WebResourceResponse(type,type.equals("image/png")?null:"utf-8",200,"OK",headers,getAssets().open(path.substring(1)));
         }catch(Exception e){return error(503);}
     }

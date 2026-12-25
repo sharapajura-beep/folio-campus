@@ -20,7 +20,7 @@ for(const size of [32,180,192]){
 // A page loaded from the bundle cannot reload itself. The app answers this address with a fresh demo.
 page=change(page,/function leaveAccount\(\)\{.*\}$/m,"function leaveAccount(){location.assign('https://folio-campus.vercel.app/demo.html')}")
 page=page.replace(/<link rel="manifest"[^>]*>/,'')
-page=change(page,'<title>',`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; media-src blob:; base-uri 'none'; form-action 'none'"><title>`)
+page=change(page,'<title>',`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; font-src data:; media-src blob:; base-uri 'none'; form-action 'none'"><title>`)
 page=change(page,'</style>',`
  .right .box.side{display:none}
  @media(min-width:811px){.social main{padding-bottom:32px}}
