@@ -8,7 +8,7 @@ ShowInstDetails nevershow
 ShowUninstDetails nevershow
 
 LangString folioTitle 1033 "Install Folio Campus"
-LangString folioText 1033 "Timetable, exams, study materials and chats in one app for students."
+LangString folioText 1033 "Posts, events, study materials and chats in one app for students."
 LangString folioNote 1033 "Installs for your account only. No administrator rights needed."
 LangString folioWait 1033 "Installing…"
 LangString folioDone 1033 "All set"
@@ -18,7 +18,7 @@ LangString folioDesktop 1033 "Add a desktop shortcut"
 LangString folioClose 1033 "Done"
 
 LangString folioTitle 1029 "Instalace Folio Campus"
-LangString folioText 1029 "Rozvrh, zkoušky, studijní materiály a chaty v jedné aplikaci pro studenty."
+LangString folioText 1029 "Příspěvky, akce, studijní materiály a chaty v jedné aplikaci pro studenty."
 LangString folioNote 1029 "Instaluje se jen pro váš účet. Práva správce nejsou potřeba."
 LangString folioWait 1029 "Instaluje se…"
 LangString folioDone 1029 "Hotovo"
@@ -28,7 +28,7 @@ LangString folioDesktop 1029 "Přidat zástupce na plochu"
 LangString folioClose 1029 "Dokončit"
 
 LangString folioTitle 1049 "Установка Folio Campus"
-LangString folioText 1049 "Расписание, экзамены, материалы и чаты в одном приложении для студентов."
+LangString folioText 1049 "Посты, события, материалы и чаты в одном приложении для студентов."
 LangString folioNote 1049 "Ставится только для вас. Права администратора не нужны."
 LangString folioWait 1049 "Устанавливаем…"
 LangString folioDone 1049 "Готово"
@@ -38,7 +38,7 @@ LangString folioDesktop 1049 "Добавить ярлык на рабочий с
 LangString folioClose 1049 "Готово"
 
 LangString folioTitle 1058 "Встановлення Folio Campus"
-LangString folioText 1058 "Розклад, іспити, матеріали й чати в одному застосунку для студентів."
+LangString folioText 1058 "Дописи, події, матеріали й чати в одному застосунку для студентів."
 LangString folioNote 1058 "Встановлюється лише для вас. Права адміністратора не потрібні."
 LangString folioWait 1058 "Встановлюємо…"
 LangString folioDone 1058 "Готово"

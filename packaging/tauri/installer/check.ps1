@@ -87,7 +87,8 @@ Gone
 
 Start-Process "$env:LOCALAPPDATA\Folio Campus\uninstall.exe"
 Page 'Uninstall' 'remove-1-start'; Press 'Uninstall'
-Page 'Close' 'remove-2-done'
+# The Close button is there from the start but does nothing until the files are gone.
+Page 'Uninstallation Complete' 'remove-2-done'
 Press 'Close'; Gone
 if (Test-Path $app) { throw 'The app is still there after the uninstall' }
 Write-Host 'The installer works'
