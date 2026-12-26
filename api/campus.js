@@ -12,6 +12,7 @@ import {chatStore} from '../lib/chat-store.js'
 import {available,connect} from '../lib/providers.js'
 import {cuniEnabled,cuniLogin,cuniIdentity} from '../lib/cuni.js'
 import app,{inviteCode} from '../lib/app.js'
+import {keyCopy} from '../lib/key-copy.js'
 const origin='https://folio-campus.vercel.app',rpID=new URL(origin).hostname
 const hash=x=>createHash('sha256').update(x).digest('hex')
 const mac=x=>createHmac('sha256',process.env.FOLIO_SESSION_KEY).update(x).digest()
@@ -49,6 +50,9 @@ async function tooMany(...rules){
  return false
 }
 const HOUR=3600,DAY=86400
+// The moderator's account is named by its code in FOLIO_ADMIN_ID. Until then the owner's secret link shows the code;
+// here is only the SHA-256 of that secret, and the code by itself gives no rights.
+const SEAT='0576686ce0e50540846f9642ac93568fa1f790fbf5ec8aaf8c32e85cbea4b8e2'
 // Optional: a short note to the moderator's phone, without names or texts, at most every 10 minutes.
 async function tell(){
  const to=process.env.FOLIO_ALERT_URL
@@ -196,16 +200,13 @@ export default {async fetch(req){
  if(!c.uid)await linkPasskey(uid,key,c.id)
  return login(uid)
  }
- const visit=(!op||op==='me')&&!post
- if(!session)return reply({},visit?303:401,visit?{location:'/'}:{})
- // The moderator's account is named by this code in FOLIO_ADMIN_ID.
- if(op==='me'&&!post)return reply({id:session.uid})
+ if(!session)return reply({},!op&&!post?303:401,!op&&!post?{location:'/'}:{})
  const target=new URL(q.get('path')||'/',origin)
  if(target.origin!==origin||!/^\/(?:feed|changes|factor|sessions|account|papers|shelf|chats|keys|me|photo\/[a-f0-9-]{36})?$/.test(target.pathname))return reply({},404)
  const headers=new Headers({'oai-authenticated-user-id':session.uid})
  for(const k of ['content-type','x-folio-ticket','x-folio','origin'])if(req.headers.has(k))headers.set(k,req.headers.get(k))
  return await app.fetch(new Request(target,{method:req.method,headers,body:post?await req.arrayBuffer():undefined}),{
-  tell,BUCKET:store,vacant:process.env.FOLIO_ADMIN_ID?'':session.uid,FOLIO_TOTP_KEY:process.env.FOLIO_TOTP_KEY,
+  tell,BUCKET:store,seat:secret=>!process.env.FOLIO_ADMIN_ID&&hash(secret)===(process.env.FOLIO_SEAT||SEAT)?session.uid:'',FOLIO_TOTP_KEY:process.env.FOLIO_TOTP_KEY,
   CHATS:redis.enabled()?seen?.box?{...chatStore,inbox:async()=>seen.box}:chatStore:null,
   async deleteAccount(erase){
    if(!post||op!=='app')return reply({},403)
@@ -228,6 +229,7 @@ export default {async fetch(req){
   // More passkeys for one account, so that a lost phone does not mean a lost account.
   async keys(a){
    if(!post||op!=='app')return reply({},403)
+   if(a.op==='copy')return process.env.FOLIO_ADMIN_ID===session.uid?reply({copy:keyCopy()}):reply({},403)
    const {uid}=session,index='passkey-index/'+uid,mine=await linkedKeys(uid)
    const write=keys=>bucket.put(index,JSON.stringify({born:mine.born,keys}),{onlyIf:mine.etag?{etagMatches:mine.etag}:{etagDoesNotMatch:'*'}})
    const list=keys=>({keys:keys.map(k=>({key:k.key.slice(12),at:k.at||0})),last:mine.born&&keys.length<2})
