@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v6.3.1-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v6.3.2-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Lang-CS%20%7C%20EN%20%7C%20RU%20%7C%20UK-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -40,7 +40,7 @@ New sign-ins last up to 30 days. Existing sessions keep their original expiry. A
 
 ### Invitations and moderation
 
-The moderator is the account whose code is in `FOLIO_ADMIN_ID`. While signed in, open `/api/campus?op=me` to see the code of your own account. In settings the moderator can close the pilot: new people then need a link or a code, and those already inside stay. The moderator can also close an account. Everything its owner wrote disappears, and opening it again brings everything back. Closing an account through an anonymous post does not show who wrote it.
+The moderator is the account whose code is in `FOLIO_ADMIN_ID`. While there is no moderator, every account finds its code in Settings under "Become the moderator". In settings the moderator can close the pilot: new people then need a link or a code, and those already inside stay. The moderator can also close an account. Everything its owner wrote disappears, and opening it again brings everything back. Closing an account through an anonymous post does not show who wrote it.
 
 Reports appear as a number on the moderator’s profile button. If `FOLIO_ALERT_URL` is set, the server also sends a short note without names to that address, at most every 10 minutes.
 
@@ -126,7 +126,7 @@ Nové přihlášení platí nejvýše 30 dní. Původní relace si zachovají sv
 
 ### Pozvánky a moderování
 
-Moderátorem je účet, jehož kód je v proměnné `FOLIO_ADMIN_ID`. Kód svého účtu uvidíte po přihlášení na adrese `/api/campus?op=me`. V nastavení může moderátor vstup uzavřít: noví lidé pak potřebují odkaz nebo kód, ostatní zůstávají. Může také uzavřít účet. Vše, co jeho majitel napsal, se skryje a po otevření účtu se vrátí. Uzavření účtu přes anonymní příspěvek neprozradí autora.
+Moderátorem je účet, jehož kód je v proměnné `FOLIO_ADMIN_ID`. Dokud žádný moderátor není, najde každý účet svůj kód v Nastavení pod „Stát se moderátorem“. V nastavení může moderátor vstup uzavřít: noví lidé pak potřebují odkaz nebo kód, ostatní zůstávají. Může také uzavřít účet. Vše, co jeho majitel napsal, se skryje a po otevření účtu se vrátí. Uzavření účtu přes anonymní příspěvek neprozradí autora.
 
 Počet nahlášení je vidět na tlačítku profilu moderátora. Pokud je nastavena proměnná `FOLIO_ALERT_URL`, server na ni navíc pošle krátkou zprávu beze jmen, nejvýše jednou za 10 minut.
 

@@ -196,15 +196,16 @@ export default {async fetch(req){
  if(!c.uid)await linkPasskey(uid,key,c.id)
  return login(uid)
  }
- if(!session)return reply({},!op&&!post?303:401,!op&&!post?{location:'/'}:{})
+ const visit=(!op||op==='me')&&!post
+ if(!session)return reply({},visit?303:401,visit?{location:'/'}:{})
  // The moderator's account is named by this code in FOLIO_ADMIN_ID.
  if(op==='me'&&!post)return reply({id:session.uid})
  const target=new URL(q.get('path')||'/',origin)
- if(target.origin!==origin||!/^\/(?:feed|changes|factor|sessions|account|papers|shelf|chats|keys|photo\/[a-f0-9-]{36})?$/.test(target.pathname))return reply({},404)
+ if(target.origin!==origin||!/^\/(?:feed|changes|factor|sessions|account|papers|shelf|chats|keys|me|photo\/[a-f0-9-]{36})?$/.test(target.pathname))return reply({},404)
  const headers=new Headers({'oai-authenticated-user-id':session.uid})
  for(const k of ['content-type','x-folio-ticket','x-folio','origin'])if(req.headers.has(k))headers.set(k,req.headers.get(k))
  return await app.fetch(new Request(target,{method:req.method,headers,body:post?await req.arrayBuffer():undefined}),{
-  tell,BUCKET:store,FOLIO_TOTP_KEY:process.env.FOLIO_TOTP_KEY,
+  tell,BUCKET:store,vacant:process.env.FOLIO_ADMIN_ID?'':session.uid,FOLIO_TOTP_KEY:process.env.FOLIO_TOTP_KEY,
   CHATS:redis.enabled()?seen?.box?{...chatStore,inbox:async()=>seen.box}:chatStore:null,
   async deleteAccount(erase){
    if(!post||op!=='app')return reply({},403)

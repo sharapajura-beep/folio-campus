@@ -115,6 +115,18 @@ test('a second passkey opens the same account, and deletion removes both',async(
  assert(![...files.keys()].some(k=>k.startsWith('credentials/')||k.startsWith('passkey-index/')))
 })
 
+test('while there is no moderator, settings can show the code of the account',async()=>{
+ const code=async uid=>(await (await call(uid,undefined,'/me')).json()).code
+ assert.equal(await code('alice'),'','the seat is taken')
+ delete process.env.FOLIO_ADMIN_ID
+ try{
+  assert.equal(await code('alice'),'alice');assert.equal((await raw('op=me',{cookie:session('alice')})).status,200)
+  const outside=await raw('op=me');assert.equal(outside.status,303);assert.equal(outside.headers.get('location'),'/')
+  assert.equal((await raw('op=app&path=%2Fme')).status,401)
+  assert.equal((await run('alice',{op:'invite',on:true}).catch(()=>({}))).invite,undefined,'knowing the code gives no rights')
+ }finally{process.env.FOLIO_ADMIN_ID='boss'}
+})
+
 test('one address cannot wear the storage out',async()=>{
  const reads=bucket.get;let asked=0
  bucket.get=async k=>{if(k.startsWith('android/')||k.startsWith('credentials/'))asked++;return reads(k)}
