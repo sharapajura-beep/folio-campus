@@ -3,7 +3,7 @@ import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
-const excluded=new Set(['storage.mjs','covers.mjs','live-browser.mjs'])
+const excluded=new Set(['storage.mjs','covers.mjs','live-browser.mjs','redis-mock.mjs'])
 const tests=readdirSync(new URL('../tests/',import.meta.url))
  .filter(f=>!excluded.has(f)&&/\.(mjs|test\.js)$/.test(f))
  .map(f=>'tests/'+f)

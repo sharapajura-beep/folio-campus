@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createHmac,randomUUID} from 'node:crypto'
+import {createHash,createHmac,randomUUID} from 'node:crypto'
 import {log} from './redis-mock.mjs'
 import {redis} from '../lib/redis.js'
 import api from '../api/campus.js'
@@ -154,16 +154,17 @@ test('sending is limited, and an open page learns about new messages',async()=>{
  const {who:{alice,bob},ref}=await cast('alice','bob')
  const {chat}=await run(alice,{op:'write',ref:await ref('alice','bob'),text:'Hi'});await run(bob,{op:'accept',id:chat.id})
  const since=(await call(bob,{op:'list'})).headers.get('x-folio-chats').split(':')[0]
- const wait=call(bob,null,'/chats?since='+since)
- setTimeout(()=>run(alice,{op:'send',id:chat.id,text:'now'}),50)
- assert.equal((await wait).status,200)
+ const news=()=>call(bob,null,'/chats?quick=1&since='+since).then(r=>r.status)
+ assert.equal(await news(),204)
+ await run(alice,{op:'send',id:chat.id,text:'now'})
+ assert.equal(await news(),200)
  let status;for(let i=0;i<22;i++)status=(await call(alice,{op:'send',id:chat.id,text:'x'+i})).status
  assert.equal(status,429)
 })
 
-test('hot records are read from Redis, changes show at once and an outage falls back to storage',async()=>{
+test('hot records are read from Redis, changes show at once and an outage leaves the site readable',async()=>{
  const {who:{alice}}=await cast('alice')
- await run(alice,null,'/feed');reads=0
+ await redis.run('DEL','feed:pause');await run(alice,null,'/feed');reads=0
  for(let i=0;i<5;i++)await run(alice,null,'/feed')
  assert.equal(reads,0)
  const old=session(alice),r=await call(alice,{},'/sessions');assert.equal(r.status,200)
@@ -173,8 +174,10 @@ test('hot records are read from Redis, changes show at once and an outage falls 
  try{
   const feed=await call(alice,null,'/feed',next);assert.equal(feed.status,200);assert.equal(feed.headers.get('x-folio-chats'),null)
   assert.equal((await call(alice,null,'/feed',old)).status,401);assert.equal((await call(alice,{op:'list'},'/chats',next)).status,503)
-  assert.equal((await call(alice,{op:'begin'},'/factor',next)).status,200);assert.equal((await call(alice,{},'/sessions',next)).status,503)
-  assert.equal((await call(alice,{op:'post',name:'alice',cat:'life',text:'while down'},'/feed',next)).status,200)
+  assert.equal((await call(alice,{op:'begin'},'/factor',next)).status,503);assert.equal((await call(alice,{},'/sessions',next)).status,503)
+  assert.equal((await call(alice,{op:'post',name:'alice',cat:'life',text:'while down'},'/feed',next)).status,503,'nothing is saved to an old copy')
+  reads=0;for(const path of ['/changes?quick=1&since=x','/chats?quick=1&since=x'])assert.equal((await call(alice,null,path,next)).status,503)
+  assert.equal(reads,0,'open pages do not use up Blob')
  }finally{redis.run=real}
 })
 
@@ -185,5 +188,29 @@ test('a slower writer never leaves an old copy behind',async()=>{
   const {etag}=await store.get(key)
   const won=await Promise.all([1,2,3].map(n=>store.put(key,JSON.stringify({n:i*10+n}),{onlyIf:{etagMatches:etag}})).concat(store.get(key)))
   assert.equal(won.slice(0,3).filter(Boolean).length,1);assert.deepEqual(await (await store.get(key)).json(),await files.get(key).json())
+ }
+})
+
+test('warm API checks use one Redis command and still enforce revocation and 2FA',async()=>{
+ const {who:{alice}}=await cast('alice')
+ const res=await call(alice,null,'/feed'),tag=res.headers.get('x-feed-version')
+ const since=res.headers.get('x-folio-chats').split(':')[0]
+ const paths=['/changes?quick=1&since='+tag,'/chats?quick=1&since='+since]
+ const old=session(alice)
+ for(const path of paths){
+  reads=0;log.length=0
+  const check=await call(alice,null,path,old)
+  assert.equal(check.status,204)
+  assert.deepEqual(log.map(c=>c[0]),['MGET'])
+  assert.equal(reads,0)
+ }
+ const rotated=await call(alice,{},'/sessions',old)
+ const current=rotated.headers.get('set-cookie').split(';')[0]
+ const {cached}=await import('../lib/cache.js')
+ const key='factor/'+createHash('sha256').update(alice).digest('base64').replaceAll('/','_')
+ await cached(bucket).put(key,'{"enabled":true}',{onlyIf:{etagDoesNotMatch:'*'}})
+ for(const path of paths){
+  assert.equal((await call(alice,null,path,old)).status,401)
+  assert.equal((await call(alice,null,path,current)).status,428)
  }
 })

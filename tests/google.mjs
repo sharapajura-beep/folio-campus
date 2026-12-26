@@ -43,8 +43,16 @@ try{
  now+=300000
  assert.equal((await req('google',jar)).status,401)
  current=bNonce
- assert.equal((await req('google',jar)).status,200)
+ const signed=await req('google',jar)
+ assert.equal(signed.status,200)
+ const header=signed.headers.get('set-cookie'),session=header.split(';')[0]
+ assert.match(header,/Max-Age=2592000\b/)
+ const issued=now
  now+=610000
  assert.equal((await (await req('google',jar)).json()).error,'restart_google')
- console.log('Concurrent login, expiration and renewal checks passed')
+ now=issued+30*86400000-1
+ assert.equal((await (await req('status',session)).json()).signedIn,true)
+ now++
+ assert.equal((await (await req('status',session)).json()).signedIn,false)
+ console.log('Concurrent login, expiration and 30-day session checks passed')
 }finally{Date.now=clock;OAuth2Client.prototype.verifyIdToken=original}

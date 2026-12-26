@@ -1,8 +1,5 @@
 import {versionFor,rotate} from '../lib/sessions.js'
-import {createFeedWatch} from '../lib/realtime.js'
 const bucket=cached(blob)
-const feedWatch=createFeedWatch(()=>bucket.feedVersion(),{interval:4000})
-const chatWatch=createFeedWatch(uids=>chatStore.versions(uids))
 import {android,grantAppCode} from '../lib/android.js'
 import {OAuth2Client} from 'google-auth-library'
 const googleClient=new OAuth2Client()
@@ -33,12 +30,14 @@ function read(req,key){
 }
 // Lets account deletion find the passkey, which is stored under its credential ID.
 const linkPasskey=(uid,key)=>bucket.put('passkey-index/'+uid,JSON.stringify({key}),{onlyIf:{etagDoesNotMatch:'*'}}).catch(()=>{})
+// How long a sign-in lasts, in seconds. NIST SP 800-63B-4 advises 30 days at most for ordinary services.
+const SIGNED_IN=30*86400
 const reply=(data,status=200,extra={})=>Response.json(data,{status,headers:{'cache-control':'private,no-store',...extra}})
 async function login(uid,redirect=false,expected){
  const {version}=await versionFor(bucket,uid)
  if(expected!==undefined&&expected!==version)return reply({},403)
  const r=reply({ok:true},redirect?303:200,redirect?{location:'/api/campus'}:{})
- r.headers.append('set-cookie',cookie('folio',{uid,version},86400))
+ r.headers.append('set-cookie',cookie('folio',{uid,version},SIGNED_IN))
  r.headers.append('set-cookie',cookie('challenge',{},0))
  return r
 }
@@ -50,7 +49,11 @@ export default {async fetch(req){
  if(!post&&req.method!=='GET')return reply({},405)
  const presented=read(req,'folio'),flow=read(req,'challenge')
  try{
- const record=presented?.uid?await versionFor(bucket,presented.uid):null
+ // If Redis fails, these frequent questions must not use up the few reads Blob allows. Pages ask again later.
+ const seen=presented?.uid&&redis.enabled()&&!post&&op==='app'&&/^\/(changes|chats)\?/.test(q.get('path')||'')?await bucket.glance(presented.uid).catch(()=>false):null
+ if(seen===false)return reply({},503)
+ const store=seen?.bucket||bucket
+ const record=presented?.uid?await versionFor(store,presented.uid):null
  const session=record&&(presented.version??'')===record.version?presented:null
  const pending=read(req,'android')
  if(post&&op?.startsWith('android-'))return await android(req,op,{session,pending,cookie,reply,login,bucket})
@@ -160,11 +163,8 @@ export default {async fetch(req){
  const headers=new Headers({'oai-authenticated-user-id':session.uid})
  for(const k of ['content-type','x-folio-ticket','x-folio','origin'])if(req.headers.has(k))headers.set(k,req.headers.get(k))
  return await app.fetch(new Request(target,{method:req.method,headers,body:post?await req.arrayBuffer():undefined}),{
-  BUCKET:bucket,FOLIO_TOTP_KEY:process.env.FOLIO_TOTP_KEY,
-  CHATS:redis.enabled()?chatStore:null,
-  watchFeed:since=>feedWatch.watch(since,req.signal),
-  watchChats:(uid,since)=>chatWatch.watch(since,req.signal,uid),
-  notifyFeed:feedWatch.publish,
+  BUCKET:store,FOLIO_TOTP_KEY:process.env.FOLIO_TOTP_KEY,
+  CHATS:redis.enabled()?seen?.box?{...chatStore,inbox:async()=>seen.box}:chatStore:null,
   async deleteAccount(erase){
    if(!post||op!=='app')return reply({},403)
    const {uid}=session,ttl=Math.floor((session.exp-Date.now())/1000)

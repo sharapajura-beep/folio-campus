@@ -26,7 +26,7 @@ replace(' ${retention(0)}','')
 replace("function leaveAccount(){location.replace('/')}",'function leaveAccount(){history.replaceState(null,"",location.pathname);location.reload()}')
 replace(/async function api\(url,opts=\{\}\)\{[\s\S]*?\n\}/,`async function api(url,opts={}){
  const res=await localApi(url,opts)
- if(url==='/feed')noteChats({url:'feed',headers:res.headers})
+ if(url==='/feed'||url.startsWith('/changes'))noteChats({url:'feed',headers:res.headers})
  return res
 }
 async function localApi(url,opts){
