@@ -851,6 +851,8 @@ if(invitation){
  if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#event/'+invitation)
 }
 // The code from an invitation link waits here until the profile is saved.
+const seat=location.hash.match(/^#moderator\/([a-f0-9]{32})$/)?.[1]
+if(seat){sessionStorage.setItem('folioSeat',seat);history.replaceState(null,'',location.pathname+location.search)}
 const joining=location.hash.match(/^#join\/([\w-]{4,40})$/)?.[1]
 if(joining){sessionStorage.setItem('folioJoin',joining);history.replaceState(null,'',location.pathname+location.search)}
 let lang=localStorage.folioLang||navigator.language.split('-')[0],scope='',tab=route(),cat='all',state,opened=new Set(),busy=false,timer,query='',page=0,field=0,src='uk',found=null,pending=false
@@ -1128,40 +1130,37 @@ function paintAlarm(){
  button.querySelector('.badge')?.remove()
  if(n)button.insertAdjacentHTML('beforeend','<span class=badge>'+n+'</span>')
 }
-// Until somebody is the moderator, settings show the code that names this account to the server.
-const seatWords={
- ru:'Стать модератором|Нажми, чтобы скопировать код аккаунта|Код скопирован',cs:'Stát se moderátorem|Klepni a zkopíruj kód účtu|Kód je zkopírovaný',
- uk:'Стати модератором|Натисни, щоб скопіювати код акаунта|Код скопійовано',en:'Become the moderator|Tap to copy your account code|Code copied'
+// A long secret text in a window, with a button that copies it.
+function offerCopy(title,about,value){
+ popup(title,`<p>${about}</p><input readonly value="${esc(value)}" aria-label="${title}"><button class=primary>${copyText(2)}</button>`)
+ $('dialogform').onsubmit=async e=>{
+  e.preventDefault()
+  try{await navigator.clipboard.writeText(value);modal.close();toast(copyText(3))}catch{modal.querySelector('input').select()}
+ }
 }
-const seatText=i=>(seatWords[lang]||seatWords.en).split('|')[i]
 // The copy is encrypted for the owner's computer, so the text itself may travel anywhere.
 const copyWords={
- ru:'Копия серверных ключей|Зашифрована, открыть её можно только на Mac владельца|Скопировать|Скопировано',cs:'Kopie serverových klíčů|Zašifrovaná, otevře ji jen Mac majitele|Zkopírovat|Zkopírováno',
- uk:'Копія серверних ключів|Зашифрована, відкрити її можна лише на Mac власника|Скопіювати|Скопійовано',en:"Copy of the server keys|Encrypted, only the owner's Mac can open it|Copy|Copied"
+ ru:'Копия серверных ключей|Зашифрована, открыть её можно только на Mac владельца|Скопировать|Скопировано|Стать модератором|Скопируй код своего аккаунта и пришли его разработчику.',
+ cs:'Kopie serverových klíčů|Zašifrovaná, otevře ji jen Mac majitele|Zkopírovat|Zkopírováno|Stát se moderátorem|Zkopíruj kód svého účtu a pošli ho vývojáři.',
+ uk:'Копія серверних ключів|Зашифрована, відкрити її можна лише на Mac власника|Скопіювати|Скопійовано|Стати модератором|Скопіюй код свого акаунта й надішли його розробнику.',
+ en:"Copy of the server keys|Encrypted, only the owner's Mac can open it|Copy|Copied|Become the moderator|Copy the code of your account and send it to the developer."
 }
 const copyText=i=>(copyWords[lang]||copyWords.en).split('|')[i]
 async function serverCopy(){
- let copy
- try{({copy}=await keyCall({op:'copy'}))}catch{return locked||toast(t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.'))}
- popup(copyText(0),`<p>${copyText(1)}</p><input readonly value="${esc(copy)}" aria-label="${copyText(0)}"><button class=primary>${copyText(2)}</button>`)
- $('dialogform').onsubmit=async e=>{
-  e.preventDefault()
-  try{await navigator.clipboard.writeText(copy);modal.close();toast(copyText(3))}catch{modal.querySelector('input').select()}
- }
+ try{offerCopy(copyText(0),copyText(1),(await keyCall({op:'copy'})).copy)}
+ catch{locked||toast(t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.'))}
 }
-let seat
-function askSeat(){
- if(seat!==undefined)return
- seat=''
- api('/me').then(res=>res.ok?res.json():{}).then(v=>{
-  if(!v.code)return
-  seat=v.code
-  if(tab==='more'&&!locked)render()
- }).catch(()=>{seat=undefined})
-}
-async function copySeat(){
- try{await navigator.clipboard.writeText(seat);toast(seatText(2))}
- catch{popup(seatText(0),`<input readonly value="${esc(seat)}" aria-label="${seatText(0)}">`)}
+// Only the owner's secret link opens this window, and only until there is a moderator.
+async function takeSeat(){
+ const secret=sessionStorage.getItem('folioSeat')
+ if(!secret||locked)return
+ sessionStorage.removeItem('folioSeat')
+ try{
+  const res=await api('/me?seat='+secret)
+  if(!res.ok)throw Error()
+  const {code}=await res.json()
+  if(code)offerCopy(copyText(4),copyText(5),code)
+ }catch{sessionStorage.setItem('folioSeat',secret)}
 }
 const exitForm=()=>``
 function bannedUI(){
@@ -1892,7 +1891,6 @@ Object.assign(paths,{
  poster:'M3 5H21V19H3ZM3 17L9 11L14 16L17 13L21 17M15 9H16'
 })
 function preferences(){
- askSeat()
  const p=state.profile
  const row=(action,key,title,detail='')=>`<button type=button data-a="${action}" class=prefRow><span class=prefIcon>${icon(key)}</span><span class=prefText>${esc(title)}${detail?'<small>'+esc(detail)+'</small>':''}</span>${icon('arrow')}</button>`
  const external=[['SIS','https://is.cuni.cz/studium/'],['Moodle','https://dl1.cuni.cz/'],['UKAŽ','https://ukaz.cuni.cz/'],['Univerzita Karlova','https://cuni.cz/']]
@@ -1911,7 +1909,6 @@ function preferences(){
  <label class="prefRow themeRow"><span class=prefIcon>${icon('campusLight')}</span><span class=prefText>${themeLabels[lang].split('|')[0]}</span><select id=prefTheme>${['','light','dark'].map((v,i)=>`<option value="${v}">${themeLabels[lang].split('|')[i+1]}</option>`).join('')}</select></label>
  <label class="prefRow glassRow"><span class=prefIcon>${icon('drop')}</span><span class=prefText>${glassLabels[lang].split('|')[0]}<small>${glassLabels[lang].split('|')[1]}</small></span><input type=checkbox role=switch class=switch id=prefGlass></label>
  ${row('install','device',t('Jak přidat aplikaci','Как установить'))}
- ${seat?row('seat','shield',seatText(0),seatText(1)):''}
  ${state.admin?row('reports','flag',jw(0),String(reported().length+chatReports.length)):''}
  ${state.admin?row('invites','group',gw(0),state.invite||gw(1)):''}
  ${state.admin&&state.banned?.length?row('closedList','ban',gw(8),String(state.banned.length)):''}
@@ -2701,7 +2698,7 @@ async function refresh(a,background=false){
  if(!a&&state&&JSON.stringify(state)===JSON.stringify(fresh))return true
  const anchor=background&&scrollY>100&&[...document.querySelectorAll('article[data-post]')].find(el=>el.getBoundingClientRect().bottom>90)
  const top=anchor&&anchor.getBoundingClientRect().top
- state=fresh;render();celebrate(a);watchReports()
+ state=fresh;render();celebrate(a);watchReports();takeSeat()
  if(anchor){
   const next=document.querySelector('article[data-post="'+CSS.escape(anchor.dataset.post)+'"]')
   if(next)window.scrollBy(0,next.getBoundingClientRect().top-top)
@@ -2854,7 +2851,6 @@ document.addEventListener('click',async e=>{
  if(op==='block')return blockPerson(+id)
  if(op==='blocked')return blockedList()
  if(op==='keys')return keysBox()
- if(op==='seat')return copySeat()
  if(op==='serverCopy')return serverCopy()
  if(op==='dropKey')return dropKey(id)
  if(op==='invites')return invites(id)

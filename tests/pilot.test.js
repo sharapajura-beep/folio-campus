@@ -13,6 +13,8 @@ import {redis} from '../lib/redis.js'
 
 const origin='https://folio-campus.vercel.app',files=new Map()
 Object.assign(process.env,{FOLIO_SESSION_KEY:randomUUID(),FOLIO_TOTP_KEY:Buffer.alloc(32,1).toString('base64'),BLOB_READ_WRITE_TOKEN:'mock',FOLIO_ADMIN_ID:'boss'})
+const seat=randomUUID().replaceAll('-','')
+process.env.FOLIO_SEAT=(await import('node:crypto')).createHash('sha256').update(seat).digest('hex')
 bucket.get=async k=>files.get(k)??null
 bucket.put=async(k,body,o={})=>{
  if(o.onlyIf?.etagMatches?files.get(k)?.etag!==o.onlyIf.etagMatches:!o.overwrite&&files.has(k))return null
@@ -94,7 +96,7 @@ test('a second passkey opens the same account, and deletion removes both',async(
  files.set('factor/'+(await import('node:crypto')).createHash('sha256').update('careful').digest('base64').replaceAll('/','_'),{etag:'"f"',json:async()=>({enabled:true,sessions:[]})})
  assert.equal((await call('careful',{op:'start'},'/keys')).status,428,'the second factor protects new keys too')
  const first=await enter(phone,'register');assert.equal(first.status,200)
- const mine=jar(first),me=async c=>(await (await raw('op=me',{cookie:c})).json()).id,uid=await me(mine)
+ const mine=jar(first),me=async c=>{delete process.env.FOLIO_ADMIN_ID;try{return (await (await raw('op=app&path='+encodeURIComponent('/me?seat='+seat),{cookie:c})).json()).code}finally{process.env.FOLIO_ADMIN_ID='boss'}},uid=await me(mine)
  assert.match(uid,/^[a-f0-9]{64}$/)
  assert.equal((await call('',join('zoe'),'/feed',mine)).status,200)
  const keys=(body,c=mine)=>call('',body,'/keys',c)
@@ -115,15 +117,15 @@ test('a second passkey opens the same account, and deletion removes both',async(
  assert(![...files.keys()].some(k=>k.startsWith('credentials/')||k.startsWith('passkey-index/')))
 })
 
-test('while there is no moderator, settings can show the code of the account',async()=>{
- const code=async uid=>(await (await call(uid,undefined,'/me')).json()).code
- assert.equal(await code('alice'),'','the seat is taken')
+test('only the secret link shows the code of an account, and only while there is no moderator',async()=>{
+ const code=async(seat,cookie=session('alice'))=>(await (await raw('op=app&path='+encodeURIComponent('/me?seat='+seat),{cookie})).json()).code
+ assert.equal(await code(seat),'','the seat is taken')
  delete process.env.FOLIO_ADMIN_ID
  try{
-  assert.equal(await code('alice'),'alice');assert.equal((await raw('op=me',{cookie:session('alice')})).status,200)
-  const outside=await raw('op=me');assert.equal(outside.status,303);assert.equal(outside.headers.get('location'),'/')
-  assert.equal((await raw('op=app&path=%2Fme')).status,401)
-  assert.equal((await run('alice',{op:'invite',on:true}).catch(()=>({}))).invite,undefined,'knowing the code gives no rights')
+  assert.equal(await code(seat),'alice')
+  for(const wrong of ['','a'.repeat(32),process.env.FOLIO_SEAT])assert.equal(await code(wrong),'')
+  assert.equal(await code(seat,''),undefined)
+  await call('alice',{op:'invite',on:true});assert.equal((await (await call('alice')).json()).invite,undefined,'knowing the code gives no rights')
  }finally{process.env.FOLIO_ADMIN_ID='boss'}
 })
 

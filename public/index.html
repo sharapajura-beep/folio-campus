@@ -98,6 +98,8 @@ let data,words
 const event=location.hash.match(/^#event\/([a-f0-9-]{36})$/)?.[1]
 if(event)sessionStorage.setItem('folioEvent',event)
 // So does the code of an invitation to Folio. Some apps cut off the part after #, so "?join=" works too.
+const seat=location.hash.match(/^#moderator\/([a-f0-9]{32})$/)?.[1]
+if(seat){sessionStorage.setItem('folioSeat',seat);history.replaceState(null,'',location.pathname+location.search)}
 const joining=(location.hash.match(/^#join\/([\w-]{4,40})$/)||location.search.match(/^\?join=([\w-]{4,40})$/))?.[1]
 if(joining)sessionStorage.setItem('folioJoin',joining)
 window.addEventListener('hashchange',()=>{if(/^#(event|join)\//.test(location.hash))location.reload()})
