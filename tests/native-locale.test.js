@@ -61,6 +61,21 @@ test('Android and Mac bundles translate existing demo records and sync the nativ
    await click('feed')
    assert.match(get('main').textContent,lang==='cs'?/zkoušku z psychologie/:/psychology exam/)
    verify()
+   await click('campus')
+   await click('event:c1')
+   if(lang==='en')await click('attend:c1')
+   const title=get('.activity.whole h3').textContent
+   await click('im:go:c1')
+   assert.ok(get('#say textarea'),'the bundled sample event opens its chat')
+   assert.equal(get('.talkName b').textContent,title)
+   if(lang==='en'){
+    get('#say textarea').value='See you there'
+    await click('im:send')
+   }
+   assert.match(get('#talkLog').textContent,/See you there/)
+   await click('im:list')
+   assert.ok(get('[data-a="im:go:c1"]').textContent.includes(title))
+   await click('feed')
    for(const action of ['chat','campus','lib','saved','account','more']){
     const button=get('[data-a="'+action+'"]')||get('[data-a^="'+action+':"]')
     assert.ok(button,action)

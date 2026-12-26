@@ -11,6 +11,14 @@ const sampleCatalogs=await Promise.all(['.en','.cs',''].map(async suffix=>
  (await readFile(new URL('../catalog'+suffix+'.txt',import.meta.url),'utf8')).trim().split(/\r?\n/).map(line=>line.split('|'))))
 const localizer=await readFile(new URL('sample-locales.js',import.meta.url),'utf8')
 html=patch(html,'function client(){','function client(){\nconst sampleCatalogs='+JSON.stringify(sampleCatalogs)+';\n'+localizer)
+// Only the packaged demo has catalogue IDs (c1–c3) and imported local events.
+// Keep the online chat validator unchanged and translate chat titles on read.
+device=patch(device,'const chatId=v=>', "const chatId=v=>typeof v==='string'&&/^(?:c[1-3]|local[0-9]+)$/.test(v)||")
+html=patch(html,'  noteChats(res)',`  noteChats(res)
+  for(const chat of v.chat?[v.chat]:v.chats||[]){
+   const sample=sampleCatalogs[lang==='cs'?1:lang==='ru'?2:0].find(row=>row[0]==='1'&&row[1]===chat.id)
+   if(sample)chat.name=sample[3]
+  }`)
 html=patch(html,' if(!state)return\n', ' if(!state)return\n localizeSamples(state,shelf,lang)\n')
 html=patch(html,'  shelf=result','  shelf=result;localizeSamples(null,shelf,lang)')
 
