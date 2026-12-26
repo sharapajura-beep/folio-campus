@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v6.3.0-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v6.3.1-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Lang-CS%20%7C%20EN%20%7C%20RU%20%7C%20UK-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -34,9 +34,15 @@ Folio Campus is an independent student project for Charles University. Share stu
 
 ### Live updates and account security
 
-The feed and the chat list check for changes every 15 seconds. An open conversation checks every 4 seconds. After 5 minutes without interaction, the intervals increase to 60 and 16 seconds. Checks stop while the tab is hidden or offline. Returning to the tab refreshes its content.
+The feed and the chat list check for changes every 15 seconds. An open conversation checks every 4 seconds. An open conversation slows to 8 seconds after a quiet minute and to 16 after three. The feed and the chat list slow to 60 seconds after 5 minutes without interaction. Checks stop while the tab is hidden or offline. Returning to the tab refreshes its content.
 
-New sign-ins last up to 30 days. Existing sessions keep their original expiry. A two-factor unlock lasts up to 8 hours. Under **Profile → Settings → Security**, you can end all other sessions. The current session keeps its original expiry time.
+New sign-ins last up to 30 days. Existing sessions keep their original expiry. A two-factor unlock lasts up to 8 hours. Under **Profile → Settings → Security**, you can end all other sessions. The current session keeps its original expiry time. **Backup passkey** in the same place adds up to five passkeys to one account, so a lost phone does not mean a lost account.
+
+### Invitations and moderation
+
+The moderator is the account whose code is in `FOLIO_ADMIN_ID`. While signed in, open `/api/campus?op=me` to see the code of your own account. In settings the moderator can close the pilot: new people then need a link or a code, and those already inside stay. The moderator can also close an account. Everything its owner wrote disappears, and opening it again brings everything back. Closing an account through an anonymous post does not show who wrote it.
+
+Reports appear as a number on the moderator’s profile button. If `FOLIO_ALERT_URL` is set, the server also sends a short note without names to that address, at most every 10 minutes.
 
 ### Data retention and account deletion
 
@@ -54,7 +60,15 @@ Chats are stored in Upstash Redis, encrypted with a server key (AES-256-GCM). Th
 
 When Redis is configured, the first feed read imports the private Blob file `pilot-v1.json`. Redis then holds the encrypted feed without an expiry. Session markers and 2FA records stay in Blob with short-lived encrypted copies in Redis.
 
-After a change the server updates the Blob snapshot at most once per hour during normal use. Reads, writes and update checks trigger the copy. There is no background job. After a failed copy, the server retries on the next request after five minutes. Account deletion requires an immediate snapshot.
+After a change the server updates the Blob snapshot at most once every two hours during normal use. Reads, writes and update checks trigger the copy. There is no background job. After a failed copy, the server retries on the next request after five minutes. Account deletion requires an immediate snapshot.
+
+Chats and libraries also live in Redis. Twice a day all of them go into one encrypted Blob file, `redis-v1.json`. Account deletion removes this file at once, and the next visit makes a new one. If Redis loses its data, the next visit restores both copies without any manual step.
+
+The workflow [Site health](.github/workflows/health.yml) asks the live site every three hours. If the site, Redis or a backup fails, GitHub emails the owner.
+
+### Free plan limits
+
+Vercel Blob on the free plan allows 10,000 reads and 2,000 writes a month and then stops for 30 days. Photos are therefore cached by the browser and by Vercel. Photo uploads, sign-ins, new passkeys and library changes have limits, set in `api/campus.js` and `lib/app.js`. Functions run in Frankfurt, next to Redis and Blob.
 
 If Redis is unreachable, the last snapshot is available for reading. Feed changes, chats, changes to 2FA, remote sign-out and deletion are unavailable. If Redis data is lost, changes since the last snapshot can be lost too. Before disconnecting Redis or rolling back to a Blob-only version, pause writes and verify that `feed:kept` matches `feed:tag` and that the Blob snapshot is current. Keep the same `FOLIO_TOTP_KEY` to read existing encrypted records.
 
@@ -83,7 +97,7 @@ Server code lives in `api/` and `lib/`. Static files and the offline demo live i
 
 Configure `FOLIO_SESSION_KEY`, `FOLIO_TOTP_KEY` and the private Blob token `BLOB_READ_WRITE_TOKEN` in the Vercel project `folio-campus`. Google sign-in also requires `GOOGLE_CLIENT_ID`. Chats need an Upstash Redis database connected to the project (`KV_REST_API_URL`, `KV_REST_API_TOKEN`). Without it the site works, but chats are hidden. Keep environment files, tokens and signing keys out of Git.
 
-Publishing a GitHub release runs the tests and moves the `production` branch to that release. Vercel deploys only this branch, so a push to `main` does not change the live site. Do not commit to `production` directly.
+Publishing a GitHub release runs the tests and moves the `production` branch to that release. Vercel deploys only this branch, so a push to `main` does not change the live site. The release must contain `Folio-Campus-Android.apk`, `Folio-Campus-Mac.dmg`, `Folio-Campus-Windows-Setup.exe` and `SHA256SUMS.txt`, because the site links to these names. When a new version of the site needs newer apps, raise `wanted` in `lib/app.js`. Do not commit to `production` directly.
 
 ### Roadmap: iPhone and App Store
 
@@ -106,9 +120,15 @@ Folio Campus je nezávislý studentský projekt pro studenty Univerzity Karlovy.
 
 ### Živé aktualizace a zabezpečení účtu
 
-Nástěnka a seznam chatů kontrolují změny každých 15 sekund, otevřený chat každé 4 sekundy. Po 5 minutách nečinnosti se intervaly prodlouží na 60 a 16 sekund. Na skryté kartě nebo bez připojení se kontroly zastaví. Po návratu se obsah znovu načte.
+Nástěnka a seznam chatů kontrolují změny každých 15 sekund, otevřený chat každé 4 sekundy. Otevřený chat po minutě klidu zpomalí na 8 sekund a po třech na 16. Nástěnka a seznam chatů po 5 minutách nečinnosti zpomalí na 60 sekund. Na skryté kartě nebo bez připojení se kontroly zastaví. Po návratu se obsah znovu načte.
 
-Nové přihlášení platí nejvýše 30 dní. Původní relace si zachovají svou platnost. Odemknutí pomocí dvoufázového ověření platí nejvýše 8 hodin. V nabídce **Profil → Nastavení → Zabezpečení** můžete ukončit všechny ostatní relace. Platnost aktuální relace se tím nemění.
+Nové přihlášení platí nejvýše 30 dní. Původní relace si zachovají svou platnost. Odemknutí pomocí dvoufázového ověření platí nejvýše 8 hodin. V nabídce **Profil → Nastavení → Zabezpečení** můžete ukončit všechny ostatní relace. Platnost aktuální relace se tím nemění. **Záložní přístupový klíč** na stejném místě přidá k jednomu účtu až pět klíčů, takže ztráta telefonu neznamená ztrátu účtu.
+
+### Pozvánky a moderování
+
+Moderátorem je účet, jehož kód je v proměnné `FOLIO_ADMIN_ID`. Kód svého účtu uvidíte po přihlášení na adrese `/api/campus?op=me`. V nastavení může moderátor vstup uzavřít: noví lidé pak potřebují odkaz nebo kód, ostatní zůstávají. Může také uzavřít účet. Vše, co jeho majitel napsal, se skryje a po otevření účtu se vrátí. Uzavření účtu přes anonymní příspěvek neprozradí autora.
+
+Počet nahlášení je vidět na tlačítku profilu moderátora. Pokud je nastavena proměnná `FOLIO_ALERT_URL`, server na ni navíc pošle krátkou zprávu beze jmen, nejvýše jednou za 10 minut.
 
 ### Uchovávání dat a smazání účtu
 
@@ -118,7 +138,15 @@ Příspěvky se mažou po 60 dnech, uložené po 180 dnech. Když je nástěnka 
 
 ### Uložení a obnova nástěnky
 
-Pokud je připojen Redis, při prvním načtení se do něj převede nástěnka ze soukromého souboru `pilot-v1.json` v úložišti Blob. Redis uchovává šifrovanou nástěnku bez časového omezení. Změny se při běžném provozu zálohují do úložiště Blob nejvýše jednou za hodinu. Zálohu spouští čtení, zápis nebo kontrola změn. Bez návštěvníků se záloha odloží. Smazání účtu vyžaduje okamžitou zálohu.
+Pokud je připojen Redis, při prvním načtení se do něj převede nástěnka ze soukromého souboru `pilot-v1.json` v úložišti Blob. Redis uchovává šifrovanou nástěnku bez časového omezení. Změny se při běžném provozu zálohují do úložiště Blob nejvýše jednou za dvě hodiny. Zálohu spouští čtení, zápis nebo kontrola změn. Bez návštěvníků se záloha odloží. Smazání účtu vyžaduje okamžitou zálohu.
+
+V Redisu jsou i chaty a knihovny. Dvakrát denně se všechny uloží do jednoho šifrovaného souboru `redis-v1.json` v úložišti Blob. Smazání účtu tento soubor hned odstraní a další návštěva vytvoří nový. Pokud Redis přijde o data, další návštěva obě zálohy sama obnoví.
+
+Workflow [Site health](.github/workflows/health.yml) se ostré verze ptá každé tři hodiny. Když selže web, Redis nebo záloha, GitHub pošle majiteli e-mail.
+
+### Limity bezplatného tarifu
+
+Vercel Blob v bezplatném tarifu dovolí 10 000 čtení a 2 000 zápisů za měsíc, pak se na 30 dní zastaví. Fotky proto ukládá do mezipaměti prohlížeč i Vercel. Nahrávání fotek, přihlášení, nové klíče a změny knihovny mají limity v souborech `api/campus.js` a `lib/app.js`. Funkce běží ve Frankfurtu, vedle Redisu a Blobu.
 
 Při výpadku Redisu lze číst poslední zálohu. Změny nástěnky, chaty, úpravy dvoufázového ověření, vzdálené odhlášení a mazání účtu nejsou dostupné. Při ztrátě dat v Redisu mohou zmizet změny od poslední zálohy. Před odpojením Redisu nebo návratem ke starší verzi pozastavte zápis, ověřte shodu `feed:kept` a `feed:tag` a zkontrolujte aktuálnost zálohy v úložišti Blob.
 
@@ -147,7 +175,7 @@ Serverový kód najdete v adresářích `api/` a `lib/`. Statické soubory a off
 
 V projektu `folio-campus` na Vercelu nastavte `FOLIO_SESSION_KEY`, `FOLIO_TOTP_KEY` a token pro soukromé úložiště Blob `BLOB_READ_WRITE_TOKEN`. Přihlášení přes Google vyžaduje také `GOOGLE_CLIENT_ID`. Soukromé a skupinové chaty potřebují databázi Upstash Redis připojenou k projektu (`KV_REST_API_URL`, `KV_REST_API_TOKEN`). Bez ní web funguje, ale chaty jsou skryté. Soubory s proměnnými prostředí, tokeny ani podpisové klíče neukládejte do Gitu.
 
-Vydání verze na GitHubu spustí testy a posune větev `production` na danou verzi. Vercel nasazuje pouze tuto větev, takže push do `main` ostrou verzi nezmění. Do větve `production` necommitujte přímo.
+Vydání verze na GitHubu spustí testy a posune větev `production` na danou verzi. Vercel nasazuje pouze tuto větev, takže push do `main` ostrou verzi nezmění. Vydání musí obsahovat soubory `Folio-Campus-Android.apk`, `Folio-Campus-Mac.dmg`, `Folio-Campus-Windows-Setup.exe` a `SHA256SUMS.txt`, protože na tyto názvy odkazuje web. Pokud nová verze webu vyžaduje novější aplikace, zvyšte hodnotu `wanted` v `lib/app.js`. Do větve `production` necommitujte přímo.
 
 ### Plán: iPhone a App Store
 

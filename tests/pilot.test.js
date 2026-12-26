@@ -1,0 +1,196 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {createHmac,randomUUID} from 'node:crypto'
+import {readFileSync} from 'node:fs'
+import {JSDOM} from 'jsdom'
+import {run as redisRun} from './redis-mock.mjs'
+import {authenticator} from './authenticator.mjs'
+import api from '../api/campus.js'
+import papers from '../api/papers.js'
+import app from '../lib/app.js'
+import {bucket} from '../lib/storage.js'
+import {redis} from '../lib/redis.js'
+
+const origin='https://folio-campus.vercel.app',files=new Map()
+Object.assign(process.env,{FOLIO_SESSION_KEY:randomUUID(),FOLIO_TOTP_KEY:Buffer.alloc(32,1).toString('base64'),BLOB_READ_WRITE_TOKEN:'mock',FOLIO_ADMIN_ID:'boss'})
+bucket.get=async k=>files.get(k)??null
+bucket.put=async(k,body,o={})=>{
+ if(o.onlyIf?.etagMatches?files.get(k)?.etag!==o.onlyIf.etagMatches:!o.overwrite&&files.has(k))return null
+ const file={etag:randomUUID(),body,customMetadata:o.customMetadata||{},json:async()=>JSON.parse(body)};files.set(k,file);return file
+}
+bucket.delete=async keys=>{for(const k of [keys].flat())files.delete(k)}
+const session=uid=>{const version=files.has('session-version/'+uid)?JSON.parse(files.get('session-version/'+uid).body).version:undefined,raw=Buffer.from(JSON.stringify({uid,version,exp:Date.now()+3600000})).toString('base64url');return '__Host-folio='+raw+'.'+createHmac('sha256',process.env.FOLIO_SESSION_KEY).update('folio'+raw).digest('base64url')}
+const raw=(query,{cookie='',body,ip='10.0.0.1'}={})=>api.fetch(new Request(origin+'/api/campus?'+query,{method:body?'POST':'GET',headers:{cookie,origin,'x-folio':'1','content-type':'application/json','x-forwarded-for':ip},body:body?JSON.stringify(body):undefined}))
+const call=(uid,body,path='/feed',cookie)=>raw('op=app&path='+encodeURIComponent(path),{cookie:cookie||session(uid),body})
+const run=async(uid,body,path)=>{const r=await call(uid,body,path);assert.equal(r.status,200,uid+JSON.stringify(body)+await r.clone().text());return r.json()}
+const join=(uid,more={})=>({op:'profile',name:uid,home:'FF',follow:[],...more})
+const jar=r=>r.headers.getSetCookie().filter(c=>!/Max-Age=0\b/.test(c)).map(c=>c.split(';')[0]).join('; ')
+const jpeg='data:image/jpeg;base64,'+Buffer.from([255,216,255,...Array(120).fill(7),255,217]).toString('base64')
+for(const uid of ['boss','alice','bob'])await run(uid,join(uid))
+const plain=uid=>run(uid)
+
+test('with a code only invited people come in, and members notice nothing',async()=>{
+ assert.equal((await call('alice',{op:'invite',on:true})).status,403)
+ const code=(await run('boss',{op:'invite',on:true})).invite
+ assert.match(code,/^[A-HJ-NP-Z2-9]{8}$/)
+ const post=(await run('alice',{op:'post',name:'alice',cat:'life',text:'only for members'})).posts[0]
+ assert.equal((await plain('alice')).invite,undefined);assert.equal((await plain('alice')).closed,false)
+ const outside=await plain('eve');assert.equal(outside.closed,true);assert.deepEqual(outside.posts,[]);assert(!JSON.stringify(outside).includes(code))
+ for(const invite of [undefined,'','WRONG123',{},code+'A']){const r=await call('eve',join('eve',{invite}));assert.equal(r.status,403);assert.equal((await r.json()).error,'code')}
+ const inside=await run('eve',join('eve',{invite:` ${code.slice(0,4).toLowerCase()}-${code.slice(4)} `}))
+ assert(inside.posts.some(p=>p.id===post.id))
+ const next=(await run('boss',{op:'invite',on:true})).invite;assert.notEqual(next,code)
+ assert.equal((await call('late',join('late',{invite:code}))).status,403)
+ // A stranger cannot create passkeys either, because every one of them takes a place in the storage.
+ const refused=await raw('op=register',{body:{}});assert.equal(refused.status,403);assert.equal((await refused.json()).error,'code')
+ assert.equal((await raw('op=register',{body:{code:next}})).status,200)
+ for(let i=0;i<12;i++)await call('guess',join('guess',{invite:'NO'+i}))
+ assert.equal((await call('guess',join('guess',{invite:'NOPE'}))).status,429)
+ assert.equal((await run('boss',{op:'invite',on:false})).invite,'')
+ await run('late',join('late'))
+})
+
+test('a closed account disappears for everybody and comes back when it is opened',async()=>{
+ const secret=(await run('bob',{op:'post',name:'bob',cat:'life',text:'secret words',hidden:true})).posts.find(p=>p.text==='secret words')
+ const named=(await run('bob',{op:'post',name:'bob',cat:'life',text:'named words'})).posts.find(p=>p.text==='named words')
+ const event=(await run('alice',{op:'organize',kind:'study',title:'Meeting',place:'P',limit:5,start:Date.now()+1e8})).activities[0]
+ await run('bob',{op:'attend',id:event.id})
+ const chat=(await run('alice',{op:'write',ref:(await plain('alice')).authors.find(a=>a.name==='bob').ref,text:'hi'},'/chats')).chat.id
+ assert.equal((await call('alice',{op:'ban',kind:'post',id:secret.id})).status,403)
+ assert.equal((await call('boss',{op:'ban',ref:(await plain('boss')).authors[0].ref})).status,404,'the moderator cannot close their own account')
+ let boss=await run('boss',{op:'ban',kind:'post',id:secret.id})
+ assert.deepEqual(boss.banned.map(b=>b.name),[''],'the author of an anonymous post stays unknown')
+ const text=JSON.stringify(await plain('alice'));assert(!text.includes('secret words')&&!text.includes('named words'))
+ assert.equal((await plain('alice')).activities[0].count,1);assert(!('banned' in await plain('alice')))
+ assert.equal((await run('alice',{op:'list'},'/chats')).chats.some(c=>c.id===chat),false)
+ for(const [body,path] of [[undefined,'/feed'],[join('bob'),'/feed'],[{op:'list'},'/chats']]){const r=await call('bob',body,path);assert.equal(r.status,403);assert.equal((await r.json()).error,'banned')}
+ assert.equal((await call('bob',{op:'create',name:'x'},'/shelf')).status,403)
+ boss=await run('boss',{op:'unban',key:boss.banned[0].key});assert.deepEqual(boss.banned,[])
+ assert((await plain('alice')).posts.some(p=>p.id===named.id))
+ // The ban outlives the account, but the name does not.
+ await run('boss',{op:'ban',ref:boss.authors.find(a=>a.name==='bob').ref})
+ assert.equal((await call('bob',{confirm:true},'/account')).status,200)
+ const saved=files.get('pilot-v1.json').body;assert(!saved.includes('secret words'));assert(!/"name":"bob"/.test(saved))
+ assert.equal((await call('bob')).status,403)
+})
+
+test('photos stay in the browser, and only members can load the ones in use',async()=>{
+ const {authors:[me]}=await run('alice',join('alice',{photo:jpeg}))
+ const r=await call('alice',undefined,'/photo/'+me.photo)
+ assert.equal(r.status,200);assert.match(r.headers.get('cache-control'),/^private,max-age=604800,immutable$/)
+ const story=(await run('alice',{op:'story',photo:jpeg})).stories[0]
+ assert(+(await call('eve',undefined,'/photo/'+story.photo)).headers.get('cache-control').match(/max-age=(\d+)/)[1]<=86400)
+ for(const [uid,id] of [['nobody',me.photo],['alice',randomUUID()],['bob',me.photo]])assert.equal((await call(uid,undefined,'/photo/'+id)).status,404)
+ let refused=0;for(let i=0;i<22;i++)if((await call('eve',join('eve',{photo:jpeg}))).status===429)refused++
+ assert.equal(refused,2)
+})
+
+test('a second passkey opens the same account, and deletion removes both',async()=>{
+ const phone=authenticator(origin),laptop=authenticator(origin)
+ const enter=async(key,op='login')=>{
+  const start=await raw('op='+op,{body:{}});assert.equal(start.status,200)
+  return raw('op=verify',{cookie:jar(start),body:key[op==='register'?'create':'get'](await start.json())})
+ }
+ const first=await enter(phone,'register');assert.equal(first.status,200)
+ const mine=jar(first),me=async c=>(await (await raw('op=me',{cookie:c})).json()).id,uid=await me(mine)
+ assert.match(uid,/^[a-f0-9]{64}$/)
+ assert.equal((await call('',join('zoe'),'/feed',mine)).status,200)
+ const keys=(body,c=mine)=>call('',body,'/keys',c)
+ let list=await (await keys({op:'list'})).json();assert.equal(list.keys.length,1);assert.equal(list.last,true)
+ assert.equal((await keys({op:'drop',key:list.keys[0].key})).status,409,'the only way in cannot be removed')
+ const start=await keys({op:'start'}),options=await start.json();assert.equal(options.excludeCredentials.length,1)
+ const response=laptop.create(options)
+ assert.equal((await call('',{op:'finish',response},'/keys',session('alice')+'; '+jar(start))).status,400,'not to somebody else')
+ assert.equal((await keys({op:'finish',response})).status,400,'not without the question')
+ const done=await keys({op:'finish',response},mine+'; '+jar(start));assert.equal(done.status,200)
+ list=await done.json();assert.equal(list.keys.length,2);assert.equal(list.last,false)
+ const second=await enter(laptop);assert.equal(second.status,200);assert.equal(await me(jar(second)),uid)
+ assert.equal(await me(jar(await enter(phone))),uid)
+ // The lost phone goes away, the other key still works.
+ list=await (await keys({op:'drop',key:list.keys[0].key},jar(second))).json();assert.equal(list.keys.length,1)
+ assert.equal((await enter(phone)).status,401);assert.equal((await enter(laptop)).status,200)
+ assert.equal((await call('',{confirm:true},'/account',jar(await enter(laptop)))).status,200)
+ assert(![...files.keys()].some(k=>k.startsWith('credentials/')||k.startsWith('passkey-index/')))
+})
+
+test('one address cannot wear the storage out',async()=>{
+ const reads=bucket.get;let asked=0
+ bucket.get=async k=>{if(k.startsWith('android/')||k.startsWith('credentials/'))asked++;return reads(k)}
+ const word=()=>Buffer.from(randomUUID()+randomUUID()).toString('base64url').slice(0,43),codes=[]
+ try{for(let i=0;i<125;i++)codes.push((await raw('op=android-redeem',{ip:'10.9.9.9',body:{code:word(),verifier:word()}})).status)}finally{bucket.get=reads}
+ assert.equal(asked,120);assert.deepEqual([...new Set(codes)],[403,429])
+ assert.equal((await raw('op=android-redeem',{ip:'10.9.9.8',body:{code:word(),verifier:word()}})).status,403,'others are not affected')
+ let last;for(let i=0;i<121;i++)last=await papers.fetch(new Request(origin+'/api/papers?q=',{headers:{'x-forwarded-for':'10.1.1.1'}}))
+ assert.equal(last.status,429)
+})
+
+test('the health check sees a lost database and a failed copy',async t=>{
+ t.mock.method(console,'error',()=>{})
+ const ask=()=>raw('op=health')
+ let r=await ask();assert.equal(r.status,200);assert.deepEqual(await r.json(),{ok:true});assert.match(r.headers.get('cache-control'),/s-maxage=300/)
+ await redisRun('SET','backup:trouble','1');r=await ask();assert.equal(r.status,503);assert.equal(r.headers.get('cache-control'),'no-store')
+ await redisRun('DEL','backup:trouble')
+ const real=redis.run;redis.run=async()=>{throw Error('down')}
+ try{assert.equal((await ask()).status,503)}finally{redis.run=real}
+})
+
+test('the moderator gets one note without names',async()=>{
+ const post=(await run('alice',{op:'post',name:'alice',cat:'life',text:'rude'})).posts[0],sent=[],real=globalThis.fetch
+ process.env.FOLIO_ALERT_URL='https://alerts.invalid/x';globalThis.fetch=async(url,o)=>{sent.push([url,o.body]);return new Response()}
+ try{for(const uid of ['eve','late'])await run(uid,{op:'report',kind:'post',id:post.id})}finally{globalThis.fetch=real;delete process.env.FOLIO_ALERT_URL}
+ assert.equal(sent.length,1);assert.doesNotMatch(sent[0][1],/alice|eve|rude/)
+})
+
+async function page(uid,lang,t,{path='/api/campus',agent}={}){
+ const html=path==='/'||path.startsWith('/#')||path.startsWith('/?')?readFileSync(new URL('../public/index.html',import.meta.url),'utf8'):await (await app.fetch(new Request(origin+'/'))).text()
+ const dom=new JSDOM(html,{runScripts:'dangerously',url:origin+path,pretendToBeVisual:true,beforeParse(w){
+  if(agent)Object.defineProperty(w.navigator,'userAgent',{value:agent})
+  w.scrollTo=()=>{};w.localStorage.folioLang=lang;w.confirm=()=>true;w.matchMedia=()=>({matches:true});w.Element.prototype.getAnimations=()=>[]
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))}
+  w.PublicKeyCredential=function(){}
+  w.fetch=(url,o={})=>{const q=new URL(url,origin).searchParams;return q.get('op')==='app'?call(uid,o.body&&JSON.parse(o.body),q.get('path')):raw(q.toString(),{body:o.body&&JSON.parse(o.body)})}
+ }})
+ t.after(()=>dom.window.close())
+ const doc=dom.window.document,wait=()=>new Promise(r=>setTimeout(r,120));await wait()
+ const clean=()=>{const root=doc.body.cloneNode(true);root.querySelectorAll('script,style,#lang,select').forEach(e=>e.remove());assert.doesNotMatch(root.textContent,/undefined|NaN/);if(lang!=='ru'&&lang!=='uk')assert.doesNotMatch(root.textContent,/\p{Script=Cyrillic}/u);return root.textContent}
+ return {w:dom.window,doc,$:s=>doc.querySelector(s),wait,clean,click:async a=>{const b=doc.querySelector(`[data-a^="${a}"]`);assert(b,a);b.click();await wait();clean()}}
+}
+
+test('an invitation link fills in the code, and a closed account sees why',async t=>{
+ const boss=await page('boss','cs',t);await boss.click('account');await boss.click('more');await boss.click('invites');await boss.click('invites:on')
+ const code=boss.$('#modal input').value;assert.match(code,/^\w{8}$/);assert(boss.$('#modal').textContent.includes('Nový kód'))
+ for(const lang of ['cs','ru','uk','en']){
+  const guest=await page('guest-'+lang,lang,t,{path:'/api/campus#join/'+code}),f=guest.$('#settings')
+  assert.equal(f.elements.invite.value,code);guest.clean();assert.equal(guest.w.location.hash,'')
+  if(lang!=='en')continue
+  f.elements.name.value='Guest';f.elements.home.value='FF';f.elements.invite.value='WRONG'
+  await f.onsubmit({preventDefault(){}});assert.match(guest.$('#error').textContent,/code does not work/)
+  f.elements.invite.value=code;await f.onsubmit({preventDefault(){}});await guest.wait();assert(guest.$('body.feedView'))
+  await guest.click('create');guest.$('#dialogform textarea').value='from a guest';await guest.$('#dialogform').onsubmit({preventDefault(){},currentTarget:guest.$('#dialogform')});await guest.wait()
+  const post=(await plain('boss')).posts.find(p=>p.text==='from a guest');await run('alice',{op:'report',kind:'post',id:post.id})
+  const watch=await page('boss','en',t);assert(+watch.$('#profile .badge').textContent>=1,'the moderator sees reports on every page')
+  await watch.click('account');await watch.click('more');await watch.click('reports');await watch.click('ban:post:'+post.id);await watch.click('close')
+  await watch.click('closedList');assert.match(watch.$('#modal').textContent,/Guest/)
+  await guest.w.eval('0');await guest.click('feed');await guest.wait()
+  assert.match(guest.$('#closed').textContent,/Access closed/);guest.$('#eraseClosed').click();assert.match(guest.$('#modal').textContent,/Delete permanently/)
+ }
+ await run('boss',{op:'invite',on:false})
+})
+
+test('the settings offer a backup passkey and a newer app',async t=>{
+ const web=await page('alice','cs',t);await web.click('account');await web.click('more');await web.click('keys');assert.match(web.$('#modal').textContent,/přihlašuješ se přes Google/)
+ await web.click('close');await web.click('install');assert.deepEqual([...web.doc.querySelectorAll('.appLinks a')].map(a=>a.href.split('/').at(-1)),['Folio-Campus-Android.apk','Folio-Campus-Mac.dmg','Folio-Campus-Windows-Setup.exe'])
+ for(const [version,old] of [['6.3.0',true],['6.3.1',false],['7.0.0',false]]){
+  const phone=await page('alice','en',t,{agent:'Mozilla/5.0 (Linux; Android 15; wv) FolioApp/'+version});await phone.click('account');await phone.click('more')
+  assert.equal(!!phone.$('.updateCard'),old,version);assert(!phone.$('[data-a=keys]'))
+ }
+})
+
+test('inside Instagram the sign-in page explains how to get out',async t=>{
+ for(const [agent,intent] of [['Mozilla/5.0 (iPhone) AppleWebKit Mobile Instagram 300.0',false],['Mozilla/5.0 (Linux; Android 15; wv) Instagram 300.0 Android',true]])for(const lang of ['cs','ru','uk','en']){
+  const p=await page('',lang,t,{path:'/?join=ABCD2345',agent});p.clean()
+  assert.equal(p.$('#escape').hidden,false);assert.equal(p.$('#googleLogin').hidden,true);assert.equal(p.$('#escapeOpen').hidden,!intent)
+  assert.equal(p.$('#escapeOpen').href,'intent://folio-campus.vercel.app/#join/ABCD2345#Intent;scheme=https;end')
+ }
+ const usual=await page('','en',t,{path:'/#join/ABCD2345'});assert.equal(usual.$('#escape').hidden,true);assert.equal(usual.$('#create').hidden,false);assert.match(usual.$('#invited').textContent,/invited/)
+})

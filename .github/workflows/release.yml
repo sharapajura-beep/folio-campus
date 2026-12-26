@@ -38,6 +38,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - name: Check that the site can link to the apps
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          have=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+          for name in Folio-Campus-Android.apk Folio-Campus-Mac.dmg Folio-Campus-Windows-Setup.exe SHA256SUMS.txt; do
+            grep -qxF "$name" <<<"$have" || { echo "::error::Attach $name to the release"; exit 1; }
+          done
       - name: Move production to this release
         run: |
           git merge-base --is-ancestor HEAD origin/main

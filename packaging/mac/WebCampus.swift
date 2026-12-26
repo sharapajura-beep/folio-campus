@@ -62,6 +62,8 @@ struct WebCampus:NSViewRepresentable {
     func makeCoordinator()->Bridge{Bridge()}
     func makeNSView(context:Context)->WKWebView{
         let b=context.coordinator, config=WKWebViewConfiguration()
+        // The site offers a newer app if this version is too old.
+        config.applicationNameForUserAgent="FolioApp/"+(Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.0.0")
         config.userContentController.addScriptMessageHandler(b,contentWorld:.page,name:"papers")
         config.userContentController.addScriptMessageHandler(b,contentWorld:.page,name:"folioLocale")
         let w=WKWebView(frame:.zero,configuration:config)
