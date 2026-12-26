@@ -109,6 +109,7 @@ test('menus, calendar and search without accents on the Campus page',async t=>{
  assert.equal(search('přednáška'),1)
  assert.equal(search('seminar'),0)
  search('')
+ get('.activity h3 button').click();await tick()
  get('[data-a^="calendar:"]').click()
  const stamp=start.toISOString().replace(/[-:]|\.\d+/g,'')
  const google=new URL(get('.calendarLinks a').href)

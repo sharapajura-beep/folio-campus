@@ -77,7 +77,7 @@ test('the buttons work for a reader and for the admin',async t=>{
  assert.equal(reader.doc.querySelector('#note').textContent,'Reported')
  await reader.click('watch:'+story.id);await reader.click('report:story:'+story.id)
  assert.match(reader.doc.querySelector(`#modal [data-a="report:story:${story.id}"]`).textContent,/Reported/)
- await reader.click('close');await reader.click('campus');await reader.click('report:event:'+event.id)
+ await reader.click('close');await reader.click('campus');await reader.click('event:'+event.id);await reader.click('report:event:'+event.id)
  assert(reader.doc.querySelector(`[data-a="report:event:${event.id}"]`).classList.contains('danger'))
 
  const admin=await page('boss',t)

@@ -4,14 +4,15 @@ import {after} from 'node:test'
 import {randomUUID} from 'node:crypto'
 import {redis} from '../lib/redis.js'
 import {scripts} from '../lib/chat-store.js'
+import {scripts as cache} from '../lib/cache.js'
 Object.assign(process.env,{KV_REST_API_URL:'http://redis.invalid',KV_REST_API_TOKEN:'mock'})
 export const log=[]
 const data=new Map(),hash=k=>data.get(k)||data.set(k,{}).get(k)
 const fake={
  GET:k=>data.get(k)??null,MGET:(...k)=>k.map(x=>data.get(x)??null),
- GETRANGE:(k,a,b)=>(data.get(k)||'').slice(a,b+1),
- SET:(k,v,...o)=>o.includes('NX')&&data.has(k)?null:(data.set(k,v),'OK'),
+ SET:(k,v,...o)=>o.includes('NX')&&data.has(k)?null:(data.set(k,String(v)),'OK'),
  DEL:(...k)=>k.filter(x=>data.delete(x)).length,
+ HSET:(k,...v)=>{for(let i=0;i<v.length;i+=2)hash(k)[v[i]]=v[i+1];return v.length/2},
  HGETALL:k=>Object.entries(data.get(k)||{}).flat(),
  EVAL(code,count,...rest){
   const keys=rest.slice(0,count),args=rest.slice(count)
@@ -19,12 +20,17 @@ const fake={
    if((data.get(keys[0])||'').split('\n')[0]!==args[0])return 0
    data.set(keys[0],args[1]);return 1
   }
-  if(code===scripts.mark){keys.forEach((k,i)=>{
-   const h=hash(k),[c,o,v]=args.slice(i*3)
-   if(o==='del')delete h[c];else if(o==='set')h[c]=String(v);else if(+(h[c]??-1)>=0)h[c]=String(+h[c]+ +v)
-   h.v=String(+(h.v||0)+1)
-  });return 1}
-  if(code===scripts.versions)return keys.map(k=>data.get(k)?.v||'0')
+  if(code===scripts.mark){
+   const none=keys.flatMap((k,i)=>data.has(k)?[]:[i+1])
+   if(!none.length)keys.forEach((k,i)=>{
+    const h=JSON.parse(data.get(k)),[c,o,v]=args.slice(i*3)
+    if(o==='del')delete h[c];else if(o==='set')h[c]=+v;else if((h[c]??-1)>=0)h[c]+=+v
+    h.v++;data.set(k,JSON.stringify(h))
+   })
+   return none
+  }
+  if(code===cache.save){if((data.get(keys[0])||'')!==args[0])return 0;data.set(keys[0],args[1]);data.set(keys[1],args[2]);return 1}
+  if(code===cache.seed){if(data.has(keys[1]))return 0;data.set(keys[0],args[0]);data.set(keys[1],args[1]);data.set(keys[2],args[0]);return 1}
   if(code===scripts.hit){data.set(keys[0],(data.get(keys[0])||0)+1);return data.get(keys[0])}
   if(data.get(keys[0])===args[0])data.set(keys[0],args[1])
   return 1

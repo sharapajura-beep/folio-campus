@@ -21,13 +21,7 @@ function demoChats(bucket){
    box.v=(box.v||0)+1
    done=await save('inbox/'+u,box,old?.etag)
   }},
-  async wait(since,signal){
-   for(let i=0;i<25&&!signal?.aborted;i++){
-    if(String((await inbox('visitor')).v||0)!==since)return new Response(null)
-    await new Promise(r=>setTimeout(r,800))
-   }
-   return new Response(null,{status:204})
-  }
+  async news(since){return new Response(null,{status:String((await inbox('visitor')).v||0)===since?204:200})}
  }
  return store
 }
@@ -65,20 +59,22 @@ function demo(){
  return rec?{...rec,json:async()=>JSON.parse(rec.body)}:null},
  put:(k,body,options={})=>transact((os,done)=>{const cond=options.onlyIf||{},a=os.get(k);a.onsuccess=()=>{
  if((cond.etagMatches&&a.result?.etag!==cond.etagMatches)||(cond.etagDoesNotMatch&&a.result))return done(null)
- os.put({body,etag:crypto.randomUUID(),customMetadata:options.customMetadata||{}},k);done(true)}}),
+ const etag=crypto.randomUUID()
+ os.put({body,etag,customMetadata:options.customMetadata||{}},k);done({etag})}}),
  delete:keys=>transact((os,done)=>{for(const k of [keys].flat())os.delete(k);done(true)})
  }
  const chats=demoChats(bucket)
  return async(path,opts)=>{
  const uri=new URL(path,location.origin)
  if(uri.pathname==='/shelf')return shelfApi(new Request(uri,opts),bucket,'visitor')
- if(uri.pathname==='/account'){await eraseAccount(bucket,'visitor',null,chats);return send({ok:true})}
- if(uri.pathname==='/feed'){
-  const res=await feed(new Request(uri,opts),bucket,'visitor',false)
+ if(uri.pathname==='/account'){await eraseAccount(bucket,'visitor',chats);return send({ok:true})}
+ if(uri.pathname==='/feed'||uri.pathname==='/changes'){
+  const res=uri.pathname==='/feed'?await feed(new Request(uri,opts),bucket,'visitor',false,chats)
+   :await news(uri,async()=>(await bucket.get('pilot-v1.json'))?.etag)
   res.headers.set('x-folio-chats',inboxHeader(await chats.inbox('visitor')))
   return res
  }
- if(uri.pathname==='/chats')return uri.searchParams.has('since')?chats.wait(uri.searchParams.get('since'),opts?.signal):demoTalk(uri,opts,bucket,chats)
+ if(uri.pathname==='/chats')return uri.searchParams.has('since')?chats.news(uri.searchParams.get('since')):demoTalk(uri,opts,bucket,chats)
  if(uri.pathname.startsWith('/photo/'))return media(bucket,uri.pathname.slice(7))
  if(uri.pathname==='/papers'){try{const r=await fetch('/api/papers'+uri.search);if(r.ok&&r.headers.get('content-type')?.includes('application/json'))return r}catch{}return papers(uri)}
  return send({},404)

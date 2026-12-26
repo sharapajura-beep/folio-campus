@@ -109,11 +109,12 @@ function dropOldest(db,now,keep){
  if(old)db.posts=db.posts.filter(p=>p!==old)
  return !!old
 }
-async function eraseAccount(b,u,notify,chats){
+async function eraseAccount(b,u,chats){
  let stored,removed
  for(let i=0;i<5&&!stored;i++){
   const obj=await b.get('pilot-v1.json')
   if(!obj)break
+  if(obj.stale)throw Error('Feed unavailable')
   const db=await obj.json(),mine=db.profiles?.[u]||{},without=list=>(list||[]).filter(id=>id!==u)
   removed=[mine.photo,mine.cover,...(db.stories||[]).filter(s=>s.uid===u).map(s=>s.photo)].filter(Boolean)
   if(db.profiles)delete db.profiles[u]
@@ -132,10 +133,9 @@ async function eraseAccount(b,u,notify,chats){
    for(const option of p.poll||[])option.ids=without(option.ids)
    p.comments=p.comments.filter(c=>c.uid!==u)
   }
-  stored=await b.put('pilot-v1.json',JSON.stringify(db),{onlyIf:{etagMatches:obj.etag}})
+  stored=await b.put('pilot-v1.json',JSON.stringify(db),{onlyIf:{etagMatches:obj.etag},backup:true})
   if(!stored&&i===4)throw Error('Feed is busy')
  }
- if(stored?.etag)notify?.(stored.etag)
  if(chats)await eraseChats(chats,u)
  const id=await digest(u)
  await b.delete([...(removed||[]).map(k=>'photos/'+k),'libraries/'+id+'.json','factor/'+id])
@@ -145,17 +145,21 @@ async function accountApi(req,env,u){
  if(req.headers.get('x-folio')!=='1'||!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('origin')&&req.headers.get('origin')!==new URL(req.url).origin)return send({},403)
  const {confirm}=await req.json().catch(()=>({}))
  if(confirm!==true)return send({},400)
- return env.deleteAccount(()=>eraseAccount(env.BUCKET,u,env.notifyFeed,env.CHATS))
+ return env.deleteAccount(()=>eraseAccount(env.BUCKET,u,env.CHATS))
 }
-async function feed(req,b,u,enabled,notify){
+async function feed(req,b,u,enabled,chats){
  if(!u)return send({error:'login'},401)
  const write=req.method==="POST"
  if(!write&&req.method!=="GET")return send({},405)
  if(write&&(req.headers.get("x-folio")!=="1"||!req.headers.get("content-type")?.startsWith("application/json")||req.headers.get("origin")&&req.headers.get("origin")!==new URL(req.url).origin))return send({},403)
  let a={}
  if(write){let raw=await req.text();if(raw.length>430000)return send({},413);try{a=JSON.parse(raw)||{}}catch{return send({},400)}}
- for(let i=0;i<5;i++){
+ // Many guests may follow the same invitation at once. Stagger retries so they
+ // do not all read and compete for the same version again.
+ for(let i=0;i<14;i++){
+  if(i)await new Promise(r=>setTimeout(r,Math.random()*Math.min(40*i,400)))
   const obj=await b.get('pilot-v1.json')
+  if(write&&obj?.stale)return send({error:'service'},503)
   let db=obj?await obj.json():{owner:null,names:{},posts:[],banner:null}
   db.profiles??={}
   db.stories??=[]
@@ -167,12 +171,14 @@ async function feed(req,b,u,enabled,notify){
   db.posts=db.posts.filter(p=>!outdated(p,now))
   const cleaned=db.posts.length<before
   let upload=null
+  // What the chats of events have to know once the change is saved.
+  const told=[]
   const admin=false
   if(write){
    const barred=barredFor(db,u)
    const p=db.posts.find(p=>p.id===a.id&&(p.hidden||!barred.has(p.uid))),name=cut(a.name,36),text=cut(a.text,2400)
    if((a.op==="post"||a.op==="comment")&&!text||a.op==="banner"&&!a.clear&&!cut(a.title,80))return send({error:'empty'},400)
-   const published={profile:[a.name,a.bio],organize:[a.title,a.place,a.details],story:[a.text],comment:[a.text],post:[a.text,...Array.isArray(a.options)?a.options:[]]}
+   const published={profile:[a.name,a.bio],organize:[a.title,a.place,a.details],editActivity:[a.title,a.place,a.details],story:[a.text],comment:[a.text],post:[a.text,...Array.isArray(a.options)?a.options:[]]}
    if(Object.hasOwn(published,a.op)&&banned(...published[a.op].map(v=>cut(v,2400))))return send({error:'words'},422)
    if(a.op==="comment"&&p?.comments.length>=80)return send({error:'full'},429)
    if(a.op==="profile"&&name&&typeof a.home==='string'&&Object.hasOwn(faculties,a.home)&&Array.isArray(a.follow)){
@@ -202,25 +208,39 @@ async function feed(req,b,u,enabled,notify){
     }
     if(owner.cover)removed.push(owner.cover)
     owner.cover=cover;owner.theme=theme
-   }else if(a.op==='organize'){
-    const title=cut(a.title,90),place=cut(a.place,150),details=cut(a.details,800),kind=a.kind,limit=Number(a.limit)
+   }else if(a.op==='organize'||a.op==='editActivity'){
+    const old=a.op==='editActivity'?db.activities.find(v=>v.id===a.id):null
+    if(a.op==='editActivity'&&!old)return send({},404)
+    if(old&&old.uid!==u)return send({},403)
+    if(old?.start&&old.start<=now)return send({},409)
+    const title=cut(a.title,90),place=cut(a.place,150),details=cut(a.details,800),kind=old?old.kind:a.kind,limit=Number(a.limit)
     const start=kind==='group'?null:Number(a.start)
     if(!['group','study','event'].includes(kind)||!title||!place||!Number.isInteger(limit)||limit<2||limit>500||
       (kind!=='group'&&(!Number.isSafeInteger(start)||start<=Date.now()||start>Date.now()+63072000000)))return send({},400)
-    if(db.activities.length>=300||db.activities.filter(v=>v.uid===u).length>=30)return send({},409)
-    db.activities.unshift({id:crypto.randomUUID(),uid:u,fac:db.profiles[u].home,title,place,details,kind,limit,start,members:[u]})
+    if(old){
+     if(limit<old.members.length)return send({},409)
+     const next={title,start,place,limit,details},changed=Object.keys(next).filter(k=>(old[k]??'')!==(next[k]??''))
+     Object.assign(old,next)
+     if(changed.length)told.push([old,u,'edit',changed.join()])
+    }else{
+     if(db.activities.length>=300||db.activities.filter(v=>v.uid===u).length>=30)return send({},409)
+     db.activities.unshift({id:crypto.randomUUID(),uid:u,fac:db.profiles[u].home,title,place,details,kind,limit,start,members:[u]})
+    }
    }else if(['attend','withdraw','cancelActivity'].includes(a.op)){
     const item=db.activities.find(v=>v.id===a.id)
     if(!item||barred.has(item.uid))return send({},404)
     if(a.op==='cancelActivity'){
      if(item.uid!==u&&!admin)return send({},403)
      db.activities=db.activities.filter(v=>v!==item)
+     told.push([item,u,item.uid===u?'cancel':'erase'])
     }else if(a.op==='withdraw'){
      if(item.uid===u)return send({},403)
      item.members=item.members.filter(id=>id!==u)
+     told.push([item,u,'gone'])
     }else if(!item.members.includes(u)){
      if(item.members.length>=item.limit||item.start&&item.start<=Date.now())return send({},409)
      item.members.push(u)
+     told.push([item,u,'come'])
     }
    }
    else if(a.op==='report'||a.op==='dismiss'){
@@ -246,7 +266,12 @@ async function feed(req,b,u,enabled,notify){
      if(list.length>=500)return send({error:'full'},409)
      db.blocks[u].push(target)
      // Neither side stays on the other's guest list.
-     for(const x of db.activities)if(x.uid===u||x.uid===target)x.members=x.members.filter(id=>id===x.uid||id!==u&&id!==target)
+     for(const x of db.activities)if(x.uid===u||x.uid===target){
+      const guest=x.uid===u?target:u
+      if(!x.members.includes(guest))continue
+      x.members=x.members.filter(id=>id!==guest)
+      told.push([x,guest,'gone'])
+     }
     }
     if(!db.blocks[u].length)delete db.blocks[u]
    }
@@ -303,7 +328,7 @@ async function feed(req,b,u,enabled,notify){
    else return send({},403)
   }
   let version=obj?.etag
-  if(write||!obj||expired.length||cleaned){
+  if(!obj||!obj.stale&&(write||expired.length||cleaned)){
    let raw=JSON.stringify(db)
    while(byteSize(raw)>POSTS.bytes){
     if(!dropOldest(db,now,a.id))return send({error:"full"},409)
@@ -316,11 +341,12 @@ async function feed(req,b,u,enabled,notify){
     continue
    }
    version=stored.etag
-   if(version)notify?.(version)
    if(removed.length)await b.delete(removed.map(k=>'photos/'+k)).catch(()=>{})
+   // The event itself is saved already, so a problem with chats must not look like a failure.
+   if(chats)for(const news of told)await eventChat(chats,...news).catch(e=>console.error('event chat',e.name))
   }
   const response=send(await view(db,u,enabled))
-  if(version&&notify)response.headers.set('x-feed-version',version)
+  if(version)response.headers.set('x-feed-version',version)
   return response
  }
  return send({},409)
@@ -417,21 +443,57 @@ async function menza(){
  }).finally(()=>{menzaBusy=null}))
  return menzaCopy.data&&Date.now()-menzaCopy.at<MENZA.stale?send(menzaCopy.data):send({error:'menza'},502)
 }
+// UKAŽ can be slow with a new query and sometimes never answers, so a second request
+// goes out while the first one waits. If neither helps, Crossref answers instead.
+const PAPERS={again:5000,backup:7000,ukaz:13000,end:15500,keep:600000},catalogue=new Map()
+async function firstAnswer(read,backup){
+ const timers=[],stop=new AbortController(),began=Date.now()
+ const until=(ms,early)=>new Promise(ok=>{timers.push(setTimeout(ok,Math.max(0,ms-(Date.now()-began))));early?.catch(ok)})
+ const late=ms=>until(ms).then(()=>{throw Error('slow')})
+ try{
+  const one=read(stop.signal),two=until(PAPERS.again,one).then(()=>read(stop.signal))
+  const main=Promise.any([one,two]);main.catch(()=>{})
+  const other=backup&&until(PAPERS.backup,main).then(()=>backup(stop.signal));other?.catch(()=>{})
+  try{return await Promise.race([main,late(PAPERS.ukaz)])}
+  catch(e){if(!other)throw e;return {...await Promise.race([other,late(PAPERS.end)]),instead:'cross'}}
+ }finally{timers.forEach(clearTimeout);stop.abort()}
+}
 async function papers(url){
  if(url.searchParams.get('src')==='menza')return menza()
  const q=cut(url.searchParams.get("q"),160),src=url.searchParams.get("src")==="cross",page=Math.min(99,Math.max(0,parseInt(url.searchParams.get("page"))||0)),f=Number(url.searchParams.get("field"))||0
  if(!q||![0,1,2].includes(f))return send({},400)
- const endpoint=src?'https://api.crossref.org/works?':'https://cuni.primo.exlibrisgroup.com/primaws/rest/pub/pnxs?'
  const suggest=url.searchParams.get('suggest')==='1'
  if(suggest&&q.length<3)return send({total:0,rows:[]})
- const params=src?{['query.'+['bibliographic','title','author'][f]]:q,filter:'type:journal-article',rows:15}:{vid:'420CKIS_INST:UKAZ',tab:'Everything',scope:'MyInst_and_CI',inst:'420CKIS_INST',lang:'cs',q:['any','title','creator'][f]+',contains,'+q,qInclude:'facet_rtype,exact,articles',limit:15}
+ const key=[src,f,page,suggest,q.toLowerCase()].join(' '),kept=catalogue.get(key)
+ if(kept&&Date.now()-kept.at<PAPERS.keep)return send(kept.data)
+ const from=cross=>signal=>askCatalogue(cross,{q,f,page,suggest},signal)
+ let data
+ try{data=await firstAnswer(from(src),!src&&!suggest&&!page?from(true):null)}catch{return send({},502)}
+ if(!data.instead){
+  catalogue.delete(key);catalogue.set(key,{at:Date.now(),data})
+  if(catalogue.size>100)catalogue.delete(catalogue.keys().next().value)
+ }
+ return send(data)
+}
+async function askCatalogue(src,{q,f,page,suggest},signal){
+ const endpoint=src?'https://api.crossref.org/works?':'https://cuni.primo.exlibrisgroup.com/primaws/rest/pub/pnxs?'
+ // Without skipDelivery UKAŽ also checks where each paper is available. That takes about 8 seconds instead of 1.
+ const params=src?{['query.'+['bibliographic','title','author'][f]]:q,filter:'type:journal-article',rows:15}:{vid:'420CKIS_INST:UKAZ',tab:'Everything',scope:'MyInst_and_CI',inst:'420CKIS_INST',lang:'cs',q:['any','title','creator'][f]+',contains,'+q,qInclude:'facet_rtype,exact,articles',limit:15,skipDelivery:'Y'}
  if(suggest)params[src?'rows':'limit']=4
  params.offset=page*15
- const res=await fetch(endpoint+new URLSearchParams(params),{headers:{Accept:'application/json'},signal:AbortSignal.timeout(14500)})
- if(!res.ok)return send({},502)
+ const res=await fetch(endpoint+new URLSearchParams(params),{headers:{Accept:'application/json'},signal})
+ if(!res.ok)throw Error('catalogue '+res.status)
  const z=await res.json(),one=x=>plain((x?.[0]||'').split('$$')[0].replace(/<[^>]*>/g,' '))
- if(src)return send({total:z.message['total-results'],rows:z.message.items.map(x=>({title:one(x.title)||x.DOI,author:plain(x.author?.map(a=>a.family||a.name).slice(0,6).join(', ')||''),year:x.issued?.['date-parts']?.[0]?.[0],doi:x.DOI,summary:one([x.abstract])}))})
- return send({total:z.info.total,rows:(z.docs||[]).map(({pnx:x})=>({id:one(x.control.recordid),title:one(x.display.title),author:one(x.display.creator),year:one(x.addata?.risdate),doi:one(x.addata?.doi),summary:one(x.display.description)}))})
+ if(src)return {total:z.message['total-results'],rows:z.message.items.map(x=>({title:one(x.title)||x.DOI,author:plain(x.author?.map(a=>a.family||a.name).slice(0,6).join(', ')||''),year:x.issued?.['date-parts']?.[0]?.[0],doi:x.DOI,summary:one([x.abstract])}))}
+ return {total:z.info.total,rows:(z.docs||[]).map(({pnx:x})=>({id:one(x.control.recordid),title:one(x.display.title),author:one(x.display.creator),year:one(x.addata?.risdate),doi:one(x.addata?.doi),summary:one(x.display.description)}))}
+}
+// Open pages ask for news in short requests: 200 means something changed, 204 nothing new.
+async function news(url,version){
+ const since=url.searchParams.get('since')
+ if(!since||since.length>256)return send({},400)
+ // Pages opened before 6.3.0 ask again at once, so they have to wait here.
+ if(!url.searchParams.has('quick'))await new Promise(r=>setTimeout(r,20000))
+ return new Response(null,{status:await version()===since?204:200,headers:{'cache-control':'private,no-store'}})
 }
 
 
@@ -511,12 +573,61 @@ function removeMember(chat,u){
  chat.invited=chat.invited.filter(id=>id!==u)
  if(chat.owner===u)chat.owner=chat.members[0]
 }
+// The chat of an event has the same ID as the event. Whoever signs up is in, so the guest list decides.
+// It opens when somebody needs it first. After the event it stays as an ordinary group.
+const takenPlace=chat=>!!chat.start&&chat.start<=Date.now()
+async function openEventChat(store,item,u,n=0){
+ const chat={id:item.id,kind:'group',event:true,start:item.start,name:item.title,owner:item.uid,members:[...item.members],invited:[],seq:0,pages:0,at:Date.now(),messages:[]}
+ if(!await store.put(chatKey(chat.id),chat,'',CHAT.days))return null
+ await store.mark(chat.members.map(id=>[id,chat.id,'set',id===u?0:n]))
+ return chat
+}
+async function joinEventChat(store,item,u){
+ if(!await store.get(chatKey(item.id))){const chat=await openEventChat(store,item,u);if(chat)return {chat}}
+ const r=await editChat(store,item.id,chat=>{
+  if(chat.members.includes(u))return {skip:true,chat}
+  chat.members.push(u)
+  if(chat.members.length<=CHAT.people)addMessage(chat,u,{e:'come'})
+ })
+ if(!r.error&&!r.skip)await store.mark([[u,item.id,'set',0],...wake(r.chat,u)])
+ return r
+}
+// The feed calls this after every change of an event.
+async function eventChat(store,item,u,what,text){
+ const id=item.id,exists=!!await store.get(chatKey(id))
+ if(what==='come')return exists&&joinEventChat(store,item,u)
+ if(what==='gone'){
+  const r=await editChat(store,id,chat=>{
+   if(!chat.members.includes(u))return {skip:true}
+   removeMember(chat,u)
+   if(chat.members.length<=CHAT.people)addMessage(chat,u,{e:'gone'})
+  })
+  // Hidden, not deleted: account deletion still has to find messages left there.
+  if(!r.error&&!r.skip)await store.mark([[u,id,'set',-1],...wake(r.chat)])
+  return
+ }
+ const alone=item.members.length<2
+ if(what==='erase'||what==='cancel'&&alone){
+  const obj=await store.get(chatKey(id))
+  if(obj)await destroyChat(store,obj.data)
+  return
+ }
+ if(!exists&&alone)return
+ if(!exists)await openEventChat(store,item,u)
+ const r=await editChat(store,id,chat=>{
+  chat.name=item.title;chat.start=item.start
+  // People should still learn about a cancelled event and be able to talk, so its chat turns into a group.
+  if(what==='cancel')delete chat.event
+  addMessage(chat,u,{e:what,...text?{text}:{}})
+ })
+ if(!r.error)await store.mark([[u,id,'set',0],...r.chat.members.filter(m=>m!==u).map(m=>[m,id,'add',1])])
+}
 async function eraseChats(store,u){
  const inbox=await store.inbox(u)
  for(const id of Object.keys(inbox).filter(chatId)){
   const obj=await store.get(chatKey(id))
   if(!obj)continue
-  if(obj.data.kind==='direct'){await destroyChat(store,obj.data);continue}
+  if(obj.data.kind==='direct'||obj.data.event&&obj.data.owner===u&&!takenPlace(obj.data)){await destroyChat(store,obj.data);continue}
   for(const key of pageKeys(obj.data))for(let i=0;;i++){
    const page=await store.get(key)
    if(!page?.data.messages.some(m=>m.u===u))break
@@ -540,7 +651,10 @@ async function chatApi(req,store,b,u){
   if(raw.length>12000)return send({},413)
   try{a=JSON.parse(raw)||{}}catch{return send({},400)}
  }else if(req.method!=='GET')return send({},405)
- const file=await b.get('pilot-v1.json'),db=file?await file.json():{profiles:{},names:{}}
+ const file=await b.get('pilot-v1.json')
+ // A backup may predate leaving an event or blocking another user.
+ if(file?.stale)return send({error:'service'},503)
+ const db=file?await file.json():{profiles:{},names:{}}
  if(!db.profiles?.[u])return send({},403)
  const admin=false,barred=severed(db,u),text=cut(a.text,CHAT.text),name=cut(a.name,60).replace(/\s+/g,' ')
  const fail=(status,error)=>send(error?{error}:{},status)
@@ -566,15 +680,17 @@ async function chatApi(req,store,b,u){
  }
  const other=chat=>chat.members.find(id=>id!==u)
  // A chat with a blocked person disappears for both, until they are unblocked.
- const visible=chat=>chat.kind==='direct'?chat.members.includes(u)&&!barred.has(other(chat)):chat.members.includes(u)||chat.invited.includes(u)&&!barred.has(chat.owner)
- const stateOf=chat=>chat.kind==='group'?chat.members.includes(u)?'open':'invite':chat.state==='open'?'open':chat.asker===u?'asked':'request'
+ const activity=id=>(db.activities||[]).find(x=>x.id===id),signedUp=x=>!!x&&x.members.includes(u)&&!barred.has(x.uid)
+ const tied=chat=>!!chat.event&&(!!activity(chat.id)||!takenPlace(chat))
+ const visible=chat=>tied(chat)?signedUp(activity(chat.id)):chat.kind==='direct'?chat.members.includes(u)&&!barred.has(other(chat)):chat.members.includes(u)||chat.invited.includes(u)&&!barred.has(chat.owner)
+ const stateOf=chat=>chat.kind==='group'?chat.members.includes(u)||tied(chat)?'open':'invite':chat.state==='open'?'open':chat.asker===u?'asked':'request'
  const messages=list=>list.filter(m=>!barred.has(m.u)).map(m=>({n:m.n,who:person(m.u),at:m.at,text:m.text||'',event:m.e||'',mine:m.u===u,flagged:!!m.f?.includes(u)}))
  const summary=chat=>{
   const state=stateOf(chat),last=state==='invite'?null:chat.messages.findLast(m=>!barred.has(m.u))
-  return {id:chat.id,kind:chat.kind,name:chat.name||'',state,count:chat.members.length,who:person(chat.kind==='direct'?other(chat):chat.owner),mine:chat.owner===u,at:chat.at,last:last?{who:person(last.u),text:(last.text||'').slice(0,120),event:last.e||'',mine:last.u===u}:null}
+  return {id:chat.id,kind:chat.kind,event:tied(chat),name:chat.name||'',state,count:chat.members.length,who:person(chat.kind==='direct'?other(chat):chat.owner),mine:chat.owner===u,at:chat.at,last:last?{who:person(last.u),text:(last.text||'').slice(0,120),event:last.e||'',mine:last.u===u}:null}
  }
  const detail=chat=>{
-  const state=stateOf(chat),group=chat.kind==='group'&&state==='open'
+  const state=stateOf(chat),group=chat.kind==='group'&&state==='open'&&!tied(chat)
   return {...summary(chat),messages:state==='invite'?[]:messages(chat.messages),older:state!=='invite'&&chat.pages>firstPage(chat)?chat.pages-1:-1,members:group?chat.members.map(person):[],invited:group?chat.invited.map(person):[]}
  }
  async function show(chat){
@@ -622,7 +738,16 @@ async function chatApi(req,store,b,u){
   if(clean.length)await store.mark(clean)
   return answer({chats:shown.sort((x,y)=>y.at-x.at)})
  }
- if(a.op==='open'){const chat=await load();return chat?show(chat):fail(404)}
+ if(a.op==='open'){
+  let chat=await load()
+  const item=activity(a.id)
+  if(signedUp(item)&&!chat?.members.includes(u)){
+   const r=await joinEventChat(store,item,u)
+   if(r.error)return fail(r.error)
+   chat=r.chat
+  }
+  return chat?show(chat):fail(404)
+ }
  if(a.op==='older'){
   const chat=await load(),n=Number(a.page)
   if(!chat||!chat.members.includes(u)||!Number.isInteger(n)||n<firstPage(chat)||n>=chat.pages)return fail(404)
@@ -687,7 +812,7 @@ async function chatApi(req,store,b,u){
   }
   let fresh
   const r=await editChat(store,a.id,chat=>{
-   if(chat.kind!=='group'||chat.owner!==u)return {error:403}
+   if(chat.kind!=='group'||chat.owner!==u||tied(chat))return {error:403}
    fresh=ids.filter(id=>!chat.members.includes(id)&&!chat.invited.includes(id))
    if(chat.members.length+chat.invited.length+fresh.length>CHAT.people)return {error:409,why:'full'}
    chat.invited.push(...fresh)
@@ -700,7 +825,7 @@ async function chatApi(req,store,b,u){
   if(!name)return fail(400,'empty')
   if(banned(name))return fail(422,'words')
   const r=await editChat(store,a.id,chat=>{
-   if(chat.kind!=='group'||chat.owner!==u)return {error:403}
+   if(chat.kind!=='group'||chat.owner!==u||tied(chat))return {error:403}
    if(chat.name===name)return {skip:true,chat}
    chat.name=name;addMessage(chat,u,{e:'name',text:name})
   })
@@ -717,7 +842,7 @@ async function chatApi(req,store,b,u){
    if(!gone)return fail(404)
   }
   const r=await editChat(store,a.id,chat=>{
-   if(chat.kind!=='group'||a.op==='kick'&&chat.owner!==u)return {error:403}
+   if(chat.kind!=='group'||tied(chat)||a.op==='kick'&&chat.owner!==u)return {error:403}
    if(!chat.members.includes(gone)&&!chat.invited.includes(gone))return {error:404}
    member=chat.members.includes(gone)
    removeMember(chat,gone)
@@ -732,7 +857,7 @@ async function chatApi(req,store,b,u){
  if(a.op==='drop'){
   const chat=await load()
   if(!chat)return fail(404)
-  if(chat.kind!=='group'||chat.owner!==u)return fail(403)
+  if(chat.kind!=='group'||chat.owner!==u||tied(chat))return fail(403)
   await destroyChat(store,chat)
   return answer({})
  }
@@ -799,13 +924,7 @@ function demoChats(bucket){
    box.v=(box.v||0)+1
    done=await save('inbox/'+u,box,old?.etag)
   }},
-  async wait(since,signal){
-   for(let i=0;i<25&&!signal?.aborted;i++){
-    if(String((await inbox('visitor')).v||0)!==since)return new Response(null)
-    await new Promise(r=>setTimeout(r,800))
-   }
-   return new Response(null,{status:204})
-  }
+  async news(since){return new Response(null,{status:String((await inbox('visitor')).v||0)===since?204:200})}
  }
  return store
 }
@@ -843,20 +962,22 @@ function demo(){
  return rec?{...rec,json:async()=>JSON.parse(rec.body)}:null},
  put:(k,body,options={})=>transact((os,done)=>{const cond=options.onlyIf||{},a=os.get(k);a.onsuccess=()=>{
  if((cond.etagMatches&&a.result?.etag!==cond.etagMatches)||(cond.etagDoesNotMatch&&a.result))return done(null)
- os.put({body,etag:crypto.randomUUID(),customMetadata:options.customMetadata||{}},k);done(true)}}),
+ const etag=crypto.randomUUID()
+ os.put({body,etag,customMetadata:options.customMetadata||{}},k);done({etag})}}),
  delete:keys=>transact((os,done)=>{for(const k of [keys].flat())os.delete(k);done(true)})
  }
  const chats=demoChats(bucket)
  return async(path,opts)=>{
  const uri=new URL(path,location.origin)
  if(uri.pathname==='/shelf')return shelfApi(new Request(uri,opts),bucket,'visitor')
- if(uri.pathname==='/account'){await eraseAccount(bucket,'visitor',null,chats);return send({ok:true})}
- if(uri.pathname==='/feed'){
-  const res=await feed(new Request(uri,opts),bucket,'visitor',false)
+ if(uri.pathname==='/account'){await eraseAccount(bucket,'visitor',chats);return send({ok:true})}
+ if(uri.pathname==='/feed'||uri.pathname==='/changes'){
+  const res=uri.pathname==='/feed'?await feed(new Request(uri,opts),bucket,'visitor',false,chats)
+   :await news(uri,async()=>(await bucket.get('pilot-v1.json'))?.etag)
   res.headers.set('x-folio-chats',inboxHeader(await chats.inbox('visitor')))
   return res
  }
- if(uri.pathname==='/chats')return uri.searchParams.has('since')?chats.wait(uri.searchParams.get('since'),opts?.signal):demoTalk(uri,opts,bucket,chats)
+ if(uri.pathname==='/chats')return uri.searchParams.has('since')?chats.news(uri.searchParams.get('since')):demoTalk(uri,opts,bucket,chats)
  if(uri.pathname.startsWith('/photo/'))return media(bucket,uri.pathname.slice(7))
  if(uri.pathname==='/papers'){try{const r=await fetch('/api/papers'+uri.search);if(r.ok&&r.headers.get('content-type')?.includes('application/json'))return r}catch{}return papers(uri)}
  return send({},404)

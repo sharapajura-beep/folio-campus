@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v6.2.0-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v6.3.0-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Lang-CS%20%7C%20EN%20%7C%20RU%20%7C%20UK-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -20,9 +20,9 @@
 
 ---
 
-- **Live feed & stories** across Charles University faculties (HTTP long polling, instant refresh)
+- **Live feed & stories** across Charles University faculties
 - **Private & group chats** — message requests, groups of up to 50 people, reports and blocking
-- **Study board & polls** — organise events, study groups and faculty discussions
+- **Study board & polls** — organise events, study groups and faculty discussions; invite friends with a link, talk in the event’s own chat and change the plan later
 - **Canteen menus** — dishes, prices and allergens of the university canteens; events can be added to a calendar
 - **UKAŽ research & personal shelf** — search academic papers and save bookmarks
 - **Security** — Passkeys (WebAuthn), Google Sign-In, optional 2FA (TOTP), remote session revocation
@@ -34,7 +34,9 @@ Folio Campus is an independent student project for Charles University. Share stu
 
 ### Live updates and account security
 
-Active tabs receive new posts, comments and reactions through HTTP long polling. Server instances check for changes every three to four seconds. Returning to a tab refreshes the feed. Under **Profile → Settings → Security**, you can end all other sessions. The current session keeps its original expiry time.
+The feed and the chat list check for changes every 15 seconds. An open conversation checks every 4 seconds. After 5 minutes without interaction, the intervals increase to 60 and 16 seconds. Checks stop while the tab is hidden or offline. Returning to the tab refreshes its content.
+
+New sign-ins last up to 30 days. Existing sessions keep their original expiry. A two-factor unlock lasts up to 8 hours. Under **Profile → Settings → Security**, you can end all other sessions. The current session keeps its original expiry time.
 
 ### Data retention and account deletion
 
@@ -48,7 +50,13 @@ People find each other by name. A stranger can send one message, and the chat st
 
 Chats are stored in Upstash Redis, encrypted with a server key (AES-256-GCM). This is not end-to-end encryption. A chat keeps about its last 500 messages and is deleted after 180 days without activity. Limits are set in `CHAT` in `lib/chats.js`.
 
-The same database keeps short-lived encrypted copies of session markers, 2FA records and the feed, so the site makes far fewer reads from Vercel Blob. If Redis fails, the site reads Blob directly. Until it returns, chats, ending other sessions and account deletion do not work.
+### Feed storage and recovery
+
+When Redis is configured, the first feed read imports the private Blob file `pilot-v1.json`. Redis then holds the encrypted feed without an expiry. Session markers and 2FA records stay in Blob with short-lived encrypted copies in Redis.
+
+After a change the server updates the Blob snapshot at most once per hour during normal use. Reads, writes and update checks trigger the copy. There is no background job. After a failed copy, the server retries on the next request after five minutes. Account deletion requires an immediate snapshot.
+
+If Redis is unreachable, the last snapshot is available for reading. Feed changes, chats, changes to 2FA, remote sign-out and deletion are unavailable. If Redis data is lost, changes since the last snapshot can be lost too. Before disconnecting Redis or rolling back to a Blob-only version, pause writes and verify that `feed:kept` matches `feed:tag` and that the Blob snapshot is current. Keep the same `FOLIO_TOTP_KEY` to read existing encrypted records.
 
 ### Canteen menus
 
@@ -64,6 +72,7 @@ npm ci --prefix tests
 node scripts/test.mjs
 ```
 
+- To test the Redis scripts against a disposable local Redis instance, run `FOLIO_TEST_REDIS=6379 node scripts/test.mjs` with its port. Each file uses a separate random key prefix.
 - Run `node tests/live-browser.mjs` and open the [test feed](http://127.0.0.1:4197/api/campus). A simulated second user posts, likes and comments. Data stays in memory.
 - Run `node scripts/serve.mjs` for the [local demo](http://127.0.0.1:4173/demo.html). The root URL redirects to the live sign-in page. Rebuild the demo with `node scripts/build-demo.mjs`.
 - Test cover images with `node tests/covers.mjs example.jpg`. The separate `tests/storage.mjs` test requires a configured live storage account.
@@ -97,13 +106,21 @@ Folio Campus je nezávislý studentský projekt pro studenty Univerzity Karlovy.
 
 ### Živé aktualizace a zabezpečení účtu
 
-Aktivní karty přijímají nové příspěvky, komentáře a reakce pomocí dlouhých HTTP požadavků. Jednotlivé instance serveru kontrolují změny každé tři sekundy. Po návratu na kartu se nástěnka znovu načte. V nabídce **Profil → Nastavení → Zabezpečení** můžete ukončit všechny ostatní relace. Platnost aktuální relace se tím nemění.
+Nástěnka a seznam chatů kontrolují změny každých 15 sekund, otevřený chat každé 4 sekundy. Po 5 minutách nečinnosti se intervaly prodlouží na 60 a 16 sekund. Na skryté kartě nebo bez připojení se kontroly zastaví. Po návratu se obsah znovu načte.
+
+Nové přihlášení platí nejvýše 30 dní. Původní relace si zachovají svou platnost. Odemknutí pomocí dvoufázového ověření platí nejvýše 8 hodin. V nabídce **Profil → Nastavení → Zabezpečení** můžete ukončit všechny ostatní relace. Platnost aktuální relace se tím nemění.
 
 ### Uchovávání dat a smazání účtu
 
 Příspěvky se mažou po 60 dnech, uložené po 180 dnech. Když je nástěnka plná (300 příspěvků nebo 3 MB), mažou se nejstarší, nikdy však příspěvky z posledních 24 hodin. Autor může zveřejnit 10 příspěvků denně a mít jich nejvýše 60. Limity jsou v konstantě `POSTS` v souboru `lib/app.js`. V ukázce se příspěvky nemažou.
 
 **Profil → Nastavení → Smazat účet** trvale odstraní obsah uživatele, knihovnu, údaje 2FA i záznam přístupového klíče a ukončí všechny relace. Zůstane jen náhodná značka relace.
+
+### Uložení a obnova nástěnky
+
+Pokud je připojen Redis, při prvním načtení se do něj převede nástěnka ze soukromého souboru `pilot-v1.json` v úložišti Blob. Redis uchovává šifrovanou nástěnku bez časového omezení. Změny se při běžném provozu zálohují do úložiště Blob nejvýše jednou za hodinu. Zálohu spouští čtení, zápis nebo kontrola změn. Bez návštěvníků se záloha odloží. Smazání účtu vyžaduje okamžitou zálohu.
+
+Při výpadku Redisu lze číst poslední zálohu. Změny nástěnky, chaty, úpravy dvoufázového ověření, vzdálené odhlášení a mazání účtu nejsou dostupné. Při ztrátě dat v Redisu mohou zmizet změny od poslední zálohy. Před odpojením Redisu nebo návratem ke starší verzi pozastavte zápis, ověřte shodu `feed:kept` a `feed:tag` a zkontrolujte aktuálnost zálohy v úložišti Blob.
 
 ### Jídelníčky menz
 
@@ -119,6 +136,7 @@ npm ci --prefix tests
 node scripts/test.mjs
 ```
 
+- Skripty pro Redis můžete ověřit na dočasné místní instanci příkazem `FOLIO_TEST_REDIS=6379 node scripts/test.mjs`. Číslo portu upravte podle své instance.
 - Spusťte `node tests/live-browser.mjs` a otevřete [testovací nástěnku](http://127.0.0.1:4197/api/campus). Druhý testovací uživatel přidá příspěvek, označí ho jako oblíbený a připojí komentář. Data zůstávají v paměti.
 - Příkaz `node scripts/serve.mjs` spustí [místní demo](http://127.0.0.1:4173/demo.html). Kořenová adresa přesměruje na přihlášení do ostré verze. Demo znovu sestavíte příkazem `node scripts/build-demo.mjs`.
 - Úvodní obrázky otestujete příkazem `node tests/covers.mjs example.jpg`. Samostatný test `tests/storage.mjs` vyžaduje přístup ke skutečnému úložišti.
