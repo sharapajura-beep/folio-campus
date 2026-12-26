@@ -22,11 +22,18 @@ function jpeg(s){
  }catch{}
  return null
 }
-async function media(b,id){
+async function media(b,id,u){
  if(!/^[a-f0-9-]{36}$/.test(id))return send({},404)
+ // Only members, and only pictures somebody shows now: guessing names must not use up the reads.
+ if(u){
+  const db=await b.get('pilot-v1.json').then(f=>f?.json())
+  if(!db?.profiles?.[u]||db.banned?.[u]||!Object.values(db.profiles).some(p=>p.photo===id||p.cover===id)&&!db.stories?.some(s=>s.photo===id))return send({},404)
+ }
  const file=await b.get('photos/'+id)
  if(!file||Number(file.customMetadata?.until||Infinity)<=Date.now())return send({},404)
- return new Response(file.body,{headers:{'content-type':'image/jpeg','cache-control':'private,no-store','x-content-type-options':'nosniff'}})
+ // The name is random and the picture never changes, so the browser keeps it for a week, a story only until it ends.
+ const age=Math.floor(Math.min(604800,((Number(file.customMetadata?.until)||Infinity)-Date.now())/1000))
+ return new Response(file.body,{headers:{'content-type':'image/jpeg','cache-control':'private,max-age='+age+',immutable','x-content-type-options':'nosniff'}})
 }
 
 const send=(d,s=200)=>Response.json(d,{status:s,headers:{"cache-control":"private,no-store"}})
@@ -72,13 +79,21 @@ function banned(...texts){
 // Blocking works both ways, but the admin still sees everyone. Anonymous posts are not affected:
 // a post that disappears after blocking would reveal its author.
 function barredFor(db,u){
- const barred=new Set(db.blocks?.[u])
+ const barred=new Set([...db.blocks?.[u]||[],...Object.keys(db.banned||{})])
  if(false)return barred
  for(const [id,list] of Object.entries(db.blocks||{}))if(list.includes(u))barred.add(id)
  return barred
 }
+// The moderator hides everything a banned person wrote, also what they posted anonymously. Lifting the ban brings it back.
+const shown=(db,barred,p)=>!db.banned?.[p.uid]&&(p.hidden||!barred.has(p.uid))
+const inviteCode=v=>cut(v,40).toUpperCase().replace(/[^A-Z0-9]/g,'')
+// No letters and digits that look alike.
+const newCode=()=>Array.from(rand(8),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('')
 const publicRef=async id=>(await digest('public-profile:'+id)).slice(0,24)
 async function view(db,u,enabled){
+ // While the pilot is closed, people without an invitation see only the form for their profile.
+ const closed=!!db.invite&&!db.profiles[u]&&!(false)
+ if(closed)db={...db,posts:[],activities:[],stories:[],banner:null}
  const authors=[],index=new Map()
  function author(id){
   if(!index.has(id)){
@@ -91,11 +106,16 @@ async function view(db,u,enabled){
  author(u)
  const admin=false,barred=barredFor(db,u)
  const reports=(x,mine)=>({flagged:!mine&&!!x.flags?.includes(u),reports:admin?(x.flags||[]).length:0})
- const result={enabled,authors,activities:(db.activities||[]).filter(x=>!barred.has(x.uid)).map(({id,uid,fac,title,place,details,kind,limit,start,members,flags})=>({...reports({flags},uid===u),
+ const result={enabled,closed,authors,activities:(db.activities||[]).filter(x=>!barred.has(x.uid)).map(({id,uid,fac,title,place,details,kind,limit,start,members,flags})=>({...reports({flags},uid===u),
   id,fac,title,place,details,kind,limit,start,host:author(uid),mine:uid===u,joined:members.includes(u),count:members.length,people:members.includes(u)||admin?members.filter(id=>!barred.has(id)).map(author):[]
- })),stories:db.stories.filter(i=>i.until>Date.now()&&!barred.has(i.uid)).map(i=>({...reports(i,i.uid===u),id:i.id,at:i.at,until:i.until,photo:i.photo,text:i.text,who:author(i.uid),mine:i.uid===u})),profile:db.profiles[u]||null,admin,name:db.names[u]||"",banner:db.banner,posts:db.posts.filter(p=>p.hidden||!barred.has(p.uid)).map(p=>({hidden:!!p.hidden,who:p.hidden?null:author(p.uid),score:p.likes.length-(p.down||[]).length,down:(p.down||[]).includes(u),
+ })),stories:db.stories.filter(i=>i.until>Date.now()&&!barred.has(i.uid)).map(i=>({...reports(i,i.uid===u),id:i.id,at:i.at,until:i.until,photo:i.photo,text:i.text,who:author(i.uid),mine:i.uid===u})),profile:db.profiles[u]||null,admin,name:db.names[u]||"",banner:db.banner,posts:db.posts.filter(p=>shown(db,barred,p)).map(p=>({hidden:!!p.hidden,who:p.hidden?null:author(p.uid),score:p.likes.length-(p.down||[]).length,down:(p.down||[]).includes(u),
  poll:p.poll?.map(o=>({label:o.label,count:o.ids.length,mine:o.ids.includes(u)})),fac:p.fac||'PedF',id:p.id,cat:p.cat,at:p.at,text:p.text,by:p.hidden?'':db.names[p.uid],mine:p.uid===u,likes:p.likes.length,liked:p.likes.includes(u),saved:p.saves.includes(u),reports:admin?p.flags.length:0,flagged:p.flags.includes(u),comments:p.comments.filter(c=>p.hidden&&p.uid===c.uid||!barred.has(c.uid)).map(c=>({...reports(c,c.uid===u),id:c.id,who:p.hidden&&p.uid===c.uid?null:author(c.uid),by:p.hidden&&p.uid===c.uid?'':db.names[c.uid],text:c.text,mine:c.uid===u}))}))}
  await Promise.all([...index].map(async ([uid,i])=>{authors[i].ref=await publicRef(uid)}))
+ if(admin){
+  result.invite=db.invite||''
+  // A name is missing if the ban came from an anonymous post. Then there must be no way to look it up.
+  result.banned=Object.values(db.banned||{}).map(({key,name})=>({key,name:name||''}))
+ }
  result.blocked=await Promise.all((db.blocks?.[u]||[]).map(async id=>({ref:await publicRef(id),name:db.names[id]||''})))
  return result
 }
@@ -123,6 +143,8 @@ async function eraseAccount(b,u,chats){
    for(const [id,list] of Object.entries(db.blocks))db.blocks[id]=without(list)
   }
   delete db.names[u]
+  // A ban outlives the account, but without the name.
+  if(db.banned?.[u])delete db.banned[u].name
   db.stories=(db.stories||[]).filter(s=>s.uid!==u)
   db.activities=(db.activities||[]).filter(x=>x.uid!==u)
   for(const x of db.activities)x.members=without(x.members)
@@ -147,7 +169,16 @@ async function accountApi(req,env,u){
  if(confirm!==true)return send({},400)
  return env.deleteAccount(()=>eraseAccount(env.BUCKET,u,env.CHATS))
 }
-async function feed(req,b,u,enabled,chats){
+async function keysApi(req,env){
+ if(req.method!=='POST')return send({},405)
+ if(req.headers.get('x-folio')!=='1'||!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('origin')&&req.headers.get('origin')!==new URL(req.url).origin)return send({},403)
+ const raw=await req.text()
+ if(raw.length>65536)return send({},413)
+ let a
+ try{a=JSON.parse(raw)}catch{}
+ return a?.op?env.keys(a):send({},400)
+}
+async function feed(req,b,u,enabled,chats,tell){
  if(!u)return send({error:'login'},401)
  const write=req.method==="POST"
  if(!write&&req.method!=="GET")return send({},405)
@@ -163,6 +194,7 @@ async function feed(req,b,u,enabled,chats){
   let db=obj?await obj.json():{owner:null,names:{},posts:[],banner:null}
   db.profiles??={}
   db.stories??=[]
+  if(db.banned?.[u])return send({error:'banned'},403)
   db.activities=(db.activities||[]).filter(v=>!v.start||v.start>Date.now()-86400000)
   const removed=[],expired=db.stories.filter(i=>i.until<=Date.now())
   db.stories=db.stories.filter(i=>i.until>Date.now())
@@ -173,15 +205,20 @@ async function feed(req,b,u,enabled,chats){
   let upload=null
   // What the chats of events have to know once the change is saved.
   const told=[]
+  let alarm=false
   const admin=false
   if(write){
    const barred=barredFor(db,u)
-   const p=db.posts.find(p=>p.id===a.id&&(p.hidden||!barred.has(p.uid))),name=cut(a.name,36),text=cut(a.text,2400)
+   const p=db.posts.find(p=>p.id===a.id&&shown(db,barred,p)),name=cut(a.name,36),text=cut(a.text,2400)
    if((a.op==="post"||a.op==="comment")&&!text||a.op==="banner"&&!a.clear&&!cut(a.title,80))return send({error:'empty'},400)
    const published={profile:[a.name,a.bio],organize:[a.title,a.place,a.details],editActivity:[a.title,a.place,a.details],story:[a.text],comment:[a.text],post:[a.text,...Array.isArray(a.options)?a.options:[]]}
    if(Object.hasOwn(published,a.op)&&banned(...published[a.op].map(v=>cut(v,2400))))return send({error:'words'},422)
    if(a.op==="comment"&&p?.comments.length>=80)return send({error:'full'},429)
    if(a.op==="profile"&&name&&typeof a.home==='string'&&Object.hasOwn(faculties,a.home)&&Array.isArray(a.follow)){
+     if(db.invite&&!db.profiles[u]&&!admin&&inviteCode(a.invite)!==db.invite){
+      if(a.invite&&await chats?.hit('code:'+u,3600)>10)return send({error:'wait'},429)
+      return send({error:'code'},403)
+     }
      const old=db.profiles[u]||{},links=a.social===undefined?old.social||{}:socialLinks(a.social)
      if(!links)return send({error:'social'},400)
      let photo=old.photo||''
@@ -244,7 +281,7 @@ async function feed(req,b,u,enabled,chats){
     }
    }
    else if(a.op==='report'||a.op==='dismiss'){
-    const post=()=>db.posts.find(x=>x.id===a.id&&(x.hidden||!barred.has(x.uid)))
+    const post=()=>db.posts.find(x=>x.id===a.id&&shown(db,barred,x))
     const item=a.kind==='post'?post():a.kind==='comment'?post()?.comments.find(c=>c.id===a.cid):a.kind==='story'?db.stories.find(x=>x.id===a.id):a.kind==='event'?db.activities.find(x=>x.id===a.id):null
     // An anonymous author's own comments stay visible after blocking, so they can be reported too.
     if(!item||barred.has(item.uid)&&!(a.kind==='post'||a.kind==='comment'&&post().hidden&&post().uid===item.uid))return send({},404)
@@ -253,7 +290,34 @@ async function feed(req,b,u,enabled,chats){
      item.flags=[]
     }else{
      if(item.uid===u)return send({},403)
+     alarm=!item.flags?.includes(u)
      item.flags=item.flags?.includes(u)?item.flags.filter(id=>id!==u):[...item.flags||[],u]
+    }
+   }
+   else if(a.op==='invite'){
+    if(!admin)return send({},403)
+    // Every new code makes the old one useless.
+    db.invite=a.on===true?newCode():''
+   }
+   else if(a.op==='ban'||a.op==='unban'){
+    if(!admin)return send({},403)
+    const list=db.banned??={}
+    let target
+    if(a.kind){
+     // By what they wrote: this way the author of an anonymous post stays unknown even to the moderator.
+     const post=db.posts.find(x=>x.id===a.id)
+     target=(a.kind==='post'?post:a.kind==='comment'?post?.comments.find(c=>c.id===a.cid):a.kind==='story'?db.stories.find(x=>x.id===a.id):a.kind==='event'?db.activities.find(x=>x.id===a.id):null)?.uid
+    }else if(a.op==='unban')target=Object.keys(list).find(id=>list[id].key===a.key)
+    else for(const id of Object.keys(db.profiles))if(await publicRef(id)===a.ref){target=id;break}
+    if(!target||target===u)return send({},404)
+    if(a.op==='unban')delete list[target]
+    else{
+     const secret=a.kind==='post'?p?.hidden:a.kind==='comment'&&p?.hidden&&p.uid===target
+     list[target]={at:now,key:crypto.randomUUID(),...secret?{}:{name:db.names[target]||''}}
+     for(const x of db.activities)if(x.uid!==target&&x.members.includes(target)){
+      x.members=x.members.filter(id=>id!==target)
+      told.push([x,target,'gone'])
+     }
     }
    }
    else if(a.op==='block'||a.op==='unblock'){
@@ -334,6 +398,8 @@ async function feed(req,b,u,enabled,chats){
     if(!dropOldest(db,now,a.id))return send({error:"full"},409)
     raw=JSON.stringify(db)
    }
+   // The free plan stops everything for a month after 2,000 writes, so photos have a limit for everybody together too.
+   if(upload&&!i&&chats&&(await chats.hit('photo:'+u,86400)>20||await chats.hit('photos',86400)>150||await chats.hit('photos-month',2592000)>1200))return send({error:'photos'},429)
    if(upload)await b.put('photos/'+upload.id,upload.bytes,{customMetadata:upload.until?{until:String(upload.until)}:{}})
    const stored=await b.put('pilot-v1.json',raw,{onlyIf:obj?{etagMatches:obj.etag}:{etagDoesNotMatch:'*'}})
    if(!stored){
@@ -343,6 +409,7 @@ async function feed(req,b,u,enabled,chats){
    version=stored.etag
    if(removed.length)await b.delete(removed.map(k=>'photos/'+k)).catch(()=>{})
    // The event itself is saved already, so a problem with chats must not look like a failure.
+   if(alarm)await tell?.()
    if(chats)for(const news of told)await eventChat(chats,...news).catch(e=>console.error('event chat',e.name))
   }
   const response=send(await view(db,u,enabled))
@@ -351,7 +418,7 @@ async function feed(req,b,u,enabled,chats){
  }
  return send({},409)
 }
-async function shelfApi(req,b,u){
+async function shelfApi(req,b,u,chats){
  if(!u)return send({},401)
  const key='libraries/'+await digest(u)+'.json',write=req.method==='POST'
  if(!write&&req.method!=='GET')return send({},405)
@@ -362,6 +429,10 @@ async function shelfApi(req,b,u){
   if(raw.length>16000)return send({},413)
   try{a=JSON.parse(raw)}catch{return send({},400)}
   if(!a?.op)return send({},400)
+  // Only members may fill the storage.
+  const people=await b.get('pilot-v1.json').then(f=>f?.json())
+  if(people&&(!people.profiles?.[u]||people.banned?.[u]))return send({},403)
+  if(await chats?.hit('shelf:'+u,86400)>300)return send({},429)
  }
  for(let retry=0;retry<5;retry++){
   const obj=await b.get(key)
@@ -502,7 +573,7 @@ const CHAT={people:50,text:1000,tail:60,page:30,pages:16,days:180,open:150}
 const chatKey=id=>'chat/'+id,pageKey=(id,n)=>'page/'+id+'/'+n
 const chatId=v=>typeof v==='string'&&/^[a-f0-9-]{36}$|^d[\w+=-]{30}$/.test(v)
 // Blocking works both ways here, for the admin too.
-const severed=(db,u)=>new Set([...db.blocks?.[u]||[],...Object.entries(db.blocks||{}).filter(([,list])=>list.includes(u)).map(([id])=>id)])
+const severed=(db,u)=>new Set([...Object.keys(db.banned||{}),...db.blocks?.[u]||[],...Object.entries(db.blocks||{}).filter(([,list])=>list.includes(u)).map(([id])=>id)])
 const unreadChats=inbox=>Object.entries(inbox).filter(([k,n])=>k!=='v'&&n>0).length
 const inboxHeader=inbox=>(inbox.v||'0')+':'+unreadChats(inbox)
 async function editChat(store,id,change){
@@ -642,7 +713,7 @@ async function eraseChats(store,u){
  await editReports(store,list=>list.some(r=>r.uid===u||r.by.includes(u))?list.filter(r=>r.uid!==u).map(r=>({...r,by:r.by.filter(id=>id!==u)})).filter(r=>r.by.length):null)
  await store.forget(u)
 }
-async function chatApi(req,store,b,u){
+async function chatApi(req,store,b,u,tell){
  if(!store)return send({error:'off'},503)
  let a={op:'list'}
  if(req.method==='POST'){
@@ -656,6 +727,7 @@ async function chatApi(req,store,b,u){
  if(file?.stale)return send({error:'service'},503)
  const db=file?await file.json():{profiles:{},names:{}}
  if(!db.profiles?.[u])return send({},403)
+ if(db.banned?.[u])return send({error:'banned'},403)
  const admin=false,barred=severed(db,u),text=cut(a.text,CHAT.text),name=cut(a.name,60).replace(/\s+/g,' ')
  const fail=(status,error)=>send(error?{error}:{},status)
  const people=[],index=new Map()
@@ -884,6 +956,7 @@ async function chatApi(req,store,b,u){
    if(old?.by.includes(u))return null
    return old?list.map(x=>x===old?{...x,by:[...x.by,u]}:x):[...list,{id:a.id,n:a.n,uid:copy.u,text:copy.text,at:copy.at,by:[u]}]
   })
+  await tell?.()
   return answer({})
  }
  if(a.op==='reports'||a.op==='judge'){

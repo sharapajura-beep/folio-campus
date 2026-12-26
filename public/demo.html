@@ -107,7 +107,7 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring)}
  nav button,#inbox,#profile{width:100%;justify-content:flex-start;gap:12px;padding:10px 12px;color:var(--grey);text-align:left}
  #inbox,#profile{grid-column:1/-1;position:relative}
  #inbox{margin-top:2px}
- #inbox .badge{margin-left:auto}
+ :is(#inbox,#profile) .badge{margin-left:auto}
  #profile{align-self:end;padding:8px;color:var(--ink);min-height:48px}
  #profile .avatar{width:32px;height:32px;font-size:12px}
  #profile>.i{margin:0 6px}
@@ -128,7 +128,7 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring)}
  body:not(.new) header b,.name{display:none}
  nav button,#inbox{font-size:0;gap:0;padding:10px}
  #profile{padding:4px;min-height:40px}
- #inbox .badge{position:absolute;top:0;right:-4px;margin:0}
+ :is(#inbox,#profile) .badge{position:absolute;top:0;right:-4px;margin:0}
  main{padding:0 24px;gap:32px;grid-template-columns:minmax(0,1fr) 232px}
 }
 @media(min-width:811px) and (max-width:1000px){body:not(.new) main{display:block;max-width:728px}.right{display:none}}
@@ -143,7 +143,7 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring)}
  #inbox:not([hidden])+#profile#profile{margin-left:0}
  #inbox{position:relative;padding:10px;color:var(--ink)}
  #inbox[aria-current=page]{color:var(--accent);background:var(--tint)}
- #inbox .badge{position:absolute;top:-1px;right:-3px;border:2px solid var(--card);box-sizing:content-box;min-width:10px;height:16px;padding:0 3px}
+ :is(#inbox,#profile) .badge{position:absolute;top:-1px;right:-3px;border:2px solid var(--card);box-sizing:content-box;min-width:10px;height:16px;padding:0 3px}
  #profile{padding:4px;min-width:40px;min-height:40px}
  #profile .avatar{width:32px;height:32px;font-size:12px}
  nav{position:fixed;inset:auto 12px calc(10px + env(safe-area-inset-bottom));display:flex;height:60px;padding:4px;border-radius:32px;background:var(--card);box-shadow:0 0 0 1px var(--rule),0 10px 30px #1a173029}
@@ -503,6 +503,15 @@ a.prefRow:hover{text-decoration:none;background:var(--soft)}
 .prefDelete{color:var(--grey);margin-top:4px}
 .prefNote{display:block;margin-top:24px;border-top:1px solid var(--rule);padding-top:16px;font-size:12px}
 .blockedRow{padding:8px 0}
+.updateCard{margin-bottom:16px}
+.appLinks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.appLinks a{display:inline-flex;align-items:center;gap:8px;background:var(--tint);padding:10px 14px;border-radius:12px;font-size:14px;font-weight:600}
+#profile{position:relative}
+#closed p{overflow-wrap:anywhere}
+.tools{flex-wrap:wrap;margin-top:12px}
+.tools button{white-space:nowrap}
+.closeUser{margin:8px 0 0 -8px;padding-inline:8px}
+.inviteHint{display:block;margin:0 0 16px}
 
 :is(.switch.switch,.toggleLine input){appearance:none;width:46px;height:28px;border:0;border-radius:14px;background:var(--edge);position:relative;cursor:pointer;transition:background .2s}
 :is(.switch,.toggleLine input)::after{content:'';position:absolute;inset:3px auto 3px 3px;width:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .3s var(--spring),width .2s}
@@ -841,6 +850,9 @@ if(invitation){
  sessionStorage.removeItem('folioEvent')
  if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#event/'+invitation)
 }
+// The code from an invitation link waits here until the profile is saved.
+const joining=location.hash.match(/^#join\/([\w-]{4,40})$/)?.[1]
+if(joining){sessionStorage.setItem('folioJoin',joining);history.replaceState(null,'',location.pathname+location.search)}
 let lang=localStorage.folioLang||navigator.language.split('-')[0],scope='',tab=route(),cat='all',state,opened=new Set(),busy=false,timer,query='',page=0,field=0,src='uk',found=null,pending=false
 const languages={cs:"Čeština",ru:"Русский",en:"English",uk:"Українська",sk:"Slovenčina",de:"Deutsch",es:"Español",fr:"Français",pl:"Polski",zh:"中文"}
 const dict={"keys": ["Vše", "Studium", "Akce", "Bazar", "Na kampusu", "Studentský pilot", "Co se děje na fakultě?", "Najdi spolužáky, sdílej poznámky a plánuj společné akce.", "Více", "Po ruce", "Folio v mobilu", "Jak přidat aplikaci", "Neoficiální prototyp. Přístup je omezený. Nezveřejňuj citlivé údaje ani cizí práce bez souhlasu.", "Můj profil", "Nástěnka", "Knihovna", "Uložené", "Menu", "Napsat", "Nastavení", "Upravit profil", "Správa banneru", "Instalace", "Co chceš sdílet?", "Banner", "Obnovit", "Příspěvky uložíš ikonou záložky.", "Začni první diskuzi", "Zatím tu nikdo nepsal. Vyber námět a uprav ho podle sebe.", "Studijní skupina", "Pozvánka na akci", "Líbí se mi", "Komentáře", "Uložit", "Nahlásit", "Smazat", "Přidat komentář", "Téma, autor nebo DOI", "Hledat", "Všechna pole", "Název", "Autor", "Hledat na UKAŽ", "Zdroj není dostupný. Vyzkoušej druhý katalog.", "Výsledky", "Sdílet", "Vyhledej článek a sdílej odkaz s ostatními. Přístup k plným textům může vyžadovat přihlášení UK.", "Přihlášení vypršelo. Přihlas se znovu.", "Limit pilotu nebo souběžná změna.", "Nepodařilo se spojit se serverem. Zkus to znovu.", "Potvrdit", "Zkontroluj pole a obrázek.", "Přezdívka v komunitě", "Nový příspěvek", "Text příspěvku", "Uvidí ho všichni s přístupem k pilotu.", "Banner na nástěnce", "Nadpis", "Popis", "Obrázek do 10 MB", "Bez obrázku", "Obnovit původní", "Jméno se změní i u starších příspěvků.", "Přidat na plochu", "Sdílet → Přidat na plochu", "Menu → Přidat na plochu", "Aplikace → Nainstalovat tento web jako aplikaci", "Hledám parťáky na přípravu k zápočtu z ", "Zveme vás na ", "Komentář", "Opravdu smazat?", "Moje fakulty", "Vytvořit profil", "Domovská fakulta", "Vyber fakultu", "Příspěvky budou označeny tvou fakultou. Výběr není ověřen univerzitou.", "Sledovat další fakulty", "Uložit profil", "Zrušit", "Fakulty", "Moje odběry"], "en": ["All", "Study", "Events", "Marketplace", "Campus", "Student pilot", "What’s happening on campus?", "Find classmates, share notes and plan events.", "More", "Quick links", "Folio on mobile", "How to install", "Private, unofficial pilot. Do not share sensitive data or other people’s work without permission.", "My profile", "Feed", "Library", "Saved", "Menu", "Post", "Settings", "Edit profile", "Manage banner", "Install", "What’s on your mind?", "Banner", "Refresh", "Use the bookmark icon to save posts.", "Start a discussion", "No posts yet. Choose a prompt and make it your own.", "Study group", "Event invitation", "Like", "Comments", "Save", "Report", "Delete", "Add comment", "Topic, author or DOI", "Search", "All fields", "Title", "Author", "Search UKAŽ", "Source unavailable. Try the other catalogue.", "Results", "Share", "Find a paper and post its link. Full text may require a UK login.", "Your session has expired. Sign in again.", "Pilot limit or concurrent update.", "Unable to connect. Please try again.", "Confirm", "Check the fields and image.", "Display name", "New post", "Post text", "Everyone in the pilot can see this.", "Feed banner", "Headline", "Description", "Image up to 10 MB", "Remove image", "Restore default", "Names also change on earlier posts.", "Add to Home Screen", "Share → Add to Home Screen", "Menu → Add to Home Screen", "Apps → Install this site as an app", "Looking for study partners for ", "Join us for ", "Comment", "Delete permanently?", "My faculties", "Create profile", "Home faculty", "Choose a faculty", "Posts show your faculty. The university does not verify this choice.", "Follow other faculties", "Save profile", "Cancel", "Faculties", "Following"], "uk": ["Усі", "Навчання", "Події", "Барахолка", "Кампус", "Студентський пілот", "Що нового на факультеті?", "Знаходь одногрупників, ділися конспектами й плануй зустрічі.", "Докладніше", "Швидкі посилання", "Folio на телефоні", "Як встановити", "Закритий неофіційний прототип. Не публікуй особисті дані та чужі роботи без згоди.", "Мій профіль", "Стрічка", "Бібліотека", "Збережене", "Меню", "Допис", "Налаштування", "Редагувати профіль", "Керування банером", "Встановлення", "Чим хочеш поділитися?", "Банер", "Оновити", "Зберігай дописи за допомогою закладки.", "Почни обговорення", "Дописів ще немає. Обери шаблон і доповни його.", "Навчальна група", "Запрошення на подію", "Подобається", "Коментарі", "Зберегти", "Поскаржитися", "Видалити", "Додати коментар", "Тема, автор або DOI", "Пошук", "Усі поля", "Назва", "Автор", "Шукати в UKAŽ", "Джерело недоступне. Спробуй інший каталог.", "Результати", "Поділитися", "Знайди статтю і поділися посиланням. Для повного тексту може знадобитися вхід через UK.", "Сеанс завершився. Увійди знову.", "Ліміт пілота або одночасна зміна.", "Немає зв’язку. Спробуй ще раз.", "Підтвердити", "Перевір поля та зображення.", "Ім’я в спільноті", "Новий допис", "Текст допису", "Побачать усі учасники пілота.", "Банер у стрічці", "Заголовок", "Опис", "Зображення до 10 МБ", "Прибрати зображення", "Повернути стандартний", "Ім’я зміниться й у старих дописах.", "Додати на головний екран", "Поділитися → На початковий екран", "Меню → Додати на головний екран", "Програми → Встановити сайт як програму", "Шукаю компанію для підготовки до заліку з ", "Запрошуємо на ", "Коментар", "Видалити назавжди?", "Мої факультети", "Створити профіль", "Мій факультет", "Обери факультет", "У дописах буде вказано факультет. Університет не перевіряє вибір.", "Підписки на інші факультети", "Зберегти профіль", "Скасувати", "Факультети", "Мої підписки"], "sk": ["Všetko", "Štúdium", "Podujatia", "Bazár", "Kampus", "Študentský pilot", "Čo sa deje na fakulte?", "Nájdi spolužiakov, zdieľaj poznámky a plánuj podujatia.", "Viac", "Rýchle odkazy", "Folio v mobile", "Ako nainštalovať", "Neverejný neoficiálny prototyp. Nezverejňuj citlivé údaje ani cudzie práce bez súhlasu.", "Môj profil", "Nástenka", "Knižnica", "Uložené", "Menu", "Napísať", "Nastavenia", "Upraviť profil", "Správa bannera", "Inštalácia", "Čo chceš zdieľať?", "Banner", "Obnoviť", "Príspevky uložíš ikonou záložky.", "Začni diskusiu", "Zatiaľ tu nikto nepísal. Vyber a uprav si námet.", "Študijná skupina", "Pozvánka", "Páči sa mi", "Komentáre", "Uložiť", "Nahlásiť", "Vymazať", "Pridať komentár", "Téma, autor alebo DOI", "Hľadať", "Všetky polia", "Názov", "Autor", "Hľadať v UKAŽ", "Zdroj nie je dostupný. Skús druhý katalóg.", "Výsledky", "Zdieľať", "Vyhľadaj článok a zdieľaj odkaz. Celý text môže vyžadovať prihlásenie UK.", "Prihlásenie vypršalo. Prihlás sa znova.", "Limit pilotu alebo súbežná zmena.", "Spojenie zlyhalo. Skús to znova.", "Potvrdiť", "Skontroluj polia a obrázok.", "Prezývka", "Nový príspevok", "Text príspevku", "Uvidia ho všetci účastníci pilotu.", "Banner na nástenke", "Nadpis", "Popis", "Obrázok do 10 MB", "Odstrániť obrázok", "Obnoviť pôvodný", "Meno sa zmení aj pri starších príspevkoch.", "Pridať na plochu", "Zdieľať → Pridať na plochu", "Menu → Pridať na plochu", "Aplikácie → Nainštalovať ako aplikáciu", "Hľadám spolužiakov na prípravu na zápočet z ", "Pozývame vás na ", "Komentár", "Naozaj vymazať?", "Moje fakulty", "Vytvoriť profil", "Domovská fakulta", "Vyber fakultu", "Príspevky zobrazia tvoju fakultu. Univerzita výber neoveruje.", "Sledovať ďalšie fakulty", "Uložiť profil", "Zrušiť", "Fakulty", "Moje odbery"], "de": ["Alle", "Studium", "Veranstaltungen", "Marktplatz", "Campus", "Studentisches Pilotprojekt", "Was gibt’s Neues?", "Finde Mitstudierende, teile Notizen und plane Treffen.", "Mehr", "Direktlinks", "Folio mobil", "Installation", "Privater, inoffizieller Prototyp. Keine sensiblen Daten oder fremden Arbeiten ohne Erlaubnis teilen.", "Mein Profil", "Beiträge", "Bibliothek", "Gemerkt", "Menü", "Schreiben", "Einstellungen", "Profil bearbeiten", "Banner verwalten", "Installation", "Was möchtest du teilen?", "Banner", "Aktualisieren", "Speichere Beiträge mit dem Lesezeichen.", "Diskussion starten", "Noch keine Beiträge. Wähle eine Vorlage aus.", "Lerngruppe", "Einladung", "Gefällt mir", "Kommentare", "Speichern", "Melden", "Löschen", "Kommentieren", "Thema, Autor oder DOI", "Suchen", "Alle Felder", "Titel", "Autor", "In UKAŽ suchen", "Quelle nicht verfügbar. Probiere den anderen Katalog.", "Ergebnisse", "Teilen", "Suche Artikel und teile Links. Volltexte können eine UK-Anmeldung erfordern.", "Sitzung abgelaufen. Melde dich erneut an.", "Limit oder gleichzeitige Änderung.", "Keine Verbindung. Versuche es erneut.", "Bestätigen", "Prüfe Felder und Bild.", "Anzeigename", "Neuer Beitrag", "Nachricht", "Für alle Teilnehmenden sichtbar.", "Banner", "Titel", "Beschreibung", "Bild bis 10 MB", "Bild entfernen", "Standard wiederherstellen", "Auch ältere Beiträge zeigen den neuen Namen.", "Zum Startbildschirm", "Teilen → Zum Home-Bildschirm", "Menü → Zum Startbildschirm", "Apps → Diese Website als App installieren", "Suche Lernpartner für ", "Einladung zu ", "Kommentar", "Endgültig löschen?", "Meine Fakultäten", "Profil erstellen", "Heimatfakultät", "Fakultät auswählen", "Beiträge zeigen deine Fakultät. Die Universität prüft diese Angabe nicht.", "Weitere Fakultäten abonnieren", "Profil speichern", "Abbrechen", "Fakultäten", "Abonniert"], "es": ["Todo", "Estudios", "Eventos", "Mercado", "Campus", "Piloto estudiantil", "¿Qué pasa en la facultad?", "Conoce a tus compañeros, comparte apuntes y organiza actividades.", "Más", "Enlaces rápidos", "Folio móvil", "Cómo instalar", "Prototipo privado no oficial. No publiques datos sensibles ni trabajos ajenos sin permiso.", "Mi perfil", "Muro", "Biblioteca", "Guardados", "Menú", "Publicar", "Ajustes", "Editar perfil", "Gestionar banner", "Instalación", "¿Qué quieres compartir?", "Banner", "Actualizar", "Usa el marcador para guardar publicaciones.", "Inicia una conversación", "No hay publicaciones todavía. Elige una plantilla y edítala.", "Grupo de estudio", "Invitación", "Me gusta", "Comentarios", "Guardar", "Denunciar", "Eliminar", "Añadir comentario", "Tema, autor o DOI", "Buscar", "Todos los campos", "Título", "Autor", "Buscar en UKAŽ", "Fuente no disponible. Prueba el otro catálogo.", "Resultados", "Compartir", "Busca un artículo y comparte su enlace. El texto completo puede requerir acceso UK.", "La sesión ha caducado. Inicia sesión de nuevo.", "Límite del piloto o cambio simultáneo.", "Sin conexión. Inténtalo otra vez.", "Confirmar", "Revisa los campos y la imagen.", "Nombre visible", "Nueva publicación", "Texto", "Visible para todos los participantes.", "Banner del muro", "Título", "Descripción", "Imagen hasta 10 MB", "Quitar imagen", "Restaurar original", "El nombre cambiará en publicaciones anteriores.", "Añadir a inicio", "Compartir → Añadir a inicio", "Menú → Añadir a inicio", "Aplicaciones → Instalar este sitio como aplicación", "Busco compañeros para estudiar ", "Te invitamos a ", "Comentario", "¿Eliminar definitivamente?", "Mis facultades", "Crear perfil", "Mi facultad", "Elige una facultad", "Tus publicaciones mostrarán tu facultad. La universidad no verifica esta elección.", "Seguir otras facultades", "Guardar perfil", "Cancelar", "Facultades", "Siguiendo"], "fr": ["Tout", "Études", "Événements", "Marché", "Campus", "Projet étudiant", "Quoi de neuf à la fac ?", "Rencontre tes camarades, partage tes notes et organise des activités.", "Plus", "Liens utiles", "Folio mobile", "Installation", "Prototype privé non officiel. Ne publie pas de données sensibles ni de travaux sans autorisation.", "Mon profil", "Fil", "Bibliothèque", "Favoris", "Menu", "Publier", "Paramètres", "Modifier le profil", "Gérer la bannière", "Installation", "Que souhaites-tu partager ?", "Bannière", "Actualiser", "Utilise le marque-page pour enregistrer un message.", "Lance la discussion", "Aucune publication. Choisis un modèle et adapte-le.", "Groupe de travail", "Invitation", "J’aime", "Commentaires", "Enregistrer", "Signaler", "Supprimer", "Commenter", "Sujet, auteur ou DOI", "Chercher", "Tous les champs", "Titre", "Auteur", "Chercher sur UKAŽ", "Source indisponible. Essaie l’autre catalogue.", "Résultats", "Partager", "Recherche un article et partage son lien. Le texte intégral peut nécessiter un compte UK.", "Session expirée. Reconnecte-toi.", "Limite du pilote ou modification simultanée.", "Connexion impossible. Réessaie.", "Confirmer", "Vérifie les champs et l’image.", "Pseudo", "Nouvelle publication", "Texte", "Visible par les participants au projet.", "Bannière du fil", "Titre", "Description", "Image de 10 Mo maximum", "Retirer l’image", "Rétablir l’original", "Le nom changera aussi sur les anciens messages.", "Ajouter à l’accueil", "Partager → Sur l’écran d’accueil", "Menu → Ajouter à l’accueil", "Applications → Installer ce site comme application", "Je cherche des personnes pour réviser ", "Invitation à ", "Commentaire", "Supprimer définitivement ?", "Mes facultés", "Créer un profil", "Ma faculté", "Choisis une faculté", "Ta faculté figure sur tes messages. L’université ne vérifie pas ce choix.", "Suivre d’autres facultés", "Enregistrer", "Annuler", "Facultés", "Abonnements"], "pl": ["Wszystko", "Studia", "Wydarzenia", "Giełda", "Kampus", "Pilotaż studencki", "Co nowego na wydziale?", "Poznaj innych studentów, udostępniaj notatki i planuj spotkania.", "Więcej", "Przydatne linki", "Folio na telefonie", "Jak zainstalować", "Prywatny prototyp nieoficjalny. Nie publikuj danych wrażliwych ani cudzych prac bez zgody.", "Mój profil", "Tablica", "Biblioteka", "Zapisane", "Menu", "Napisz", "Ustawienia", "Edytuj profil", "Zarządzaj banerem", "Instalacja", "Co chcesz udostępnić?", "Baner", "Odśwież", "Zapisz post za pomocą zakładki.", "Rozpocznij dyskusję", "Brak postów. Wybierz szablon i uzupełnij go.", "Grupa naukowa", "Zaproszenie", "Lubię to", "Komentarze", "Zapisz", "Zgłoś", "Usuń", "Dodaj komentarz", "Temat, autor lub DOI", "Szukaj", "Wszystkie pola", "Tytuł", "Autor", "Szukaj w UKAŽ", "Źródło niedostępne. Spróbuj drugiego katalogu.", "Wyniki", "Udostępnij", "Znajdź artykuł i udostępnij link. Pełny tekst może wymagać logowania UK.", "Sesja wygasła. Zaloguj się ponownie.", "Limit pilotażu lub równoczesna zmiana.", "Brak połączenia. Spróbuj ponownie.", "Potwierdź", "Sprawdź pola i obraz.", "Pseudonim", "Nowy post", "Treść posta", "Widzą go wszyscy uczestnicy pilotażu.", "Baner tablicy", "Nagłówek", "Opis", "Obraz do 10 MB", "Usuń obraz", "Przywróć domyślny", "Nazwa zmieni się też przy starszych postach.", "Dodaj do ekranu głównego", "Udostępnij → Do ekranu głównego", "Menu → Dodaj do ekranu głównego", "Aplikacje → Zainstaluj jako aplikację", "Szukam osób do nauki do zaliczenia z ", "Zapraszamy na ", "Komentarz", "Usunąć na stałe?", "Moje wydziały", "Utwórz profil", "Mój wydział", "Wybierz wydział", "Posty zawierają nazwę wydziału. Uczelnia nie weryfikuje wyboru.", "Obserwuj inne wydziały", "Zapisz profil", "Anuluj", "Wydziały", "Obserwowane"], "zh": ["全部", "学习", "活动", "二手市场", "校园", "学生试点", "学院有什么新鲜事？", "认识同学、分享笔记、组织活动。", "更多", "常用链接", "手机版 Folio", "安装指南", "非官方内部试用版。请勿未经许可发布敏感信息或他人作品。", "我的资料", "动态", "图书馆", "收藏", "菜单", "发布", "设置", "编辑资料", "管理横幅", "安装", "想分享什么？", "横幅", "刷新", "点击书签图标收藏帖子。", "发起讨论", "还没有帖子。请选择模板并编辑。", "学习小组", "活动邀请", "喜欢", "评论", "收藏", "举报", "删除", "发表评论", "主题、作者或 DOI", "搜索", "所有字段", "标题", "作者", "在 UKAŽ 搜索", "该来源暂不可用，请尝试另一个目录。", "结果", "分享", "搜索论文并分享链接。阅读全文可能需要登录大学账号。", "登录已过期，请重新登录。", "试点容量已满或存在并发更改。", "连接失败，请重试。", "确认", "请检查输入内容和图片。", "昵称", "新帖子", "帖子内容", "所有试点参与者均可见。", "动态横幅", "标题", "描述", "图片不超过 10 MB", "删除图片", "恢复默认", "历史帖子的昵称也会更新。", "添加到主屏幕", "分享 → 添加到主屏幕", "菜单 → 添加到主屏幕", "应用 → 将此网站安装为应用", "寻找复习伙伴，科目为 ", "邀请你参加 ", "评论", "确认永久删除？", "我的学院", "创建资料", "所属学院", "请选择学院", "帖子会显示你的学院。大学不验证此选项。", "关注其他学院", "保存资料", "取消", "学院", "我的关注"]}
@@ -896,7 +908,7 @@ async function api(url,opts={}){
  return res
 }
 async function localApi(url,opts){
- return (await import('/device.js?v=ce0f367defb4')).run(url,opts)
+ return (await import('/device.js?v=5ed71e1152ca')).run(url,opts)
 }
 async function loadPhotos(){
  const ids=new Set([...document.querySelectorAll('img[data-photo]')].map(img=>img.dataset.photo))
@@ -1070,9 +1082,108 @@ const reported=()=>[
 function reportList(){
  popup(jw(0),reported().map(r=>{
   const who=r.kind==='event'?r.x.host:r.x.who,key=r.kind+':'+r.id+(r.cid?'/'+r.cid:'')
-  return `<div class=reply><div class=row><b>${jw(r.n)} · ${r.x.reports}</b><small>${who===null?masked():esc(state.authors[who].name)}</small></div>${r.photo?pic(r.photo):''}<p>${esc(r.text)}</p><div class=row>${btn('dismiss:'+key,jw(5),'','soft')}${btn('punish:'+key,t('Smazat','Удалить'),'trash','danger')}</div></div>`
- }).join('')+chatReports.map(r=>`<div class=reply><div class=row><b>${im(40)} · ${r.count}</b><small>${esc(named(r.who))}</small></div><p>${esc(r.text)}</p><div class=row>${btn('dismiss:im:'+r.id+'/'+r.n,jw(5),'','soft')}${btn('punish:im:'+r.id+'/'+r.n,t('Smazat','Удалить'),'trash','danger')}</div></div>`).join('')||`<p>${jw(6)}</p>`)
+  return `<div class=reply><div class=row><b>${jw(r.n)} · ${r.x.reports}</b><small>${who===null?masked():esc(state.authors[who].name)}</small></div>${r.photo?pic(r.photo):''}<p>${esc(r.text)}</p><div class="row tools">${btn('dismiss:'+key,jw(5),'','soft')}${btn('punish:'+key,t('Smazat','Удалить'),'trash','danger')}${r.x.mine?'':btn('ban:'+key,gw(5),'ban','danger')}</div></div>`
+ }).join('')+chatReports.map(r=>`<div class=reply><div class=row><b>${im(40)} · ${r.count}</b><small>${esc(named(r.who))}</small></div><p>${esc(r.text)}</p><div class="row tools">${btn('dismiss:im:'+r.id+'/'+r.n,jw(5),'','soft')}${btn('punish:im:'+r.id+'/'+r.n,t('Smazat','Удалить'),'trash','danger')}${r.who?.ref&&!r.who.mine?btn('ban:ref:'+r.who.ref,gw(5),'ban','danger'):''}</div></div>`).join('')||`<p>${jw(6)}</p>`)
 }
+// The moderator's tools: closing the pilot with a code and closing accounts.
+const guardWords={
+ ru:'Приглашения|Вход открыт для всех|Войти можно только по этой ссылке или коду. Кто уже внутри, остаётся.|Включить вход по приглашению|Новый код|Закрыть аккаунт|Человек больше не сможет пользоваться Folio, а всё, что он написал, скроется. Это можно отменить в настройках. Закрыть аккаунт?|Аккаунт закрыт|Закрытые аккаунты|Открыть снова|Автор анонимного поста|Открыть вход для всех|Старая ссылка перестанет работать. Продолжить?|Ссылка скопирована|Код приглашения|Folio пока открыт только по приглашениям. Код пришлёт тот, кто тебя позвал.|Код не подошёл. Проверь его или попроси новый.|Слишком много попыток. Попробуй позже.|На сегодня лимит фото исчерпан. Попробуй завтра.|Доступ закрыт|Модератор закрыл этот аккаунт за нарушение правил. Если это ошибка, напиши нам:',
+ cs:'Pozvánky|Vstup je otevřený všem|Vstoupit jde jen s tímto odkazem nebo kódem. Kdo už je uvnitř, zůstává.|Zapnout vstup na pozvánku|Nový kód|Uzavřít účet|Člověk už nebude moct používat Folio a všechno, co napsal, se skryje. V nastavení to jde vrátit. Uzavřít účet?|Účet je uzavřen|Uzavřené účty|Znovu otevřít|Autor anonymního příspěvku|Otevřít vstup všem|Starý odkaz přestane fungovat. Pokračovat?|Odkaz je zkopírovaný|Kód pozvánky|Folio je zatím jen na pozvánky. Kód ti pošle ten, kdo tě pozval.|Kód nesedí. Zkontroluj ho nebo si řekni o nový.|Příliš mnoho pokusů. Zkus to později.|Dnešní limit fotek je vyčerpaný. Zkus to zítra.|Přístup je uzavřen|Moderátor uzavřel tento účet kvůli porušení pravidel. Pokud jde o omyl, napiš nám:',
+ uk:'Запрошення|Вхід відкритий для всіх|Увійти можна лише за цим посиланням або кодом. Хто вже всередині, залишається.|Увімкнути вхід за запрошенням|Новий код|Закрити акаунт|Людина більше не зможе користуватися Folio, а все, що вона написала, сховається. Це можна скасувати в налаштуваннях. Закрити акаунт?|Акаунт закрито|Закриті акаунти|Відкрити знову|Автор анонімного допису|Відкрити вхід для всіх|Старе посилання перестане працювати. Продовжити?|Посилання скопійовано|Код запрошення|Folio поки відкритий лише за запрошеннями. Код надішле той, хто тебе покликав.|Код не підійшов. Перевір його або попроси новий.|Забагато спроб. Спробуй пізніше.|На сьогодні ліміт фото вичерпано. Спробуй завтра.|Доступ закрито|Модератор закрив цей акаунт через порушення правил. Якщо це помилка, напиши нам:',
+ en:'Invitations|Anyone can join|People can join only with this link or code. Those already inside stay.|Turn on invitations|New code|Close account|This person will no longer be able to use Folio, and everything they wrote will be hidden. You can undo it in settings. Close the account?|Account closed|Closed accounts|Open again|Author of an anonymous post|Let anyone join|The old link will stop working. Continue?|Link copied|Invitation code|Folio is open by invitation only for now. The person who invited you has the code.|This code does not work. Check it or ask for a new one.|Too many attempts. Try again later.|The photo limit for today is used up. Try again tomorrow.|Access closed|A moderator closed this account for breaking the rules. If this is a mistake, write to us:'
+}
+const gw=i=>(guardWords[lang]||guardWords.en).split('|')[i]
+async function banPerson(what){
+ if(confirm(gw(6))&&await refresh({op:'ban',...what})){toast(gw(7));return true}
+}
+function bannedList(){
+ popup(gw(8),(state.banned||[]).map(x=>`<div class="row blockedRow"><b>${esc(x.name||gw(10))}</b>${btn('unban:'+x.key,gw(9),'','soft push')}</div>`).join('')||`<p>${jw(6)}</p>`)
+}
+const joinLink=()=>'https://folio-campus.vercel.app/#join/'+state.invite
+function inviteBox(){
+ popup(gw(0),state.invite?`<p>${gw(2)}</p><label>${gw(14)}<input readonly value="${esc(state.invite)}"></label><input readonly value="${esc(joinLink())}" aria-label="${gw(0)}"><div class="row tools">${btn('invites:share',t('Sdílet','Поделиться'),'send','primary')}${btn('invites:new',gw(4),'','soft')}${btn('invites:off',gw(11),'','danger')}</div>`:`<p>${gw(1)}</p>${btn('invites:on',gw(3),'','primary')}`)
+}
+async function invites(what){
+ if(what==='share'){
+  try{
+   if(navigator.share)return await navigator.share({title:'Folio Campus',url:joinLink()})
+   await navigator.clipboard.writeText(joinLink());toast(gw(13))
+  }catch{}
+  return
+ }
+ if(what==='new'&&!confirm(gw(12)))return
+ if(what&&!await refresh({op:'invite',on:what!=='off'}))return
+ inviteBox()
+}
+// Reports must not wait until the moderator happens to open the settings.
+let chatReportsAt=0
+const alarms=()=>state?.admin&&!locked?reported().length+chatReports.length:0
+function watchReports(){
+ if(!state?.admin||!chatsOn||Date.now()-chatReportsAt<300000)return
+ chatReportsAt=Date.now()
+ loadChatReports().then(paintAlarm)
+}
+function paintAlarm(){
+ const button=$('profile'),n=alarms()
+ button.querySelector('.badge')?.remove()
+ if(n)button.insertAdjacentHTML('beforeend','<span class=badge>'+n+'</span>')
+}
+const exitForm=()=>``
+function bannedUI(){
+ // Without the proof of the second factor the account could not be deleted here.
+ const proof=sessionStorage.getItem('folioProof')
+ lockUI()
+ if(proof)sessionStorage.setItem('folioProof',proof)
+ $('main').innerHTML=`<div class=box id=closed><h2>${gw(19)}</h2><p>${gw(20)} <a href="mailto:${contact}">${contact}</a></p><button type=button class=danger id=eraseClosed>${rw(0)}</button></div>${exitForm()}`
+ $('eraseClosed').onclick=deleteAccount
+}
+// Another passkey is the way back if a phone with the first one gets lost.
+const keyWords={
+ ru:'Запасной ключ доступа|Если потеряешь телефон, сможешь войти с другого устройства|Сохрани второй ключ на другом устройстве или в другом менеджере паролей. С ним откроется этот же аккаунт.|Добавить ключ|Запасной ключ сохранён|На этом устройстве ключ уже есть. Выбери другое: например, телефон по QR-коду.|Не удалось сохранить ключ. Попробуй ещё раз в Safari или Chrome.|Удалить этот ключ? Войти с ним больше не получится.|Ключ|Пока ни одного ключа: ты входишь через Google.|Больше пяти ключей добавить нельзя.',
+ cs:'Záložní přístupový klíč|Když ztratíš telefon, přihlásíš se z jiného zařízení|Ulož si druhý klíč do jiného zařízení nebo jiného správce hesel. Otevře stejný účet.|Přidat klíč|Záložní klíč je uložený|Na tomto zařízení už klíč máš. Vyber jiné, třeba telefon přes QR kód.|Klíč se nepodařilo uložit. Zkus to znovu v Safari nebo Chrome.|Odebrat tento klíč? Už se s ním nepřihlásíš.|Klíč|Zatím žádný klíč: přihlašuješ se přes Google.|Víc než pět klíčů přidat nejde.',
+ uk:'Запасний ключ доступу|Якщо загубиш телефон, зможеш увійти з іншого пристрою|Збережи другий ключ на іншому пристрої або в іншому менеджері паролів. Він відкриє цей самий акаунт.|Додати ключ|Запасний ключ збережено|На цьому пристрої ключ уже є. Вибери інший: наприклад, телефон через QR-код.|Не вдалося зберегти ключ. Спробуй ще раз у Safari або Chrome.|Прибрати цей ключ? Увійти з ним більше не вийде.|Ключ|Поки жодного ключа: ти входиш через Google.|Більше п’яти ключів додати не можна.',
+ en:'Backup passkey|If you lose your phone, you can sign in from another device|Save a second passkey on another device or in another password manager. It opens this same account.|Add a passkey|Backup passkey saved|This device already has a passkey. Choose another one, such as a phone with the QR code.|The passkey was not saved. Try again in Safari or Chrome.|Remove this passkey? You will not be able to sign in with it.|Passkey|No passkey yet: you sign in with Google.|You can have at most five passkeys.'
+}
+const kw=i=>(keyWords[lang]||keyWords.en).split('|')[i]
+// Passkeys do not work inside our own apps, where sign-in happens in the browser.
+const canAddKey=()=>!!window.PublicKeyCredential&&!shell
+async function keyCall(data){
+ const res=await api('/keys',{method:'POST',headers:{'Content-Type':'application/json','X-Folio':'1'},body:JSON.stringify(data)})
+ const v=await res.json().catch(()=>({}))
+ if(!res.ok)throw Object.assign(Error(res.status),{why:v.error})
+ return v
+}
+async function keysBox(v){
+ try{v??=await keyCall({op:'list'})}catch{return locked||toast(t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.'))}
+ popup(kw(0),`<p>${kw(2)}</p>${v.keys.map((k,i)=>`<div class="row blockedRow"><b>${kw(8)} ${i+1}${k.at?' · '+new Date(k.at).toLocaleDateString(lang):''}</b>${v.last?'':btn('dropKey:'+k.key,im(28),'','soft push')}</div>`).join('')||`<p class=muted>${kw(9)}</p>`}<button class=primary>${kw(3)}</button>`)
+ $('dialogform').onsubmit=async e=>{
+  e.preventDefault()
+  const button=e.currentTarget.querySelector('.primary')
+  if(button.disabled)return
+  button.disabled=true;$('error').textContent=''
+  try{
+   if(!window.SimpleWebAuthnBrowser)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='/passkey.js';s.onload=ok;s.onerror=no;document.head.append(s)})
+   const response=await SimpleWebAuthnBrowser.startRegistration({optionsJSON:await keyCall({op:'start'})})
+   const next=await keyCall({op:'finish',response})
+   modal.close();await keysBox(next);toast(kw(4))
+  }catch(err){
+   if($('error'))$('error').textContent=err.why==='full'?kw(10):err.why==='wait'?gw(17):err.name==='InvalidStateError'?kw(5):kw(6)
+   button.disabled=false
+  }
+ }
+}
+async function dropKey(key){
+ if(!confirm(kw(7)))return
+ try{const v=await keyCall({op:'drop',key});modal.close();await keysBox(v)}catch{toast(kw(6))}
+}
+// Our apps say their version in the name of the browser. The oldest one that still works well:
+const shell=(window.folioShell?'FolioApp/'+window.folioShell:navigator.userAgent).match(/FolioApp\/(\d+)\.(\d+)\.(\d+)/)?.slice(1).map(Number),wanted=[6,3,1]
+const outdatedShell=()=>{if(!shell)return false;for(let i=0;i<3;i++)if(shell[i]!==wanted[i])return shell[i]<wanted[i];return false}
+const downloads='https://github.com/sharapajura-beep/folio-campus/releases/latest/download/Folio-Campus-'
+const updateWords={ru:'Вышла новая версия приложения|Скачать',cs:'Je tu nová verze aplikace|Stáhnout',uk:'Вийшла нова версія застосунку|Завантажити',en:'A new version of the app is out|Download'}
+const uw=i=>(updateWords[lang]||updateWords.en).split('|')[i]
+const appFile=()=>/Android/.test(navigator.userAgent)?'Android.apk':/Windows/.test(navigator.userAgent)?'Windows-Setup.exe':/Macintosh/.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1)?'Mac.dmg':''
+const updateRow=()=>outdatedShell()&&appFile()?`<div class="prefCard updateCard"><a class=prefRow href="${downloads}${appFile()}" target=_blank rel="noopener noreferrer"><span class=prefIcon>${icon('device')}</span><span class=prefText>${uw(0)}<small>${uw(1)}</small></span>${icon('arrow')}</a></div>`:''
 async function judge(op,kind,key){
  if(kind==='im'){
   const [id,n]=key.split('/')
@@ -1097,14 +1208,19 @@ const im=i=>(chatWords[lang]||chatWords.en).split('|')[i]
 const pace={feed:15000,chats:15000,talk:4000}
 let touched=Date.now()
 for(const name of ['pointerdown','keydown','scroll','focus'])window.addEventListener(name,()=>{
- const slept=Date.now()-touched>300000
+ const slept=Date.now()-touched>60000
  touched=Date.now()
  if(slept){planWatch();planChats()}
 },{passive:true,capture:true})
 // The page is redrawn often, and that must not put off a question that is already planned for an earlier time.
 const sooner=(due,delay)=>due>Date.now()&&due<=Date.now()+delay
 let watchDue=0,chatDue=0
-const rest=what=>pace[what]*(Date.now()-touched>300000?4:1)
+// An open chat asks often while people write or read, then half as often after a minute and rarely after three.
+let lively=0
+const rest=what=>{
+ const idle=Date.now()-Math.max(touched,what==='talk'?lively:0)
+ return pace[what]*(idle>(what==='talk'?180000:300000)?4:what==='talk'&&idle>60000?2:1)
+}
 let chatsOn=false,unread=0,chatVersion='',chatPeople=[],chatList=null,talk=null,talkKey=null,talkError=false,chatWait,chatTimer,chatDelay=1000,chatTurn=0,chatShown=0,chatReports=[]
 const known=new Map(),drafts=new Map()
 const chatKey=()=>location.hash.startsWith('#chat/')?location.hash.slice(6):''
@@ -1316,6 +1432,7 @@ async function watchChats(){
  }catch{if(!ctrl.signal.aborted){delay=chatDelay+Math.random()*500;chatDelay=Math.min(300000,chatDelay*2)}}
  finally{
   clearTimeout(limit);chatWait=null
+  if(changed)lively=Date.now()
   if(turn===chatTurn)changed&&chatLive()?loadChats():planChats(delay)
  }
 }
@@ -1471,6 +1588,7 @@ function accountPage(){
  <div class=userFaculty>${icon('cap')}${esc(faculties[a.home])}</div>
  ${a.bio?'<p class=bio>'+esc(a.bio)+'</p>':''}
  ${contacts?'<div class=userLinks>'+contacts+'</div>':''}
+ ${state.admin&&!mine?btn('banUser:'+i,gw(5),'ban','danger closeUser'):''}
  </div></div>
  <div class=userTabs>${mine?btn('myPosts:public',ac(0)+' · '+posts.length,'',hidden?'':'current')+btn('myPosts:private',tr(7)+' · '+anonymous.length,'',hidden?'current':'')+btn('create','','pen','primary push',t('Nový příspěvek','Новая публикация')):'<h3>'+ac(0)+' · '+posts.length+'</h3>'}</div>
  ${hidden?'<p class=onlyMe>'+icon('shield')+ac(2)+'</p>':''}
@@ -1742,7 +1860,7 @@ function preferences(){
  const p=state.profile
  const row=(action,key,title,detail='')=>`<button type=button data-a="${action}" class=prefRow><span class=prefIcon>${icon(key)}</span><span class=prefText>${esc(title)}${detail?'<small>'+esc(detail)+'</small>':''}</span>${icon('arrow')}</button>`
  const external=[['SIS','https://is.cuni.cz/studium/'],['Moodle','https://dl1.cuni.cz/'],['UKAŽ','https://ukaz.cuni.cz/'],['Univerzita Karlova','https://cuni.cz/']]
- return `<h2>${t('Nastavení','Настройки')}</h2><div class=prefGrid>
+ return `<h2>${t('Nastavení','Настройки')}</h2>${updateRow()}<div class=prefGrid>
  <div class="prefCard accountCard">
  ${coverFace(p)}
  <div class=accountBody>${avatar(state.name)}<div><h3>${esc(state.name)}</h3><small>${esc(faculties[p.home])}</small></div>
@@ -1758,6 +1876,8 @@ function preferences(){
  <label class="prefRow glassRow"><span class=prefIcon>${icon('drop')}</span><span class=prefText>${glassLabels[lang].split('|')[0]}<small>${glassLabels[lang].split('|')[1]}</small></span><input type=checkbox role=switch class=switch id=prefGlass></label>
  ${row('install','device',t('Jak přidat aplikaci','Как установить'))}
  ${state.admin?row('reports','flag',jw(0),String(reported().length+chatReports.length)):''}
+ ${state.admin?row('invites','group',gw(0),state.invite||gw(1)):''}
+ ${state.admin&&state.banned?.length?row('closedList','ban',gw(8),String(state.banned.length)):''}
  ${state.admin?row('banner','poster',t('Správa banneru','Управление баннером')):''}
  </div>
  <h3>${bw(5)}</h3><div class=prefCard>
@@ -1784,7 +1904,7 @@ function lockUI(){
  modal.close();modal.replaceChildren()
  document.body.classList.add('new');$('nav').replaceChildren();priorNav=''
  $('right').replaceChildren();$('profile').replaceChildren()
- $('main').innerHTML=`<form id=unlock><h2>${w(8)}</h2><p class=muted>${unlockHints[lang]||unlockHints.en}</p>${codeInput(false)}<p id=error role=alert></p><button class=primary>${t('Potvrdit','Подтвердить')}</button></form>`
+ $('main').innerHTML=`<form id=unlock><h2>${w(8)}</h2><p class=muted>${unlockHints[lang]||unlockHints.en}</p>${codeInput(false)}<p id=error role=alert></p><button class=primary>${t('Potvrdit','Подтвердить')}</button></form>${exitForm()}`
  $('unlock').elements.code.focus()
  $('unlock').onsubmit=async e=>{
   e.preventDefault()
@@ -1841,7 +1961,7 @@ function links(){
 
 function settings(temp){
  const home=temp?temp.home:state.profile?.home||'',follow=temp?.follow||state.profile?.follow||[]
- $('main').innerHTML=`${state.profile?'':`<div class=welcome><div class=caps>Univerzita Karlova</div><h1>${t('Co se děje na fakultě?','Что нового на факультете?')}</h1><p>${t('Najdi spolužáky, sdílej poznámky a plánuj společné akce.','Ищи одногруппников, делись конспектами и планируй встречи.')}</p>${sceneArt}</div>`}<form id=settings class=box><h2>${state.profile?t('Můj profil','Мой профиль'):t('Vytvořit profil','Создать профиль')}</h2>${profileFields(temp,`<label>${t('Domovská fakulta','Мой факультет')}<select name=home required><option value="">${t('Vyber fakultu','Выбери факультет')}</option>${Object.entries(faculties).map(([k,v])=>`<option value="${k}" ${home===k?'selected':''}>${k} · ${v}</option>`).join('')}</select></label><p class=muted>${t('Příspěvky budou označeny tvou fakultou. Výběr není ověřen univerzitou.','У поста будет метка твоего факультета. Университет не проверяет этот выбор.')}</p>`)}<details id=options><summary>${t('Sledovat další fakulty','Подписки на другие факультеты')}<span id=count></span></summary><div id=follow>${Object.entries(faculties).map(([k,v])=>`<label class=school><input type=checkbox name=follow value="${k}" ${follow.includes(k)?'checked':''}><b>${k}</b> ${v}</label>`).join('')}</div></details><div class="row stick"><button class=primary>${t('Uložit profil','Сохранить профиль')}</button>${state.profile?btn(fromPrefs?'more':fromAccount?'account':'feed',t('Zrušit','Отмена')):''}</div><div id=error></div></form>`
+ $('main').innerHTML=`${state.profile?'':`<div class=welcome><div class=caps>Univerzita Karlova</div><h1>${t('Co se děje na fakultě?','Что нового на факультете?')}</h1><p>${t('Najdi spolužáky, sdílej poznámky a plánuj společné akce.','Ищи одногруппников, делись конспектами и планируй встречи.')}</p>${sceneArt}</div>`}<form id=settings class=box><h2>${state.profile?t('Můj profil','Мой профиль'):t('Vytvořit profil','Создать профиль')}</h2>${state.closed?`<label>${gw(14)}<input name=invite required maxlength=40 autocomplete=off autocapitalize=characters spellcheck=false value="${esc(temp?.invite??sessionStorage.getItem('folioJoin'))}"></label><small class=inviteHint>${gw(15)}</small>`:''}${profileFields(temp,`<label>${t('Domovská fakulta','Мой факультет')}<select name=home required><option value="">${t('Vyber fakultu','Выбери факультет')}</option>${Object.entries(faculties).map(([k,v])=>`<option value="${k}" ${home===k?'selected':''}>${k} · ${v}</option>`).join('')}</select></label><p class=muted>${t('Příspěvky budou označeny tvou fakultou. Výběr není ověřen univerzitou.','У поста будет метка твоего факультета. Университет не проверяет этот выбор.')}</p>`)}<details id=options><summary>${t('Sledovat další fakulty','Подписки на другие факультеты')}<span id=count></span></summary><div id=follow>${Object.entries(faculties).map(([k,v])=>`<label class=school><input type=checkbox name=follow value="${k}" ${follow.includes(k)?'checked':''}><b>${k}</b> ${v}</label>`).join('')}</div></details><div class="row stick"><button class=primary>${t('Uložit profil','Сохранить профиль')}</button>${state.profile?btn(fromPrefs?'more':fromAccount?'account':'feed',t('Zrušit','Отмена')):''}</div><div id=error></div></form>`
  const f=$('settings')
  if(state.profile&&fromPrefs)f.insertAdjacentHTML('beforebegin',btn('more',pref(8),'arrow','backPrefs'))
  if(temp)f.elements.namedItem("name").value=temp.name
@@ -1852,7 +1972,7 @@ function settings(temp){
  if(temp?.expanded)$('options').open=true
  f.onsubmit=async e=>{e.preventDefault();const d=new FormData(f);const social=socials(f)
  for(const [k,v] of Object.entries(social))if(v&&(!handles[k].test(v)||/^\.+$/.test(v))){$('socials').open=true;f.elements.namedItem(k).focus();$('error').textContent=w(21);return}
- if(await refresh({op:'profile',photo:f.newPhoto,bio:d.get('bio'),social,name:d.get('name'),home:d.get('home'),follow:d.getAll('follow')})){scope='';eventKey()?visit('campus',eventKey()):visit(fromPrefs?'more':fromAccount?'account':'feed')}}
+ if(await refresh({op:'profile',photo:f.newPhoto,bio:d.get('bio'),social,name:d.get('name'),home:d.get('home'),follow:d.getAll('follow'),...state.closed?{invite:d.get('invite')}:{}})){sessionStorage.removeItem('folioJoin');scope='';eventKey()?visit('campus',eventKey()):visit(fromPrefs?'more':fromAccount?'account':'feed')}}
 }
 let ranking='hot'
 const feedWords={
@@ -2140,6 +2260,7 @@ function render(){
   $('profile').setAttribute('aria-label',$('profile').title)
   $('profile').innerHTML=icon('more')+'<span class=name>'+$('profile').title+'</span>'
  }
+ paintAlarm()
  document.body.classList.toggle('feedView',!!state.profile&&tab==='feed')
  document.body.classList.toggle('userPage',!!state.profile&&tab==='account')
  document.body.classList.toggle('social',!!state.profile&&['feed','account','saved','lib','campus','chats'].includes(tab))
@@ -2523,7 +2644,11 @@ async function refresh(a,background=false){
  try{
  const r=await api('/feed',a?{method:'POST',headers:{'Content-Type':'application/json','X-Folio':'1'},body:JSON.stringify(a)}:{})
  if(r.status===428)return false
- if(!r.ok)throw Error(r.status)
+ if(!r.ok){
+  const why=(await r.json().catch(()=>({}))).error
+  if(why==='banned'){bannedUI();return false}
+  throw Object.assign(Error(r.status),{why})
+ }
  const fresh=await r.json()
  if(background&&!canPaint())return true
  if(!a&&state&&$('settings'))return true
@@ -2538,7 +2663,7 @@ async function refresh(a,background=false){
  if(!a&&state&&JSON.stringify(state)===JSON.stringify(fresh))return true
  const anchor=background&&scrollY>100&&[...document.querySelectorAll('article[data-post]')].find(el=>el.getBoundingClientRect().bottom>90)
  const top=anchor&&anchor.getBoundingClientRect().top
- state=fresh;render();celebrate(a)
+ state=fresh;render();celebrate(a);watchReports()
  if(anchor){
   const next=document.querySelector('article[data-post="'+CSS.escape(anchor.dataset.post)+'"]')
   if(next)window.scrollBy(0,next.getBoundingClientRect().top-top)
@@ -2546,7 +2671,7 @@ async function refresh(a,background=false){
  return true
  }catch(e){
  if(background)return false
- const s=e.message==='422'?wordsRefused[lang]||wordsRefused.en:e.message==='429'&&a?.op==='post'?retention(1):e.message==='409'&&['attend','organize','editActivity'].includes(a?.op)?msg(35):e.message==='429'&&a?.op==='comment'?( {cs:'Limit komentářů',ru:'Достигнут лимит комментариев',uk:'Досягнуто ліміту коментарів',de:'Kommentarlimit erreicht',fr:'Limite de commentaires atteinte',es:'Límite de comentarios alcanzado',pl:'Limit komentarzy',sk:'Limit komentárov',zh:'已达到评论上限'}[lang]||'Comment limit reached')+' (80)': ['400' ,'403','404','413'].includes(e.message)?t('Zkontroluj pole a obrázek.','Проверь поля и изображение.'):e.message==='401'?t('Přihlášení vypršelo. Přihlas se znovu.','Сеанс истёк. Войди снова.'):e.message==='409'?t('Limit pilotu nebo souběžná změna.','Лимит пилота или одновременное изменение.'):t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.')
+ const s={code:gw(16),wait:gw(17),photos:gw(18)}[e.why]||(e.message==='422'?wordsRefused[lang]||wordsRefused.en:e.message==='429'&&a?.op==='post'?retention(1):e.message==='409'&&['attend','organize','editActivity'].includes(a?.op)?msg(35):e.message==='429'&&a?.op==='comment'?( {cs:'Limit komentářů',ru:'Достигнут лимит комментариев',uk:'Досягнуто ліміту коментарів',de:'Kommentarlimit erreicht',fr:'Limite de commentaires atteinte',es:'Límite de comentarios alcanzado',pl:'Limit komentarzy',sk:'Limit komentárov',zh:'已达到评论上限'}[lang]||'Comment limit reached')+' (80)': ['400' ,'403','404','413'].includes(e.message)?t('Zkontroluj pole a obrázek.','Проверь поля и изображение.'):e.message==='401'?t('Přihlášení vypršelo. Přihlas se znovu.','Сеанс истёк. Войди снова.'):e.message==='409'?t('Limit pilotu nebo souběžná změna.','Лимит пилота или одновременное изменение.'):t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.'))
  if(!state)$('main').innerHTML=`<div class=box>${s} ${btn('reload',t('Obnovit','Обновить'))}</div>`
  if($('error'))$('error').textContent=s;else toast(s)
  return false
@@ -2602,7 +2727,7 @@ function editBanner(){
 }
 $('profile').dataset.a='account'
 $('lang').onchange=()=>{
- const f=$('settings'),old=f?{newPhoto:f.newPhoto,bio:f.elements.bio.value,social:socials(f),showLinks:$('socials').open,expanded:$('options').open,home:f.elements.namedItem("home").value,name:f.elements.namedItem("name").value,follow:new FormData(f).getAll("follow")}:null
+ const f=$('settings'),old=f?{invite:f.elements.invite?.value,newPhoto:f.newPhoto,bio:f.elements.bio.value,social:socials(f),showLinks:$('socials').open,expanded:$('options').open,home:f.elements.namedItem("home").value,name:f.elements.namedItem("name").value,follow:new FormData(f).getAll("follow")}:null
  lang=$('lang').value;localStorage.folioLang=lang;languageNames();document.documentElement.lang=lang;$('note').textContent='';if(locked)return lockUI();render()
  if(old)settings(old)
 }
@@ -2690,6 +2815,17 @@ document.addEventListener('click',async e=>{
  if(op==='deleteAccount')return deleteAccount()
  if(op==='block')return blockPerson(+id)
  if(op==='blocked')return blockedList()
+ if(op==='keys')return keysBox()
+ if(op==='dropKey')return dropKey(id)
+ if(op==='invites')return invites(id)
+ if(op==='closedList')return bannedList()
+ if(op==='unban'){if(await refresh({op,key:id}))state.banned?.length?bannedList():modal.close();return}
+ if(op==='banUser'){const a=state.authors[+id];if(a&&await banPerson({ref:a.ref}))visit('feed');return}
+ if(op==='ban'){
+  const [item,sub]=(cid||'').split('/')
+  if(await banPerson(id==='ref'?{ref:cid}:{kind:id,id:item,cid:sub})){await loadChatReports();reportList()}
+  return
+ }
  if(op==='reports')return loadChatReports().then(reportList)
  if(op==='dismiss'||op==='punish')return judge(op,id,cid)
  if(op==='report'){
@@ -2704,7 +2840,7 @@ document.addEventListener('click',async e=>{
  if(op==='unblock'){if(await refresh({op,ref:id}))state.blocked.length?blockedList():modal.close();return}
  if(op==='banner')return editBanner()
  if(op==='reset'){if(await refresh({op:'banner',clear:true}))modal.close();return}
- if(op==='install')return popup(t('Přidat na plochu','Добавить на экран'),`<b>iPhone · Safari</b><p>${t('Sdílet → Přidat na plochu','Поделиться → На экран «Домой»')}</p><b>Android · Chrome</b><p>${t('Menu → Přidat na plochu','Меню → Добавить на главный экран')}</p><b>Windows · Edge</b><p>${t('Aplikace → Nainstalovat tento web jako aplikaci','Приложения → Установить этот сайт как приложение')}</p><input readonly value="${esc(location.origin)}">`)
+ if(op==='install')return popup(t('Přidat na plochu','Добавить на экран'),`<div class=appLinks>${[['Android','Android.apk'],['Mac','Mac.dmg'],['Windows','Windows-Setup.exe']].map(([name,file])=>`<a class=soft href="${downloads}${file}" target=_blank rel="noopener noreferrer">${icon('device')}${name}</a>`).join('')}</div><b>iPhone · Safari</b><p>${t('Sdílet → Přidat na plochu','Поделиться → На экран «Домой»')}</p><b>Android · Chrome</b><p>${t('Menu → Přidat na plochu','Меню → Добавить на главный экран')}</p><b>Windows · Edge</b><p>${t('Aplikace → Nainstalovat tento web jako aplikaci','Приложения → Установить этот сайт как приложение')}</p><input readonly value="${esc(location.origin)}">`)
  if(op==='cat'){cat=id;render();document.querySelector('.chips .active')?.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduce.matches?'instant':'smooth'});return}
  if(op==='create')return create(cat)
  if(op==='idea')return create(id,id==='study'?t('Hledám parťáky na přípravu k zápočtu z ','Ищу компанию для подготовки к зачёту по '):t('Zveme vás na ','Приглашаем на '))

@@ -12,6 +12,8 @@ const fake={
  GET:k=>data.get(k)??null,MGET:(...k)=>k.map(x=>data.get(x)??null),
  SET:(k,v,...o)=>o.includes('NX')&&data.has(k)?null:(data.set(k,String(v)),'OK'),
  DEL:(...k)=>k.filter(x=>data.delete(x)).length,
+ INCR:k=>(data.set(k,String(+(data.get(k)||0)+1)),+data.get(k)),
+ SCAN:()=>['0',[...data.keys()]],
  HSET:(k,...v)=>{for(let i=0;i<v.length;i+=2)hash(k)[v[i]]=v[i+1];return v.length/2},
  HGETALL:k=>Object.entries(data.get(k)||{}).flat(),
  EVAL(code,count,...rest){
@@ -31,6 +33,12 @@ const fake={
   }
   if(code===cache.save){if((data.get(keys[0])||'')!==args[0])return 0;data.set(keys[0],args[1]);data.set(keys[1],args[2]);return 1}
   if(code===cache.seed){if(data.has(keys[1]))return 0;data.set(keys[0],args[0]);data.set(keys[1],args[1]);data.set(keys[2],args[0]);return 1}
+  if(code===cache.keep){
+   const have=(data.get(keys[0])||'').split('\n')[0]
+   if((have==='none'?'':have)!==args[0])return 0
+   data.set(keys[0],args[1]);return 1
+  }
+  if(code===cache.revive){keys.forEach((k,i)=>{if(!data.has(k))data.set(k,args[i+1])});return 1}
   if(code===scripts.hit){data.set(keys[0],(data.get(keys[0])||0)+1);return data.get(keys[0])}
   if(data.get(keys[0])===args[0])data.set(keys[0],args[1])
   return 1
@@ -58,5 +66,6 @@ if(process.env.FOLIO_TEST_REDIS){
 // Test files run at the same time, so each one uses its own keys on a real server.
 const mine=randomUUID()+':'
 const spaced=c=>c[0]==='EVAL'?[...c.slice(0,3),...c.slice(3,3+c[2]).map(k=>mine+k),...c.slice(3+c[2])]:['MGET','DEL'].includes(c[0])?[c[0],...c.slice(1).map(k=>mine+k)]:[c[0],mine+c[1],...c.slice(2)]
-export const run=async(...c)=>real?real(...spaced(c)):fake[c[0]](...c.slice(1))
+const scan=async c=>{const [next,found]=await real(...c,'MATCH',mine+'*');return [next,found.map(k=>k.slice(mine.length))]}
+export const run=async(...c)=>real?c[0]==='SCAN'?scan(c):real(...spaced(c)):fake[c[0]](...c.slice(1))
 redis.run=async(...c)=>{log.push(c);return run(...c)}

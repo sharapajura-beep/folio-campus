@@ -383,6 +383,8 @@ fn build(app: &AppHandle) -> tauri::Result<()> {
     let (moving, opening, finished) = (app.clone(), app.clone(), app.clone());
     let builder = WebviewWindowBuilder::new(app, "main", start)
         .use_https_scheme(true)
+        // The site offers a newer app if this version is too old.
+        .initialization_script(format!("window.folioShell='{}'", app.package_info().version))
         .on_navigation(move |url| allow(&moving, url))
         .on_new_window(move |url, _| {
             external(&opening, &url);

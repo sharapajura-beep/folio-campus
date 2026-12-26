@@ -11,7 +11,7 @@ import {redis} from '../lib/redis.js'
 import {chatStore} from '../lib/chat-store.js'
 import {available,connect} from '../lib/providers.js'
 import {cuniEnabled,cuniLogin,cuniIdentity} from '../lib/cuni.js'
-import app from '../lib/app.js'
+import app,{inviteCode} from '../lib/app.js'
 const origin='https://folio-campus.vercel.app',rpID=new URL(origin).hostname
 const hash=x=>createHash('sha256').update(x).digest('hex')
 const mac=x=>createHmac('sha256',process.env.FOLIO_SESSION_KEY).update(x).digest()
@@ -28,8 +28,33 @@ function read(req,key){
  if(data.exp>Date.now())return data
  }catch{}
 }
-// Lets account deletion find the passkey, which is stored under its credential ID.
-const linkPasskey=(uid,key)=>bucket.put('passkey-index/'+uid,JSON.stringify({key}),{onlyIf:{etagDoesNotMatch:'*'}}).catch(()=>{})
+// Lets account deletion find the passkeys, which are stored under their credential IDs.
+// "born" marks an account that began with a passkey. Before 6.3.1 there was only {key}.
+const linkPasskey=(uid,key,id)=>bucket.put('passkey-index/'+uid,JSON.stringify({born:true,keys:[{key,id,at:Date.now()}]}),{onlyIf:{etagDoesNotMatch:'*'}}).catch(()=>{})
+async function linkedKeys(uid){
+ const file=await bucket.get('passkey-index/'+uid),data=file?await file.json():{}
+ return {etag:file?.etag,born:!!data.born||!!data.key,keys:data.keys||(data.key?[{key:data.key}]:[])}
+}
+const newKey=extra=>generateRegistrationOptions({rpID,rpName:'Folio Campus',userName:'Folio '+randomUUID().slice(0,8),attestationType:'none',authenticatorSelection:{residentKey:'required',userVerification:'required'},...extra})
+const checked=(response,challenge)=>({response,expectedChallenge:challenge,expectedOrigin:origin,expectedRPID:rpID,requireUserVerification:true})
+async function provenKey(response,challenge){
+ const v=await verifyRegistrationResponse(checked(response,challenge))
+ if(!v.verified)return null
+ const {id,publicKey,counter}=v.registrationInfo.credential
+ return id===response.id?{id,publicKey:Buffer.from(publicKey).toString('base64url'),counter}:null
+}
+// Limits live in Redis. While it is away, people can still sign in. A whole dormitory may share one address.
+async function tooMany(...rules){
+ if(redis.enabled())for(const [k,most,seconds] of rules)if(await chatStore.hit(k,seconds).catch(()=>0)>most)return true
+ return false
+}
+const HOUR=3600,DAY=86400
+// Optional: a short note to the moderator's phone, without names or texts, at most every 10 minutes.
+async function tell(){
+ const to=process.env.FOLIO_ALERT_URL
+ if(!to||await tooMany(['alert',1,600]))return
+ await fetch(to,{method:'POST',body:'Folio Campus: nové nahlášení',signal:AbortSignal.timeout(3000)}).catch(e=>console.error('alert',e.name))
+}
 // How long a sign-in lasts, in seconds. NIST SP 800-63B-4 advises 30 days at most for ordinary services.
 const SIGNED_IN=30*86400
 const reply=(data,status=200,extra={})=>Response.json(data,{status,headers:{'cache-control':'private,no-store',...extra}})
@@ -48,7 +73,14 @@ export default {async fetch(req){
  if(post&&req.headers.get('origin')!==origin)return reply({},403)
  if(!post&&req.method!=='GET')return reply({},405)
  const presented=read(req,'folio'),flow=read(req,'challenge')
+ // The network address is kept only as a keyed hash, and only while a limit counts.
+ const ip=mac('ip'+(req.headers.get('x-forwarded-for')||'').split(',')[0].trim()).toString('base64url')
  try{
+ // GitHub asks every few hours and writes a letter if something is wrong. The answer is kept so that nobody can wear Redis out.
+ if(op==='health'&&!post){
+  const ok=!redis.enabled()||await bucket.healthy().catch(()=>false)
+  return Response.json({ok},{status:ok?200:503,headers:{'cache-control':ok?'public,max-age=0,s-maxage=300':'no-store'}})
+ }
  // If Redis fails, these frequent questions must not use up the few reads Blob allows. Pages ask again later.
  const seen=presented?.uid&&redis.enabled()&&!post&&op==='app'&&/^\/(changes|chats)\?/.test(q.get('path')||'')?await bucket.glance(presented.uid).catch(()=>false):null
  if(seen===false)return reply({},503)
@@ -56,6 +88,7 @@ export default {async fetch(req){
  const record=presented?.uid?await versionFor(store,presented.uid):null
  const session=record&&(presented.version??'')===record.version?presented:null
  const pending=read(req,'android')
+ if(post&&op==='android-redeem'&&await tooMany(['key:'+ip,120,HOUR],['key',1500,DAY]))return reply({error:'wait'},429)
  if(post&&op?.startsWith('android-'))return await android(req,op,{session,pending,cookie,reply,login,bucket})
  if(!op&&!post&&session&&pending?.state&&!pending.nonce&&!q.has('path')&&!q.has('code')&&!q.has('provider')&&!q.has('error'))
   return reply({},303,{location:'/android.html#confirm'})
@@ -97,12 +130,12 @@ export default {async fetch(req){
  return r
  }
  if(op==='logout'&&post){
-  const clear=cookie('folio',{},0)
+  const clear=cookie('folio',{},0),wipe={'clear-site-data':'"cache"'}
   if((req.headers.get('accept')||'').includes('text/html')){
    const page=`<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=/"><title>Folio Campus</title><style>*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 50% 40%,#fff 24%,#eef3f7 85%);color:#1b222a}.brand{text-align:center}img{display:block;width:78px;height:78px;border-radius:23px;margin:0 auto 17px;box-shadow:0 10px 24px #00365724}b{font-size:32px;letter-spacing:-1.7px;color:#003657}b span{color:#bd1030}p{margin:12px 0 0;color:#003657;font-weight:600}.t{display:block;width:112px;height:4px;overflow:hidden;border-radius:9px;background:#d7e1e8;margin:24px auto 0}.t:after{content:'';display:block;width:44%;height:100%;border-radius:inherit;background:#003657;animation:w 1s ease-in-out infinite alternate}@keyframes w{to{transform:translateX(128%)}}@media(prefers-color-scheme:dark){body{background:#12171c;color:#edf1f5}b,p{color:#9ccbee}b span{color:#ff8b9f}.t{background:#343d47}.t:after{background:#9ccbee}}</style><div class="brand" role="status"><img src="/192.png?v=dialog1" alt=""><b>Folio <span>Campus</span></b><p id="m">Odhlašování z účtu…</p><i class="t" role="progressbar"></i></div><script>const l=localStorage.folioLang||(navigator.language||'').split('-')[0];const t={cs:'Odhlašování z účtu…',ru:'Выход из аккаунта…',uk:'Вихід з акаунта…',en:'Signing out…'};document.getElementById('m').textContent=t[l]||t.en;location.replace('/');</script></html>`
-   return new Response(page,{status:200,headers:{'content-type':'text/html;charset=utf-8','cache-control':'private,no-store','referrer-policy':'no-referrer','set-cookie':clear}})
+   return new Response(page,{status:200,headers:{'content-type':'text/html;charset=utf-8','cache-control':'private,no-store','referrer-policy':'no-referrer','set-cookie':clear,...wipe}})
   }
-  return reply({},303,{location:'/','set-cookie':clear})
+  return reply({},303,{location:'/','set-cookie':clear,...wipe})
  }
  if(!post&&(op==='cuni-return'||q.get('provider')==='cuni')){
   if(!cuniEnabled())return reply({},404)
@@ -127,43 +160,51 @@ export default {async fetch(req){
  return login(await connect(flow.p,origin,url,flow),true)
  }
  if(post&&(op==='register'||op==='login')){
- const opts=op==='register'?await generateRegistrationOptions({rpID,rpName:'Folio Campus',userName:'Folio '+randomUUID().slice(0,8),attestationType:'none',authenticatorSelection:{residentKey:'required',userVerification:'required'}}):await generateAuthenticationOptions({rpID,userVerification:'required'})
+ if(op==='register'){
+  // Every new key is a record in the storage, so with a closed pilot strangers cannot make them.
+  const {invite}=await bucket.get('pilot-v1.json').then(f=>f?.json())||{},{code}=await req.json().catch(()=>({}))
+  if(invite&&inviteCode(code)!==invite){
+   if(code&&await tooMany(['code:'+ip,30,HOUR]))return reply({error:'wait'},429)
+   return reply({error:'code'},403)
+  }
+ }
+ const opts=op==='register'?await newKey():await generateAuthenticationOptions({rpID,userVerification:'required'})
  return reply(opts,200,{'set-cookie':cookie('challenge',{op,challenge:opts.challenge},180)})
  }
  if(op==='verify'&&post&&flow?.challenge){
  if(Number(req.headers.get('content-length'))>65536)return reply({},413)
+ if(flow.op==='register'?await tooMany(['new:'+ip,30,HOUR],['new',150,DAY]):flow.op!=='login'||await tooMany(['key:'+ip,120,HOUR],['key',1500,DAY]))return reply({error:'wait'},429)
  const response=await req.json()
  const key='credentials/'+hash(response.id)
- const expected={response,expectedChallenge:flow.challenge,expectedOrigin:origin,expectedRPID:rpID,requireUserVerification:true}
  if(flow.op==='register'){
- const v=await verifyRegistrationResponse(expected)
- if(!v.verified)return reply({},403)
- const {id,publicKey,counter}=v.registrationInfo.credential
- if(id!==response.id)return reply({},403)
- const stored=await bucket.put(key,JSON.stringify({id,publicKey:Buffer.from(publicKey).toString('base64url'),counter}))
- if(!stored)return reply({},409)
- const uid=hash('passkey:'+id)
- await linkPasskey(uid,key)
+ const fresh=await provenKey(response,flow.challenge)
+ if(!fresh)return reply({},403)
+ if(!await bucket.put(key,JSON.stringify(fresh)))return reply({},409)
+ const uid=hash('passkey:'+fresh.id)
+ await linkPasskey(uid,key,fresh.id)
  return login(uid)
  }
  const obj=await bucket.get(key)
  if(!obj)return reply({},401)
  const c=await obj.json()
  if(c.last===flow.challenge)return reply({},401)
- const v=await verifyAuthenticationResponse({...expected,credential:{...c,publicKey:Buffer.from(c.publicKey,'base64url')}})
+ const v=await verifyAuthenticationResponse({...checked(response,flow.challenge),credential:{...c,publicKey:Buffer.from(c.publicKey,'base64url')}})
  if(!v.verified)return reply({},403)
  if(!await bucket.put(key,JSON.stringify({...c,counter:v.authenticationInfo.newCounter,last:flow.challenge}),{onlyIf:{etagMatches:obj.etag}}))return reply({},409)
- const uid=hash('passkey:'+c.id)
- await linkPasskey(uid,key)
+ // A key added later opens the account it was added to.
+ const uid=c.uid||hash('passkey:'+c.id)
+ if(!c.uid)await linkPasskey(uid,key,c.id)
  return login(uid)
  }
  if(!session)return reply({},!op&&!post?303:401,!op&&!post?{location:'/'}:{})
+ // The moderator's account is named by this code in FOLIO_ADMIN_ID.
+ if(op==='me'&&!post)return reply({id:session.uid})
  const target=new URL(q.get('path')||'/',origin)
- if(target.origin!==origin||!/^\/(?:feed|changes|factor|sessions|account|papers|shelf|chats|photo\/[a-f0-9-]{36})?$/.test(target.pathname))return reply({},404)
+ if(target.origin!==origin||!/^\/(?:feed|changes|factor|sessions|account|papers|shelf|chats|keys|photo\/[a-f0-9-]{36})?$/.test(target.pathname))return reply({},404)
  const headers=new Headers({'oai-authenticated-user-id':session.uid})
  for(const k of ['content-type','x-folio-ticket','x-folio','origin'])if(req.headers.has(k))headers.set(k,req.headers.get(k))
  return await app.fetch(new Request(target,{method:req.method,headers,body:post?await req.arrayBuffer():undefined}),{
-  BUCKET:store,FOLIO_TOTP_KEY:process.env.FOLIO_TOTP_KEY,
+  tell,BUCKET:store,FOLIO_TOTP_KEY:process.env.FOLIO_TOTP_KEY,
   CHATS:redis.enabled()?seen?.box?{...chatStore,inbox:async()=>seen.box}:chatStore:null,
   async deleteAccount(erase){
    if(!post||op!=='app')return reply({},403)
@@ -174,13 +215,47 @@ export default {async fetch(req){
    if(!version)return reply({},409)
    try{
     await erase()
-    const index='passkey-index/'+uid,link=await bucket.get(index)
-    if(link)await bucket.delete([(await link.json()).key,index])
+    const {keys}=await linkedKeys(uid)
+    if(keys.length)await bucket.delete([...keys.map(k=>k.key),'passkey-index/'+uid])
+    await bucket.forgetCopies()
    }catch(e){
     console.error('delete',e.name)
     return reply({error:'failed'},500,{'set-cookie':cookie('folio',{uid,version},ttl)})
    }
    return reply({ok:true},200,{'set-cookie':cookie('folio',{},0)})
+  },
+  // More passkeys for one account, so that a lost phone does not mean a lost account.
+  async keys(a){
+   if(!post||op!=='app')return reply({},403)
+   const {uid}=session,index='passkey-index/'+uid,mine=await linkedKeys(uid)
+   const write=keys=>bucket.put(index,JSON.stringify({born:mine.born,keys}),{onlyIf:mine.etag?{etagMatches:mine.etag}:{etagDoesNotMatch:'*'}})
+   const list=keys=>({keys:keys.map(k=>({key:k.key.slice(12),at:k.at||0})),last:mine.born&&keys.length<2})
+   if(a.op==='list')return reply(list(mine.keys))
+   if(a.op==='drop'){
+    const gone=mine.keys.find(k=>k.key==='credentials/'+a.key)
+    if(!gone)return reply({},404)
+    // Whoever began with a passkey has no other way in.
+    if(mine.born&&mine.keys.length<2)return reply({error:'last'},409)
+    const rest=mine.keys.filter(k=>k!==gone)
+    // First the key itself: a key that still works must never be missing from the list.
+    await bucket.delete(gone.key)
+    if(!await write(rest))return reply({},409)
+    return reply(list(rest))
+   }
+   if(mine.keys.length>=5)return reply({error:'full'},409)
+   if(a.op==='start'){
+    const opts=await newKey({excludeCredentials:mine.keys.filter(k=>k.id).map(k=>({id:k.id}))})
+    return reply(opts,200,{'set-cookie':cookie('challenge',{op:'add',uid,challenge:opts.challenge},180)})
+   }
+   if(a.op!=='finish'||flow?.op!=='add'||flow.uid!==uid||typeof a.response?.id!=='string')return reply({},400)
+   if(await tooMany(['add:'+uid,10,DAY]))return reply({error:'wait'},429)
+   const fresh=await provenKey(a.response,flow.challenge)
+   if(!fresh)return reply({},403)
+   const key='credentials/'+hash(fresh.id),keys=[...mine.keys,{key,id:fresh.id,at:Date.now()}]
+   // The list comes first, so account deletion always finds the key.
+   if(!await write(keys))return reply({},409)
+   if(!await bucket.put(key,JSON.stringify({...fresh,uid})))return reply({},409)
+   return reply(list(keys),200,{'set-cookie':cookie('challenge',{},0)})
   },
   async revokeOthers(){
    if(!post||op!=='app'||req.headers.get('x-folio')!=='1')return reply({},403)

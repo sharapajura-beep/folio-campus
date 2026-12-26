@@ -54,6 +54,9 @@ public final class CampusActivity extends Activity {
         settings.setAllowFileAccess(false);settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setTextZoom(100);
+        // The site offers a newer app if this version is too old.
+        try{settings.setUserAgentString(settings.getUserAgentString()+" FolioApp/"+getPackageManager().getPackageInfo(getPackageName(),0).versionName);}
+        catch(PackageManager.NameNotFoundException ignored){}
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
         applyTheme();
