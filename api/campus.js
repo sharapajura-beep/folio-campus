@@ -12,6 +12,7 @@ import {chatStore} from '../lib/chat-store.js'
 import {available,connect} from '../lib/providers.js'
 import {cuniEnabled,cuniLogin,cuniIdentity} from '../lib/cuni.js'
 import app,{inviteCode} from '../lib/app.js'
+import {keyCopy} from '../lib/key-copy.js'
 const origin='https://folio-campus.vercel.app',rpID=new URL(origin).hostname
 const hash=x=>createHash('sha256').update(x).digest('hex')
 const mac=x=>createHmac('sha256',process.env.FOLIO_SESSION_KEY).update(x).digest()
@@ -228,6 +229,7 @@ export default {async fetch(req){
   // More passkeys for one account, so that a lost phone does not mean a lost account.
   async keys(a){
    if(!post||op!=='app')return reply({},403)
+   if(a.op==='copy')return process.env.FOLIO_ADMIN_ID===session.uid?reply({copy:keyCopy()}):reply({},403)
    const {uid}=session,index='passkey-index/'+uid,mine=await linkedKeys(uid)
    const write=keys=>bucket.put(index,JSON.stringify({born:mine.born,keys}),{onlyIf:mine.etag?{etagMatches:mine.etag}:{etagDoesNotMatch:'*'}})
    const list=keys=>({keys:keys.map(k=>({key:k.key.slice(12),at:k.at||0})),last:mine.born&&keys.length<2})

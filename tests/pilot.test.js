@@ -127,6 +127,17 @@ test('while there is no moderator, settings can show the code of the account',as
  }finally{process.env.FOLIO_ADMIN_ID='boss'}
 })
 
+test('only the moderator gets a copy of the server keys, and only the owner can open it',async()=>{
+ const {generateKeyPairSync,privateDecrypt,createDecipheriv}=await import('node:crypto'),{keyCopy}=await import('../lib/key-copy.js')
+ assert.equal((await call('alice',{op:'copy'},'/keys')).status,403);assert.equal((await raw('op=app&path=%2Fkeys',{body:{op:'copy'}})).status,401)
+ const {copy}=await run('boss',{op:'copy'},'/keys')
+ assert.match(copy,/^FOLIO1(\.[\w-]+){4}$/);for(const k of ['FOLIO_TOTP_KEY','FOLIO_SESSION_KEY'])assert(!copy.includes(process.env[k]))
+ const {publicKey,privateKey}=generateKeyPairSync('rsa',{modulusLength:2048})
+ const [secret,iv,tag,text]=keyCopy(publicKey).split('.').slice(1).map(x=>Buffer.from(x,'base64url'))
+ const box=createDecipheriv('aes-256-gcm',privateDecrypt({key:privateKey,oaepHash:'sha256'},secret),iv).setAuthTag(tag)
+ assert.deepEqual(JSON.parse(box.update(text)+box.final('utf8')),{FOLIO_TOTP_KEY:process.env.FOLIO_TOTP_KEY,FOLIO_SESSION_KEY:process.env.FOLIO_SESSION_KEY})
+})
+
 test('one address cannot wear the storage out',async()=>{
  const reads=bucket.get;let asked=0
  bucket.get=async k=>{if(k.startsWith('android/')||k.startsWith('credentials/'))asked++;return reads(k)}
