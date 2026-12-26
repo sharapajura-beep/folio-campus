@@ -91,6 +91,8 @@ test('a second passkey opens the same account, and deletion removes both',async(
   const start=await raw('op='+op,{body:{}});assert.equal(start.status,200)
   return raw('op=verify',{cookie:jar(start),body:key[op==='register'?'create':'get'](await start.json())})
  }
+ files.set('factor/'+(await import('node:crypto')).createHash('sha256').update('careful').digest('base64').replaceAll('/','_'),{etag:'"f"',json:async()=>({enabled:true,sessions:[]})})
+ assert.equal((await call('careful',{op:'start'},'/keys')).status,428,'the second factor protects new keys too')
  const first=await enter(phone,'register');assert.equal(first.status,200)
  const mine=jar(first),me=async c=>(await (await raw('op=me',{cookie:c})).json()).id,uid=await me(mine)
  assert.match(uid,/^[a-f0-9]{64}$/)

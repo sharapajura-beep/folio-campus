@@ -508,6 +508,10 @@ a.prefRow:hover{text-decoration:none;background:var(--soft)}
 .appLinks a{display:inline-flex;align-items:center;gap:8px;background:var(--tint);padding:10px 14px;border-radius:12px;font-size:14px;font-weight:600}
 #profile{position:relative}
 #closed p{overflow-wrap:anywhere}
+.tools{flex-wrap:wrap;margin-top:12px}
+.tools button{white-space:nowrap}
+.closeUser{margin:8px 0 0 -8px;padding-inline:8px}
+.inviteHint{display:block;margin:0 0 16px}
 
 :is(.switch.switch,.toggleLine input){appearance:none;width:46px;height:28px;border:0;border-radius:14px;background:var(--edge);position:relative;cursor:pointer;transition:background .2s}
 :is(.switch,.toggleLine input)::after{content:'';position:absolute;inset:3px auto 3px 3px;width:22px;border-radius:11px;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .3s var(--spring),width .2s}
@@ -1078,8 +1082,8 @@ const reported=()=>[
 function reportList(){
  popup(jw(0),reported().map(r=>{
   const who=r.kind==='event'?r.x.host:r.x.who,key=r.kind+':'+r.id+(r.cid?'/'+r.cid:'')
-  return `<div class=reply><div class=row><b>${jw(r.n)} · ${r.x.reports}</b><small>${who===null?masked():esc(state.authors[who].name)}</small></div>${r.photo?pic(r.photo):''}<p>${esc(r.text)}</p><div class=row>${btn('dismiss:'+key,jw(5),'','soft')}${btn('punish:'+key,t('Smazat','Удалить'),'trash','danger')}${r.x.mine?'':btn('ban:'+key,gw(5),'ban','danger')}</div></div>`
- }).join('')+chatReports.map(r=>`<div class=reply><div class=row><b>${im(40)} · ${r.count}</b><small>${esc(named(r.who))}</small></div><p>${esc(r.text)}</p><div class=row>${btn('dismiss:im:'+r.id+'/'+r.n,jw(5),'','soft')}${btn('punish:im:'+r.id+'/'+r.n,t('Smazat','Удалить'),'trash','danger')}${r.who?.ref&&!r.who.mine?btn('ban:ref:'+r.who.ref,gw(5),'ban','danger'):''}</div></div>`).join('')||`<p>${jw(6)}</p>`)
+  return `<div class=reply><div class=row><b>${jw(r.n)} · ${r.x.reports}</b><small>${who===null?masked():esc(state.authors[who].name)}</small></div>${r.photo?pic(r.photo):''}<p>${esc(r.text)}</p><div class="row tools">${btn('dismiss:'+key,jw(5),'','soft')}${btn('punish:'+key,t('Smazat','Удалить'),'trash','danger')}${r.x.mine?'':btn('ban:'+key,gw(5),'ban','danger')}</div></div>`
+ }).join('')+chatReports.map(r=>`<div class=reply><div class=row><b>${im(40)} · ${r.count}</b><small>${esc(named(r.who))}</small></div><p>${esc(r.text)}</p><div class="row tools">${btn('dismiss:im:'+r.id+'/'+r.n,jw(5),'','soft')}${btn('punish:im:'+r.id+'/'+r.n,t('Smazat','Удалить'),'trash','danger')}${r.who?.ref&&!r.who.mine?btn('ban:ref:'+r.who.ref,gw(5),'ban','danger'):''}</div></div>`).join('')||`<p>${jw(6)}</p>`)
 }
 // The moderator's tools: closing the pilot with a code and closing accounts.
 const guardWords={
@@ -1097,7 +1101,7 @@ function bannedList(){
 }
 const joinLink=()=>'https://folio-campus.vercel.app/#join/'+state.invite
 function inviteBox(){
- popup(gw(0),state.invite?`<p>${gw(2)}</p><label>${gw(14)}<input readonly value="${esc(state.invite)}"></label><input readonly value="${esc(joinLink())}" aria-label="${gw(0)}"><div class=row>${btn('invites:share',t('Sdílet','Поделиться'),'send','primary')}${btn('invites:new',gw(4),'','soft')}${btn('invites:off',gw(11),'','danger')}</div>`:`<p>${gw(1)}</p>${btn('invites:on',gw(3),'','primary')}`)
+ popup(gw(0),state.invite?`<p>${gw(2)}</p><label>${gw(14)}<input readonly value="${esc(state.invite)}"></label><input readonly value="${esc(joinLink())}" aria-label="${gw(0)}"><div class="row tools">${btn('invites:share',t('Sdílet','Поделиться'),'send','primary')}${btn('invites:new',gw(4),'','soft')}${btn('invites:off',gw(11),'','danger')}</div>`:`<p>${gw(1)}</p>${btn('invites:on',gw(3),'','primary')}`)
 }
 async function invites(what){
  if(what==='share'){
@@ -1579,11 +1583,12 @@ function accountPage(){
  $('main').innerHTML=`<div class=userPanel><div class=coverWrap>${coverFace(a)}${mine?btn('changeCover',cw(0),'poster','coverChange'):''}</div>
  <div class=userInfo>
  <div class="row userActions">${story?'<button class=liveFace data-a="watch:'+story.id+'" aria-label="'+esc(w(5))+'">'+face+'</button>':face}
- ${mine?btn('profile',t('Upravit profil','Изменить профиль'),'pen','push editUser'):(chatsOn?btn('im:to:'+a.ref,im(1),'bubble','primary push writeUser'):'')+btn('block:'+i,bw(0),'ban','push blockUser')+(state.admin?btn('banUser:'+i,gw(5),'shield','danger push blockUser'):'')}</div>
+ ${mine?btn('profile',t('Upravit profil','Изменить профиль'),'pen','push editUser'):(chatsOn?btn('im:to:'+a.ref,im(1),'bubble','primary push writeUser'):'')+btn('block:'+i,bw(0),'ban','push blockUser')}</div>
  <h1>${esc(a.name)}</h1>
  <div class=userFaculty>${icon('cap')}${esc(faculties[a.home])}</div>
  ${a.bio?'<p class=bio>'+esc(a.bio)+'</p>':''}
  ${contacts?'<div class=userLinks>'+contacts+'</div>':''}
+ ${state.admin&&!mine?btn('banUser:'+i,gw(5),'ban','danger closeUser'):''}
  </div></div>
  <div class=userTabs>${mine?btn('myPosts:public',ac(0)+' · '+posts.length,'',hidden?'':'current')+btn('myPosts:private',tr(7)+' · '+anonymous.length,'',hidden?'current':'')+btn('create','','pen','primary push',t('Nový příspěvek','Новая публикация')):'<h3>'+ac(0)+' · '+posts.length+'</h3>'}</div>
  ${hidden?'<p class=onlyMe>'+icon('shield')+ac(2)+'</p>':''}
@@ -1956,7 +1961,7 @@ function links(){
 
 function settings(temp){
  const home=temp?temp.home:state.profile?.home||'',follow=temp?.follow||state.profile?.follow||[]
- $('main').innerHTML=`${state.profile?'':`<div class=welcome><div class=caps>Univerzita Karlova</div><h1>${t('Co se děje na fakultě?','Что нового на факультете?')}</h1><p>${t('Najdi spolužáky, sdílej poznámky a plánuj společné akce.','Ищи одногруппников, делись конспектами и планируй встречи.')}</p>${sceneArt}</div>`}<form id=settings class=box><h2>${state.profile?t('Můj profil','Мой профиль'):t('Vytvořit profil','Создать профиль')}</h2>${state.closed?`<label>${gw(14)}<input name=invite required maxlength=40 autocomplete=off autocapitalize=characters spellcheck=false value="${esc(temp?.invite??sessionStorage.getItem('folioJoin'))}"></label><small>${gw(15)}</small>`:''}${profileFields(temp,`<label>${t('Domovská fakulta','Мой факультет')}<select name=home required><option value="">${t('Vyber fakultu','Выбери факультет')}</option>${Object.entries(faculties).map(([k,v])=>`<option value="${k}" ${home===k?'selected':''}>${k} · ${v}</option>`).join('')}</select></label><p class=muted>${t('Příspěvky budou označeny tvou fakultou. Výběr není ověřen univerzitou.','У поста будет метка твоего факультета. Университет не проверяет этот выбор.')}</p>`)}<details id=options><summary>${t('Sledovat další fakulty','Подписки на другие факультеты')}<span id=count></span></summary><div id=follow>${Object.entries(faculties).map(([k,v])=>`<label class=school><input type=checkbox name=follow value="${k}" ${follow.includes(k)?'checked':''}><b>${k}</b> ${v}</label>`).join('')}</div></details><div class="row stick"><button class=primary>${t('Uložit profil','Сохранить профиль')}</button>${state.profile?btn(fromPrefs?'more':fromAccount?'account':'feed',t('Zrušit','Отмена')):''}</div><div id=error></div></form>`
+ $('main').innerHTML=`${state.profile?'':`<div class=welcome><div class=caps>Univerzita Karlova</div><h1>${t('Co se děje na fakultě?','Что нового на факультете?')}</h1><p>${t('Najdi spolužáky, sdílej poznámky a plánuj společné akce.','Ищи одногруппников, делись конспектами и планируй встречи.')}</p>${sceneArt}</div>`}<form id=settings class=box><h2>${state.profile?t('Můj profil','Мой профиль'):t('Vytvořit profil','Создать профиль')}</h2>${state.closed?`<label>${gw(14)}<input name=invite required maxlength=40 autocomplete=off autocapitalize=characters spellcheck=false value="${esc(temp?.invite??sessionStorage.getItem('folioJoin'))}"></label><small class=inviteHint>${gw(15)}</small>`:''}${profileFields(temp,`<label>${t('Domovská fakulta','Мой факультет')}<select name=home required><option value="">${t('Vyber fakultu','Выбери факультет')}</option>${Object.entries(faculties).map(([k,v])=>`<option value="${k}" ${home===k?'selected':''}>${k} · ${v}</option>`).join('')}</select></label><p class=muted>${t('Příspěvky budou označeny tvou fakultou. Výběr není ověřen univerzitou.','У поста будет метка твоего факультета. Университет не проверяет этот выбор.')}</p>`)}<details id=options><summary>${t('Sledovat další fakulty','Подписки на другие факультеты')}<span id=count></span></summary><div id=follow>${Object.entries(faculties).map(([k,v])=>`<label class=school><input type=checkbox name=follow value="${k}" ${follow.includes(k)?'checked':''}><b>${k}</b> ${v}</label>`).join('')}</div></details><div class="row stick"><button class=primary>${t('Uložit profil','Сохранить профиль')}</button>${state.profile?btn(fromPrefs?'more':fromAccount?'account':'feed',t('Zrušit','Отмена')):''}</div><div id=error></div></form>`
  const f=$('settings')
  if(state.profile&&fromPrefs)f.insertAdjacentHTML('beforebegin',btn('more',pref(8),'arrow','backPrefs'))
  if(temp)f.elements.namedItem("name").value=temp.name

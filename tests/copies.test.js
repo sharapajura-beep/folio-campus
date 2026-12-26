@@ -17,7 +17,12 @@ const blob={
 }
 const file=(etag,data)=>({etag,body:JSON.stringify(data),json:async()=>data})
 files.set(FEED,file('"feed"',{n:1}));files.set('libraries/ann.json',file('"old"',{papers:['first']}))
-const everything=async()=>(await raw('SCAN','0'))[1]
+// A real Redis answers SCAN in parts.
+async function everything(){
+ let at='0';const keys=new Set()
+ do{const [next,found]=await raw('SCAN',at,'COUNT',1000);for(const k of found)keys.add(k);at=String(next)}while(at!=='0')
+ return [...keys]
+}
 const lose=async()=>{const keys=await everything();if(keys.length)await raw('DEL',...keys)}
 const library=async s=>(await (await s.get('libraries/ann.json')).json()).papers
 

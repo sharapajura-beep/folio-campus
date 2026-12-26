@@ -70,7 +70,7 @@ The workflow [Site health](.github/workflows/health.yml) asks the live site ever
 
 Vercel Blob on the free plan allows 10,000 reads and 2,000 writes a month and then stops for 30 days. Photos are therefore cached by the browser and by Vercel. Photo uploads, sign-ins, new passkeys and library changes have limits, set in `api/campus.js` and `lib/app.js`. Functions run in Frankfurt, next to Redis and Blob.
 
-If Redis is unreachable, the last snapshot is available for reading. Feed changes, chats, changes to 2FA, remote sign-out and deletion are unavailable. If Redis data is lost, changes since the last snapshot can be lost too. Before disconnecting Redis or rolling back to a Blob-only version, pause writes and verify that `feed:kept` matches `feed:tag` and that the Blob snapshot is current. Keep the same `FOLIO_TOTP_KEY` to read existing encrypted records.
+If Redis is unreachable, the last snapshot is available for reading. Feed changes, chats, changes to 2FA, remote sign-out and deletion are unavailable. If Redis data is lost, changes since the last snapshot can be lost too. Before disconnecting Redis or rolling back to a Blob-only version, pause writes and verify that `feed:kept` matches `feed:tag` and that the Blob snapshot is current. Keep the same `FOLIO_TOTP_KEY` to read existing encrypted records. Versions before 6.3.1 do not read libraries from Redis, so after a rollback people would see their libraries as they were before this version.
 
 ### Canteen menus
 
