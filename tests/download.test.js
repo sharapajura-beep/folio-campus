@@ -30,5 +30,14 @@ test('every text of the download page exists in all four languages',()=>{
 test('the sign-in page leads to the download page',()=>{
  const doc=new JSDOM(readFileSync(new URL('../public/index.html',import.meta.url),'utf8'),{url:'https://folio-campus.vercel.app/'}).window.document
  assert.equal(doc.getElementById('desktop').getAttribute('href'),'/download')
+ // A button with a picture in the lower right corner, under the sign-in card.
+ assert.equal(doc.querySelector('main').lastElementChild.id,'desktop');assert.ok(doc.querySelector('#desktop svg'))
  for(const a of doc.querySelectorAll('.apps a[href^="/download#"]'))assert.ok(html.includes(`id="${a.hash.slice(1)}"`))
+})
+test('the button to the download page speaks the chosen language and is not in the installed app',()=>{
+ const home=(lang,agent='')=>new JSDOM(readFileSync(new URL('../public/index.html',import.meta.url),'utf8'),{url:'https://folio-campus.vercel.app/',runScripts:'dangerously',userAgent:agent,beforeParse(w){
+  w.localStorage.folioLang=lang;w.fetch=async()=>Response.json({providers:[]});if(agent)Object.defineProperty(w.navigator,'userAgent',{value:agent})
+ }}).window.document.getElementById('desktop')
+ assert.deepEqual(['cs','ru','uk','en'].map(l=>home(l).textContent),['Stáhnout do počítačeMac a Windows','Скачать на компьютерMac и Windows','Завантажити на комп’ютерMac і Windows','Get it on your computerMac and Windows'])
+ assert.equal(home('en').hidden,false);assert.equal(home('en','Mozilla/5.0 FolioApp').hidden,true)
 })
