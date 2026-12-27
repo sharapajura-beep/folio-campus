@@ -6,14 +6,16 @@ import { getGlassEngine } from './kit/engine'
 import { GlassLayer, type GlassLayerProps } from './kit/glass-layer'
 import { tabBar } from './bar'
 
+/** As dense as the kit makes its glass over text, always: else on a dark page it changes half a second after the text has gone. */
+const EVEN = { tint: 0.85, blur: 3 }
 type Pane = { at: string; when?: () => boolean; props: GlassLayerProps }
 const phone = matchMedia('(max-width:810px)')
 /** Asked for less transparency or more contrast: the style's solid shapes stay. */
 const solid = matchMedia('(prefers-reduced-transparency:reduce),(prefers-contrast:more)')
 const PANES: Pane[] = [
-  { at: '#nav', when: () => phone.matches, props: { surface: 'hybrid', floating: true, swell: false, flash: 0.25, slack: { x: 40, y: 40, fixedWidth: true }, optics: { pointerLight: false } } },
+  { at: '#nav', when: () => phone.matches, props: { ...EVEN, surface: 'hybrid', floating: true, swell: false, flash: 0.25, slack: { x: 40, y: 40, fixedWidth: true }, optics: { pointerLight: false } } },
   { at: 'body:not(.new)>header', when: () => !phone.matches, props: { surface: 'hybrid', darkSurface: 'frosted', floating: true, swell: false } },
-  { at: 'body:not(.new)>header>div', when: () => phone.matches, props: { surface: 'hybrid', floating: true, swell: false } },
+  { at: 'body:not(.new)>header>div', when: () => phone.matches, props: { ...EVEN, surface: 'hybrid', floating: true, swell: false } },
 ]
 
 const ICON = { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
@@ -79,7 +81,31 @@ function sync() {
   }
   bar?.select()
 }
+// The kit looks at the page again on a scroll, and knows nothing of a page that changes by itself:
+// another tab, a post that has just come. The glass then follows it frame by frame until the new
+// content has moved into its place. (To the kit it is a scroll of a box that holds the glass.)
+let until = 0
+let following = 0
+const look = () => {
+  following = 0
+  if (!live.size) return
+  document.body.dispatchEvent(new Event('scroll'))
+  if (performance.now() < until) following = requestAnimationFrame(look)
+}
+const follow = (ms: number) => {
+  if (!live.size) return
+  until = Math.max(until, performance.now() + ms)
+  following ||= requestAnimationFrame(look)
+}
+
 const start = () => {
+  const main = document.getElementById('main')
+  if (main) {
+    new MutationObserver(() => follow(700)).observe(main, { childList: true, subtree: true })
+    new ResizeObserver(() => follow(150)).observe(main)
+    main.addEventListener('load', () => follow(150), true)
+  }
+  addEventListener('pageshow', () => follow(150))
   phone.addEventListener('change', sync)
   solid.addEventListener('change', sync)
   Object.assign(window, { folioPanes: sync })
