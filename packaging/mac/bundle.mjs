@@ -19,6 +19,9 @@ for(const size of [32,180,192]){
 }
 // A page loaded from the bundle cannot reload itself. The app answers this address with a fresh demo.
 page=change(page,/function leaveAccount\(\)\{.*\}$/m,"function leaveAccount(){location.assign('https://folio-campus.vercel.app/demo.html')}")
+// The liquid glass travels inside the page and starts when the setting is switched on.
+page=change(page,'<script id="glass">','<script type="text/plain" id="glassCode">'+await readFile('public/glass.js','utf8')+'</script><script id="glass">')
+page=change(page,"s.src='/glass.js'","s.textContent=document.getElementById('glassCode').textContent")
 page=page.replace(/<link rel="manifest"[^>]*>/,'')
 page=change(page,'<title>',`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; font-src data:; media-src blob:; base-uri 'none'; form-action 'none'"><title>`)
 page=change(page,'</style>',`

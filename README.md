@@ -50,6 +50,10 @@ Posts are deleted after 60 days, or after 180 days if someone bookmarked them. W
 
 **Profile → Settings → Delete account** permanently erases the user's content, library, 2FA data and passkey record, and ends all sessions. Only a random session marker remains.
 
+### Liquid glass
+
+**Settings → Liquid glass** makes the menus of real glass that bends the page behind it. WebGL2 draws it in `public/glass.js`, which is loaded only when the setting is on; without WebGL2 a plain blurred panel stays. The engine is the MIT [liquid-glass](https://github.com/bilalgursen/liquid-glass) kit of Bilal Abdullah Gürşen, kept unchanged in `packaging/glass/kit`. After a change in `packaging/glass` run the command at the top of `packaging/glass/build.mjs`.
+
 ### Friends, usernames and QR codes
 
 Everybody has a unique username (`@name`): the server makes one from the name, and the person can change it. **Profile → QR** shows a personal code. A phone camera opens `/#u/username/KEY`, which leads through the sign-in to the profile with an “Add friend” button. The key means the owner showed the code, so the friendship starts at once; without it the other person has to accept. The key can be changed at any time. Friends write to each other without a request. The part after `#` never reaches the server logs. `qrCode` in `lib/app.js` draws the code; `public/jsqr.js` reads it on phones whose browser cannot.
