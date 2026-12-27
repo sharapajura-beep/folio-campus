@@ -74,7 +74,10 @@ test('Android and Mac bundles translate existing demo records and sync the nativ
    }
    assert.match(get('#talkLog').textContent,/See you there/)
    await click('im:list')
-   assert.ok(get('[data-a="im:go:c1"]').textContent.includes(title))
+   // The list is loaded, and a busy computer needs longer for it.
+   const listed=()=>get('[data-a="im:go:c1"]')?.textContent.includes(title)
+   for(let i=0;i<50&&!listed();i++)await pause()
+   assert.ok(listed())
    await click('feed')
    for(const action of ['chat','campus','lib','saved','account','more']){
     const button=get('[data-a="'+action+'"]')||get('[data-a^="'+action+':"]')

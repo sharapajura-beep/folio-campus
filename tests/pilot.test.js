@@ -278,3 +278,12 @@ test('feedback reaches only the moderator, has a limit and goes when it is done'
  let last;for(let i=0;i<11;i++)last=await call('late',{op:'feedback',text:'again '+i});assert.equal(last.status,429)
  const left=await run('boss',{op:'noted',id:note.id});assert(!left.notes.some(n=>n.id===note.id));assert(left.notes.length)
 })
+
+test('a full feedback list drops the oldest note and still takes a new one',async()=>{
+ for(let p=0;p<21;p++){
+  assert.equal((await call('fb'+p,join('fb'+p))).status,200)
+  for(let i=0;i<10;i++)await run('fb'+p,{op:'feedback',text:'note '+p+'.'+i})
+ }
+ const {notes}=await run('boss',{op:'noted',id:'none'})
+ assert.equal(notes.length,200);assert.equal(notes[0].text,'note 20.9');assert(!notes.some(n=>n.text==='note 0.0'))
+})

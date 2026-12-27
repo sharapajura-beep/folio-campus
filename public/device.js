@@ -369,8 +369,10 @@ async function feed(req,b,u,enabled,chats,tell){
    else if(a.op==='feedback'){
     if(!text)return send({error:'empty'},400)
     const list=db.notes??=[]
-    if(list.length>=NOTES.total||list.filter(n=>n.uid===u).length>=NOTES.own||!i&&await chats?.hit('note:'+u,86400)>10)return send({error:'wait'},429)
+    if(list.filter(n=>n.uid===u).length>=NOTES.own||!i&&await chats?.hit('note:'+u,86400)>10)return send({error:'wait'},429)
     list.unshift({id:crypto.randomUUID(),uid:u,at:now,text:text.slice(0,1000),about:cut(a.about,80)})
+    // A full list makes room for what is new.
+    list.length=Math.min(list.length,NOTES.total)
     alarm=true
    }
    else if(a.op==='noted'){
