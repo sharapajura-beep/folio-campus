@@ -33,6 +33,7 @@ w.HTMLMediaElement.prototype.play=async()=>{}
 let active=0,devices=[]
 const camera=async opts=>{
  assert.equal(opts.audio,false)
+ assert.notEqual(opts.video.width.ideal,opts.video.height.ideal,'a square request gives square stories')
  devices.push(opts.video.facingMode.ideal);active++
  const track={stop(){active--}}
  return {getTracks:()=>[track],getVideoTracks:()=>[track]}
@@ -52,5 +53,30 @@ w.navigator.mediaDevices.getUserMedia=async()=>{throw Error()}
 await open()
 assert(!doc.querySelector('#storyCamera').hidden)
 assert(!doc.querySelector('#storyPick').disabled)
+modal.close()
+// A picture becomes a tall 9:16 story: a tall one fills the frame, a wide one stays whole until it is filled and moved.
+const drawn=[]
+w.HTMLCanvasElement.prototype.getContext=function(){const c=this;return {fillRect(){},drawImage(im,...a){drawn.push([a.slice(0,4).map(Math.round),c.width,c.height])}}}
+w.HTMLCanvasElement.prototype.toDataURL=()=>'data:image/jpeg;base64,'+Buffer.concat([Buffer.from([255,216,255]),Buffer.alloc(200),Buffer.from([255,217])]).toString('base64')
+const pick=async(width,height)=>{
+ w.createImageBitmap=async()=>({width,height,close(){}})
+ const g=doc.querySelector('#storyGallery');Object.defineProperty(g,'files',{configurable:true,value:[new w.File(['x'],'a.jpg',{type:'image/jpeg'})]})
+ await g.onchange();await wait()
+}
+const send=async()=>{drawn.length=0;await doc.querySelector('#dialogform').onsubmit({preventDefault(){}});await wait();return drawn[0]}
+await open();await pick(1536,2048)
+assert.equal(doc.querySelector('#storyFill').getAttribute('aria-pressed'),'true')
+assert.deepEqual(await send(),[[180,0,1080,1920],900,1600])
+assert(!modal.open)
+await open();await pick(1920,1080)
+assert.equal(doc.querySelector('#storyFill').getAttribute('aria-pressed'),'false')
+doc.querySelector('#storyFill').click()
+doc.querySelector('#storyStage').getBoundingClientRect=()=>({width:270,height:480})
+doc.querySelector('#storyFill').onkeydown({key:'ArrowRight',preventDefault(){}})
+const [[x,,width,height]]=await send()
+assert(x>656);assert.equal(width,608);assert.equal(height,1080)
+await open();await pick(1920,1080);assert.deepEqual(await send(),[[0,0,1920,1080],1600,900])
+await open();await pick(1080,1920);assert(doc.querySelector('#storyFill').hidden);modal.close()
+console.log('Tall stories, whole photos and moving them OK')
 console.log('Camera switching, cleanup, late permission and fallback OK')
 process.exit(0)
