@@ -117,3 +117,20 @@ test('every table of texts has all ten languages and the same number of phrases'
  }
  assert(tables>25,String(tables))
 })
+
+test('the chat follows the part of the page that the keyboard leaves free',async t=>{
+ let eye
+ const p=await page('alice',t,{before:w=>{eye=new w.EventTarget();Object.assign(eye,{height:700,offsetTop:0,scale:1});Object.defineProperty(w,'visualViewport',{value:eye});w.innerHeight=700}})
+ const root=p.doc.documentElement,at=()=>[root.style.getPropertyValue('--seen'),root.style.getPropertyValue('--away'),root.hasAttribute('data-keys')],tell=(name,o)=>{Object.assign(eye,o);eye.dispatchEvent(new p.w.Event(name))}
+ tell('resize',{height:380});assert.deepEqual(at(),['380px','0px',true])
+ tell('scroll',{offsetTop:240});assert.deepEqual(at(),['380px','240px',true])
+ tell('resize',{height:190,scale:2});assert.deepEqual(at(),['380px','240px',true],'zooming is no keyboard')
+ tell('resize',{height:700,offsetTop:0,scale:1});assert.deepEqual(at(),['700px','0px',false])
+})
+
+test('every topic has its own picture and stays chosen after a tap',async t=>{
+ const p=await page('alice',t),pictures=s=>[...p.doc.querySelectorAll(s+' button')].map(b=>b.querySelector('svg.i path')?.getAttribute('d'))
+ const own=list=>{assert.equal(list.length,5);assert(list.every(d=>d&&d!=='undefined'));assert.equal(new Set(list).size,5)}
+ own(pictures('.chips'));await p.click('cat:market');assert.equal(p.$('.chips .active').dataset.a,'cat:market');assert(p.$('.firstPost .tone-market'));assert.equal(p.doc.activeElement.dataset.a,'cat:market')
+ await p.click('campus');own(pictures('.boardTabs'));await p.click('filterBoard:group');assert.equal(p.$('.boardTabs [aria-pressed=true]').dataset.a,'filterBoard:group');assert(p.$('#resultsBoard .tone-group'))
+})

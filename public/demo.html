@@ -43,7 +43,7 @@ section,aside{min-width:0;overflow-wrap:anywhere}
 :is(.tag.market,.tone-market,.tone-search,[data-a$=":market"],.shade2){--kb:var(--amberb);--kf:var(--amberf)}
 :is(.stamp.group,.tone-group,[data-a$=":group"],.shade3){--kb:var(--greenb);--kf:var(--greenf)}
 :is(.tag.life,.tone-life,.tone-chat,[data-a$=":life"],.shade4){--kb:var(--violetb);--kf:var(--violetf)}
-:is(.tone-saved,.shade5){--kb:var(--pinkb);--kf:var(--pinkf)}
+:is(.tone-saved,[data-a$=":mine"],.shade5){--kb:var(--pinkb);--kf:var(--pinkf)}
 
 /* Buttons */
 button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 var(--sub)/20px var(--title);padding:8px 12px;border:0;border-radius:var(--r);background:none;transition:background .15s,color .15s,border-color .15s,transform .2s var(--spring),box-shadow .2s}
@@ -233,6 +233,10 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 :is(.chips,.boardTabs) button{flex:none;padding:6px 12px;color:var(--grey);white-space:nowrap}
 :is(.chips,.boardTabs) button:hover{color:var(--ink)}
 :is(.chips,.boardTabs) button{border-radius:20px}
+:is(.chips,.boardTabs) button{gap:6px}
+:is(.chips,.boardTabs) .i{width:18px;height:18px;color:var(--kf)}
+:is(.chips,.boardTabs){isolation:isolate}
+@media(max-width:660px){main{overflow-x:clip}}
 :is(.chips .active,.boardTabs [aria-pressed=true]),:is(.chips .active,.boardTabs [aria-pressed=true]):hover{background:var(--kf);color:var(--kb)}
 .person{padding:0;gap:12px;font-size:var(--body);text-align:left;justify-content:flex-start;overflow-wrap:anywhere;min-width:0}
 .person:hover{background:none}
@@ -927,7 +931,7 @@ dialog.studioModal{width:min(760px,94vw);max-height:94dvh}
 .talkSide small{font-size:var(--foot)}
 .chatNote{display:block;font-size:var(--foot);text-align:center;margin-top:16px}
 .chatWait{display:grid;place-items:center;padding:20px}
-.talk{display:flex;flex-direction:column;height:calc(var(--seen,100dvh) - 48px - var(--strip,0px));overflow:hidden}
+.talk{position:relative;top:var(--away,0px);display:flex;flex-direction:column;height:calc(var(--seen,100dvh) - 48px - var(--strip,0px));overflow:hidden}
 .inChat main{margin-block:24px 0}
 .talkTop{padding:8px 12px;border-bottom:1px solid var(--rule);gap:4px;flex:none}
 .talkTop .back{width:40px;height:40px;padding:0;flex:none}
@@ -980,10 +984,15 @@ dialog.studioModal{width:min(760px,94vw);max-height:94dvh}
 .groupEnd{margin-top:16px;flex-wrap:wrap}
 @media(max-width:810px){
  .inChat nav{display:none}
- .inChat main{margin:0;padding:0;max-width:none}
- .talk{height:calc(var(--seen,100dvh) - 57px - var(--strip,0px));border:0;border-radius:0}
+ /* The chat lies exactly over the visible part, wherever the keyboard has moved it. */
+ .inChat{position:fixed;inset:var(--away,0px) 0 auto;height:var(--seen,100dvh);display:flex;flex-direction:column;overflow:hidden}
+ .inChat>*{flex:none}
+ .inChat main{flex:1;min-height:0;margin:0;padding:0;max-width:none}
+ .inChat #main,.talk{height:100%}
+ .talk{top:0;border:0;border-radius:0}
  #talkFoot{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
- .inChat #note{bottom:112px}
+ [data-keys] #talkFoot{padding-bottom:12px}
+ .inChat #note{bottom:auto;top:calc(var(--away,0px) + var(--top) + 12px + env(safe-area-inset-top))}
 }
 
 /* Messages at the bottom, start screen */
@@ -1113,7 +1122,7 @@ details[open] #follow{animation:lift .18s var(--ease)}
  .feedHead .choose select{min-height:44px}
  /* Pills look 36 high and are 44 high for the finger */
  :is(.chips,.boardTabs){gap:0}
- .boardTabs{margin:8px -4px}
+ .boardTabs{margin:8px -16px;padding:0 24px 0 12px;scroll-padding:0 24px;mask-image:linear-gradient(90deg,transparent,#000 12px calc(100% - 24px),transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px calc(100% - 24px),transparent)}
  #bookmarkSearch+.chips{margin:8px -4px}
  :is(.chips,.boardTabs) button{min-height:44px;border:4px solid transparent;border-radius:24px;background-clip:padding-box!important}
  .feedBar{margin-bottom:8px}
@@ -1217,7 +1226,8 @@ details[open] #follow{animation:lift .18s var(--ease)}
 .primary:active:not(:disabled){background-color:color-mix(in srgb,var(--primary) 88%,#000)}
 /* The chosen filter */
 @media(min-width:811px){:is(.chips,.boardTabs){padding-block:2px 8px;margin-bottom:-6px}.boardTabs{margin-block:10px 6px}}
-:is(.chips .active,.boardTabs [aria-pressed=true]),:is(.chips .active,.boardTabs [aria-pressed=true]):hover{position:relative;isolation:isolate;background:none}
+:is(.chips .active,.boardTabs [aria-pressed=true]),:is(.chips .active,.boardTabs [aria-pressed=true]):hover{position:relative;z-index:-1;isolation:isolate;background:none}
+:is(.chips .active,.boardTabs [aria-pressed=true]) .i{color:inherit}
 :is(.chips .active,.boardTabs [aria-pressed=true])::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:20px;background:var(--sheen) var(--kf);box-shadow:inset 0 1px 0 #ffffff80,inset 0 -3px 4px -2px #0004,0 2px 0 color-mix(in srgb,var(--kf) 66%,#000),0 3px 4px var(--fall)}
 /* Big coloured keys on the campus and in the search */
 :is(.launchers,.topicGrid) button{background-image:var(--glaze);box-shadow:inset 0 1.5px 0 var(--lit),inset 0 0 0 1px color-mix(in srgb,var(--kf) 12%,transparent),0 3px 0 color-mix(in srgb,var(--kb) 72%,var(--kf)),0 10px 18px -8px color-mix(in srgb,var(--kf) 55%,transparent)}
@@ -1345,7 +1355,7 @@ function languageNames(){
 $('lang').value=lang
 }
 languageNames()
-const paths={send:'M12 15V3M7 8L12 3L17 8M5 12V19A2 2 0 0 0 7 21H17A2 2 0 0 0 19 19V12',menza:'M7 11V21M4 3V8A3 3 0 0 0 10 8V3M7 3V8M17 21V3Q13 6 13 14H17',folder:'M3 6A2 2 0 0 1 5 4H9L12 7H19A2 2 0 0 1 21 9V18A2 2 0 0 1 19 20H5A2 2 0 0 1 3 18Z',bubble:'M4 4H20A2 2 0 0 1 22 6V15A2 2 0 0 1 20 17H11L6 21V17H4A2 2 0 0 1 2 15V6A2 2 0 0 1 4 4Z',search:'M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10M16 16L22 22',marketBag:'M5 8H19L21 21H3ZM9 10V6A3 3 0 0 1 15 6V10',camera:'M3 7H7L9 4H15L17 7H21V20H3ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13',account:'M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4 21V19Q4 14 12 14T20 19V21Z',up:'M5 15L12 8L19 15',down:'M5 9L12 16L19 9',poll:'M4 20V12M12 20V4M20 20V9',pen:'M4 16L16 4L20 8L8 20H4ZM13 7L17 11',campus:'M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21M8 15H11M14 15H16',event:'M2 6H22V10A2 2 0 0 0 22 14V18H2V14A2 2 0 0 0 2 10ZM15 6V18',study:'M2 5Q8 3 12 7Q16 3 22 5V20Q16 18 12 21Q8 18 2 20ZM12 7V21',group:'M3 21V18Q3 14 9 14T15 18V21M13 8A4 4 0 1 1 5 8A4 4 0 1 1 13 8M16 5Q22 8 16 11M18 15Q22 16 21 21',feed:"M3 10 12 3 21 10V21H15V14H9V21H3Z",saved:"M6 3H18V21L12 17 6 21Z",lib:"M3 4H9Q12 4 12 7Q12 4 15 4H21V19H15Q12 19 12 21Q12 19 9 19H3Z M12 7V21",add:"M4 12H20M12 4V20",heart:"M12 21 4 13C-3 5 7 0 12 7C17 0 27 5 20 13Z",chat:"M4 4H20V17H11L5 21V17H4Z",more:"M4 6H20M4 12H20M4 18H20",trash:"M4 6H20M9 6V3H15V6M6 6L7 21H17L18 6",flag:"M5 22V3H19L16 8 19 13H5",refresh:"M20 5V11H14M20 11A8 8 0 1 0 19 17"}
+const paths={send:'M12 15V3M7 8L12 3L17 8M5 12V19A2 2 0 0 0 7 21H17A2 2 0 0 0 19 19V12',menza:'M7 11V21M4 3V8A3 3 0 0 0 10 8V3M7 3V8M17 21V3Q13 6 13 14H17',folder:'M3 6A2 2 0 0 1 5 4H9L12 7H19A2 2 0 0 1 21 9V18A2 2 0 0 1 19 20H5A2 2 0 0 1 3 18Z',bubble:'M4 4H20A2 2 0 0 1 22 6V15A2 2 0 0 1 20 17H11L6 21V17H4A2 2 0 0 1 2 15V6A2 2 0 0 1 4 4Z',all:'M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z',life:'M5 9H17V15A5 5 0 0 1 12 20H10A5 5 0 0 1 5 15ZM17 10H18.5A2.5 2.5 0 0 1 18.5 15H17M9 3V6M13 3V6',mine:'M14 8A4 4 0 1 1 6 8A4 4 0 1 1 14 8M2 21V19Q2 14 10 14Q12 14 13 14.5M14 19L17 22L22 16',search:'M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10M16 16L22 22',marketBag:'M5 8H19L21 21H3ZM9 10V6A3 3 0 0 1 15 6V10',camera:'M3 7H7L9 4H15L17 7H21V20H3ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13',account:'M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4 21V19Q4 14 12 14T20 19V21Z',up:'M5 15L12 8L19 15',down:'M5 9L12 16L19 9',poll:'M4 20V12M12 20V4M20 20V9',pen:'M4 16L16 4L20 8L8 20H4ZM13 7L17 11',campus:'M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21M8 15H11M14 15H16',event:'M2 6H22V10A2 2 0 0 0 22 14V18H2V14A2 2 0 0 0 2 10ZM15 6V18',study:'M2 5Q8 3 12 7Q16 3 22 5V20Q16 18 12 21Q8 18 2 20ZM12 7V21',group:'M3 21V18Q3 14 9 14T15 18V21M13 8A4 4 0 1 1 5 8A4 4 0 1 1 13 8M16 5Q22 8 16 11M18 15Q22 16 21 21',feed:"M3 10 12 3 21 10V21H15V14H9V21H3Z",saved:"M6 3H18V21L12 17 6 21Z",lib:"M3 4H9Q12 4 12 7Q12 4 15 4H21V19H15Q12 19 12 21Q12 19 9 19H3Z M12 7V21",add:"M4 12H20M12 4V20",heart:"M12 21 4 13C-3 5 7 0 12 7C17 0 27 5 20 13Z",chat:"M4 4H20V17H11L5 21V17H4Z",more:"M4 6H20M4 12H20M4 18H20",trash:"M4 6H20M9 6V3H15V6M6 6L7 21H17L18 6",flag:"M5 22V3H19L16 8 19 13H5",refresh:"M20 5V11H14M20 11A8 8 0 1 0 19 17"}
 const icon=k=>`<svg class=i viewBox="0 0 24 24" aria-hidden=true><path d="${paths[k]}"/></svg>`
 const star=(x,y,k=1)=>`<path class=twinkle d="M${x} ${y-8*k}l${2.4*k} ${5.6*k} ${5.6*k} ${2.4*k}-${5.6*k} ${2.4*k}-${2.4*k} ${5.6*k}-${2.4*k}-${5.6*k}-${5.6*k}-${2.4*k} ${5.6*k}-${2.4*k}z"/>`
 const drawings={
@@ -1355,6 +1365,7 @@ const drawings={
  chat:'<path class=floatB opacity=".4" d="M48 30h36a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8h-2v9l-11-9H48a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8z"/><g class=floatA><path stroke="var(--line,var(--kb))" stroke-width="3" d="M12 5h46a9 9 0 0 1 9 9v19a9 9 0 0 1-9 9H30L18 53V42h-6a9 9 0 0 1-9-9V14a9 9 0 0 1 9-9z"/><g class=typing fill="var(--line,var(--kb))"><circle cx="22" cy="24" r="4"/><circle cx="35" cy="24" r="4"/><circle cx="48" cy="24" r="4"/></g></g>',
  saved:'<rect class=floatB opacity=".4" x="14" y="14" width="54" height="46" rx="8" transform="rotate(-10 40 38)"/><g class=floatA><rect stroke="var(--line,var(--kb))" stroke-width="3" x="28" y="14" width="56" height="50" rx="8"/><path fill="none" stroke="var(--line,var(--kb))" stroke-width="4" stroke-linecap="round" d="M38 42h34M38 52h22"/><path fill="var(--line,var(--kb))" d="M60 13h14v22l-7-5-7 5z"/></g>',
  lib:'<rect opacity=".4" x="4" y="66" width="88" height="5" rx="2.5"/><rect x="14" y="20" width="14" height="44" rx="3"/><rect opacity=".6" x="31" y="10" width="13" height="54" rx="3"/><g class=lean><rect x="50" y="16" width="14" height="49" rx="3" transform="rotate(-13 57 64)"/></g><rect opacity=".6" x="70" y="26" width="14" height="38" rx="3"/><path stroke="var(--line,var(--kb))" stroke-width="3" d="M14 30h14M31 22h13M70 36h14"/>'+star(78,10,.8),
+ market:'<g class=floatB opacity=".4"><path d="M58 30h26l4 36H54z"/></g><g class=floatA><path d="M16 24h44l5 43H11z"/><path fill="none" stroke="var(--kf)" stroke-width="4" stroke-linecap="round" d="M27 32v-12a11 11 0 0 1 22 0v12"/><path fill="none" stroke="var(--line,var(--kb))" stroke-width="4" stroke-linecap="round" d="M28 45q10 11 20 0"/></g>'+star(78,9)+star(90,19,.5),
  search:'<g class=floatA><circle cx="42" cy="32" r="20" fill="none" stroke="currentColor" stroke-width="8"/><path stroke="currentColor" stroke-width="9" stroke-linecap="round" d="M58 48l16 16"/></g>'+star(76,14)
 }
 const draw=k=>`<svg class=drawing viewBox="0 0 96 72" aria-hidden=true>${drawings[k]}</svg>`
@@ -1364,6 +1375,9 @@ const btn=(a,label,k='',cls='',hint='')=>`<button type=button data-a="${a}" clas
 const toggle=(on,html)=>html.replace('<button ','<button aria-pressed="'+!!on+'" ')
 const link=(url,txt)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(txt)}</a>`
 const labels=()=>({all:t('Vše','Все'),study:t('Studium','Учёба'),events:t('Akce','События'),market:t('Bazar','Барахолка'),life:t('Na kampusu','Кампус')})
+
+// Every topic has its own picture, in the filters and where nothing was found.
+const topicIcons={all:'all',study:'study',events:'event',event:'event',market:'marketBag',life:'life',group:'group',mine:'mine'}
 
 const words={
  ru:'О себе|Загрузить фото|Убрать фото|Соцсети|Имя пользователя без @|История|Новая история|Фото или текст на 24 часа|Двухфакторная защита|Включить|Отключить|Заблокировать|Код из приложения или резервный код|Сканируй QR в приложении-аутентификаторе или введи ключ вручную. Сохрани одноразовый резервный код отдельно.|Резервный код|Неверный код или код уже использован. Попробуй новый.|Слишком много попыток. Подожди 5 минут.|Код из приложения|Видно участникам Folio|Фото до 10 МБ|Профиль|Укажи ник, а не адрес страницы|Следующая|Предыдущая',
@@ -1469,6 +1483,20 @@ function turn(draw,back=false){
 function rise(list){
  if(reduce.matches)return
  ;[...list].slice(0,8).forEach((el,i)=>el.animate?.([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:320,delay:i*35,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))
+}
+// Another filter: the pill glides to it, its picture hops and the list comes in from that side.
+function glide(bar,draw,list){
+ const chosen=()=>document.querySelector(bar+' :is(.active,[aria-pressed=true])'),spot=b=>b&&{n:[...b.parentNode.children].indexOf(b),x:b.offsetLeft,w:b.offsetWidth}
+ const from=spot(chosen())
+ draw()
+ const b=chosen(),to=spot(b)
+ if(!b)return
+ b.scrollIntoView?.({block:'nearest',inline:'center',behavior:reduce.matches?'instant':'smooth'})
+ if(!from||from.n===to.n||reduce.matches||!b.animate)return
+ const soft='cubic-bezier(.2,.8,.2,1)',side=to.n>from.n?1:-1
+ b.animate([{left:from.x-to.x+'px',right:to.x+to.w-from.x-from.w+'px'},{left:0,right:0}],{duration:340,easing:soft,pseudoElement:'::before'})
+ b.querySelector('.i')?.animate([{transform:'scale(.5) rotate('+-18*side+'deg)'},{transform:'none'}],{duration:460,easing:'cubic-bezier(.3,1.8,.5,1)'})
+ ;[...document.querySelectorAll(list)].slice(0,8).forEach((el,i)=>el.animate([{opacity:0,transform:'translateX('+36*side+'px)'},{opacity:1,transform:'none'}],{duration:340,delay:i*30,easing:soft,fill:'backwards'}))
 }
 function accountIndex(){
  return location.hash.startsWith('#student/')?state.authors.findIndex(x=>x.ref===location.hash.slice(9)):personLink()?-1:0
@@ -2028,10 +2056,24 @@ window.addEventListener('offline',()=>planChats())
 window.addEventListener('pagehide',()=>{clearTimeout(chatTimer);chatDue=0;chatWait?.abort()})
 window.addEventListener('pageshow',e=>{if(e.persisted)resumeChats()})
 // The keyboard covers the bottom of the page, so the chat takes only the visible part.
-window.visualViewport?.addEventListener('resize',()=>{
- document.documentElement.style.setProperty('--seen',visualViewport.height+'px')
- if(tab==='chats'&&$('talkLog')){scrollTo(0,0);$('talkLog').scrollTop=$('talkLog').scrollHeight}
+// Phone browsers also push that part down without a change of size, so the chat follows both.
+const eye=window.visualViewport
+function follow(){
+ // Two fingers enlarge the page. That is no keyboard.
+ if(!eye||eye.scale>1.01)return
+ const root=document.documentElement
+ root.style.setProperty('--seen',eye.height+'px')
+ root.style.setProperty('--away',Math.max(0,eye.offsetTop)+'px')
+ root.toggleAttribute('data-keys',innerHeight-eye.height>120)
+}
+eye?.addEventListener('resize',()=>{
+ if(tab==='chats'&&$('talkLog'))scrollTo(0,0)
+ follow()
+ if(tab==='chats'&&$('talkLog'))$('talkLog').scrollTop=$('talkLog').scrollHeight
 })
+eye?.addEventListener('scroll',follow)
+// Some browsers report the size before the keyboard has finished moving.
+for(const name of ['focusin','focusout'])document.addEventListener(name,e=>{if(e.target.closest?.('#say'))setTimeout(follow,400)})
 // Finds people by name. "many" keeps a list of chosen people for a group.
 function pickPeople(title,many,done,extra=''){
  const chosen=new Map()
@@ -2962,12 +3004,12 @@ function front(list){
  <div class=publish><div class=row>${avatar(state.name)}${btn('create',t('Co chceš sdílet?','Чем хочешь поделиться?'),'pen','writeHere')}</div><div class=quick>${btn('poll',tr(3),'poll')}${btn('story',w(5),'add')}${btn('campus',msg(1),'campus')}</div></div>
  ${banner()}${state.stories.some(x=>x.until>Date.now()&&(x.mine||current.includes(state.authors[x.who].home)))?stories(current):''}
  <div class=feedBar><select id=order aria-label="${[0,1,2].map(tr).join(' / ')}">${['hot','new','top'].map((k,i)=>`<option value=${k} ${ranking===k?'selected':''}>${tr(i)}</option>`).join('')}</select><div class=sortBar>${['hot','new','top'].map((k,i)=>toggle(ranking===k,btn('sort:'+k,tr(i),'',ranking===k?'chosen':''))).join('')}</div>
- <div class=chips>${Object.entries(labels()).map(([k,v])=>toggle(cat===k,btn('cat:'+k,v,'',cat===k?'active':''))).join('')}</div></div>`
+ <div class=chips>${Object.entries(labels()).map(([k,v])=>toggle(cat===k,btn('cat:'+k,v,topicIcons[k],cat===k?'active':''))).join('')}</div></div>`
 }
 function emptyFeed(){
  // Quiet at one faculty does not mean quiet everywhere.
  const elsewhere=scope!=='uk'&&state.posts.some(p=>cat==='all'||p.cat===cat)
- return `<div class=firstPost>${blank('chat')}<h3>${tr(13)}</h3><p>${tr(14)}</p>${btn('create',tr(16),'pen','primary')}${elsewhere?btn('everywhere',tr(21),'','soft'):''}</div>`
+ return `<div class=firstPost>${blank({study:'study',events:'event',market:'market'}[cat]||'chat')}<h3>${tr(13)}</h3><p>${tr(14)}</p>${btn('create',tr(16),'pen','primary')}${elsewhere?btn('everywhere',tr(21),'','soft'):''}</div>`
 }
 
 function switcher(){
@@ -3147,7 +3189,7 @@ function board(){
  <div class=launchers>${kinds.map((k,i)=>`<button data-a="plan:${k}" title="${esc(msg(6+i))}">${draw(k)}<strong>${msg(3+i)}</strong><small>${msg(6+i)}</small></button>`).join('')}</div>
  <button type=button class="box menzaCard" data-a=menza>${icon('menza')}<span><strong>${mz(0)}</strong><small>${mz(1)}</small></span>${icon('arrow')}</button>
  <div class=boardSearch>${icon('search')}<input id=findActivity type=search enterkeyhint=search aria-label="${msg(10)}" placeholder="${({ru:'Тема, место или факультет',cs:'Téma, místo či fakulta',uk:'Тема, місце або факультет',en:'Topic, place or faculty',de:'Thema, Ort oder Fakultät',es:'Tema, lugar o facultad',fr:'Sujet, lieu ou faculté',pl:'Temat, miejsce lub wydział',sk:'Téma, miesto či fakulta',zh:'主题、地点或院系'})[lang]||msg(10)}" value="${esc(needle)}"></div>
- <div class=boardTabs>${filters.map((v,i)=>`<button data-a="filterBoard:${v}" aria-pressed="${choice===v}">${msg(11+i)}</button>`).join('')}</div><div id=resultsBoard aria-live=polite></div>`
+ <div class=boardTabs>${filters.map((v,i)=>`<button data-a="filterBoard:${v}" aria-pressed="${choice===v}">${icon(topicIcons[v])}${msg(11+i)}</button>`).join('')}</div><div id=resultsBoard aria-live=polite></div>`
  $('findActivity').oninput=e=>{needle=e.target.value;listBoard()}
  listBoard()
 }
@@ -3159,7 +3201,7 @@ function listBoard(){
   const title=past?msg(28):x.start?dayTitle(x.start):msg(12)
   days.set(title,[...days.get(title)||[],x])
  }
- $('resultsBoard').innerHTML=[...days].map(([title,list])=>`<h3 class=dayTitle>${esc(title)}</h3>`+list.map(x=>activityCard(x)).join('')).join('')||`<div class=quietBoard>${blank('event')}${needle.trim()||choice!=='all'?`<h3>${msg(31)}</h3>${btn('resetBoard',savedLabel(6),'refresh','soft')}`:`<h3>${msg(1)}</h3><p>${msg(30)}</p>`}</div>`
+ $('resultsBoard').innerHTML=[...days].map(([title,list])=>`<h3 class=dayTitle>${esc(title)}</h3>`+list.map(x=>activityCard(x)).join('')).join('')||`<div class=quietBoard>${blank(needle.trim()?'search':kinds.includes(choice)?choice:'event')}${needle.trim()||choice!=='all'?`<h3>${msg(31)}</h3>${btn('resetBoard',savedLabel(6),'refresh','soft')}`:`<h3>${msg(1)}</h3><p>${msg(30)}</p>`}</div>`
 }
 function plan(kind,x){
  const local=x?.start?new Date(x.start-new Date(x.start).getTimezoneOffset()*60000).toISOString().slice(0,16):''
@@ -3314,12 +3356,12 @@ function bookmarks(rows,tabs){
  if(!rows.length){
   savedQuery='';savedTopic='all'
   return head+`<section class=bookmarkIntro>${blank('saved')}<h3>${savedLabel(1)}</h3><p>${savedLabel(2)}</p>${btn('feed',tabs.feed,'feed','soft')}</section>
-  <h3 class=topicTitle>${savedLabel(3)}</h3><div class=topicGrid>${Object.entries(labels()).slice(1).map(([k,v])=>btn('discover:'+k,v,({study:'lib',events:'event',market:'marketBag',life:'group'})[k])).join('')}</div>`
+  <h3 class=topicTitle>${savedLabel(3)}</h3><div class=topicGrid>${Object.entries(labels()).slice(1).map(([k,v])=>btn('discover:'+k,v,topicIcons[k])).join('')}</div>`
  }
  const counts=Object.entries(labels()).map(([k,v])=>[k,v,k==='all'?rows.length:rows.filter(p=>p.cat===k).length]).filter(x=>x[2])
  if(!counts.some(([k])=>k===savedTopic))savedTopic='all'
  return head+`<input type=search enterkeyhint=search id=bookmarkSearch value="${esc(savedQuery)}" placeholder="${savedLabel(4)}" aria-label="${savedLabel(4)}">
- <div class=chips>${counts.map(([k,v,n])=>btn('savedTopic:'+k,v+' · '+n,'',savedTopic===k?'active':'')).join('')}</div><div id=bookmarkList>${bookmarkResults(rows)}</div>`
+ <div class=chips>${counts.map(([k,v,n])=>btn('savedTopic:'+k,v+' · '+n,topicIcons[k],savedTopic===k?'active':'')).join('')}</div><div id=bookmarkList>${bookmarkResults(rows)}</div>`
 }
 function bookmarkResults(rows){
  const term=normal(savedQuery.trim())
@@ -3863,7 +3905,7 @@ document.addEventListener('click',async e=>{
  if(op==='focusCatalog'){$('search').elements.q.focus();$('search').elements.q.select();return}
  if(op==='clearBookFilter'){const field=$('bookFilter');field.value='';field.dispatchEvent(new Event('input'));field.focus();return}
  if(op==='clearSaved'){savedQuery='';savedTopic='all';render();$('bookmarkSearch')?.focus();return}
- if(op==='savedTopic'){savedTopic=id;render();return rise($('main').querySelectorAll('article'))}
+ if(op==='savedTopic')return glide('.chips',()=>{savedTopic=id;render()},'#bookmarkList>*')
  if(op==='sort'){ranking=id;render();return}
  if(op==='launchCreate'){
   popup(t('Nový příspěvek','Новая публикация'),`<div class=createMenu>${btn('create',t('Text příspěvku','Текст поста'),'pen')}${btn('poll',tr(3),'poll')}${btn('story',w(5),'camera')}${btn('campus',msg(1),'campus')}</div>`)
@@ -3895,9 +3937,11 @@ document.addEventListener('click',async e=>{
  if(op==='calendar')return addToCalendar(state.activities.find(x=>x.id===id))
  if(op==='resetBoard'){choice='all';needle='';board();$('findActivity').focus();return}
  if(op==='filterBoard'){
-  choice=id
-  for(const button of document.querySelectorAll('.boardTabs button'))button.setAttribute('aria-pressed',String(button.dataset.a===action))
-  listBoard();return rise($('main').querySelectorAll('article'))
+  return glide('.boardTabs',()=>{
+   choice=id
+   for(const button of document.querySelectorAll('.boardTabs button'))button.setAttribute('aria-pressed',String(button.dataset.a===action))
+   listBoard()
+  },'#resultsBoard>*')
  }
  if(['attend','withdraw','cancelActivity'].includes(op)){
   if(op==='cancelActivity'&&!await ask(msg(34),bare(msg(34)),im(37)))return
@@ -3962,7 +4006,7 @@ document.addEventListener('click',async e=>{
  if(op==='banner')return editBanner()
  if(op==='reset'){if(await refresh({op:'banner',clear:true}))modal.close();return}
  if(op==='install')return popup(t('Přidat na plochu','Добавить на экран'),`<div class=appLinks>${[['Android','Android.apk'],['Mac','Mac.dmg'],['Windows','Windows-Setup.exe']].map(([name,file])=>`<a class=soft href="${downloads}${file}" target=_blank rel="noopener noreferrer">${icon('device')}${name}</a>`).join('')}</div><b>iPhone · Safari</b><p>${t('Sdílet → Přidat na plochu','Поделиться → На экран «Домой»')}</p><b>Android · Chrome</b><p>${t('Menu → Přidat na plochu','Меню → Добавить на главный экран')}</p><b>Windows · Edge</b><p>${t('Aplikace → Nainstalovat tento web jako aplikaci','Приложения → Установить этот сайт как приложение')}</p><input readonly value="${esc(location.origin)}">`)
- if(op==='cat'){cat=id;render();document.querySelector('.chips .active')?.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduce.matches?'instant':'smooth'});return}
+ if(op==='cat')return glide('.chips',()=>{cat=id;render()},'.feedBar~*')
  if(op==='create')return create(cat)
  if(op==='idea')return create(id,id==='study'?t('Hledám parťáky na přípravu k zápočtu z ','Ищу компанию для подготовки к зачёту по '):t('Zveme vás na ','Приглашаем на '))
  if(op==='askAgain'){src='uk';page=0;return search()}
