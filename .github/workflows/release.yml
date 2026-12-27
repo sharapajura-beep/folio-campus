@@ -5,14 +5,23 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '37 5 * * 1'
   release:
     types: [released]
 permissions:
   contents: read
 jobs:
   test:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      redis:
+        image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+        ports:
+          - 6379/tcp
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 3s --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -23,11 +32,71 @@ jobs:
       - run: npm ci
       - run: npm ci --prefix tests
       - run: node scripts/test.mjs
+      - name: Run the same suite against Redis
+        env:
+          FOLIO_TEST_REDIS: ${{ job.services.redis.ports['6379'] }}
+        run: |
+          test -n "$FOLIO_TEST_REDIS"
+          node scripts/test.mjs
       - name: Check that the committed demo is current
         run: node scripts/build-demo.mjs && git diff --exit-code -- public
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Audit npm lockfiles
+        run: |
+          failed=0
+          for project in . tests packaging/tauri; do
+            echo "Auditing $project"
+            (cd "$project" && npm audit --package-lock-only) || failed=1
+          done
+          exit "$failed"
+      - name: Check RustSec advisories for Windows and iOS
+        if: ${{ !cancelled() }}
+        run: |
+          tool=cargo-deny-0.22.3-x86_64-unknown-linux-musl
+          curl -fsSL --retry 2 "https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/$tool.tar.gz" -o "$RUNNER_TEMP/deny.tar.gz"
+          echo "f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c  $RUNNER_TEMP/deny.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/deny.tar.gz" -C "$RUNNER_TEMP" "$tool/cargo-deny"
+          export PATH="$RUNNER_TEMP/$tool:$PATH"
+          failed=0
+          cargo deny --manifest-path packaging/tauri/Cargo.toml --locked --target x86_64-pc-windows-msvc --target aarch64-apple-ios --target aarch64-apple-ios-sim check advisories || failed=1
+          cargo deny --manifest-path packaging/setup/Cargo.toml --locked --target x86_64-pc-windows-msvc check advisories || failed=1
+          exit "$failed"
+  installers:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Download installers and GitHub asset metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          RELEASE_ID: ${{ github.event.release.id }}
+        run: |
+          mkdir "$RUNNER_TEMP/assets"
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --jq '.assets | map({name,size,digest})' > "$RUNNER_TEMP/assets/assets.json"
+          gh release download --dir "$RUNNER_TEMP/assets" \
+            --pattern 'Folio-Campus-Android.apk' --pattern 'Folio-Campus-Mac.dmg' \
+            --pattern 'Folio-Campus-Windows-Setup.exe' --pattern 'SHA256SUMS.txt' -- "$TAG"
+      - name: Verify sizes and SHA-256 against GitHub and SHA256SUMS.txt
+        run: node scripts/verify-release.mjs "$RUNNER_TEMP/assets"
   deploy:
     if: github.event_name == 'release'
-    needs: test
+    needs: [test, dependencies, installers]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency: production
@@ -38,15 +107,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Check that the site can link to the apps
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
-        run: |
-          have=$(gh release view "$TAG" --json assets --jq '.assets[].name')
-          for name in Folio-Campus-Android.apk Folio-Campus-Mac.dmg Folio-Campus-Windows-Setup.exe SHA256SUMS.txt; do
-            grep -qxF "$name" <<<"$have" || { echo "::error::Attach $name to the release"; exit 1; }
-          done
       - name: Move production to this release
         run: |
           git merge-base --is-ancestor HEAD origin/main

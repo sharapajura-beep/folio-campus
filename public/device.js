@@ -225,15 +225,16 @@ async function feed(req,b,u,enabled,chats,tell){
   db.profiles??={}
   db.stories??=[]
   if(db.banned?.[u])return send({error:'banned'},403)
-  db.activities=(db.activities||[]).filter(v=>!v.start||v.start>Date.now()-86400000)
-  const removed=[],expired=db.stories.filter(i=>i.until<=Date.now())
-  db.stories=db.stories.filter(i=>i.until>Date.now())
+  const now=Date.now(),activities=db.activities||[]
+  db.activities=activities.filter(v=>!v.start||v.start>now-DAY)
+  const removed=[],expired=db.stories.filter(i=>i.until<=now)
+  db.stories=db.stories.filter(i=>i.until>now)
   for(const story of expired)if(story.photo)removed.push(story.photo)
-  const now=Date.now(),before=db.posts.length
+  const before=db.posts.length
   db.posts=db.posts.filter(p=>!outdated(p,now))
   const notes=db.notes?.length||0
   if(notes)db.notes=db.notes.filter(n=>now-n.at<NOTES.life*DAY)
-  const cleaned=db.posts.length<before||notes>(db.notes?.length||0)
+  const cleaned=db.activities.length<activities.length||db.posts.length<before||notes>(db.notes?.length||0)
   let upload=null
   // What the chats of events have to know once the change is saved.
   const told=[]

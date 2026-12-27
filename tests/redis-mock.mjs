@@ -7,11 +7,22 @@ import {scripts} from '../lib/chat-store.js'
 import {scripts as cache} from '../lib/cache.js'
 Object.assign(process.env,{KV_REST_API_URL:'http://redis.invalid',KV_REST_API_TOKEN:'mock'})
 export const log=[]
-const data=new Map(),hash=k=>data.get(k)||data.set(k,{}).get(k)
+const data=new Map(),expires=new Map(),hash=k=>data.get(k)||data.set(k,{}).get(k)
+function read(k){
+ if(expires.get(k)<=Date.now()){data.delete(k);expires.delete(k)}
+ return data.get(k)??null
+}
 const fake={
- GET:k=>data.get(k)??null,MGET:(...k)=>k.map(x=>data.get(x)??null),
- SET:(k,v,...o)=>o.includes('NX')&&data.has(k)?null:(data.set(k,String(v)),'OK'),
- DEL:(...k)=>k.filter(x=>data.delete(x)).length,
+ GET:read,MGET:(...k)=>k.map(read),
+ PEXPIRETIME:k=>read(k)===null?-2:expires.get(k)??-1,
+ SET(k,v,...o){
+  if(o.includes('NX')&&read(k)!==null)return null
+  if(o.includes('PXAT'))expires.set(k,+o[o.indexOf('PXAT')+1])
+  else if(o.includes('EX'))expires.set(k,Date.now()+1000*o[o.indexOf('EX')+1])
+  else expires.delete(k)
+  data.set(k,String(v));return 'OK'
+ },
+ DEL:(...k)=>k.filter(x=>{expires.delete(x);return data.delete(x)}).length,
  INCR:k=>(data.set(k,String(+(data.get(k)||0)+1)),+data.get(k)),
  SCAN:()=>['0',[...data.keys()]],
  HSET:(k,...v)=>{for(let i=0;i<v.length;i+=2)hash(k)[v[i]]=v[i+1];return v.length/2},
@@ -19,8 +30,8 @@ const fake={
  EVAL(code,count,...rest){
   const keys=rest.slice(0,count),args=rest.slice(count)
   if(code===scripts.put){
-   if((data.get(keys[0])||'').split('\n')[0]!==args[0])return 0
-   data.set(keys[0],args[1]);return 1
+   if((read(keys[0])||'').split('\n')[0]!==args[0])return 0
+   fake.SET(keys[0],args[1],'EX',args[2]);return 1
   }
   if(code===scripts.mark){
    const none=keys.flatMap((k,i)=>data.has(k)?[]:[i+1])
@@ -34,13 +45,17 @@ const fake={
   if(code===cache.save){if((data.get(keys[0])||'')!==args[0])return 0;data.set(keys[0],args[1]);data.set(keys[1],args[2]);return 1}
   if(code===cache.seed){if(data.has(keys[1]))return 0;data.set(keys[0],args[0]);data.set(keys[1],args[1]);data.set(keys[2],args[0]);return 1}
   if(code===cache.keep){
-   const have=(data.get(keys[0])||'').split('\n')[0]
+   const have=(read(keys[0])||'').split('\n')[0]
    if((have==='none'?'':have)!==args[0])return 0
-   data.set(keys[0],args[1]);return 1
+   fake.SET(keys[0],args[1]);return 1
   }
-  if(code===cache.revive){keys.forEach((k,i)=>{if(!data.has(k))data.set(k,args[i+1])});return 1}
+  if(code===cache.snapshot)return keys.flatMap((k,i)=>read(k)===null?[]:[[i+1,read(k),fake.PEXPIRETIME(k)]])
+  if(code===cache.revive){
+   keys.forEach((k,i)=>fake.SET(k,args[2*i],'NX',...(+args[2*i+1]?['PXAT',args[2*i+1]]:[])))
+   return 1
+  }
   if(code===scripts.hit){data.set(keys[0],(data.get(keys[0])||0)+1);return data.get(keys[0])}
-  if(data.get(keys[0])===args[0])data.set(keys[0],args[1])
+  if(code===cache.settle&&read(keys[0])===args[0])fake.SET(keys[0],args[1],'EX',args[2])
   return 1
  }
 }

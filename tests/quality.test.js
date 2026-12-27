@@ -28,6 +28,35 @@ test('old posts expire, bookmarked posts stay longer',async()=>{
  assert.deepEqual((await stored(bucket)).posts.map(p=>p.id),['p0','p2'])
 })
 
+test('a read removes expired events, leaving groups and recent meetings in place',async t=>{
+ const bucket=storage(),now=Date.now()
+ t.mock.method(Date,'now',()=>now)
+ const activity=(id,start)=>({id,start,kind:start?'event':'group',uid:'a',members:['a','b']})
+ await seed(bucket,[],{activities:[activity('done',now-DAY),activity('recent',now-DAY+1),activity('group',null)]})
+ const writes=t.mock.method(bucket,'put')
+ const read=async()=>{
+  const {activities}=await (await call(bucket,'a','/feed')).json()
+  return activities.map(v=>v.id)
+ }
+ assert.deepEqual(await read(),['recent','group'])
+ assert.deepEqual((await stored(bucket)).activities.map(v=>v.id),['recent','group'])
+ assert.deepEqual(await read(),['recent','group'])
+ assert.equal(writes.mock.callCount(),1)
+})
+
+test('a read removes feedback at exactly 90 days and never writes to the outage copy',async t=>{
+ const bucket=storage(),now=Date.now()
+ t.mock.method(Date,'now',()=>now)
+ await seed(bucket,[],{notes:[{id:'expired',at:now-90*DAY},{id:'keep',at:now-90*DAY+1}]})
+ const source=await bucket.get('pilot-v1.json')
+ source.stale=true
+ await call(bucket,'a','/feed')
+ assert.equal((await stored(bucket)).notes.length,2)
+ source.stale=false
+ await call(bucket,'a','/feed')
+ assert.deepEqual((await stored(bucket)).notes.map(v=>v.id),['keep'])
+})
+
 test('a full feed drops its oldest unsaved post, never a recent one',async()=>{
  const bucket=storage(),now=Date.now()
  await seed(bucket,Array.from({length:300},(_,i)=>({at:now-(i<298?2:40-i%2)*DAY-i,saves:i===299?['b']:[]})))

@@ -46,9 +46,11 @@ Reports appear as a number on the moderator’s profile button. If `FOLIO_ALERT_
 
 ### Feedback
 
-**Settings → Something wrong, or an idea?** sends up to 1,000 characters to the moderator, together with the device, the browser and the size of the window, which the person sees before sending. The moderator reads them under **Settings → Feedback**. They are deleted when marked as done, after 90 days, or with the account.
+**Settings → Something wrong, or an idea?** sends up to 1,000 characters to the moderator, together with the device, the browser and the size of the window, which the person sees before sending. The moderator reads them under **Settings → Feedback**. Marking a note as done or deleting the account removes it. Feedback expires after 90 days. When the list reaches 200 notes, the next one replaces the oldest.
 
 ### Data retention and account deletion
+
+Dated events leave the board 24 hours after they start. Their chats continue as ordinary group chats. Groups without a start date stay on the board. The first feed read after expiry saves the cleanup of events and feedback. During a Redis outage the feed hides expired items and saves the cleanup when writes resume.
 
 Posts are deleted after 60 days, or after 180 days if someone bookmarked them. When the shared feed is full (300 posts or 3 MB), the oldest posts go first, but never those from the last 24 hours. An author can publish 10 posts a day and keep 60. Limits are set in `POSTS` in `lib/app.js`. The demo keeps its posts.
 
@@ -76,6 +78,8 @@ After a change the server updates the Blob snapshot at most once every two hours
 
 Chats and libraries also live in Redis. Twice a day all of them go into one encrypted Blob file, `redis-v1.json`. Account deletion removes this file at once, and the next visit makes a new one. If Redis loses its data, the next visit restores both copies without any manual step.
 
+Snapshots record the absolute expiry of each chat record. Recovery skips expired records, keeps newer Redis values and leaves libraries and inboxes without an expiry. For older two-field snapshots, recovery estimates the deadline from the last recorded activity or, if missing, the file upload date. The next snapshot stores that deadline. A completed empty scan replaces a previous snapshot with an empty one. A failed scan keeps the previous copy.
+
 The workflow [Site health](.github/workflows/health.yml) asks the live site every three hours. If the site, Redis or a backup fails, GitHub emails the owner.
 
 ### Free plan limits
@@ -98,7 +102,7 @@ npm ci --prefix tests
 node scripts/test.mjs
 ```
 
-- To test the Redis scripts against a disposable local Redis instance, run `FOLIO_TEST_REDIS=6379 node scripts/test.mjs` with its port. Each file uses a separate random key prefix.
+- To test the Redis scripts against a disposable local Redis 7+ instance, run `FOLIO_TEST_REDIS=6379 node scripts/test.mjs` with its port. Each file uses a separate random key prefix. Snapshot tests use `PEXPIRETIME` and `SET PXAT`.
 - Run `node tests/live-browser.mjs` and open the [test feed](http://127.0.0.1:4197/api/campus). A simulated second user posts, likes and comments. Data stays in memory.
 - Run `node scripts/serve.mjs` for the [local demo](http://127.0.0.1:4173/demo.html). The root URL redirects to the live sign-in page. Rebuild the demo with `node scripts/build-demo.mjs`.
 - Test cover images with `node tests/covers.mjs example.jpg`. The separate `tests/storage.mjs` test requires a configured live storage account.
@@ -110,6 +114,10 @@ Server code lives in `api/` and `lib/`. Static files and the offline demo live i
 Configure `FOLIO_SESSION_KEY`, `FOLIO_TOTP_KEY` and the private Blob token `BLOB_READ_WRITE_TOKEN` in the Vercel project `folio-campus`. Google sign-in also requires `GOOGLE_CLIENT_ID`. Chats need an Upstash Redis database connected to the project (`KV_REST_API_URL`, `KV_REST_API_TOKEN`). Without it the site works, but chats are hidden. Keep environment files, tokens and signing keys out of Git.
 
 Publishing a GitHub release runs the tests and moves the `production` branch to that release. Vercel deploys only this branch, so a push to `main` does not change the live site. The release must contain `Folio-Campus-Android.apk`, `Folio-Campus-Mac.dmg`, `Folio-Campus-Windows-Setup.exe` and `SHA256SUMS.txt`, because the site links to these names. When a new version of the site needs newer apps, raise `wanted` in `lib/app.js`. Do not commit to `production` directly.
+
+[Test and release](.github/workflows/release.yml) runs the suite with both simulated and real Redis and checks the generated demo. Pull requests, pushes to `main`, releases and a weekly job run `npm audit` for the app, tests and Tauri CLI. They also run `cargo deny` against RustSec for the locked Windows and iOS dependencies, including the Windows installer.
+
+Before moving `production`, the workflow checks the size and SHA-256 of all four files against GitHub metadata. It also checks each installer against exactly one entry in `SHA256SUMS.txt`. Generate this file in the release directory with `shasum -a 256 Folio-Campus-Android.apk Folio-Campus-Mac.dmg Folio-Campus-Windows-Setup.exe > SHA256SUMS.txt`. Any failed check stops deployment.
 
 ### Roadmap: iPhone and App Store
 
@@ -144,6 +152,8 @@ Počet nahlášení je vidět na tlačítku profilu moderátora. Pokud je nastav
 
 ### Uchovávání dat a smazání účtu
 
+Akce s datem zmizí z nástěnky 24 hodin po začátku. Jejich chaty pokračují jako běžné skupinové chaty. Skupiny bez data začátku zůstávají na nástěnce. Zprávy pro moderátora se mažou po vyřízení, při smazání účtu nebo po 90 dnech. Pokud seznam obsahuje 200 zpráv, nová nahradí nejstarší. Při prvním načtení nástěnky po uplynutí lhůty se změny uloží. Při výpadku Redisu se staré položky skryjí a smažou se po obnovení zápisu.
+
 Příspěvky se mažou po 60 dnech, uložené po 180 dnech. Když je nástěnka plná (300 příspěvků nebo 3 MB), mažou se nejstarší, nikdy však příspěvky z posledních 24 hodin. Autor může zveřejnit 10 příspěvků denně a mít jich nejvýše 60. Limity jsou v konstantě `POSTS` v souboru `lib/app.js`. V ukázce se příspěvky nemažou.
 
 **Profil → Nastavení → Smazat účet** trvale odstraní obsah uživatele, knihovnu, údaje 2FA i záznam přístupového klíče a ukončí všechny relace. Zůstane jen náhodná značka relace.
@@ -161,6 +171,8 @@ Každý má vlastní uživatelské jméno (`@jméno`). Server ho vytvoří ze jm
 Pokud je připojen Redis, při prvním načtení se do něj převede nástěnka ze soukromého souboru `pilot-v1.json` v úložišti Blob. Redis uchovává šifrovanou nástěnku bez časového omezení. Změny se při běžném provozu zálohují do úložiště Blob nejvýše jednou za dvě hodiny. Zálohu spouští čtení, zápis nebo kontrola změn. Bez návštěvníků se záloha odloží. Smazání účtu vyžaduje okamžitou zálohu.
 
 V Redisu jsou i chaty a knihovny. Dvakrát denně se všechny uloží do jednoho šifrovaného souboru `redis-v1.json` v úložišti Blob. Smazání účtu tento soubor hned odstraní a další návštěva vytvoří nový. Pokud Redis přijde o data, další návštěva obě zálohy sama obnoví.
+
+Záloha uchovává čas smazání každého záznamu chatu. Obnova přeskočí prošlé záznamy, zachová novější hodnoty v Redisu a knihovnám ani seznamům chatů nenastaví dobu platnosti. U starších záloh se lhůta odhaduje podle poslední aktivity nebo podle data uložení souboru. Další záloha už obsahuje tento termín. Úspěšná kontrola prázdné databáze nahradí starou zálohu prázdnou. Při chybě čtení zůstane původní záloha zachována.
 
 Workflow [Site health](.github/workflows/health.yml) se ostré verze ptá každé tři hodiny. Když selže web, Redis nebo záloha, GitHub pošle majiteli e-mail.
 
@@ -184,7 +196,7 @@ npm ci --prefix tests
 node scripts/test.mjs
 ```
 
-- Skripty pro Redis můžete ověřit na dočasné místní instanci příkazem `FOLIO_TEST_REDIS=6379 node scripts/test.mjs`. Číslo portu upravte podle své instance.
+- Skripty pro Redis můžete ověřit na dočasné místní instanci Redisu 7 nebo novějšího příkazem `FOLIO_TEST_REDIS=6379 node scripts/test.mjs`. Číslo portu upravte podle své instance.
 - Spusťte `node tests/live-browser.mjs` a otevřete [testovací nástěnku](http://127.0.0.1:4197/api/campus). Druhý testovací uživatel přidá příspěvek, označí ho jako oblíbený a připojí komentář. Data zůstávají v paměti.
 - Příkaz `node scripts/serve.mjs` spustí [místní demo](http://127.0.0.1:4173/demo.html). Kořenová adresa přesměruje na přihlášení do ostré verze. Demo znovu sestavíte příkazem `node scripts/build-demo.mjs`.
 - Úvodní obrázky otestujete příkazem `node tests/covers.mjs example.jpg`. Samostatný test `tests/storage.mjs` vyžaduje přístup ke skutečnému úložišti.
@@ -196,6 +208,10 @@ Serverový kód najdete v adresářích `api/` a `lib/`. Statické soubory a off
 V projektu `folio-campus` na Vercelu nastavte `FOLIO_SESSION_KEY`, `FOLIO_TOTP_KEY` a token pro soukromé úložiště Blob `BLOB_READ_WRITE_TOKEN`. Přihlášení přes Google vyžaduje také `GOOGLE_CLIENT_ID`. Soukromé a skupinové chaty potřebují databázi Upstash Redis připojenou k projektu (`KV_REST_API_URL`, `KV_REST_API_TOKEN`). Bez ní web funguje, ale chaty jsou skryté. Soubory s proměnnými prostředí, tokeny ani podpisové klíče neukládejte do Gitu.
 
 Vydání verze na GitHubu spustí testy a posune větev `production` na danou verzi. Vercel nasazuje pouze tuto větev, takže push do `main` ostrou verzi nezmění. Vydání musí obsahovat soubory `Folio-Campus-Android.apk`, `Folio-Campus-Mac.dmg`, `Folio-Campus-Windows-Setup.exe` a `SHA256SUMS.txt`, protože na tyto názvy odkazuje web. Pokud nová verze webu vyžaduje novější aplikace, zvyšte hodnotu `wanted` v `lib/app.js`. Do větve `production` necommitujte přímo.
+
+Workflow [Test and release](.github/workflows/release.yml) spouští testy se simulovaným i skutečným Redisem a ověřuje aktuálnost dema. Při každém pull requestu, zápisu do `main`, vydání verze a jednou týdně kontroluje závislosti aplikace, testů a nástrojů Tauri přes `npm audit`. Nástroj `cargo deny` porovnává závislosti pro Windows, instalátor a iOS s databází RustSec.
+
+Před posunem větve `production` se velikost a SHA-256 všech čtyř souborů porovnají s údaji GitHubu. Každý instalační soubor musí mít v `SHA256SUMS.txt` právě jeden odpovídající záznam. Seznam vytvoříte ve složce s instalátory příkazem `shasum -a 256 Folio-Campus-Android.apk Folio-Campus-Mac.dmg Folio-Campus-Windows-Setup.exe > SHA256SUMS.txt`. Pokud některá kontrola selže, nasazení se zastaví.
 
 ### Plán: iPhone a App Store
 

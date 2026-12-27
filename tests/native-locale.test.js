@@ -39,7 +39,11 @@ test('Android and Mac bundles translate existing demo records and sync the nativ
   t.after(()=>{observers.forEach(o=>o.disconnect());dom.window.close()})
   const w=dom.window,d=w.document
   const get=s=>d.querySelector(s)
-  const click=async key=>{get('[data-a="'+key+'"]').click();await pause()}
+  const wait=check=>t.waitFor(check,{interval:20,timeout:3500})
+  const click=async(key,check)=>{
+   get('[data-a="'+key+'"]').click()
+   await (check?wait(check):pause())
+  }
   const verify=()=>{
    const page=d.body.cloneNode(true)
    page.querySelectorAll('script,style').forEach(n=>n.remove())
@@ -47,7 +51,7 @@ test('Android and Mac bundles translate existing demo records and sync the nativ
    assert.deepEqual(content.match(/.{0,14}\p{Script=Cyrillic}+.{0,14}/gu),null)
    assert.deepEqual(errors,[])
   }
-  for(let i=0;i<40&&!get('article');i++)await pause()
+  await wait(()=>assert.ok(get('article')))
   assert.deepEqual(errors,[])
   assert.match(get('main').textContent,/психологии/)
   const mobile=w.eval('('+read('packaging/android/mobile.js')+')')
@@ -63,21 +67,16 @@ test('Android and Mac bundles translate existing demo records and sync the nativ
    verify()
    await click('campus')
    await click('event:c1')
-   if(lang==='en')await click('attend:c1')
+   if(lang==='en')await click('attend:c1',()=>assert.ok(get('[data-a="im:go:c1"]')))
    const title=get('.activity.whole h3').textContent
-   await click('im:go:c1')
-   assert.ok(get('#say textarea'),'the bundled sample event opens its chat')
+   await click('im:go:c1',()=>assert.ok(get('#say textarea'),'the bundled sample event opens its chat'))
    assert.equal(get('.talkName b').textContent,title)
+   const messageVisible=()=>assert.match(get('#talkLog').textContent,/See you there/)
    if(lang==='en'){
     get('#say textarea').value='See you there'
-    await click('im:send')
-   }
-   assert.match(get('#talkLog').textContent,/See you there/)
-   await click('im:list')
-   // The list is loaded, and a busy computer needs longer for it.
-   const listed=()=>get('[data-a="im:go:c1"]')?.textContent.includes(title)
-   for(let i=0;i<50&&!listed();i++)await pause()
-   assert.ok(listed())
+    await click('im:send',messageVisible)
+   }else await wait(messageVisible)
+   await click('im:list',()=>assert.ok(get('[data-a="im:go:c1"]')?.textContent.includes(title)))
    await click('feed')
    for(const action of ['chat','campus','lib','saved','account','more']){
     const button=get('[data-a="'+action+'"]')||get('[data-a^="'+action+':"]')

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import {log,run as raw} from './redis-mock.mjs'
-import {redis} from '../lib/redis.js'
+import {lock,redis,unlock} from '../lib/redis.js'
 import {cached} from '../lib/cache.js'
 import {chatStore} from '../lib/chat-store.js'
 process.env.FOLIO_TOTP_KEY=Buffer.alloc(32,1).toString('base64')
@@ -68,4 +68,111 @@ test('an unreadable copy is kept and reported, and the feed still works',async t
 test('a check for news still costs one command',async()=>{
  const s=cached(blob);await redis.run('DEL','backup:trouble');await s.glance('ann');log.length=0
  await s.glance('ann');assert.deepEqual(log.map(c=>c[0]),['MGET'])
+})
+
+const day=86400000
+async function freshStore(){
+ await lose()
+ files.clear()
+ files.set(FEED,file('"feed"',{n:1}))
+ const store=cached(blob)
+ await store.get(FEED)
+ return store
+}
+async function snapshot(store){
+ await raw('DEL','dump:pause')
+ await store.get(FEED)
+ return files.get(DUMP)
+}
+const contents=copy=>JSON.parse(unlock(DUMP,JSON.parse(copy.body).sealed))
+const archive=rows=>file(randomUUID(),{sealed:lock(DUMP,JSON.stringify(rows))})
+
+test('two recoveries keep individual deadlines and leave permanent records permanent',async()=>{
+ const store=await freshStore()
+ await chatStore.put('chat/a',{at:Date.now()},'',1)
+ await chatStore.put('page/a/0',{messages:[]},'',2)
+ await chatStore.mark([['ann','a','set',1]])
+ assert.equal(await store.get('libraries/ann.json'),null)
+ await store.put('libraries/ann.json','{"papers":["saved"]}',{onlyIf:{etagDoesNotMatch:'*'}})
+ const deadlines=new Map()
+ for(const key of await everything()){
+  if(/^(im|lib|box):/.test(key))deadlines.set(key,await raw('PEXPIRETIME',key))
+ }
+ assert.equal(deadlines.size,4)
+ for(const [key,deadline] of deadlines)if(!key.startsWith('im:'))assert.equal(deadline,-1)
+ assert(deadlines.get('im:chat/a')<deadlines.get('im:page/a/0'))
+ const copy=await snapshot(store)
+ assert.equal(contents(copy).find(([key])=>key==='im:chat/a')[2],deadlines.get('im:chat/a'))
+ for(let i=0;i<2;i++){
+  await lose()
+  const restored=cached(blob)
+  await restored.get(FEED)
+  for(const [key,deadline] of deadlines)assert.equal(await raw('PEXPIRETIME',key),deadline,key)
+  assert.deepEqual(await library(restored),['saved'])
+  assert.equal((await chatStore.inbox('ann')).a,1)
+ }
+})
+
+test('restore skips expired data and never replaces a newer record',async()=>{
+ const store=await freshStore()
+ await chatStore.put('chat/old',{text:'old'},'',1)
+ await chatStore.put('chat/new',{text:'before'},'',1)
+ const rows=contents(await snapshot(store))
+ rows.find(([key])=>key==='im:chat/old')[2]=Date.now()-1
+ files.set(DUMP,archive(rows))
+ await lose()
+ await chatStore.put('chat/new',{text:'after'},'',3)
+ const deadline=await raw('PEXPIRETIME','im:chat/new')
+ await cached(blob).get(FEED)
+ assert.equal(await chatStore.get('chat/old'),null)
+ assert.equal((await chatStore.get('chat/new')).data.text,'after')
+ assert.equal(await raw('PEXPIRETIME','im:chat/new'),deadline)
+})
+
+test('legacy pairs use the last activity or the upload date, then migrate once',async()=>{
+ const store=await freshStore(),now=Date.now()
+ await chatStore.put('chat/a',{at:now-179*day},'',1)
+ await chatStore.put('page/a/0',{messages:[{at:now-181*day}]},'',1)
+ await chatStore.put('reports',[],'',1)
+ await store.put('libraries/ann.json','{"papers":["legacy"]}',{})
+ const legacy=contents(await snapshot(store)).map(([k,v])=>[k,v])
+ files.set(DUMP,{...archive(legacy),uploadedAt:new Date(now-2*day)})
+ await lose()
+ const restored=cached(blob)
+ await restored.get(FEED)
+ assert.equal(await raw('PEXPIRETIME','im:chat/a'),now+day)
+ assert.equal(await raw('PEXPIRETIME','im:reports'),now+178*day)
+ assert.equal(await chatStore.get('page/a/0'),null)
+ assert.deepEqual(await library(restored),['legacy'])
+ assert.equal(contents(files.get(DUMP)).find(([k])=>k==='im:chat/a')[2],now+day)
+})
+
+test('an empty snapshot retires the last record, a failed scan keeps the previous copy',async t=>{
+ const store=await freshStore()
+ await chatStore.put('chat/only',{text:'last'},'',1)
+ const previous=await snapshot(store)
+ await chatStore.delete(['chat/only'])
+ const run=t.mock.method(redis,'run',async(...c)=>{
+  if(c[0]==='SCAN')throw Error('offline')
+  return raw(...c)
+ })
+ t.mock.method(console,'error',()=>{})
+ assert.equal(await snapshot(store),previous)
+ assert.equal(await store.healthy(),false)
+ run.mock.restore()
+ assert.deepEqual(contents(await snapshot(store)),[])
+ await lose()
+ await cached(blob).get(FEED)
+ assert.equal(await chatStore.get('chat/only'),null)
+})
+
+test('a Redis reset in the middle of a scan cannot erase the last good copy',async t=>{
+ const store=await freshStore()
+ await chatStore.put('chat/one',{at:Date.now()},'',1)
+ const previous=await snapshot(store)
+ t.mock.method(redis,'run',async(...c)=>{
+  if(c[0]==='SCAN')await lose()
+  return raw(...c)
+ })
+ assert.equal(await snapshot(store),previous)
 })

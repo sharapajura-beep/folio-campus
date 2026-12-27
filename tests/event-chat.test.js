@@ -116,6 +116,19 @@ test('after the event its chat stays as an ordinary group',async t=>{
  assert.equal((await ask(ben,{op:'leave',id})).status,200)
 })
 
+test('cleaning up the feed keeps the group and its messages',async t=>{
+ const [ann,ben]=await cast('ann','ben'),{id,start}=await plan(ann)
+ await feed(ben,{op:'attend',id})
+ await run(ben,{op:'open',id})
+ await run(ben,{op:'send',id,text:'meeting notes'})
+ t.mock.method(Date,'now',()=>start+86400000)
+ assert(!(await feed(ann)).activities.some(item=>item.id===id))
+ const {chat}=await run(ann,{op:'open',id})
+ assert.equal(chat.event,false)
+ assert.equal(chat.members.length,2)
+ assert(chat.messages.some(m=>m.text==='meeting notes'))
+})
+
 test('a problem with chats does not break signing up',async t=>{
  const [ann,ben]=await cast('ann','ben'),{id}=await plan(ann),real=redis.run,log=console.error
  t.after(()=>{redis.run=real;console.error=log})
