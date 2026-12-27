@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v7.0.2%20Beta-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v7.0.3%20Beta-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Languages-10-5f6670?style=flat-square" alt="Languages" />
   </p>
