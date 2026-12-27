@@ -309,6 +309,8 @@ export function tabBar(host: HTMLElement, pill: HTMLElement, canvas: HTMLCanvasE
   const onDown = (e: PointerEvent) => {
     // The tab is focused as the finger lifts, before the browser knows it was a finger: the ring is for the keyboard.
     host.dataset.glassPointed = ''
+    // A new press is a new choice, however soon it comes after the last one.
+    if (finger === -1) letGoAt = -Infinity
     if (e.button !== 0 || finger !== -1 || lost || reduced.matches || !view.visible) return
     if (!now) {
       size = measure()

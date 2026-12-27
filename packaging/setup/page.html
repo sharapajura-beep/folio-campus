@@ -128,7 +128,8 @@ const seen=innerWidth/Math.max(innerWidth/2000,236/270),from=1000-seen/2-10
 const road=document.createElementNS(ns,'path');road.setAttribute('class','road');art.append(road)
 const lamps=Array.from({length:16},(_,i)=>-7+i*136).filter(x=>x>from&&x<from+seen+20&&!(x>900&&x<1130)).map(x=>{
  const c=document.createElementNS(ns,'circle');c.setAttribute('class','lamp');c.setAttribute('cx',x);c.setAttribute('cy',DECK-28.5);c.setAttribute('r',3.6);art.append(c);return {x,c}})
-let part=0,wantDesktop=true
+// Only a first installation asks about the shortcut. Later one that was deleted stays deleted.
+let part=0,wantDesktop=setup.state==='fresh'
 function progress(p){
  part=p;body.style.setProperty('--p',p.toFixed(3))
  const x=from+(seen+20)*p;road.setAttribute('d',`M${from} ${DECK+6}H${x}`)

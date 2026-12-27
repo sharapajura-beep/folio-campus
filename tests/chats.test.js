@@ -63,6 +63,15 @@ test('a declined request cannot be repeated and the asker is not told',async()=>
  assert.equal((await run(bob,{op:'list'})).chats.length,1);assert.equal(await badge(alice),1)
 })
 
+test('after a declined request two friends can write to each other again',async()=>{
+ const {who:{alice,bob},ref}=await cast('alice','bob')
+ const {chat}=await run(alice,{op:'write',ref:await ref('alice','bob'),text:'Hello'})
+ await run(bob,{op:'decline',id:chat.id})
+ await run(alice,{op:'befriend',ref:await ref('alice','bob')},'/feed');await run(bob,{op:'befriend',ref:await ref('bob','alice')},'/feed')
+ await run(alice,{op:'send',id:chat.id,text:'We are friends now'})
+ const [seen]=(await run(bob,{op:'list'})).chats;assert.equal(seen.unread,1);assert.equal(seen.last.text,'We are friends now');assert.equal(await badge(bob),1)
+})
+
 test('outsiders see nothing, and nothing readable reaches Redis',async()=>{
  const {who:{alice,bob,eve},ref}=await cast('alice','bob','eve')
  const start=log.length,{chat}=await run(alice,{op:'write',ref:await ref('alice','bob'),text:'secret plan'})

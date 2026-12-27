@@ -5,7 +5,7 @@ import {OAuth2Client} from 'google-auth-library'
 const googleClient=new OAuth2Client()
 import {createHmac,timingSafeEqual,createHash,randomUUID} from 'node:crypto'
 import {generateRegistrationOptions,generateAuthenticationOptions,verifyRegistrationResponse,verifyAuthenticationResponse} from '@simplewebauthn/server'
-import {bucket as blob} from '../lib/storage.js'
+import {bucket as blob,strongTag} from '../lib/storage.js'
 import {cached} from '../lib/cache.js'
 import {redis} from '../lib/redis.js'
 import {chatStore} from '../lib/chat-store.js'
@@ -36,6 +36,13 @@ async function linkedKeys(uid){
  const file=await bucket.get('passkey-index/'+uid),data=file?await file.json():{}
  return {etag:file?.etag,born:!!data.born||!!data.key,keys:data.keys||(data.key?[{key:data.key}]:[])}
 }
+// Nobody may remove a passkey that opens somebody else's account, whatever their own list says.
+async function opens(key,uid){
+ const file=await bucket.get(key)
+ if(!file)return false
+ const c=await file.json()
+ return (c.uid||hash('passkey:'+c.id))===uid
+}
 const newKey=extra=>generateRegistrationOptions({rpID,rpName:'Folio Campus',userName:'Folio '+randomUUID().slice(0,8),attestationType:'none',authenticatorSelection:{residentKey:'required',userVerification:'required'},...extra})
 const checked=(response,challenge)=>({response,expectedChallenge:challenge,expectedOrigin:origin,expectedRPID:rpID,requireUserVerification:true})
 async function provenKey(response,challenge){
@@ -50,6 +57,16 @@ async function tooMany(...rules){
  return false
 }
 const HOUR=3600,DAY=86400
+// The limits for everybody together protect the storage. One address may use only a part of them,
+// so that a single person cannot close the door for all the others.
+const signIns=ip=>[['key:'+ip,120,HOUR],['key-day:'+ip,500,DAY],['key',1500,DAY]]
+const newcomers=ip=>[['new:'+ip,30,HOUR],['new-day:'+ip,75,DAY],['new',150,DAY]]
+// One home or server gets a whole block of IPv6 addresses, and it counts as one.
+function network(address){
+ if(!address.includes(':')||address.includes('.'))return address
+ const [start,rest='']=address.split('::'),head=start.split(':'),tail=rest?rest.split(':'):[]
+ return [...head,...Array(Math.max(0,8-head.length-tail.length)).fill('0'),...tail].slice(0,4).join(':')
+}
 // The moderator's account is named by its code in FOLIO_ADMIN_ID. Until then the owner's secret link shows the code;
 // here is only the SHA-256 of that secret, and the code by itself gives no rights.
 const SEAT='0576686ce0e50540846f9642ac93568fa1f790fbf5ec8aaf8c32e85cbea4b8e2'
@@ -78,7 +95,7 @@ export default {async fetch(req){
  if(!post&&req.method!=='GET')return reply({},405)
  const presented=read(req,'folio'),flow=read(req,'challenge')
  // The network address is kept only as a keyed hash, and only while a limit counts.
- const ip=mac('ip'+(req.headers.get('x-forwarded-for')||'').split(',')[0].trim()).toString('base64url')
+ const ip=mac('ip'+network((req.headers.get('x-forwarded-for')||'').split(',')[0].trim())).toString('base64url')
  try{
  // GitHub asks every few hours and writes a letter if something is wrong. The answer is kept so that nobody can wear Redis out.
  if(op==='health'&&!post){
@@ -92,7 +109,7 @@ export default {async fetch(req){
  const record=presented?.uid?await versionFor(store,presented.uid):null
  const session=record&&(presented.version??'')===record.version?presented:null
  const pending=read(req,'android')
- if(post&&op==='android-redeem'&&await tooMany(['key:'+ip,120,HOUR],['key',1500,DAY]))return reply({error:'wait'},429)
+ if(post&&op==='android-redeem'&&await tooMany(...signIns(ip)))return reply({error:'wait'},429)
  if(post&&op?.startsWith('android-'))return await android(req,op,{session,pending,cookie,reply,login,bucket})
  if(!op&&!post&&session&&pending?.state&&!pending.nonce&&!q.has('path')&&!q.has('code')&&!q.has('provider')&&!q.has('error'))
   return reply({},303,{location:'/android.html#confirm'})
@@ -177,7 +194,7 @@ export default {async fetch(req){
  }
  if(op==='verify'&&post&&flow?.challenge){
  if(Number(req.headers.get('content-length'))>65536)return reply({},413)
- if(flow.op==='register'?await tooMany(['new:'+ip,30,HOUR],['new',150,DAY]):flow.op!=='login'||await tooMany(['key:'+ip,120,HOUR],['key',1500,DAY]))return reply({error:'wait'},429)
+ if(flow.op==='register'?await tooMany(...newcomers(ip)):flow.op!=='login'||await tooMany(...signIns(ip)))return reply({error:'wait'},429)
  const response=await req.json()
  const key='credentials/'+hash(response.id)
  if(flow.op==='register'){
@@ -218,7 +235,9 @@ export default {async fetch(req){
    try{
     await erase()
     const {keys}=await linkedKeys(uid)
-    if(keys.length)await bucket.delete([...keys.map(k=>k.key),'passkey-index/'+uid])
+    const own=[]
+    for(const k of keys)if(await opens(k.key,uid))own.push(k.key)
+    if(keys.length)await bucket.delete([...own,'passkey-index/'+uid])
     await bucket.forgetCopies()
    }catch(e){
     console.error('delete',e.name)
@@ -231,18 +250,27 @@ export default {async fetch(req){
    if(!post||op!=='app')return reply({},403)
    if(a.op==='copy')return process.env.FOLIO_ADMIN_ID===session.uid?reply({copy:keyCopy()}):reply({},403)
    const {uid}=session,index='passkey-index/'+uid,mine=await linkedKeys(uid)
-   const write=keys=>bucket.put(index,JSON.stringify({born:mine.born,keys}),{onlyIf:mine.etag?{etagMatches:mine.etag}:{etagDoesNotMatch:'*'}})
-   const list=keys=>({keys:keys.map(k=>({key:k.key.slice(12),at:k.at||0})),last:mine.born&&keys.length<2})
+   let etag=mine.etag
+   const write=async keys=>{
+    const stored=await bucket.put(index,JSON.stringify({born:mine.born,keys}),{onlyIf:etag?{etagMatches:etag}:{etagDoesNotMatch:'*'}})
+    if(stored)etag=strongTag(stored.etag)
+    return !!stored
+   }
+   // A key on its way out no longer counts as a way in.
+   const works=keys=>keys.filter(k=>!k.gone)
+   const list=keys=>({keys:keys.map(k=>({key:k.key.slice(12),at:k.at||0})),last:mine.born&&works(keys).length<2})
    if(a.op==='list')return reply(list(mine.keys))
    if(a.op==='drop'){
     const gone=mine.keys.find(k=>k.key==='credentials/'+a.key)
     if(!gone)return reply({},404)
     // Whoever began with a passkey has no other way in.
-    if(mine.born&&mine.keys.length<2)return reply({error:'last'},409)
+    if(mine.born&&!works(mine.keys).some(k=>k!==gone))return reply({error:'last'},409)
     const rest=mine.keys.filter(k=>k!==gone)
-    // First the key itself: a key that still works must never be missing from the list.
-    await bucket.delete(gone.key)
-    if(!await write(rest))return reply({},409)
+    // The list learns first that the key is leaving: if two keys go at once, one of the requests stops here.
+    // The key itself goes second, because a key that still works must never be missing from the list.
+    if(!await write(mine.keys.map(k=>k===gone?{...k,gone:true}:k)))return reply({},409)
+    if(await opens(gone.key,uid))await bucket.delete(gone.key)
+    await write(rest)
     return reply(list(rest))
    }
    if(mine.keys.length>=5)return reply({error:'full'},409)
@@ -255,9 +283,10 @@ export default {async fetch(req){
    const fresh=await provenKey(a.response,flow.challenge)
    if(!fresh)return reply({},403)
    const key='credentials/'+hash(fresh.id),keys=[...mine.keys,{key,id:fresh.id,at:Date.now()}]
+   if(await bucket.get(key))return reply({},409)
    // The list comes first, so account deletion always finds the key.
    if(!await write(keys))return reply({},409)
-   if(!await bucket.put(key,JSON.stringify({...fresh,uid})))return reply({},409)
+   if(!await bucket.put(key,JSON.stringify({...fresh,uid}))){await write(mine.keys);return reply({},409)}
    return reply(list(keys),200,{'set-cookie':cookie('challenge',{},0)})
   },
   async revokeOthers(){

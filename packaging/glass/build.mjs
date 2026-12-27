@@ -1,7 +1,8 @@
-// Builds public/glass.js:  npm i --no-save esbuild@0.25 preact@10 && node packaging/glass/build.mjs
+// Builds public/glass.js:  npm i --no-save esbuild@0.28.2 preact@11.3.0 && node packaging/glass/build.mjs
 import {build} from 'esbuild'
 import {readFileSync} from 'node:fs'
-const here=new URL('.',import.meta.url).pathname,notice=readFileSync(here+'NOTICE','utf8').trim()
+import {fileURLToPath} from 'node:url'
+const here=fileURLToPath(new URL('.',import.meta.url)),notice=readFileSync(here+'NOTICE','utf8').trim()
 await build({
  entryPoints:[here+'glass.tsx'],outfile:process.argv[2]||here+'../../public/glass.js',
  bundle:true,minify:true,format:'iife',target:['es2022','safari16.4'],charset:'utf8',

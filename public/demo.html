@@ -1332,7 +1332,7 @@ const seat=location.hash.match(/^#moderator\/([a-f0-9]{32})$/)?.[1]
 if(seat){sessionStorage.setItem('folioSeat',seat);history.replaceState(null,'',location.pathname+location.search)}
 const joining=location.hash.match(/^#join\/([\w-]{4,40})$/)?.[1]
 if(joining){sessionStorage.setItem('folioJoin',joining);history.replaceState(null,'',location.pathname+location.search)}
-let lang=localStorage.folioLang||navigator.language.split('-')[0],scope='',tab=route(),cat='all',state,opened=new Set(),busy=false,timer,query='',page=0,field=0,src='uk',found=null,pending=false
+let lang=localStorage.folioLang||navigator.language.split('-')[0],scope=localStorage.folioScope??'uk',tab=route(),cat='all',state,opened=new Set(),busy=false,timer,query='',page=0,field=0,src='uk',found=null,pending=false
 const languages={cs:"Čeština",ru:"Русский",en:"English",uk:"Українська",sk:"Slovenčina",de:"Deutsch",es:"Español",fr:"Français",pl:"Polski",zh:"中文"}
 const dict={"keys": ["Vše", "Studium", "Akce", "Bazar", "Na kampusu", "Studentský pilot", "Co se děje na fakultě?", "Najdi spolužáky, sdílej poznámky a plánuj společné akce.", "Více", "Po ruce", "Folio v mobilu", "Jak přidat aplikaci", "Neoficiální prototyp. Přístup je omezený. Nezveřejňuj citlivé údaje ani cizí práce bez souhlasu.", "Můj profil", "Nástěnka", "Knihovna", "Uložené", "Menu", "Napsat", "Nastavení", "Upravit profil", "Správa banneru", "Instalace", "Co chceš sdílet?", "Banner", "Obnovit", "Příspěvky uložíš ikonou záložky.", "Začni první diskuzi", "Zatím tu nikdo nepsal. Vyber námět a uprav ho podle sebe.", "Studijní skupina", "Pozvánka na akci", "Líbí se mi", "Komentáře", "Uložit", "Nahlásit", "Smazat", "Přidat komentář", "Téma, autor nebo DOI", "Hledat", "Všechna pole", "Název", "Autor", "Hledat na UKAŽ", "Zdroj není dostupný. Vyzkoušej druhý katalog.", "Výsledky", "Sdílet", "Vyhledej článek a sdílej odkaz s ostatními. Přístup k plným textům může vyžadovat přihlášení UK.", "Přihlášení vypršelo. Přihlas se znovu.", "Limit pilotu nebo souběžná změna.", "Nepodařilo se spojit se serverem. Zkus to znovu.", "Potvrdit", "Zkontroluj pole a obrázek.", "Přezdívka v komunitě", "Nový příspěvek", "Text příspěvku", "Uvidí ho všichni s přístupem k pilotu.", "Banner na nástěnce", "Nadpis", "Popis", "Obrázek do 10 MB", "Bez obrázku", "Obnovit původní", "Jméno se změní i u starších příspěvků.", "Přidat na plochu", "Sdílet → Přidat na plochu", "Menu → Přidat na plochu", "Aplikace → Nainstalovat tento web jako aplikaci", "Hledám parťáky na přípravu k zápočtu z ", "Zveme vás na ", "Komentář", "Opravdu smazat?", "Moje fakulty", "Vytvořit profil", "Domovská fakulta", "Vyber fakultu", "Příspěvky budou označeny tvou fakultou. Výběr není ověřen univerzitou.", "Sledovat další fakulty", "Uložit profil", "Zrušit", "Fakulty", "Moje odběry"], "en": ["All", "Study", "Events", "Marketplace", "Campus", "Student pilot", "What’s happening on campus?", "Find classmates, share notes and plan events.", "More", "Quick links", "Folio on mobile", "How to install", "Private, unofficial pilot. Do not share sensitive data or other people’s work without permission.", "My profile", "Feed", "Library", "Saved", "Menu", "Post", "Settings", "Edit profile", "Manage banner", "Install", "What’s on your mind?", "Banner", "Refresh", "Use the bookmark icon to save posts.", "Start a discussion", "No posts yet. Choose a prompt and make it your own.", "Study group", "Event invitation", "Like", "Comments", "Save", "Report", "Delete", "Add comment", "Topic, author or DOI", "Search", "All fields", "Title", "Author", "Search UKAŽ", "Source unavailable. Try the other catalogue.", "Results", "Share", "Find a paper and post its link. Full text may require a UK login.", "Your session has expired. Sign in again.", "Pilot limit or concurrent update.", "Unable to connect. Please try again.", "Confirm", "Check the fields and image.", "Display name", "New post", "Post text", "Everyone in the pilot can see this.", "Feed banner", "Headline", "Description", "Image up to 10 MB", "Remove image", "Restore default", "Names also change on earlier posts.", "Add to Home Screen", "Share → Add to Home Screen", "Menu → Add to Home Screen", "Apps → Install this site as an app", "Looking for study partners for ", "Join us for ", "Comment", "Delete permanently?", "My faculties", "Create profile", "Home faculty", "Choose a faculty", "Posts show your faculty. The university does not verify this choice.", "Follow other faculties", "Save profile", "Cancel", "Faculties", "Following"], "uk": ["Усі", "Навчання", "Події", "Барахолка", "Кампус", "Студентський пілот", "Що нового на факультеті?", "Знаходь одногрупників, ділися конспектами й плануй зустрічі.", "Докладніше", "Швидкі посилання", "Folio на телефоні", "Як встановити", "Закритий неофіційний прототип. Не публікуй особисті дані та чужі роботи без згоди.", "Мій профіль", "Стрічка", "Бібліотека", "Збережене", "Меню", "Допис", "Налаштування", "Редагувати профіль", "Керування банером", "Встановлення", "Чим хочеш поділитися?", "Банер", "Оновити", "Зберігай дописи за допомогою закладки.", "Почни обговорення", "Дописів ще немає. Обери шаблон і доповни його.", "Навчальна група", "Запрошення на подію", "Подобається", "Коментарі", "Зберегти", "Поскаржитися", "Видалити", "Додати коментар", "Тема, автор або DOI", "Пошук", "Усі поля", "Назва", "Автор", "Шукати в UKAŽ", "Джерело недоступне. Спробуй інший каталог.", "Результати", "Поділитися", "Знайди статтю і поділися посиланням. Для повного тексту може знадобитися вхід через UK.", "Сеанс завершився. Увійди знову.", "Ліміт пілота або одночасна зміна.", "Немає зв’язку. Спробуй ще раз.", "Підтвердити", "Перевір поля та зображення.", "Ім’я в спільноті", "Новий допис", "Текст допису", "Побачать усі учасники пілота.", "Банер у стрічці", "Заголовок", "Опис", "Зображення до 10 МБ", "Прибрати зображення", "Повернути стандартний", "Ім’я зміниться й у старих дописах.", "Додати на головний екран", "Поділитися → На початковий екран", "Меню → Додати на головний екран", "Програми → Встановити сайт як програму", "Шукаю компанію для підготовки до заліку з ", "Запрошуємо на ", "Коментар", "Видалити назавжди?", "Мої факультети", "Створити профіль", "Мій факультет", "Обери факультет", "У дописах буде вказано факультет. Університет не перевіряє вибір.", "Підписки на інші факультети", "Зберегти профіль", "Скасувати", "Факультети", "Мої підписки"], "sk": ["Všetko", "Štúdium", "Podujatia", "Bazár", "Kampus", "Študentský pilot", "Čo sa deje na fakulte?", "Nájdi spolužiakov, zdieľaj poznámky a plánuj podujatia.", "Viac", "Rýchle odkazy", "Folio v mobile", "Ako nainštalovať", "Neverejný neoficiálny prototyp. Nezverejňuj citlivé údaje ani cudzie práce bez súhlasu.", "Môj profil", "Nástenka", "Knižnica", "Uložené", "Menu", "Napísať", "Nastavenia", "Upraviť profil", "Správa bannera", "Inštalácia", "Čo chceš zdieľať?", "Banner", "Obnoviť", "Príspevky uložíš ikonou záložky.", "Začni diskusiu", "Zatiaľ tu nikto nepísal. Vyber a uprav si námet.", "Študijná skupina", "Pozvánka", "Páči sa mi", "Komentáre", "Uložiť", "Nahlásiť", "Vymazať", "Pridať komentár", "Téma, autor alebo DOI", "Hľadať", "Všetky polia", "Názov", "Autor", "Hľadať v UKAŽ", "Zdroj nie je dostupný. Skús druhý katalóg.", "Výsledky", "Zdieľať", "Vyhľadaj článok a zdieľaj odkaz. Celý text môže vyžadovať prihlásenie UK.", "Prihlásenie vypršalo. Prihlás sa znova.", "Limit pilotu alebo súbežná zmena.", "Spojenie zlyhalo. Skús to znova.", "Potvrdiť", "Skontroluj polia a obrázok.", "Prezývka", "Nový príspevok", "Text príspevku", "Uvidia ho všetci účastníci pilotu.", "Banner na nástenke", "Nadpis", "Popis", "Obrázok do 10 MB", "Odstrániť obrázok", "Obnoviť pôvodný", "Meno sa zmení aj pri starších príspevkoch.", "Pridať na plochu", "Zdieľať → Pridať na plochu", "Menu → Pridať na plochu", "Aplikácie → Nainštalovať ako aplikáciu", "Hľadám spolužiakov na prípravu na zápočet z ", "Pozývame vás na ", "Komentár", "Naozaj vymazať?", "Moje fakulty", "Vytvoriť profil", "Domovská fakulta", "Vyber fakultu", "Príspevky zobrazia tvoju fakultu. Univerzita výber neoveruje.", "Sledovať ďalšie fakulty", "Uložiť profil", "Zrušiť", "Fakulty", "Moje odbery"], "de": ["Alle", "Studium", "Veranstaltungen", "Marktplatz", "Campus", "Studentisches Pilotprojekt", "Was gibt’s Neues?", "Finde Mitstudierende, teile Notizen und plane Treffen.", "Mehr", "Direktlinks", "Folio mobil", "Installation", "Privater, inoffizieller Prototyp. Keine sensiblen Daten oder fremden Arbeiten ohne Erlaubnis teilen.", "Mein Profil", "Beiträge", "Bibliothek", "Gemerkt", "Menü", "Schreiben", "Einstellungen", "Profil bearbeiten", "Banner verwalten", "Installation", "Was möchtest du teilen?", "Banner", "Aktualisieren", "Speichere Beiträge mit dem Lesezeichen.", "Diskussion starten", "Noch keine Beiträge. Wähle eine Vorlage aus.", "Lerngruppe", "Einladung", "Gefällt mir", "Kommentare", "Speichern", "Melden", "Löschen", "Kommentieren", "Thema, Autor oder DOI", "Suchen", "Alle Felder", "Titel", "Autor", "In UKAŽ suchen", "Quelle nicht verfügbar. Probiere den anderen Katalog.", "Ergebnisse", "Teilen", "Suche Artikel und teile Links. Volltexte können eine UK-Anmeldung erfordern.", "Sitzung abgelaufen. Melde dich erneut an.", "Limit oder gleichzeitige Änderung.", "Keine Verbindung. Versuche es erneut.", "Bestätigen", "Prüfe Felder und Bild.", "Anzeigename", "Neuer Beitrag", "Nachricht", "Für alle Teilnehmenden sichtbar.", "Banner", "Titel", "Beschreibung", "Bild bis 10 MB", "Bild entfernen", "Standard wiederherstellen", "Auch ältere Beiträge zeigen den neuen Namen.", "Zum Startbildschirm", "Teilen → Zum Home-Bildschirm", "Menü → Zum Startbildschirm", "Apps → Diese Website als App installieren", "Suche Lernpartner für ", "Einladung zu ", "Kommentar", "Endgültig löschen?", "Meine Fakultäten", "Profil erstellen", "Heimatfakultät", "Fakultät auswählen", "Beiträge zeigen deine Fakultät. Die Universität prüft diese Angabe nicht.", "Weitere Fakultäten abonnieren", "Profil speichern", "Abbrechen", "Fakultäten", "Abonniert"], "es": ["Todo", "Estudios", "Eventos", "Mercado", "Campus", "Piloto estudiantil", "¿Qué pasa en la facultad?", "Conoce a tus compañeros, comparte apuntes y organiza actividades.", "Más", "Enlaces rápidos", "Folio móvil", "Cómo instalar", "Prototipo privado no oficial. No publiques datos sensibles ni trabajos ajenos sin permiso.", "Mi perfil", "Muro", "Biblioteca", "Guardados", "Menú", "Publicar", "Ajustes", "Editar perfil", "Gestionar banner", "Instalación", "¿Qué quieres compartir?", "Banner", "Actualizar", "Usa el marcador para guardar publicaciones.", "Inicia una conversación", "No hay publicaciones todavía. Elige una plantilla y edítala.", "Grupo de estudio", "Invitación", "Me gusta", "Comentarios", "Guardar", "Denunciar", "Eliminar", "Añadir comentario", "Tema, autor o DOI", "Buscar", "Todos los campos", "Título", "Autor", "Buscar en UKAŽ", "Fuente no disponible. Prueba el otro catálogo.", "Resultados", "Compartir", "Busca un artículo y comparte su enlace. El texto completo puede requerir acceso UK.", "La sesión ha caducado. Inicia sesión de nuevo.", "Límite del piloto o cambio simultáneo.", "Sin conexión. Inténtalo otra vez.", "Confirmar", "Revisa los campos y la imagen.", "Nombre visible", "Nueva publicación", "Texto", "Visible para todos los participantes.", "Banner del muro", "Título", "Descripción", "Imagen hasta 10 MB", "Quitar imagen", "Restaurar original", "El nombre cambiará en publicaciones anteriores.", "Añadir a inicio", "Compartir → Añadir a inicio", "Menú → Añadir a inicio", "Aplicaciones → Instalar este sitio como aplicación", "Busco compañeros para estudiar ", "Te invitamos a ", "Comentario", "¿Eliminar definitivamente?", "Mis facultades", "Crear perfil", "Mi facultad", "Elige una facultad", "Tus publicaciones mostrarán tu facultad. La universidad no verifica esta elección.", "Seguir otras facultades", "Guardar perfil", "Cancelar", "Facultades", "Siguiendo"], "fr": ["Tout", "Études", "Événements", "Marché", "Campus", "Projet étudiant", "Quoi de neuf à la fac ?", "Rencontre tes camarades, partage tes notes et organise des activités.", "Plus", "Liens utiles", "Folio mobile", "Installation", "Prototype privé non officiel. Ne publie pas de données sensibles ni de travaux sans autorisation.", "Mon profil", "Fil", "Bibliothèque", "Favoris", "Menu", "Publier", "Paramètres", "Modifier le profil", "Gérer la bannière", "Installation", "Que souhaites-tu partager ?", "Bannière", "Actualiser", "Utilise le marque-page pour enregistrer un message.", "Lance la discussion", "Aucune publication. Choisis un modèle et adapte-le.", "Groupe de travail", "Invitation", "J’aime", "Commentaires", "Enregistrer", "Signaler", "Supprimer", "Commenter", "Sujet, auteur ou DOI", "Chercher", "Tous les champs", "Titre", "Auteur", "Chercher sur UKAŽ", "Source indisponible. Essaie l’autre catalogue.", "Résultats", "Partager", "Recherche un article et partage son lien. Le texte intégral peut nécessiter un compte UK.", "Session expirée. Reconnecte-toi.", "Limite du pilote ou modification simultanée.", "Connexion impossible. Réessaie.", "Confirmer", "Vérifie les champs et l’image.", "Pseudo", "Nouvelle publication", "Texte", "Visible par les participants au projet.", "Bannière du fil", "Titre", "Description", "Image de 10 Mo maximum", "Retirer l’image", "Rétablir l’original", "Le nom changera aussi sur les anciens messages.", "Ajouter à l’accueil", "Partager → Sur l’écran d’accueil", "Menu → Ajouter à l’accueil", "Applications → Installer ce site comme application", "Je cherche des personnes pour réviser ", "Invitation à ", "Commentaire", "Supprimer définitivement ?", "Mes facultés", "Créer un profil", "Ma faculté", "Choisis une faculté", "Ta faculté figure sur tes messages. L’université ne vérifie pas ce choix.", "Suivre d’autres facultés", "Enregistrer", "Annuler", "Facultés", "Abonnements"], "pl": ["Wszystko", "Studia", "Wydarzenia", "Giełda", "Kampus", "Pilotaż studencki", "Co nowego na wydziale?", "Poznaj innych studentów, udostępniaj notatki i planuj spotkania.", "Więcej", "Przydatne linki", "Folio na telefonie", "Jak zainstalować", "Prywatny prototyp nieoficjalny. Nie publikuj danych wrażliwych ani cudzych prac bez zgody.", "Mój profil", "Tablica", "Biblioteka", "Zapisane", "Menu", "Napisz", "Ustawienia", "Edytuj profil", "Zarządzaj banerem", "Instalacja", "Co chcesz udostępnić?", "Baner", "Odśwież", "Zapisz post za pomocą zakładki.", "Rozpocznij dyskusję", "Brak postów. Wybierz szablon i uzupełnij go.", "Grupa naukowa", "Zaproszenie", "Lubię to", "Komentarze", "Zapisz", "Zgłoś", "Usuń", "Dodaj komentarz", "Temat, autor lub DOI", "Szukaj", "Wszystkie pola", "Tytuł", "Autor", "Szukaj w UKAŽ", "Źródło niedostępne. Spróbuj drugiego katalogu.", "Wyniki", "Udostępnij", "Znajdź artykuł i udostępnij link. Pełny tekst może wymagać logowania UK.", "Sesja wygasła. Zaloguj się ponownie.", "Limit pilotażu lub równoczesna zmiana.", "Brak połączenia. Spróbuj ponownie.", "Potwierdź", "Sprawdź pola i obraz.", "Pseudonim", "Nowy post", "Treść posta", "Widzą go wszyscy uczestnicy pilotażu.", "Baner tablicy", "Nagłówek", "Opis", "Obraz do 10 MB", "Usuń obraz", "Przywróć domyślny", "Nazwa zmieni się też przy starszych postach.", "Dodaj do ekranu głównego", "Udostępnij → Do ekranu głównego", "Menu → Dodaj do ekranu głównego", "Aplikacje → Zainstaluj jako aplikację", "Szukam osób do nauki do zaliczenia z ", "Zapraszamy na ", "Komentarz", "Usunąć na stałe?", "Moje wydziały", "Utwórz profil", "Mój wydział", "Wybierz wydział", "Posty zawierają nazwę wydziału. Uczelnia nie weryfikuje wyboru.", "Obserwuj inne wydziały", "Zapisz profil", "Anuluj", "Wydziały", "Obserwowane"], "zh": ["全部", "学习", "活动", "二手市场", "校园", "学生试点", "学院有什么新鲜事？", "认识同学、分享笔记、组织活动。", "更多", "常用链接", "手机版 Folio", "安装指南", "非官方内部试用版。请勿未经许可发布敏感信息或他人作品。", "我的资料", "动态", "图书馆", "收藏", "菜单", "发布", "设置", "编辑资料", "管理横幅", "安装", "想分享什么？", "横幅", "刷新", "点击书签图标收藏帖子。", "发起讨论", "还没有帖子。请选择模板并编辑。", "学习小组", "活动邀请", "喜欢", "评论", "收藏", "举报", "删除", "发表评论", "主题、作者或 DOI", "搜索", "所有字段", "标题", "作者", "在 UKAŽ 搜索", "该来源暂不可用，请尝试另一个目录。", "结果", "分享", "搜索论文并分享链接。阅读全文可能需要登录大学账号。", "登录已过期，请重新登录。", "试点容量已满或存在并发更改。", "连接失败，请重试。", "确认", "请检查输入内容和图片。", "昵称", "新帖子", "帖子内容", "所有试点参与者均可见。", "动态横幅", "标题", "描述", "图片不超过 10 MB", "删除图片", "恢复默认", "历史帖子的昵称也会更新。", "添加到主屏幕", "分享 → 添加到主屏幕", "菜单 → 添加到主屏幕", "应用 → 将此网站安装为应用", "寻找复习伙伴，科目为 ", "邀请你参加 ", "评论", "确认永久删除？", "我的学院", "创建资料", "所属学院", "请选择学院", "帖子会显示你的学院。大学不验证此选项。", "关注其他学院", "保存资料", "取消", "学院", "我的关注"]}
 if(!Object.hasOwn(languages,lang))lang="en"
@@ -1359,7 +1359,8 @@ const drawings={
 }
 const draw=k=>`<svg class=drawing viewBox="0 0 96 72" aria-hidden=true>${drawings[k]}</svg>`
 const blank=k=>`<span class="blank tone-${k}">${draw(k)}</span>`
-const btn=(a,label,k='',cls='',hint='')=>`<button type=button data-a="${a}" class="${cls}" title="${esc(hint||label)}" aria-label="${esc(hint||label)}">${k?icon(k):''}${esc(label)}</button>`
+// Screen readers and voice control need the visible words too, not only the hint.
+const btn=(a,label,k='',cls='',hint='')=>`<button type=button data-a="${a}" class="${cls}" title="${esc(hint||label)}" aria-label="${esc(hint&&label&&!hint.includes(label)?hint+': '+label:hint||label)}">${k?icon(k):''}${esc(label)}</button>`
 const toggle=(on,html)=>html.replace('<button ','<button aria-pressed="'+!!on+'" ')
 const link=(url,txt)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(txt)}</a>`
 const labels=()=>({all:t('Vše','Все'),study:t('Studium','Учёба'),events:t('Akce','События'),market:t('Bazar','Барахолка'),life:t('Na kampusu','Кампус')})
@@ -1395,7 +1396,7 @@ async function api(url,opts={}){
  return res
 }
 async function localApi(url,opts){
- return (await import('/device.js?v=ec8d9640ac7c')).run(url,opts)
+ return (await import('/device.js?v=2f0b414ad3be')).run(url,opts)
 }
 async function loadPhotos(){
  const ids=new Set([...document.querySelectorAll('img[data-photo]')].map(img=>img.dataset.photo))
@@ -1574,16 +1575,23 @@ const blockWords={
  ru:'Заблокировать|Вы перестанете видеть посты, комментарии, истории и события друг друга. Анонимные посты останутся: на них можно пожаловаться. Заблокировать|Пользователь заблокирован|Заблокированные|Разблокировать|Конфиденциальность|Политика конфиденциальности и правила|Связаться с нами',
  cs:'Zablokovat|Přestanete vidět příspěvky, komentáře, příběhy a akce toho druhého. Anonymní příspěvky zůstanou, můžeš je nahlásit. Zablokovat|Uživatel je zablokován|Zablokovaní|Odblokovat|Soukromí|Zásady ochrany osobních údajů a pravidla|Kontakt',
  uk:'Заблокувати|Ви перестанете бачити дописи, коментарі, історії та події одне одного. Анонімні дописи залишаться: на них можна поскаржитися. Заблокувати|Користувача заблоковано|Заблоковані|Розблокувати|Конфіденційність|Політика конфіденційності та правила|Зв’язатися з нами',
- en:'Block|You will stop seeing each other’s posts, comments, stories and events. Anonymous posts stay: you can report them. Block|User blocked|Blocked users|Unblock|Privacy|Privacy policy and rules|Contact us'
+ en:'Block|You will stop seeing each other’s posts, comments, stories and events. Anonymous posts stay: you can report them. Block|User blocked|Blocked users|Unblock|Privacy|Privacy policy and rules|Contact us',
+ sk:'Zablokovať|Prestanete vidieť príspevky, komentáre, príbehy a akcie toho druhého. Anonymné príspevky zostanú, môžeš ich nahlásiť. Zablokovať|Používateľ je zablokovaný|Zablokovaní|Odblokovať|Súkromie|Zásady ochrany osobných údajov a pravidlá|Kontakt',
+ de:'Blockieren|Ihr seht dann keine Beiträge, Kommentare, Storys und Events mehr voneinander. Anonyme Beiträge bleiben: Du kannst sie melden. Blockieren|Nutzer blockiert|Blockierte Nutzer|Freigeben|Datenschutz|Datenschutzerklärung und Regeln|Kontakt',
+ es:'Bloquear|Dejaréis de ver las publicaciones, comentarios, historias y eventos del otro. Las publicaciones anónimas se quedan: puedes denunciarlas. Bloquear|Usuario bloqueado|Usuarios bloqueados|Desbloquear|Privacidad|Política de privacidad y normas|Contacto',
+ fr:'Bloquer|Vous ne verrez plus les publications, commentaires, stories et événements l’un de l’autre. Les publications anonymes restent : tu peux les signaler. Bloquer|Utilisateur bloqué|Utilisateurs bloqués|Débloquer|Confidentialité|Politique de confidentialité et règles|Nous contacter',
+ pl:'Zablokuj|Przestaniecie widzieć swoje posty, komentarze, relacje i wydarzenia. Anonimowe posty zostaną: możesz je zgłosić. Zablokować|Użytkownik zablokowany|Zablokowani|Odblokuj|Prywatność|Polityka prywatności i zasady|Kontakt',
+ zh:'屏蔽|你们将不再看到彼此的帖子、评论、动态和活动。匿名帖子仍会显示，你可以举报。确定屏蔽|已屏蔽该用户|已屏蔽的用户|取消屏蔽|隐私|隐私政策与规则|联系我们'
 }
 const wordsRefused={ru:'Текст нарушает правила сообщества: оскорбления, угрозы и сексуальный спам запрещены. Измени его и попробуй снова.',cs:'Text porušuje pravidla komunity: urážky, výhrůžky a sexuální spam jsou zakázané. Uprav ho a zkus to znovu.',uk:'Текст порушує правила спільноти: образи, погрози та сексуальний спам заборонені. Зміни його та спробуй ще раз.',sk:'Text porušuje pravidlá komunity: urážky, vyhrážky a sexuálny spam sú zakázané. Uprav ho a skús to znova.',de:'Der Text verstößt gegen die Regeln: Beleidigungen, Drohungen und sexueller Spam sind verboten. Ändere ihn und versuche es erneut.',es:'El texto incumple las normas: se prohíben los insultos, las amenazas y el spam sexual. Cámbialo e inténtalo de nuevo.',fr:'Ce texte enfreint les règles : insultes, menaces et spam sexuel sont interdits. Modifie-le et réessaie.',pl:'Tekst narusza zasady: obelgi, groźby i spam seksualny są zabronione. Zmień go i spróbuj ponownie.',zh:'内容违反社区规则：禁止侮辱、威胁和色情垃圾信息。请修改后重试。',en:'This text breaks the community rules: slurs, threats and sexual spam are not allowed. Change it and try again.'}
 const reportSent={ru:'Жалоба отправлена',cs:'Nahlášeno',uk:'Скаргу надіслано',sk:'Nahlásené',de:'Gemeldet',es:'Denunciado',fr:'Signalé',pl:'Zgłoszono',zh:'已举报',en:'Reported'}
+const reportBack={ru:'Жалоба отозвана',cs:'Nahlášení zrušeno',uk:'Скаргу відкликано',sk:'Nahlásenie zrušené',de:'Meldung zurückgezogen',es:'Denuncia retirada',fr:'Signalement retiré',pl:'Zgłoszenie wycofane',zh:'已撤回举报',en:'Report withdrawn'}
 const reportButton=(kind,x,id,cid,cls='',text=true)=>{
  if(x.mine)return ''
  const label=x.flagged?reportSent[lang]||reportSent.en:t('Nahlásit','Пожаловаться')
  return btn('report:'+kind+':'+id+(cid?':'+cid:''),text?label:x.reports||'','flag',cls+(x.flagged?' danger':''),label)
 }
-const judgeWords={ru:'Жалобы|Пост|Комментарий|История|Событие|Отклонить|Жалоб нет',cs:'Nahlášení|Příspěvek|Komentář|Příběh|Akce|Zamítnout|Žádná nahlášení',uk:'Скарги|Допис|Коментар|Історія|Подія|Відхилити|Скарг немає',en:'Reports|Post|Comment|Story|Event|Dismiss|No reports'}
+const judgeWords={ru:'Жалобы|Пост|Комментарий|История|Событие|Отклонить|Жалоб нет',cs:'Nahlášení|Příspěvek|Komentář|Příběh|Akce|Zamítnout|Žádná nahlášení',uk:'Скарги|Допис|Коментар|Історія|Подія|Відхилити|Скарг немає',en:'Reports|Post|Comment|Story|Event|Dismiss|No reports',sk:'Nahlásenia|Príspevok|Komentár|Príbeh|Akcia|Zamietnuť|Žiadne nahlásenia',de:'Meldungen|Beitrag|Kommentar|Story|Event|Ablehnen|Keine Meldungen',es:'Denuncias|Publicación|Comentario|Historia|Evento|Descartar|Sin denuncias',fr:'Signalements|Publication|Commentaire|Story|Événement|Rejeter|Aucun signalement',pl:'Zgłoszenia|Post|Komentarz|Relacja|Wydarzenie|Odrzuć|Brak zgłoszeń',zh:'举报|帖子|评论|动态|活动|驳回|暂无举报'}
 const jw=i=>(judgeWords[lang]||judgeWords.en).split('|')[i]
 const reported=()=>[
  ...state.posts.flatMap(p=>[{kind:'post',n:1,op:'remove',x:p,id:p.id,text:p.text},...p.comments.map(c=>({kind:'comment',n:2,op:'uncomment',x:c,id:p.id,cid:c.id,text:c.text}))]),
@@ -1601,7 +1609,13 @@ const guardWords={
  ru:'Приглашения|Вход открыт для всех|Войти можно только по этой ссылке или коду. Кто уже внутри, остаётся.|Включить вход по приглашению|Новый код|Закрыть аккаунт|Человек больше не сможет пользоваться Folio, а всё, что он написал, скроется. Это можно отменить в настройках. Закрыть аккаунт?|Аккаунт закрыт|Закрытые аккаунты|Открыть снова|Автор анонимного поста|Открыть вход для всех|Старая ссылка перестанет работать. Продолжить?|Ссылка скопирована|Код приглашения|Folio пока открыт только по приглашениям. Код пришлёт тот, кто тебя позвал.|Код не подошёл. Проверь его или попроси новый.|Слишком много попыток. Попробуй позже.|На сегодня лимит фото исчерпан. Попробуй завтра.|Доступ закрыт|Модератор закрыл этот аккаунт за нарушение правил. Если это ошибка, напиши нам:',
  cs:'Pozvánky|Vstup je otevřený všem|Vstoupit jde jen s tímto odkazem nebo kódem. Kdo už je uvnitř, zůstává.|Zapnout vstup na pozvánku|Nový kód|Uzavřít účet|Člověk už nebude moct používat Folio a všechno, co napsal, se skryje. V nastavení to jde vrátit. Uzavřít účet?|Účet je uzavřen|Uzavřené účty|Znovu otevřít|Autor anonymního příspěvku|Otevřít vstup všem|Starý odkaz přestane fungovat. Pokračovat?|Odkaz je zkopírovaný|Kód pozvánky|Folio je zatím jen na pozvánky. Kód ti pošle ten, kdo tě pozval.|Kód nesedí. Zkontroluj ho nebo si řekni o nový.|Příliš mnoho pokusů. Zkus to později.|Dnešní limit fotek je vyčerpaný. Zkus to zítra.|Přístup je uzavřen|Moderátor uzavřel tento účet kvůli porušení pravidel. Pokud jde o omyl, napiš nám:',
  uk:'Запрошення|Вхід відкритий для всіх|Увійти можна лише за цим посиланням або кодом. Хто вже всередині, залишається.|Увімкнути вхід за запрошенням|Новий код|Закрити акаунт|Людина більше не зможе користуватися Folio, а все, що вона написала, сховається. Це можна скасувати в налаштуваннях. Закрити акаунт?|Акаунт закрито|Закриті акаунти|Відкрити знову|Автор анонімного допису|Відкрити вхід для всіх|Старе посилання перестане працювати. Продовжити?|Посилання скопійовано|Код запрошення|Folio поки відкритий лише за запрошеннями. Код надішле той, хто тебе покликав.|Код не підійшов. Перевір його або попроси новий.|Забагато спроб. Спробуй пізніше.|На сьогодні ліміт фото вичерпано. Спробуй завтра.|Доступ закрито|Модератор закрив цей акаунт через порушення правил. Якщо це помилка, напиши нам:',
- en:'Invitations|Anyone can join|People can join only with this link or code. Those already inside stay.|Turn on invitations|New code|Close account|This person will no longer be able to use Folio, and everything they wrote will be hidden. You can undo it in settings. Close the account?|Account closed|Closed accounts|Open again|Author of an anonymous post|Let anyone join|The old link will stop working. Continue?|Link copied|Invitation code|Folio is open by invitation only for now. The person who invited you has the code.|This code does not work. Check it or ask for a new one.|Too many attempts. Try again later.|The photo limit for today is used up. Try again tomorrow.|Access closed|A moderator closed this account for breaking the rules. If this is a mistake, write to us:'
+ en:'Invitations|Anyone can join|People can join only with this link or code. Those already inside stay.|Turn on invitations|New code|Close account|This person will no longer be able to use Folio, and everything they wrote will be hidden. You can undo it in settings. Close the account?|Account closed|Closed accounts|Open again|Author of an anonymous post|Let anyone join|The old link will stop working. Continue?|Link copied|Invitation code|Folio is open by invitation only for now. The person who invited you has the code.|This code does not work. Check it or ask for a new one.|Too many attempts. Try again later.|The photo limit for today is used up. Try again tomorrow.|Access closed|A moderator closed this account for breaking the rules. If this is a mistake, write to us:',
+ sk:'Pozvánky|Vstup je otvorený pre všetkých|Vstúpiť sa dá len s týmto odkazom alebo kódom. Kto je už vnútri, zostáva.|Zapnúť vstup na pozvánku|Nový kód|Zatvoriť účet|Človek už nebude môcť používať Folio a všetko, čo napísal, sa skryje. V nastaveniach sa to dá vrátiť. Zatvoriť účet?|Účet je zatvorený|Zatvorené účty|Znova otvoriť|Autor anonymného príspevku|Otvoriť vstup všetkým|Starý odkaz prestane fungovať. Pokračovať?|Odkaz je skopírovaný|Kód pozvánky|Folio je zatiaľ len na pozvánky. Kód ti pošle ten, kto ťa pozval.|Kód nesedí. Skontroluj ho alebo si vypýtaj nový.|Príliš veľa pokusov. Skús to neskôr.|Dnešný limit fotiek je vyčerpaný. Skús to zajtra.|Prístup je zatvorený|Moderátor zatvoril tento účet pre porušenie pravidiel. Ak ide o omyl, napíš nám:',
+ de:'Einladungen|Alle können beitreten|Nur mit diesem Link oder Code kann man beitreten. Wer schon dabei ist, bleibt.|Einladungen einschalten|Neuer Code|Konto schließen|Diese Person kann Folio nicht mehr nutzen, und alles, was sie geschrieben hat, wird ausgeblendet. In den Einstellungen kannst du das rückgängig machen. Konto schließen?|Konto geschlossen|Geschlossene Konten|Wieder öffnen|Autor eines anonymen Beitrags|Für alle öffnen|Der alte Link funktioniert dann nicht mehr. Fortfahren?|Link kopiert|Einladungscode|Folio gibt es vorerst nur mit Einladung. Den Code bekommst du von der Person, die dich eingeladen hat.|Dieser Code funktioniert nicht. Prüfe ihn oder bitte um einen neuen.|Zu viele Versuche. Versuch es später noch einmal.|Das Fotolimit für heute ist erreicht. Versuch es morgen wieder.|Zugang geschlossen|Ein Moderator hat dieses Konto wegen Regelverstößen geschlossen. Falls das ein Irrtum ist, schreib uns:',
+ es:'Invitaciones|Cualquiera puede entrar|Solo se puede entrar con este enlace o código. Quien ya está dentro se queda.|Activar las invitaciones|Código nuevo|Cerrar la cuenta|Esta persona ya no podrá usar Folio y todo lo que escribió quedará oculto. Puedes deshacerlo en los ajustes. ¿Cerrar la cuenta?|Cuenta cerrada|Cuentas cerradas|Volver a abrir|Autor de una publicación anónima|Abrir la entrada a todos|El enlace anterior dejará de funcionar. ¿Continuar?|Enlace copiado|Código de invitación|Por ahora solo se entra en Folio con invitación. El código te lo da quien te invitó.|Este código no funciona. Revísalo o pide uno nuevo.|Demasiados intentos. Prueba más tarde.|Se ha agotado el límite de fotos de hoy. Prueba mañana.|Acceso cerrado|Un moderador cerró esta cuenta por incumplir las normas. Si es un error, escríbenos:',
+ fr:'Invitations|Tout le monde peut entrer|On ne peut entrer qu’avec ce lien ou ce code. Ceux qui sont déjà là restent.|Activer les invitations|Nouveau code|Fermer le compte|Cette personne ne pourra plus utiliser Folio et tout ce qu’elle a écrit sera masqué. Tu peux annuler cela dans les réglages. Fermer le compte ?|Compte fermé|Comptes fermés|Rouvrir|Auteur d’une publication anonyme|Ouvrir à tout le monde|L’ancien lien ne marchera plus. Continuer ?|Lien copié|Code d’invitation|Pour l’instant, on entre dans Folio sur invitation. Le code vient de la personne qui t’a invité.|Ce code ne marche pas. Vérifie-le ou demande-en un nouveau.|Trop d’essais. Réessaie plus tard.|La limite de photos du jour est atteinte. Réessaie demain.|Accès fermé|Un modérateur a fermé ce compte pour non-respect des règles. Si c’est une erreur, écris-nous :',
+ pl:'Zaproszenia|Każdy może dołączyć|Wejść można tylko z tym linkiem lub kodem. Kto już jest w środku, zostaje.|Włącz zaproszenia|Nowy kod|Zamknij konto|Ta osoba nie będzie mogła korzystać z Folio, a wszystko, co napisała, zostanie ukryte. Można to cofnąć w ustawieniach. Zamknąć konto?|Konto zamknięte|Zamknięte konta|Otwórz ponownie|Autor anonimowego posta|Otwórz wstęp dla wszystkich|Stary link przestanie działać. Kontynuować?|Link skopiowany|Kod zaproszenia|Do Folio na razie wchodzi się tylko z zaproszeniem. Kod wyśle ci osoba, która cię zaprosiła.|Ten kod nie działa. Sprawdź go albo poproś o nowy.|Za dużo prób. Spróbuj później.|Dzisiejszy limit zdjęć jest wyczerpany. Spróbuj jutro.|Dostęp zamknięty|Moderator zamknął to konto za łamanie zasad. Jeśli to pomyłka, napisz do nas:',
+ zh:'邀请|所有人都可以加入|只有通过此链接或邀请码才能加入。已加入的人不受影响。|开启邀请制|新邀请码|封禁账号|此人将无法继续使用 Folio，其发布的所有内容都会隐藏。你可以在设置中撤销。确定封禁该账号吗？|账号已封禁|已封禁的账号|重新开放|匿名帖子的作者|对所有人开放|旧链接将失效。继续吗？|链接已复制|邀请码|Folio 目前仅限受邀者加入。邀请你的人会给你邀请码。|邀请码无效。请检查或索取新的邀请码。|尝试次数过多，请稍后再试。|今天的照片上传额度已用完，请明天再试。|访问已关闭|管理员因违反规则封禁了此账号。如有误判，请联系我们：'
 }
 const gw=i=>(guardWords[lang]||guardWords.en).split('|')[i]
 async function banPerson(what){
@@ -1659,7 +1673,13 @@ const copyWords={
  ru:'Копия серверных ключей|Зашифрована, открыть её можно только на Mac владельца|Скопировать|Скопировано|Стать модератором|Скопируй код своего аккаунта и пришли его разработчику.',
  cs:'Kopie serverových klíčů|Zašifrovaná, otevře ji jen Mac majitele|Zkopírovat|Zkopírováno|Stát se moderátorem|Zkopíruj kód svého účtu a pošli ho vývojáři.',
  uk:'Копія серверних ключів|Зашифрована, відкрити її можна лише на Mac власника|Скопіювати|Скопійовано|Стати модератором|Скопіюй код свого акаунта й надішли його розробнику.',
- en:"Copy of the server keys|Encrypted, only the owner's Mac can open it|Copy|Copied|Become the moderator|Copy the code of your account and send it to the developer."
+ en:"Copy of the server keys|Encrypted, only the owner's Mac can open it|Copy|Copied|Become the moderator|Copy the code of your account and send it to the developer.",
+ sk:'Kópia serverových kľúčov|Zašifrovaná, otvorí ju len Mac majiteľa|Kopírovať|Skopírované|Stať sa moderátorom|Skopíruj kód svojho účtu a pošli ho vývojárovi.',
+ de:'Kopie der Serverschlüssel|Verschlüsselt, nur der Mac des Besitzers kann sie öffnen|Kopieren|Kopiert|Moderator werden|Kopiere den Code deines Kontos und schick ihn dem Entwickler.',
+ es:'Copia de las claves del servidor|Cifrada, solo la abre el Mac del propietario|Copiar|Copiado|Ser moderador|Copia el código de tu cuenta y envíaselo al desarrollador.',
+ fr:'Copie des clés du serveur|Chiffrée, seul le Mac du propriétaire peut l’ouvrir|Copier|Copié|Devenir modérateur|Copie le code de ton compte et envoie-le au développeur.',
+ pl:'Kopia kluczy serwera|Zaszyfrowana, otworzy ją tylko Mac właściciela|Kopiuj|Skopiowano|Zostań moderatorem|Skopiuj kod swojego konta i wyślij go twórcy aplikacji.',
+ zh:'服务器密钥备份|已加密，只有所有者的 Mac 能打开|复制|已复制|成为管理员|复制你的账号代码并发送给开发者。'
 }
 const copyText=i=>(copyWords[lang]||copyWords.en).split('|')[i]
 async function serverCopy(){
@@ -1692,7 +1712,13 @@ const keyWords={
  ru:'Запасной ключ доступа|Если потеряешь телефон, сможешь войти с другого устройства|Сохрани второй ключ на другом устройстве или в другом менеджере паролей. С ним откроется этот же аккаунт.|Добавить ключ|Запасной ключ сохранён|На этом устройстве ключ уже есть. Выбери другое: например, телефон по QR-коду.|Не удалось сохранить ключ. Попробуй ещё раз в Safari или Chrome.|Удалить этот ключ? Войти с ним больше не получится.|Ключ|Пока ни одного ключа: ты входишь через Google.|Больше пяти ключей добавить нельзя.',
  cs:'Záložní přístupový klíč|Když ztratíš telefon, přihlásíš se z jiného zařízení|Ulož si druhý klíč do jiného zařízení nebo jiného správce hesel. Otevře stejný účet.|Přidat klíč|Záložní klíč je uložený|Na tomto zařízení už klíč máš. Vyber jiné, třeba telefon přes QR kód.|Klíč se nepodařilo uložit. Zkus to znovu v Safari nebo Chrome.|Odebrat tento klíč? Už se s ním nepřihlásíš.|Klíč|Zatím žádný klíč: přihlašuješ se přes Google.|Víc než pět klíčů přidat nejde.',
  uk:'Запасний ключ доступу|Якщо загубиш телефон, зможеш увійти з іншого пристрою|Збережи другий ключ на іншому пристрої або в іншому менеджері паролів. Він відкриє цей самий акаунт.|Додати ключ|Запасний ключ збережено|На цьому пристрої ключ уже є. Вибери інший: наприклад, телефон через QR-код.|Не вдалося зберегти ключ. Спробуй ще раз у Safari або Chrome.|Прибрати цей ключ? Увійти з ним більше не вийде.|Ключ|Поки жодного ключа: ти входиш через Google.|Більше п’яти ключів додати не можна.',
- en:'Backup passkey|If you lose your phone, you can sign in from another device|Save a second passkey on another device or in another password manager. It opens this same account.|Add a passkey|Backup passkey saved|This device already has a passkey. Choose another one, such as a phone with the QR code.|The passkey was not saved. Try again in Safari or Chrome.|Remove this passkey? You will not be able to sign in with it.|Passkey|No passkey yet: you sign in with Google.|You can have at most five passkeys.'
+ en:'Backup passkey|If you lose your phone, you can sign in from another device|Save a second passkey on another device or in another password manager. It opens this same account.|Add a passkey|Backup passkey saved|This device already has a passkey. Choose another one, such as a phone with the QR code.|The passkey was not saved. Try again in Safari or Chrome.|Remove this passkey? You will not be able to sign in with it.|Passkey|No passkey yet: you sign in with Google.|You can have at most five passkeys.',
+ sk:'Záložný prístupový kľúč|Ak stratíš telefón, prihlásiš sa z iného zariadenia|Ulož si druhý kľúč do iného zariadenia alebo iného správcu hesiel. Otvorí ten istý účet.|Pridať kľúč|Záložný kľúč je uložený|Na tomto zariadení už kľúč máš. Vyber iné, napríklad telefón cez QR kód.|Kľúč sa nepodarilo uložiť. Skús to znova v Safari alebo Chrome.|Odobrať tento kľúč? Už sa s ním neprihlásiš.|Kľúč|Zatiaľ žiadny kľúč: prihlasuješ sa cez Google.|Viac ako päť kľúčov sa pridať nedá.',
+ de:'Ersatz-Passkey|Wenn du dein Handy verlierst, kommst du mit einem anderen Gerät rein|Speichere einen zweiten Passkey auf einem anderen Gerät oder in einem anderen Passwortmanager. Er öffnet dasselbe Konto.|Passkey hinzufügen|Ersatz-Passkey gespeichert|Auf diesem Gerät gibt es schon einen Passkey. Nimm ein anderes, zum Beispiel ein Handy über den QR-Code.|Der Passkey wurde nicht gespeichert. Versuch es in Safari oder Chrome noch einmal.|Diesen Passkey entfernen? Du kannst dich dann nicht mehr damit anmelden.|Passkey|Noch kein Passkey: Du meldest dich mit Google an.|Mehr als fünf Passkeys sind nicht möglich.',
+ es:'Llave de acceso de reserva|Si pierdes el móvil, podrás entrar desde otro dispositivo|Guarda una segunda llave en otro dispositivo o en otro gestor de contraseñas. Abre esta misma cuenta.|Añadir una llave|Llave de reserva guardada|Este dispositivo ya tiene una llave. Elige otro, por ejemplo un móvil con el código QR.|No se ha guardado la llave. Prueba otra vez en Safari o Chrome.|¿Quitar esta llave? Ya no podrás entrar con ella.|Llave|Aún no hay llaves: entras con Google.|Puedes tener cinco llaves como máximo.',
+ fr:'Clé d’accès de secours|Si tu perds ton téléphone, tu pourras te connecter depuis un autre appareil|Enregistre une deuxième clé sur un autre appareil ou dans un autre gestionnaire de mots de passe. Elle ouvre ce même compte.|Ajouter une clé|Clé de secours enregistrée|Cet appareil a déjà une clé. Choisis-en un autre, par exemple un téléphone avec le QR code.|La clé n’a pas été enregistrée. Réessaie dans Safari ou Chrome.|Retirer cette clé ? Tu ne pourras plus te connecter avec elle.|Clé|Pas encore de clé : tu te connectes avec Google.|Cinq clés au maximum.',
+ pl:'Zapasowy klucz dostępu|Jeśli zgubisz telefon, zalogujesz się z innego urządzenia|Zapisz drugi klucz na innym urządzeniu lub w innym menedżerze haseł. Otworzy to samo konto.|Dodaj klucz|Zapasowy klucz zapisany|To urządzenie ma już klucz. Wybierz inne, na przykład telefon przez kod QR.|Nie udało się zapisać klucza. Spróbuj ponownie w Safari lub Chrome.|Usunąć ten klucz? Nie zalogujesz się już za jego pomocą.|Klucz|Nie masz jeszcze klucza: logujesz się przez Google.|Możesz mieć najwyżej pięć kluczy.',
+ zh:'备用通行密钥|手机丢失时，可以用其他设备登录|在另一台设备或另一个密码管理器中保存第二个通行密钥，它会打开同一个账号。|添加通行密钥|备用通行密钥已保存|此设备已有通行密钥。请选择其他设备，例如用手机扫描二维码。|通行密钥未保存。请在 Safari 或 Chrome 中重试。|要移除此通行密钥吗？之后将无法用它登录。|通行密钥|还没有通行密钥：你使用 Google 登录。|最多可以有五个通行密钥。'
 }
 const kw=i=>(keyWords[lang]||keyWords.en).split('|')[i]
 // Passkeys do not work inside our own apps, where sign-in happens in the browser.
@@ -1730,7 +1756,7 @@ async function dropKey(key){
 const shell=(window.folioShell?'FolioApp/'+window.folioShell:navigator.userAgent).match(/FolioApp\/(\d+)\.(\d+)\.(\d+)/)?.slice(1).map(Number),wanted=[6,3,1]
 const outdatedShell=()=>{if(!shell)return false;for(let i=0;i<3;i++)if(shell[i]!==wanted[i])return shell[i]<wanted[i];return false}
 const downloads='https://github.com/sharapajura-beep/folio-campus/releases/latest/download/Folio-Campus-'
-const updateWords={ru:'Вышла новая версия приложения|Скачать',cs:'Je tu nová verze aplikace|Stáhnout',uk:'Вийшла нова версія застосунку|Завантажити',en:'A new version of the app is out|Download'}
+const updateWords={ru:'Вышла новая версия приложения|Скачать',cs:'Je tu nová verze aplikace|Stáhnout',uk:'Вийшла нова версія застосунку|Завантажити',en:'A new version of the app is out|Download',sk:'Je tu nová verzia aplikácie|Stiahnuť',de:'Eine neue Version der App ist da|Laden',es:'Hay una versión nueva de la aplicación|Descargar',fr:'Une nouvelle version de l’appli est disponible|Télécharger',pl:'Jest nowa wersja aplikacji|Pobierz',zh:'应用有新版本|下载'}
 const uw=i=>(updateWords[lang]||updateWords.en).split('|')[i]
 const appFile=()=>/Android/.test(navigator.userAgent)?'Android.apk':/Windows/.test(navigator.userAgent)?'Windows-Setup.exe':/Macintosh/.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1)?'Mac.dmg':''
 const updateRow=()=>outdatedShell()&&appFile()?`<div class="prefCard updateCard"><a class=prefRow href="${downloads}${appFile()}" target=_blank rel="noopener noreferrer"><span class=prefIcon>${icon('device')}</span><span class=prefText>${uw(0)}<small>${uw(1)}</small></span>${icon('arrow')}</a></div>`:''
@@ -1751,7 +1777,13 @@ const chatWords={
  ru:'Сообщения|Написать|Новая группа|Найти человека по имени|Введи хотя бы 3 буквы|Никого не нашли|Пока нет сообщений|Напиши однокурснику или собери группу.|Запросы|Приглашает в группу|Принять|Отклонить|Запрос отправлен. Переписка начнётся, когда человек его примет.|Хочет написать тебе. Пока не примешь, больше сообщений не придёт.|Сообщение|Отправить|Показать ранние|создаёт группу|теперь в группе|выходит из группы|меняет название:|Название группы|Участники|Приглашены|Пригласить|Выйти из группы|Удалить группу|Группа и вся переписка исчезнут у всех. Продолжить?|Убрать|Удалить сообщение у всех?|Пожаловаться на сообщение? Модератор увидит только его.|Чат недоступен|Слишком много сообщений. Подожди немного.|Удалённый профиль|Сегодня|Вчера|Первое сообщение придёт как запрос.|Назад|О группе|Выбери хотя бы одного человека|Чат|Переименовать|Больше места нет: в группе до 50 человек.|Сообщения видят только участники чата. Они хранятся зашифрованно, но это не сквозное шифрование.|Ты|Выйти из этой группы?',
  cs:'Zprávy|Napsat|Nová skupina|Najít člověka podle jména|Zadej aspoň 3 písmena|Nikoho jsme nenašli|Zatím žádné zprávy|Napiš spolužákovi nebo založ skupinu.|Žádosti|Zve tě do skupiny|Přijmout|Odmítnout|Žádost odeslána. Konverzace začne, až ji druhá strana přijme.|Chce ti napsat. Dokud žádost nepřijmeš, další zprávy nepřijdou.|Zpráva|Odeslat|Zobrazit starší|zakládá skupinu|je teď ve skupině|odchází ze skupiny|mění název:|Název skupiny|Členové|Pozvaní|Pozvat|Opustit skupinu|Smazat skupinu|Skupina i všechny zprávy zmizí všem. Pokračovat?|Odebrat|Smazat zprávu všem?|Nahlásit zprávu? Moderátor uvidí jen ji.|Chat není dostupný|Příliš mnoho zpráv. Chvíli počkej.|Smazaný profil|Dnes|Včera|První zpráva přijde jako žádost.|Zpět|O skupině|Vyber aspoň jednoho člověka|Chat|Přejmenovat|Skupina je plná: může mít až 50 lidí.|Zprávy vidí jen účastníci chatu. Ukládáme je zašifrované, ale nejde o koncové šifrování.|Ty|Opustit tuto skupinu?',
  uk:'Повідомлення|Написати|Нова група|Знайти людину за ім’ям|Введи щонайменше 3 літери|Нікого не знайшли|Поки немає повідомлень|Напиши однокурснику або створи групу.|Запити|Запрошує до групи|Прийняти|Відхилити|Запит надіслано. Листування почнеться, коли людина його прийме.|Хоче написати тобі. Поки не приймеш, інших повідомлень не буде.|Повідомлення|Надіслати|Показати раніші|створює групу|тепер у групі|виходить із групи|змінює назву:|Назва групи|Учасники|Запрошені|Запросити|Вийти з групи|Видалити групу|Група й усе листування зникнуть у всіх. Продовжити?|Прибрати|Видалити повідомлення в усіх?|Поскаржитися на повідомлення? Модератор побачить лише його.|Чат недоступний|Забагато повідомлень. Зачекай трохи.|Видалений профіль|Сьогодні|Учора|Перше повідомлення надійде як запит.|Назад|Про групу|Вибери щонайменше одну людину|Чат|Перейменувати|Місць більше немає: у групі до 50 людей.|Повідомлення бачать лише учасники чату. Вони зберігаються зашифрованими, але це не наскрізне шифрування.|Ти|Вийти з цієї групи?',
- en:'Messages|Message|New group|Find a person by name|Type at least 3 letters|Nobody found|No messages yet|Write to a classmate or start a group.|Requests|Invites you to a group|Accept|Decline|Request sent. The chat starts once they accept it.|Wants to message you. They cannot write more until you accept.|Message|Send|Show earlier|started the group|joined the group|left the group|renamed the group:|Group name|Members|Invited|Invite|Leave group|Delete group|The group and all its messages will disappear for everyone. Continue?|Remove|Delete this message for everyone?|Report this message? The moderator will see only this message.|Chat unavailable|Too many messages. Wait a little.|Deleted profile|Today|Yesterday|Your first message arrives as a request.|Back|About the group|Choose at least one person|Chat|Rename|The group is full: up to 50 people.|Only people in the chat see its messages. They are stored encrypted, but this is not end-to-end encryption.|You|Leave this group?'
+ en:'Messages|Message|New group|Find a person by name|Type at least 3 letters|Nobody found|No messages yet|Write to a classmate or start a group.|Requests|Invites you to a group|Accept|Decline|Request sent. The chat starts once they accept it.|Wants to message you. They cannot write more until you accept.|Message|Send|Show earlier|started the group|joined the group|left the group|renamed the group:|Group name|Members|Invited|Invite|Leave group|Delete group|The group and all its messages will disappear for everyone. Continue?|Remove|Delete this message for everyone?|Report this message? The moderator will see only this message.|Chat unavailable|Too many messages. Wait a little.|Deleted profile|Today|Yesterday|Your first message arrives as a request.|Back|About the group|Choose at least one person|Chat|Rename|The group is full: up to 50 people.|Only people in the chat see its messages. They are stored encrypted, but this is not end-to-end encryption.|You|Leave this group?',
+ sk:'Správy|Napísať|Nová skupina|Nájsť človeka podľa mena|Zadaj aspoň 3 písmená|Nikoho sme nenašli|Zatiaľ žiadne správy|Napíš spolužiakovi alebo založ skupinu.|Žiadosti|Pozýva ťa do skupiny|Prijať|Odmietnuť|Žiadosť odoslaná. Konverzácia sa začne, keď ju druhá strana prijme.|Chce ti napísať. Kým žiadosť neprijmeš, ďalšie správy neprídu.|Správa|Odoslať|Zobraziť staršie|zakladá skupinu|je teraz v skupine|odchádza zo skupiny|mení názov:|Názov skupiny|Členovia|Pozvaní|Pozvať|Opustiť skupinu|Zmazať skupinu|Skupina aj všetky správy zmiznú všetkým. Pokračovať?|Odobrať|Zmazať správu všetkým?|Nahlásiť správu? Moderátor uvidí len ju.|Čet nie je dostupný|Príliš veľa správ. Chvíľu počkaj.|Zmazaný profil|Dnes|Včera|Prvá správa príde ako žiadosť.|Späť|O skupine|Vyber aspoň jedného človeka|Čet|Premenovať|Skupina je plná: môže mať najviac 50 ľudí.|Správy vidia len účastníci četu. Ukladáme ich zašifrované, ale nejde o koncové šifrovanie.|Ty|Opustiť túto skupinu?',
+ de:'Nachrichten|Schreiben|Neue Gruppe|Person nach Namen suchen|Gib mindestens 3 Buchstaben ein|Niemand gefunden|Noch keine Nachrichten|Schreib jemandem oder gründe eine Gruppe.|Anfragen|Lädt dich in eine Gruppe ein|Annehmen|Ablehnen|Anfrage gesendet. Der Chat beginnt, sobald sie angenommen wird.|Möchte dir schreiben. Weitere Nachrichten kommen erst, wenn du annimmst.|Nachricht|Senden|Ältere anzeigen|hat die Gruppe gegründet|ist jetzt in der Gruppe|hat die Gruppe verlassen|hat die Gruppe umbenannt:|Gruppenname|Mitglieder|Eingeladen|Einladen|Gruppe verlassen|Gruppe löschen|Die Gruppe und alle Nachrichten verschwinden für alle. Fortfahren?|Entfernen|Nachricht für alle löschen?|Nachricht melden? Der Moderator sieht nur diese eine.|Chat nicht verfügbar|Zu viele Nachrichten. Warte einen Moment.|Gelöschtes Profil|Heute|Gestern|Deine erste Nachricht kommt als Anfrage an.|Zurück|Über die Gruppe|Wähle mindestens eine Person|Chat|Umbenennen|Die Gruppe ist voll: höchstens 50 Personen.|Nur wer im Chat ist, sieht die Nachrichten. Sie werden verschlüsselt gespeichert, aber nicht Ende-zu-Ende verschlüsselt.|Du|Diese Gruppe verlassen?',
+ es:'Mensajes|Escribir|Grupo nuevo|Buscar a una persona por su nombre|Escribe al menos 3 letras|No se ha encontrado a nadie|Aún no hay mensajes|Escribe a alguien o crea un grupo.|Solicitudes|Te invita a un grupo|Aceptar|Rechazar|Solicitud enviada. El chat empezará cuando la acepten.|Quiere escribirte. No podrá enviar más mensajes hasta que aceptes.|Mensaje|Enviar|Ver anteriores|ha creado el grupo|se ha unido al grupo|ha salido del grupo|ha cambiado el nombre:|Nombre del grupo|Miembros|Invitados|Invitar|Salir del grupo|Eliminar el grupo|El grupo y todos sus mensajes desaparecerán para todos. ¿Continuar?|Quitar|¿Eliminar este mensaje para todos?|¿Denunciar este mensaje? El moderador solo verá este.|Chat no disponible|Demasiados mensajes. Espera un poco.|Perfil eliminado|Hoy|Ayer|Tu primer mensaje llega como solicitud.|Atrás|Sobre el grupo|Elige al menos a una persona|Chat|Cambiar el nombre|El grupo está lleno: 50 personas como máximo.|Solo quienes están en el chat ven los mensajes. Se guardan cifrados, pero no es un cifrado de extremo a extremo.|Tú|¿Salir de este grupo?',
+ fr:'Messages|Écrire|Nouveau groupe|Trouver quelqu’un par son nom|Tape au moins 3 lettres|Aucun résultat|Pas encore de messages|Écris à quelqu’un ou crée un groupe.|Demandes|T’invite dans un groupe|Accepter|Refuser|Demande envoyée. La discussion commence dès qu’elle est acceptée.|Veut t’écrire. Les autres messages n’arriveront qu’une fois la demande acceptée.|Message|Envoyer|Voir les précédents|a créé le groupe|a rejoint le groupe|a quitté le groupe|a renommé le groupe :|Nom du groupe|Membres|Invités|Inviter|Quitter le groupe|Supprimer le groupe|Le groupe et tous ses messages disparaîtront pour tout le monde. Continuer ?|Retirer|Supprimer ce message pour tout le monde ?|Signaler ce message ? Le modérateur ne verra que celui-ci.|Discussion indisponible|Trop de messages. Attends un peu.|Profil supprimé|Aujourd’hui|Hier|Ton premier message arrive comme une demande.|Retour|À propos du groupe|Choisis au moins une personne|Discussion|Renommer|Le groupe est complet : 50 personnes au maximum.|Seules les personnes de la discussion voient les messages. Ils sont stockés chiffrés, mais pas de bout en bout.|Toi|Quitter ce groupe ?',
+ pl:'Wiadomości|Napisz|Nowa grupa|Znajdź osobę po nazwie|Wpisz co najmniej 3 litery|Nikogo nie znaleziono|Nie ma jeszcze wiadomości|Napisz do kogoś albo załóż grupę.|Prośby|Zaprasza cię do grupy|Przyjmij|Odrzuć|Prośba wysłana. Rozmowa zacznie się, gdy zostanie przyjęta.|Chce do ciebie napisać. Kolejne wiadomości przyjdą dopiero, gdy przyjmiesz prośbę.|Wiadomość|Wyślij|Pokaż starsze|zakłada grupę|jest teraz w grupie|opuszcza grupę|zmienia nazwę:|Nazwa grupy|Członkowie|Zaproszeni|Zaproś|Opuść grupę|Usuń grupę|Grupa i wszystkie wiadomości znikną dla wszystkich. Kontynuować?|Usuń|Usunąć tę wiadomość dla wszystkich?|Zgłosić tę wiadomość? Moderator zobaczy tylko ją.|Czat niedostępny|Za dużo wiadomości. Poczekaj chwilę.|Usunięty profil|Dzisiaj|Wczoraj|Pierwsza wiadomość przyjdzie jako prośba.|Wstecz|O grupie|Wybierz co najmniej jedną osobę|Czat|Zmień nazwę|Grupa jest pełna: najwyżej 50 osób.|Wiadomości widzą tylko osoby na czacie. Są przechowywane zaszyfrowane, ale nie jest to szyfrowanie end-to-end.|Ty|Opuścić tę grupę?',
+ zh:'消息|发消息|新建群组|按名字找人|请至少输入 3 个字母|没有找到任何人|还没有消息|给同学发消息，或新建一个群组。|请求|邀请你加入群组|接受|拒绝|请求已发送。对方接受后即可开始聊天。|想给你发消息。接受之前，对方无法继续发送。|消息|发送|显示更早的消息|创建了群组|加入了群组|退出了群组|修改了群名：|群组名称|成员|已邀请|邀请|退出群组|删除群组|群组及所有消息将对所有人消失。继续吗？|移除|要为所有人删除此消息吗？|要举报此消息吗？管理员只会看到这一条。|聊天不可用|消息太多，请稍等。|已删除的用户|今天|昨天|你的第一条消息会以请求的形式送达。|返回|关于群组|请至少选择一个人|聊天|重命名|群组已满：最多 50 人。|只有聊天成员能看到消息。消息以加密方式存储，但并非端到端加密。|你|要退出此群组吗？'
 }
 const im=i=>(chatWords[lang]||chatWords.en).split('|')[i]
 // How often an open page asks for news, in milliseconds. A page nobody touches for 5 minutes asks four times less.
@@ -2151,17 +2183,26 @@ const near=new Map()
 let friendsOpen=false
 const personLink=(text=location.hash)=>text.match(/#u\/([a-z0-9_]{3,20})(?:\/([A-Z0-9]{8}))?$/i)
 const isFriend=ref=>!!state?.friends?.some(i=>state.authors[i].ref===ref)
+let meeting=false,meetFailed=false
 async function meet(){
  const m=personLink()
- if(!m||!state?.profile)return
- const found=await refresh({op:'look',nick:m[1],key:m[2]}),met=found&&state.met,a=met&&state.authors[met.who]
- if(!personLink())return
+ if(!m||!state?.profile||meeting)return
+ meeting=true
+ if(meetFailed){meetFailed=false;render()}
+ const found=await refresh({op:'look',nick:m[1],key:m[2]}),now=personLink()
+ meeting=false
+ if(!now||!state)return
+ if(now[0]!==m[0])return meet()
+ // Without a connection the code waits on this page. Only the server knows that a person does not exist.
+ if(!found&&trouble!=='person'){meetFailed=true;tab='account';return render()}
+ const met=found&&state.met,a=met&&state.authors[met.who]
  if(a&&!a.mine){known.set(a.ref,a);if(met.near)near.set(a.ref,m[2])}
  tab='account'
  history.replaceState(null,'',location.pathname+location.search+(a?.mine?'#profile':'#student/'+(a?a.ref:'unknown')))
  render()
  if(met?.near&&!a.mine&&!isFriend(a.ref))document.querySelector('.bond .primary')?.classList.add('beckon')
 }
+window.addEventListener('online',meet)
 function bond(i,a){
  const write=chatsOn?btn('im:to:'+a.ref,im(1),'bubble','soft writeUser'):''
  if(state.friends.includes(i))return `<div class="row bond">${write?write.replace('soft writeUser','primary writeUser'):''}${btn('unfriend:'+i,fw(4),'check','soft')}</div>`
@@ -2336,6 +2377,7 @@ async function codeReader(){
 function accountPage(){
  clearTimeout(expiry)
  const i=accountIndex(),a=state.authors[i]
+ if(!a&&personLink()&&meetFailed){$('main').innerHTML=`<div class=blankUser>${blank('search')}<h2>${t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.')}</h2>${btn('meet',t('Obnovit','Обновить'),'refresh','primary')}</div>`;return}
  if(!a&&personLink()){$('main').innerHTML='<div class="box ghosts" aria-hidden=true>'+'<i></i><p></p>'.repeat(3)+'</div>';return}
  if(!a){$('main').innerHTML=`<div class=blankUser>${blank('search')}<h2>${ac(3)}</h2>${btn('feed',t('Nástěnka','Лента'),'feed','soft')}</div>`;return}
  const posts=state.posts.filter(p=>!p.hidden&&p.who===i)
@@ -2647,7 +2689,13 @@ const removeWords={
  ru:'Удалить аккаунт|Навсегда удалятся твой профиль, посты вместе с комментариями под ними, твои комментарии, голоса, истории, события и библиотека. Восстановить их нельзя.|Понимаю, что это навсегда|Удалить навсегда|Аккаунт не удалён. Попробуй ещё раз.',
  cs:'Smazat účet|Trvale se smaže tvůj profil, příspěvky i s komentáři pod nimi, tvoje komentáře, hlasy, příběhy, akce a knihovna. Obnovit je nelze.|Rozumím, že je to natrvalo|Trvale smazat|Účet se nepodařilo smazat. Zkus to znovu.',
  uk:'Видалити акаунт|Назавжди видаляться твій профіль, дописи разом із коментарями під ними, твої коментарі, голоси, історії, події та бібліотека. Відновити їх неможливо.|Розумію, що це назавжди|Видалити назавжди|Акаунт не видалено. Спробуй ще раз.',
- en:'Delete account|This permanently deletes your profile, your posts and the comments under them, your own comments, votes, stories, events and library. They cannot be restored.|I understand this is permanent|Delete permanently|Your account was not deleted. Try again.'
+ en:'Delete account|This permanently deletes your profile, your posts and the comments under them, your own comments, votes, stories, events and library. They cannot be restored.|I understand this is permanent|Delete permanently|Your account was not deleted. Try again.',
+ sk:'Zmazať účet|Natrvalo sa zmaže tvoj profil, príspevky aj s komentármi pod nimi, tvoje komentáre, hlasy, príbehy, akcie a knižnica. Obnoviť ich nemožno.|Rozumiem, že je to natrvalo|Natrvalo zmazať|Účet sa nepodarilo zmazať. Skús to znova.',
+ de:'Konto löschen|Dein Profil, deine Beiträge samt Kommentaren darunter, deine eigenen Kommentare, Stimmen, Storys, Events und deine Bibliothek werden endgültig gelöscht. Sie lassen sich nicht wiederherstellen.|Ich verstehe, dass das endgültig ist|Endgültig löschen|Das Konto wurde nicht gelöscht. Versuch es noch einmal.',
+ es:'Eliminar la cuenta|Se eliminarán para siempre tu perfil, tus publicaciones con sus comentarios, tus propios comentarios, votos, historias, eventos y tu biblioteca. No se pueden recuperar.|Entiendo que es para siempre|Eliminar para siempre|No se ha eliminado la cuenta. Prueba otra vez.',
+ fr:'Supprimer le compte|Ton profil, tes publications avec leurs commentaires, tes propres commentaires, votes, stories, événements et ta bibliothèque seront supprimés pour toujours. Impossible de les récupérer.|Je comprends que c’est définitif|Supprimer définitivement|Le compte n’a pas été supprimé. Réessaie.',
+ pl:'Usuń konto|Na zawsze znikną twój profil, posty z komentarzami pod nimi, twoje komentarze, głosy, relacje, wydarzenia i biblioteka. Nie da się ich przywrócić.|Rozumiem, że to na zawsze|Usuń na zawsze|Nie udało się usunąć konta. Spróbuj ponownie.',
+ zh:'删除账号|你的个人资料、帖子及其下的评论、你自己的评论、投票、动态、活动和文献库将被永久删除，且无法恢复。|我明白这是永久性的|永久删除|账号未能删除，请重试。'
 }
 const rw=i=>(removeWords[lang]||removeWords.en).split('|')[i]
 function deleteAccount(){
@@ -2724,7 +2772,13 @@ const unlockHints={
  ru:'Открой приложение-аутентификатор и введи текущие 6 цифр для Folio Campus. Каждый код действует один раз.',
  cs:'Otevři ověřovací aplikaci a zadej aktuálních 6 číslic pro Folio Campus. Každý kód platí jen jednou.',
  uk:'Відкрий застосунок-автентифікатор і введи поточні 6 цифр для Folio Campus. Кожен код діє один раз.',
- en:'Open your authenticator app and enter the current 6 digits for Folio Campus. Each code works once.'
+ en:'Open your authenticator app and enter the current 6 digits for Folio Campus. Each code works once.',
+ sk:'Otvor overovaciu aplikáciu a zadaj aktuálnych 6 číslic pre Folio Campus. Každý kód platí len raz.',
+ de:'Öffne deine Authenticator-App und gib die aktuellen 6 Ziffern für Folio Campus ein. Jeder Code gilt nur einmal.',
+ es:'Abre tu aplicación de autenticación y escribe los 6 dígitos actuales de Folio Campus. Cada código sirve una sola vez.',
+ fr:'Ouvre ton application d’authentification et saisis les 6 chiffres actuels pour Folio Campus. Chaque code ne sert qu’une fois.',
+ pl:'Otwórz aplikację uwierzytelniającą i wpisz aktualne 6 cyfr dla Folio Campus. Każdy kod działa tylko raz.',
+ zh:'打开身份验证器应用，输入 Folio Campus 当前的 6 位数字。每个验证码只能使用一次。'
 }
 function lockUI(){
  watchController?.abort();clearChats()
@@ -2838,19 +2892,31 @@ function settings(temp){
  if(temp?.expanded)$('options').open=true
  f.onsubmit=async e=>{e.preventDefault();const d=new FormData(f);const social=socials(f)
  for(const [k,v] of Object.entries(social))if(v&&(!handles[k].test(v)||/^\.+$/.test(v))){$('socials').open=true;f.elements.namedItem(k).focus();$('error').textContent=w(21);return}
- if(await refresh({op:'profile',photo:f.newPhoto,bio:d.get('bio'),social,name:d.get('name'),home:d.get('home'),follow:d.getAll('follow'),...state.closed?{invite:d.get('invite')}:{}})){sessionStorage.removeItem('folioJoin');scope='';personLink()?(tab='account',render(),meet()):eventKey()?visit('campus',eventKey()):visit(fromPrefs?'more':fromAccount?'account':'feed')}}
+ if(await refresh({op:'profile',photo:f.newPhoto,bio:d.get('bio'),social,name:d.get('name'),home:d.get('home'),follow:d.getAll('follow'),...state.closed?{invite:d.get('invite')}:{}})){sessionStorage.removeItem('folioJoin');personLink()?(tab='account',render(),meet()):eventKey()?visit('campus',eventKey()):visit(fromPrefs?'more':fromAccount?'account':'feed')}}
 }
 let ranking='hot'
 const feedWords={
  ru:'В тренде|Новые|Топ|Опрос|Пост|Скрыть имя|Профиль скроется в этом посте и твоих ответах под ним. Факультет останется виден. Сервер хранит автора.|Без имени|Поддержать|Против|Голосов|Вариант|Добавь минимум два разных варианта.|Здесь пока тихо|Начни обсуждение или задай вопрос студентам.|Опубликовать|Спросить у студентов|Скоро на кампусе|Все группы и события|Мои факультеты|Сейчас|Весь университет|Моя история',
  cs:'Trendy|Nové|Top|Anketa|Příspěvek|Skrýt jméno|Profil skryjeme u příspěvku a tvých odpovědí pod ním. Fakulta zůstane viditelná. Server ukládá autora.|Bez jména|Pro|Proti|Hlasů|Možnost|Zadej alespoň dvě různé možnosti.|Zatím je tu ticho|Začni diskuzi nebo se zeptej ostatních.|Zveřejnit|Zeptat se studentů|Brzy na kampusu|Všechny skupiny a akce|Moje fakulty|Teď|Celá univerzita|Můj příběh',
  uk:'У тренді|Нові|Топ|Опитування|Допис|Приховати ім’я|Профіль приховано в дописі й твоїх відповідях під ним. Факультет видно. Сервер зберігає автора.|Без імені|За|Проти|Голосів|Варіант|Додай щонайменше два різні варіанти.|Тут поки тихо|Почни обговорення або запитай студентів.|Опублікувати|Запитати студентів|Незабаром|Усі групи й події|Мої факультети|Зараз|Весь університет|Моя історія',
- en:'Trending|New|Top|Poll|Post|Hide my name|Your profile is hidden on this post and your replies here. Your faculty stays visible. The server keeps an author record.|Unnamed student|Upvote|Downvote|Votes|Option|Enter at least two different options.|No posts yet|Start a discussion or ask other students a question.|Publish|Ask students|Coming up|All groups and events|My faculties|Now|Whole university|My story'
+ en:'Trending|New|Top|Poll|Post|Hide my name|Your profile is hidden on this post and your replies here. Your faculty stays visible. The server keeps an author record.|Unnamed student|Upvote|Downvote|Votes|Option|Enter at least two different options.|No posts yet|Start a discussion or ask other students a question.|Publish|Ask students|Coming up|All groups and events|My faculties|Now|Whole university|My story',
+ sk:'Trendy|Nové|Top|Anketa|Príspevok|Skryť meno|Profil skryjeme pri príspevku a tvojich odpovediach pod ním. Fakulta zostane viditeľná. Server ukladá autora.|Bez mena|Za|Proti|Hlasov|Možnosť|Zadaj aspoň dve rôzne možnosti.|Zatiaľ je tu ticho|Začni diskusiu alebo sa opýtaj ostatných.|Zverejniť|Opýtať sa študentov|Čoskoro na kampuse|Všetky skupiny a akcie|Moje fakulty|Teraz|Celá univerzita|Môj príbeh',
+ de:'Trends|Neu|Top|Umfrage|Beitrag|Namen verbergen|Dein Profil ist bei diesem Beitrag und deinen Antworten darunter verborgen. Die Fakultät bleibt sichtbar. Der Server speichert den Autor.|Ohne Namen|Dafür|Dagegen|Stimmen|Option|Gib mindestens zwei verschiedene Optionen ein.|Hier ist es noch ruhig|Starte eine Diskussion oder frag die anderen.|Veröffentlichen|Studierende fragen|Demnächst|Alle Gruppen und Events|Meine Fakultäten|Jetzt|Ganze Universität|Meine Story',
+ es:'Tendencias|Nuevas|Top|Encuesta|Publicación|Ocultar mi nombre|Tu perfil no aparece en esta publicación ni en tus respuestas. La facultad sigue visible. El servidor guarda al autor.|Sin nombre|A favor|En contra|Votos|Opción|Escribe al menos dos opciones distintas.|Aquí aún no hay nada|Empieza una conversación o pregunta a los demás.|Publicar|Preguntar a estudiantes|Próximamente|Todos los grupos y eventos|Mis facultades|Ahora|Toda la universidad|Mi historia',
+ fr:'Tendances|Nouveau|Top|Sondage|Publication|Masquer mon nom|Ton profil est masqué sur cette publication et sur tes réponses. Ta faculté reste visible. Le serveur garde l’auteur.|Sans nom|Pour|Contre|Votes|Option|Saisis au moins deux options différentes.|C’est encore calme ici|Lance une discussion ou pose une question aux autres.|Publier|Demander aux étudiants|Bientôt|Tous les groupes et événements|Mes facultés|Maintenant|Toute l’université|Ma story',
+ pl:'Na czasie|Nowe|Top|Ankieta|Post|Ukryj imię|Profil będzie ukryty przy tym poście i twoich odpowiedziach pod nim. Wydział zostanie widoczny. Serwer przechowuje autora.|Bez imienia|Za|Przeciw|Głosów|Opcja|Wpisz co najmniej dwie różne opcje.|Na razie cisza|Zacznij dyskusję albo zapytaj innych.|Opublikuj|Zapytaj studentów|Wkrótce|Wszystkie grupy i wydarzenia|Moje wydziały|Teraz|Cały uniwersytet|Moja relacja',
+ zh:'热门|最新|最佳|投票|帖子|隐藏名字|此帖子及你在其下的回复不会显示你的个人资料。院系仍然可见。服务器会保留作者记录。|匿名同学|赞成|反对|票数|选项|请至少输入两个不同的选项。|这里还很安静|发起讨论，或向同学提问。|发布|问问同学|即将开始|所有小组和活动|我的院系|刚刚|整个大学|我的动态'
 }
 const retention=i=>({
  ru:['Пост удалится через 60 дней, а если его сохранят в закладки, через 180.','Можно публиковать до 10 постов в день. Попробуй завтра.'],
  cs:['Příspěvek se smaže po 60 dnech, uložený po 180 dnech.','Denní limit je 10 příspěvků. Zkus to zítra.'],
- uk:['Допис видалиться через 60 днів, а якщо його збережуть, через 180.','Можна публікувати до 10 дописів на день. Спробуй завтра.']
+ uk:['Допис видалиться через 60 днів, а якщо його збережуть, через 180.','Можна публікувати до 10 дописів на день. Спробуй завтра.'],
+ sk:['Príspevok sa zmaže po 60 dňoch, uložený po 180 dňoch.','Denný limit je 10 príspevkov. Skús to zajtra.'],
+ de:['Beiträge werden nach 60 Tagen gelöscht, gespeicherte nach 180.','Du kannst 10 Beiträge am Tag veröffentlichen. Versuch es morgen wieder.'],
+ es:['La publicación se elimina a los 60 días, o a los 180 si alguien la guarda.','Puedes publicar 10 veces al día. Prueba mañana.'],
+ fr:['La publication est supprimée après 60 jours, ou 180 si quelqu’un l’enregistre.','Tu peux publier 10 fois par jour. Réessaie demain.'],
+ pl:['Post zniknie po 60 dniach, a zapisany przez kogoś po 180.','Możesz dodać 10 postów dziennie. Spróbuj jutro.'],
+ zh:['帖子会在 60 天后删除；如有人收藏，则为 180 天。','每天最多发布 10 个帖子，请明天再试。']
 }[lang]||['Posts are deleted after 60 days, or after 180 if someone saves them.','You can publish 10 posts a day. Try again tomorrow.'])[i]
 const tr=i=>(feedWords[lang]||feedWords.en).split('|')[i]
 function relative(at){
@@ -2899,14 +2965,16 @@ function front(list){
  <div class=chips>${Object.entries(labels()).map(([k,v])=>toggle(cat===k,btn('cat:'+k,v,'',cat===k?'active':''))).join('')}</div></div>`
 }
 function emptyFeed(){
- return `<div class=firstPost>${blank('chat')}<h3>${tr(13)}</h3><p>${tr(14)}</p>${btn('create',tr(16),'pen','primary')}</div>`
+ // Quiet at one faculty does not mean quiet everywhere.
+ const elsewhere=scope!=='uk'&&state.posts.some(p=>cat==='all'||p.cat===cat)
+ return `<div class=firstPost>${blank('chat')}<h3>${tr(13)}</h3><p>${tr(14)}</p>${btn('create',tr(16),'pen','primary')}${elsewhere?btn('everywhere',tr(21),'','soft'):''}</div>`
 }
 
 function switcher(){
  const list=[state.profile.home,...state.profile.follow]
- return `<div class="row choose"><select id=scope aria-label="${t('Fakulty','Факультеты')}"><option value="uk" ${scope==='uk'?'selected':''}>Univerzita Karlova</option><option value="" ${!scope?'selected':''}>${t('Moje odběry','Мои подписки')} · ${list.length}</option>${list.map(k=>`<option value="${k}" ${scope===k?'selected':''}>${k} · ${faculties[k]}</option>`).join('')}</select>${btn('profile',t('Fakulty','Факультеты'),'cap')}</div>`
+ return `<div class="row choose"><select id=scope aria-label="${t('Fakulty','Факультеты')}"><option value="uk" ${scope==='uk'?'selected':''}>Univerzita Karlova</option><option value="" ${!scope?'selected':''}>${tr(19)} · ${list.length}</option>${list.map(k=>`<option value="${k}" ${scope===k?'selected':''}>${k} · ${faculties[k]}</option>`).join('')}</select>${btn('profile',t('Fakulty','Факультеты'),'cap')}</div>`
 }
-document.addEventListener('change',e=>{if(e.target.id==='order'){ranking=e.target.value;render();$('order')?.focus()}if(e.target.id==='scope'){scope=e.target.value;render()}})
+document.addEventListener('change',e=>{if(e.target.id==='order'){ranking=e.target.value;render();$('order')?.focus()}if(e.target.id==='scope'){scope=localStorage.folioScope=e.target.value;render();$('scope')?.focus({preventScroll:true})}})
 let lastView='',freshTimer,priorNav='',held=null,taps=0
 // A tap answers at once and the server hears about it a moment later. If it refuses, the old numbers return.
 async function tap(a){
@@ -2946,7 +3014,13 @@ const copyBoard={
  cs:'Kampus|Skupiny a akce|Najdi spolužáky napříč fakultami nebo uspořádej vlastní setkání.|Studijní skupina|Společné učení|Akce|Pravidelná příprava a projekty|Domluv místo a čas na učení|Přednáška, sport nebo výlet|Na univerzitě|Hledat podle tématu, místa či fakulty|Vše|Skupiny|Učení|Akce|Moje|Název|Místo nebo online odkaz|Datum a čas|Kapacita včetně tebe|Popis|Vytvořit|Přidat se|Přihlásit se|Odejít|Odhlásit se|Zrušit|Obsazeno|Po začátku|Účastníci|Zatím tu nic není. Vytvoř první setkání nahoře.|Žádné výsledky|Zvol budoucí čas.|Viditelné pro všechny studenty v aplikaci. Čas je místní.|Zrušit pro všechny?|Zkontroluj kapacitu a dostupnost.|Organizuje',
  ru:'Кампус|Группы и события|Собери команду для проекта, найди компанию для подготовки или организуй встречу.|Учебная группа|Совместная учёба|Событие|Для курса, проекта или регулярных занятий|Назначь время и место для подготовки|Лекция, турнир или прогулка по Праге|В университете|Поиск по теме, месту или факультету|Все|Группы|Учёба|События|Мои|Название|Место или ссылка на встречу|Дата и время|Мест, включая тебя|Описание|Создать|Вступить|Записаться|Выйти|Отменить запись|Отменить|Мест нет|Уже началось|Участники|Пока здесь пусто. Выбери формат выше и пригласи однокурсников.|Ничего не найдено|Выбери время в будущем.|Видно всем студентам в приложении. Время местное.|Отменить для всех участников?|Проверь доступность и количество мест.|Организатор',
  uk:'Кампус|Групи й події|Знайди команду для проєкту, готуйся до іспитів або організуй зустріч.|Навчальна група|Спільне навчання|Подія|Для курсу, проєкту чи регулярних занять|Вибери час і місце для підготовки|Лекція, турнір або прогулянка|В університеті|Пошук за темою, місцем чи факультетом|Усі|Групи|Навчання|Події|Мої|Назва|Місце або посилання|Дата й час|Місць, включно з тобою|Опис|Створити|Вступити|Записатися|Вийти|Скасувати запис|Скасувати|Місць немає|Уже почалося|Учасники|Поки порожньо. Вибери формат вище.|Нічого не знайдено|Вибери майбутній час.|Видно всім студентам у застосунку. Час місцевий.|Скасувати для всіх?|Перевір наявність місць.|Організатор',
- en:'Campus|Groups & events|Find a project team, study together or host an event across faculties.|Study group|Study session|Event|A course, a project or a weekly group|Set a time and place to revise together|A talk, a tournament or a city walk|Around campus|Search by topic, place or faculty|All|Groups|Study|Events|Mine|Title|Location or meeting link|Date and time|Capacity including you|Description|Create|Join group|Sign up|Leave|Withdraw|Cancel|Full|Started|Participants|Nothing scheduled yet. Choose a format above to get started.|No matches|Choose a future time.|Visible to all students in the app. Times are local.|Cancel for everyone?|Check availability and capacity.|Hosted by'
+ en:'Campus|Groups & events|Find a project team, study together or host an event across faculties.|Study group|Study session|Event|A course, a project or a weekly group|Set a time and place to revise together|A talk, a tournament or a city walk|Around campus|Search by topic, place or faculty|All|Groups|Study|Events|Mine|Title|Location or meeting link|Date and time|Capacity including you|Description|Create|Join group|Sign up|Leave|Withdraw|Cancel|Full|Started|Participants|Nothing scheduled yet. Choose a format above to get started.|No matches|Choose a future time.|Visible to all students in the app. Times are local.|Cancel for everyone?|Check availability and capacity.|Hosted by',
+ sk:'Kampus|Skupiny a akcie|Nájdi spolužiakov naprieč fakultami alebo usporiadaj vlastné stretnutie.|Študijná skupina|Spoločné učenie|Akcia|Pravidelná príprava a projekty|Dohodni miesto a čas na učenie|Prednáška, šport alebo výlet|Na univerzite|Hľadať podľa témy, miesta či fakulty|Všetko|Skupiny|Učenie|Akcie|Moje|Názov|Miesto alebo online odkaz|Dátum a čas|Kapacita vrátane teba|Popis|Vytvoriť|Pridať sa|Prihlásiť sa|Odísť|Odhlásiť sa|Zrušiť|Obsadené|Po začiatku|Účastníci|Zatiaľ tu nič nie je. Vytvor prvé stretnutie hore.|Žiadne výsledky|Zvoľ budúci čas.|Viditeľné pre všetkých študentov v aplikácii. Čas je miestny.|Zrušiť pre všetkých?|Skontroluj kapacitu a dostupnosť.|Organizuje',
+ de:'Campus|Gruppen und Events|Finde Leute aus allen Fakultäten oder organisiere ein eigenes Treffen.|Lerngruppe|Gemeinsam lernen|Event|Regelmäßiges Lernen und Projekte|Ort und Zeit zum Lernen ausmachen|Vortrag, Sport oder Ausflug|An der Uni|Nach Thema, Ort oder Fakultät suchen|Alle|Gruppen|Lernen|Events|Meine|Titel|Ort oder Online-Link|Datum und Uhrzeit|Plätze mit dir|Beschreibung|Erstellen|Beitreten|Anmelden|Verlassen|Abmelden|Absagen|Voll|Hat begonnen|Teilnehmende|Noch nichts geplant. Erstelle oben das erste Treffen.|Keine Treffer|Wähle eine Zeit in der Zukunft.|Für alle Studierenden in der App sichtbar. Die Zeiten sind Ortszeit.|Für alle absagen?|Prüfe Plätze und Verfügbarkeit.|Organisiert von',
+ es:'Campus|Grupos y eventos|Encuentra gente de otras facultades u organiza tu propio encuentro.|Grupo de estudio|Estudiar juntos|Evento|Una asignatura, un proyecto o un grupo semanal|Queda en un sitio y una hora para estudiar|Una charla, deporte o una excursión|En la universidad|Buscar por tema, lugar o facultad|Todo|Grupos|Estudio|Eventos|Míos|Título|Lugar o enlace en línea|Fecha y hora|Plazas contándote a ti|Descripción|Crear|Unirse|Apuntarse|Salir|Desapuntarse|Cancelar|Completo|Ya ha empezado|Participantes|Aún no hay nada. Crea el primer encuentro arriba.|Sin resultados|Elige una hora futura.|Visible para todos los estudiantes de la aplicación. La hora es local.|¿Cancelar para todos?|Revisa las plazas y la disponibilidad.|Organiza',
+ fr:'Campus|Groupes et événements|Trouve des gens de toutes les facultés ou organise ta propre rencontre.|Groupe d’étude|Réviser ensemble|Événement|Un cours, un projet ou un groupe régulier|Choisis un lieu et une heure pour réviser|Une conférence, du sport ou une sortie|À l’université|Chercher par sujet, lieu ou faculté|Tout|Groupes|Révisions|Événements|Les miens|Titre|Lieu ou lien en ligne|Date et heure|Places, toi compris|Description|Créer|Rejoindre|S’inscrire|Quitter|Se désinscrire|Annuler|Complet|Déjà commencé|Participants|Rien de prévu pour l’instant. Crée la première rencontre ci-dessus.|Aucun résultat|Choisis une heure à venir.|Visible par tous les étudiants de l’appli. L’heure est locale.|Annuler pour tout le monde ?|Vérifie les places et la disponibilité.|Organisé par',
+ pl:'Kampus|Grupy i wydarzenia|Znajdź ludzi z różnych wydziałów albo zorganizuj własne spotkanie.|Grupa do nauki|Wspólna nauka|Wydarzenie|Regularna nauka i projekty|Ustal miejsce i czas nauki|Wykład, sport albo wycieczka|Na uczelni|Szukaj tematu, miejsca lub wydziału|Wszystko|Grupy|Nauka|Wydarzenia|Moje|Nazwa|Miejsce lub link online|Data i godzina|Liczba miejsc razem z tobą|Opis|Utwórz|Dołącz|Zapisz się|Opuść|Wypisz się|Odwołaj|Brak miejsc|Już trwa|Uczestnicy|Na razie nic tu nie ma. Utwórz pierwsze spotkanie powyżej.|Brak wyników|Wybierz przyszły termin.|Widoczne dla wszystkich studentów w aplikacji. Czas jest lokalny.|Odwołać dla wszystkich?|Sprawdź liczbę miejsc i dostępność.|Organizuje',
+ zh:'校园|小组和活动|结识各院系的同学，或组织自己的聚会。|学习小组|一起学习|活动|课程、项目或定期小组|约好一起学习的时间和地点|讲座、运动或出游|在校园里|按主题、地点或院系搜索|全部|小组|学习|活动|我的|标题|地点或线上链接|日期和时间|人数上限（包括你）|说明|创建|加入|报名|退出|取消报名|取消|已满|已开始|参与者|还没有安排。在上方创建第一个聚会吧。|没有结果|请选择将来的时间。|应用内所有学生可见。时间为当地时间。|要为所有人取消吗？|请检查名额和可用情况。|组织者'
 }
 const msg=i=>(copyBoard[lang]||copyBoard.en).split('|')[i]
 const menzaWords={
@@ -3127,7 +3201,16 @@ function celebrate(a){
  const b=[...document.querySelectorAll('[data-a]')].find(x=>x.dataset.a===name)
  b?.classList.add('pop');b?.closest('.pollView')?.classList.add('grow')
 }
-function render(){
+// A page is drawn again after every tap, but the keyboard stays on the button it was on.
+function steady(draw){
+ const at=document.activeElement,same=()=>[...document.querySelectorAll('[data-a="'+CSS.escape(at.dataset.a)+'"]')]
+ const n=at?.dataset?.a?same().indexOf(at):-1,bonded=!!at?.closest?.('.bond')
+ draw()
+ if(n<0||at.isConnected||document.activeElement&&document.activeElement!==document.body)return
+ (same()[n]||bonded&&document.querySelector('.bond button'))?.focus?.({preventScroll:true})
+}
+function render(){steady(drawPage)}
+function drawPage(){
  planWatch();planChats();paintInbox()
  if(locked)return
  closeHints();closeHints=()=>{}
@@ -3139,8 +3222,8 @@ function render(){
  $('lang').value=lang
  if(!state)return
  sky()
- $('profile').title=t('Můj profil','Мой профиль');$('profile').setAttribute('aria-label',$('profile').title)
- let face=avatar(state.name)+'<span class=name>'+esc(state.name||t('Můj profil','Мой профиль'))+'</span>'
+ $('profile').title=t('Můj profil','Мой профиль');$('profile').setAttribute('aria-label',$('profile').title+(state.name?': '+state.name:''))
+ let face='<span style="display:contents" aria-hidden=true>'+avatar(state.name)+'</span>'+'<span class=name>'+esc(state.name||t('Můj profil','Мой профиль'))+'</span>'
  const tabs={feed:t('Nástěnka','Лента'),campus:msg(0),lib:t('Knihovna','Библиотека'),saved:t('Uložené','Закладки'),account:w(20)}
  const myPage=!!state.profile&&tab==='account'&&state.authors[accountIndex()]?.mine
  $('profile').dataset.a=myPage?'more':'account'
@@ -3191,7 +3274,7 @@ function render(){
  if(tab==='campus')return board()
  if(tab==='chats')return chatsPage()
  const list=[state.profile.home,...state.profile.follow]
- if(scope!=='uk'&&!list.includes(scope))scope=''
+ if(scope&&scope!=='uk'&&!list.includes(scope))scope='uk'
  
  const post=state.posts.filter(p=>tab==='saved'?p.saved:(scope==='uk'||(scope?p.fac===scope:list.includes(p.fac)))&&(cat==='all'||p.cat===cat))
  if(tab==='feed'){
@@ -3269,13 +3352,13 @@ async function reply(f){
  const id=f.dataset.id,text=f.elements.text.value.trim(),button=f.querySelector('.primary')
  if(!text||button.disabled)return
  button.disabled=true
- if(await refresh({op:'comment',id,text,name:state.name})){replies.delete(id);render()}
+ if(await refresh({op:'comment',id,text,name:state.name})){replies.delete(id);render();if(document.activeElement===document.body)document.querySelector('[data-a="chat:'+CSS.escape(id)+'"]')?.focus({preventScroll:true})}
  else button.disabled=false
 }
 // What can be done with a post besides voting lives behind the three dots.
 function postMenu(p){
  const a=p.hidden?null:state.authors[p.who]
- popup(esc(a?.name||tr(7)),`<div class=createMenu>${!p.mine?btn('flags:'+p.id,p.flagged?reportSent[lang]||reportSent.en:t('Nahlásit','Пожаловаться'),'flag',p.flagged?'danger':''):''}${a&&!p.mine?btn('block:'+p.who,bw(0),'ban'):''}${state.admin||p.mine?btn('remove:'+p.id,t('Smazat','Удалить'),'trash','danger'):''}</div>`)
+ popup(esc(a?.name||tr(7)),`<div class=createMenu>${!p.mine?btn('report:post:'+p.id,p.flagged?reportSent[lang]||reportSent.en:t('Nahlásit','Пожаловаться'),'flag',p.flagged?'danger':''):''}${a&&!p.mine?btn('block:'+p.who,bw(0),'ban'):''}${state.admin||p.mine?btn('remove:'+p.id,t('Smazat','Удалить'),'trash','danger'):''}</div>`)
 }
 const base='https://cuni.primo.exlibrisgroup.com/discovery/'
 const lookupLabels={
@@ -3385,7 +3468,13 @@ const shelfWords={
  ru:'Моя литература|Вся литература|Без папки|Новая папка|Название папки|Сохранить|Сохранено|В папку|Переименовать|Удалить папку|Статьи останутся во «Всей литературе». Удалить папку?|Убрать из библиотеки|Убрать статью из всех папок и библиотеки?|Такая папка уже есть|Не удалось обновить библиотеку|Повторить|Здесь пока нет статей|Найди статью выше и нажми «Сохранить».|Результаты поиска|Выбери папки или просто сохрани статью в библиотеку.|Лимит библиотеки достигнут|Папки|Создать|Изменить папки|Название, автор или DOI',
  cs:'Moje literatura|Všechny články|Bez složky|Nová složka|Název složky|Uložit|Uloženo|Do složky|Přejmenovat|Smazat složku|Články zůstanou v knihovně. Smazat složku?|Odebrat z knihovny|Odebrat článek ze všech složek a knihovny?|Složka už existuje|Knihovnu se nepodařilo aktualizovat|Zkusit znovu|Zatím žádné články|Najdi článek výše a klikni na Uložit.|Výsledky hledání|Vyber složky nebo ulož článek bez složky.|Knihovna je plná|Složky|Vytvořit|Upravit složky|Název, autor nebo DOI',
  uk:'Моя література|Уся література|Без папки|Нова папка|Назва папки|Зберегти|Збережено|У папку|Перейменувати|Видалити папку|Статті залишаться в бібліотеці. Видалити папку?|Прибрати з бібліотеки|Прибрати статтю з усіх папок і бібліотеки?|Папка вже існує|Не вдалося оновити бібліотеку|Повторити|Тут ще немає статей|Знайди статтю вище й натисни «Зберегти».|Результати пошуку|Вибери папки або збережи статтю без папки.|Досягнуто ліміту|Папки|Створити|Змінити папки|Назва, автор або DOI',
- en:'My library|All papers|Unfiled|New folder|Folder name|Save|Saved|Add to folder|Rename|Delete folder|Papers will stay in your library. Delete folder?|Remove from library|Remove this paper from your library and all folders?|Folder already exists|Could not update library|Retry|No papers here yet|Find a paper above and press Save.|Search results|Choose folders or save directly to your library.|Library limit reached|Folders|Create|Edit folders|Title, author or DOI'
+ en:'My library|All papers|Unfiled|New folder|Folder name|Save|Saved|Add to folder|Rename|Delete folder|Papers will stay in your library. Delete folder?|Remove from library|Remove this paper from your library and all folders?|Folder already exists|Could not update library|Retry|No papers here yet|Find a paper above and press Save.|Search results|Choose folders or save directly to your library.|Library limit reached|Folders|Create|Edit folders|Title, author or DOI',
+ sk:'Moja literatúra|Všetky články|Bez priečinka|Nový priečinok|Názov priečinka|Uložiť|Uložené|Do priečinka|Premenovať|Zmazať priečinok|Články zostanú v knižnici. Zmazať priečinok?|Odobrať z knižnice|Odobrať článok zo všetkých priečinkov a knižnice?|Priečinok už existuje|Knižnicu sa nepodarilo aktualizovať|Skúsiť znova|Zatiaľ žiadne články|Nájdi článok vyššie a klikni na Uložiť.|Výsledky hľadania|Vyber priečinky alebo ulož článok bez priečinka.|Knižnica je plná|Priečinky|Vytvoriť|Upraviť priečinky|Názov, autor alebo DOI',
+ de:'Meine Literatur|Alle Artikel|Ohne Ordner|Neuer Ordner|Ordnername|Speichern|Gespeichert|In Ordner|Umbenennen|Ordner löschen|Die Artikel bleiben in der Bibliothek. Ordner löschen?|Aus der Bibliothek entfernen|Artikel aus allen Ordnern und der Bibliothek entfernen?|Diesen Ordner gibt es schon|Die Bibliothek konnte nicht aktualisiert werden|Noch einmal versuchen|Noch keine Artikel|Such oben einen Artikel und tippe auf Speichern.|Suchergebnisse|Wähle Ordner oder speichere ohne Ordner.|Die Bibliothek ist voll|Ordner|Erstellen|Ordner bearbeiten|Titel, Autor oder DOI',
+ es:'Mi biblioteca|Todos los artículos|Sin carpeta|Carpeta nueva|Nombre de la carpeta|Guardar|Guardado|A una carpeta|Cambiar el nombre|Eliminar la carpeta|Los artículos seguirán en la biblioteca. ¿Eliminar la carpeta?|Quitar de la biblioteca|¿Quitar el artículo de todas las carpetas y de la biblioteca?|La carpeta ya existe|No se ha podido actualizar la biblioteca|Reintentar|Aún no hay artículos|Busca un artículo arriba y pulsa Guardar.|Resultados de la búsqueda|Elige carpetas o guarda el artículo sin carpeta.|La biblioteca está llena|Carpetas|Crear|Editar carpetas|Título, autor o DOI',
+ fr:'Ma bibliothèque|Tous les articles|Sans dossier|Nouveau dossier|Nom du dossier|Enregistrer|Enregistré|Dans un dossier|Renommer|Supprimer le dossier|Les articles restent dans la bibliothèque. Supprimer le dossier ?|Retirer de la bibliothèque|Retirer l’article de tous les dossiers et de la bibliothèque ?|Ce dossier existe déjà|Impossible de mettre à jour la bibliothèque|Réessayer|Pas encore d’articles|Trouve un article ci-dessus et appuie sur Enregistrer.|Résultats de la recherche|Choisis des dossiers ou enregistre sans dossier.|La bibliothèque est pleine|Dossiers|Créer|Modifier les dossiers|Titre, auteur ou DOI',
+ pl:'Moja literatura|Wszystkie artykuły|Bez folderu|Nowy folder|Nazwa folderu|Zapisz|Zapisano|Do folderu|Zmień nazwę|Usuń folder|Artykuły zostaną w bibliotece. Usunąć folder?|Usuń z biblioteki|Usunąć artykuł ze wszystkich folderów i biblioteki?|Taki folder już istnieje|Nie udało się zaktualizować biblioteki|Spróbuj ponownie|Nie ma jeszcze artykułów|Znajdź artykuł powyżej i kliknij Zapisz.|Wyniki wyszukiwania|Wybierz foldery albo zapisz artykuł bez folderu.|Biblioteka jest pełna|Foldery|Utwórz|Edytuj foldery|Tytuł, autor lub DOI',
+ zh:'我的文献|全部文献|未归类|新建文件夹|文件夹名称|保存|已保存|加入文件夹|重命名|删除文件夹|文献会保留在文献库中。要删除文件夹吗？|从文献库移除|要从所有文件夹和文献库中移除这篇文献吗？|文件夹已存在|无法更新文献库|重试|还没有文献|在上方找到文献并点击“保存”。|搜索结果|选择文件夹，或直接保存。|文献库已满|文件夹|创建|编辑文件夹|标题、作者或 DOI'
 }
 const sw=i=>(shelfWords[lang]||shelfWords.en).split('|')[i]
 let shelf=null,shelfMode='all',shelfBusy=false,shelfError=false,shelfSession=0
@@ -3476,7 +3565,7 @@ function shelfDialog(x,folder){
 async function shelfAction(op,id){
  if(op==='retryShelf'){shelfError=false;paintShelf();return shelfRequest()}
  if(shelfBusy||!shelf){if(!shelfBusy)await shelfRequest();if(!shelf||shelfBusy)return}
- if(op==='openFolder'){shelfMode=id;paintShelf();return}
+ if(op==='openFolder'){shelfMode=id;steady(paintShelf);return}
  if(op==='newFolder')return shelfDialog()
  if(op==='renameFolder')return shelfDialog(null,shelf.folders.find(f=>f.id===shelfMode))
  if(op==='filePaper')return shelfDialog(found.rows[id])
@@ -3552,6 +3641,8 @@ window.addEventListener('online',resumeFeed)
 window.addEventListener('offline',()=>planWatch())
 window.addEventListener('pagehide',()=>{clearTimeout(watchTimer);watchDue=0;watchController?.abort()})
 window.addEventListener('pageshow',e=>{if(e.persisted)resumeFeed()})
+// Why the last request failed.
+let trouble=''
 async function refresh(a,background=false,soft=false){
  if(busy){
   if(!a)return false
@@ -3559,6 +3650,7 @@ async function refresh(a,background=false,soft=false){
   if(busy)return refresh(a,false,soft)
  }
  let release;busy=new Promise(ok=>release=ok)
+ trouble=''
  try{
  const r=await api('/feed',a?{method:'POST',headers:{'Content-Type':'application/json','X-Folio':'1'},body:JSON.stringify(a)}:{})
  if(r.status===428)return false
@@ -3591,7 +3683,9 @@ async function refresh(a,background=false,soft=false){
  }
  return true
  }catch(e){
- if(background||a?.op==='look'&&e.why==='person')return false
+ trouble=e.why||e.message
+ // The page of a scanned code says itself what went wrong.
+ if(background||a?.op==='look')return false
  const s={code:gw(16),wait:gw(17),photos:gw(18),nick:fw(13),nickBad:fw(15),taken:fw(14),person:ac(3)}[e.why]||(e.message==='422'?wordsRefused[lang]||wordsRefused.en:e.message==='429'&&a?.op==='post'?retention(1):e.message==='409'&&['attend','organize','editActivity'].includes(a?.op)?msg(35):e.message==='429'&&a?.op==='comment'?( {cs:'Limit komentářů',ru:'Достигнут лимит комментариев',uk:'Досягнуто ліміту коментарів',de:'Kommentarlimit erreicht',fr:'Limite de commentaires atteinte',es:'Límite de comentarios alcanzado',pl:'Limit komentarzy',sk:'Limit komentárov',zh:'已达到评论上限'}[lang]||'Comment limit reached')+' (80)': ['400' ,'403','404','413'].includes(e.message)?t('Zkontroluj pole a obrázek.','Проверь поля и изображение.'):e.message==='401'?t('Přihlášení vypršelo. Přihlas se znovu.','Сеанс истёк. Войди снова.'):e.message==='409'?t('Limit pilotu nebo souběžná změna.','Лимит пилота или одновременное изменение.'):t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.'))
  if(!state)$('main').innerHTML=`<div class=box>${s} ${btn('reload',t('Obnovit','Обновить'))}</div>`
  const place=$('error')
@@ -3645,6 +3739,27 @@ async function leaveModal(){
  if(unsaved()&&!await ask(...(draftWords[lang]||draftWords.en).split('|')))return
  modal.close()
 }
+// The same care for a profile that was changed but not saved yet.
+const editWords={
+ ru:'Выйти без сохранения? Изменения профиля пропадут.|Не сохранять|Продолжить',
+ cs:'Odejít bez uložení? Změny v profilu se ztratí.|Neukládat|Pokračovat v úpravách',
+ uk:'Вийти без збереження? Зміни профілю пропадуть.|Не зберігати|Продовжити',
+ en:'Leave without saving? Your profile changes will be lost.|Don’t save|Keep editing',
+ sk:'Odísť bez uloženia? Zmeny v profile sa stratia.|Neuložiť|Pokračovať v úpravách',
+ de:'Ohne Speichern verlassen? Die Änderungen am Profil gehen verloren.|Nicht speichern|Weiter bearbeiten',
+ es:'¿Salir sin guardar? Se perderán los cambios del perfil.|No guardar|Seguir editando',
+ fr:'Quitter sans enregistrer ? Les changements du profil seront perdus.|Ne pas enregistrer|Continuer',
+ pl:'Wyjść bez zapisywania? Zmiany w profilu przepadną.|Nie zapisuj|Edytuj dalej',
+ zh:'不保存就离开？个人资料的更改会丢失。|不保存|继续编辑'
+}
+const leaving=['feed','campus','saved','lib','account','more','chats','event','person','launchCreate']
+function edited(){
+ const f=$('settings')
+ if(!f||!state?.profile)return false
+ return f.dataset.edited==='1'||f.newPhoto!==undefined||[...f.elements].some(x=>x.type==='checkbox'?x.checked!==x.defaultChecked:x.matches('select')?[...x.options].some(o=>o.selected!==o.defaultSelected):x.matches('input,textarea')&&x.type!=='file'&&x.value!==x.defaultValue)
+}
+const dropEdits=()=>ask(...editWords[lang].split('|'))
+addEventListener('beforeunload',e=>{if(unsaved()||edited())e.preventDefault()})
 modal.addEventListener('cancel',e=>{if(unsaved()){e.preventDefault();leaveModal()}})
 // On a phone the window can be pulled down by its title or thrown away with a quick swipe.
 let pull=null
@@ -3685,7 +3800,7 @@ function popup(title,body,save){
  for(const field of f.querySelectorAll('textarea[required],input[required]')){if(!field.value.trim()){field.value='';field.reportValidity();return}}
  button.disabled=true
  try{const values=Object.fromEntries(new FormData(f))
- const a=await save(values);if(a&&await refresh(a)){modal.close();if(a.op==='organize'){choice='mine';needle='';board();$('findActivity').scrollIntoView?.({block:'center'})}if(a.op==='post'){ranking='new';scope='';if(tab==='account'){privatePosts=!!a.hidden;render();scrollTo(0,0)}else visit('feed')}}}
+ const a=await save(values);if(a&&await refresh(a)){modal.close();if(a.op==='organize'){choice='mine';needle='';board();$('findActivity').scrollIntoView?.({block:'center'})}if(a.op==='post'){ranking='new';if(scope&&scope!==state.profile.home)scope='uk';if(tab==='account'){privatePosts=!!a.hidden;render();scrollTo(0,0)}else visit('feed')}}}
  catch{$('error').textContent=t('Zkontroluj pole a obrázek.','Проверь поля и изображение.')}
  finally{button.disabled=false}
  }
@@ -3712,19 +3827,22 @@ function editBanner(){
 }
 $('profile').dataset.a='account'
 $('lang').onchange=()=>{
- const f=$('settings'),old=f?{invite:f.elements.invite?.value,newPhoto:f.newPhoto,bio:f.elements.bio.value,social:socials(f),showLinks:$('socials').open,expanded:$('options').open,home:f.elements.namedItem("home").value,name:f.elements.namedItem("name").value,follow:new FormData(f).getAll("follow")}:null
+ const f=$('settings'),old=f?{invite:f.elements.invite?.value,newPhoto:f.newPhoto,bio:f.elements.bio.value,social:socials(f),showLinks:$('socials').open,expanded:$('options').open,home:f.elements.namedItem("home").value,name:f.elements.namedItem("name").value,follow:new FormData(f).getAll("follow")}:null,touched=edited()
  lang=$('lang').value;localStorage.folioLang=lang;languageNames();document.documentElement.lang=lang;$('note').textContent='';if(locked)return lockUI();render()
- if(old)settings(old)
+ if(old){settings(old);if(touched)$('settings').dataset.edited='1'}
 }
-document.addEventListener('submit',e=>{
+const exitWords={ru:'Выйти из аккаунта на этом устройстве?',cs:'Odhlásit se na tomto zařízení?',uk:'Вийти з акаунта на цьому пристрої?',en:'Sign out on this device?',sk:'Odhlásiť sa na tomto zariadení?',de:'Auf diesem Gerät abmelden?',es:'¿Cerrar la sesión en este dispositivo?',fr:'Se déconnecter sur cet appareil ?',pl:'Wylogować się na tym urządzeniu?',zh:'要在此设备上退出登录吗？'}
+document.addEventListener('submit',async e=>{
  if(e.target.matches?.('.replyForm')){e.preventDefault();return reply(e.target)}
  if(e.target.matches?.('form.prefLogout')){
   e.preventDefault()
-  const label=({cs:'Odhlašování z účtu…',ru:'Выход из аккаунта…',uk:'Вихід з акаунта…',en:'Signing out…'})[lang]||'Signing out…'
+  const {action}=e.target
+  if(state&&!await ask(exitWords[lang],pref(5)))return
+  const label=({cs:'Odhlašování z účtu…',ru:'Выход из аккаунта…',uk:'Вихід з акаунта…',en:'Signing out…',sk:'Odhlasovanie z účtu…',de:'Abmeldung läuft…',es:'Cerrando sesión…',fr:'Déconnexion…',pl:'Wylogowywanie…',zh:'正在退出登录…'})[lang]
   watchController?.abort()
   sessionStorage.removeItem('folioProof')
   document.body.innerHTML=`<div id="folioLaunch" role="status"><div class="brand"><img src="/192.png?v=dialog1" alt=""><b>Folio <span>Campus</span></b><p style="margin:12px 0 0;color:var(--accent);font-weight:600">${label}</p><i class="loadTrack" role="progressbar" aria-label="${label}"></i></div>${sceneArt}</div>`
-  fetch(e.target.action,{method:'POST',credentials:'same-origin',headers:{accept:'application/json'}}).finally(()=>location.replace('/'))
+  fetch(action,{method:'POST',credentials:'same-origin',headers:{accept:'application/json'}}).finally(()=>location.replace('/'))
   return
  }
  if(e.target.id!=='search')return
@@ -3735,10 +3853,13 @@ document.addEventListener('click',async e=>{
  const action=e.target.closest('[data-a]')?.dataset.a;if(!action)return
  const [op,id,cid]=action.split(':')
  if(op==='reload'){held=null;if(state?.profile&&tab==='feed')render();return refresh()}
+ if(op==='close')return leaveModal()
  if(!state)return
- if(!state.profile&&op!=='install'&&op!=='close')return
+ if(!state.profile&&op!=='install')return
+ if(leaving.includes(op)&&edited()&&!await dropEdits())return
  if(['openFolder','newFolder','renameFolder','dropFolder','editPaper','forgetPaper','filePaper','retryShelf'].includes(op))return shelfAction(op,id)
  if(op==='discover'){scope='uk';visit('feed','',id);return}
+ if(op==='everywhere'){scope=localStorage.folioScope='uk';render();return}
  if(op==='focusCatalog'){$('search').elements.q.focus();$('search').elements.q.select();return}
  if(op==='clearBookFilter'){const field=$('bookFilter');field.value='';field.dispatchEvent(new Event('input'));field.focus();return}
  if(op==='clearSaved'){savedQuery='';savedTopic='all';render();$('bookmarkSearch')?.focus();return}
@@ -3758,10 +3879,11 @@ document.addEventListener('click',async e=>{
  if(['likes','down','saves'].includes(op))return tap({op,id})
  if(op==='sendReply')return
  if(op==='postMenu')return postMenu(state.posts.find(p=>p.id===id))
- if(op==='flags'||op==='remove')modal.close()
+ if(op==='remove')modal.close()
  if(op==='plan')return plan(id)
  if(op==='event'){if(modal.open)modal.close();visit('campus',id);refresh();return}
  if(['befriend','unfriend','refuse','unask'].includes(op))return friendAction(op,+id)
+ if(op==='meet')return meet()
  if(op==='myCode')return myCode(id)
  if(op==='nick')return editNick()
  if(op==='scan')return scanCode()
@@ -3769,7 +3891,7 @@ document.addEventListener('click',async e=>{
  if(op==='shareEvent')return shareEvent(state.activities.find(x=>x.id===id))
  if(op==='editEvent'){const x=state.activities.find(x=>x.id===id);return plan(x.kind,x)}
  if(op==='menza')return openMenza()
- if(op==='menzaDay'){menzaDay=id;return paintMenza()}
+ if(op==='menzaDay'){menzaDay=id;return steady(paintMenza)}
  if(op==='calendar')return addToCalendar(state.activities.find(x=>x.id===id))
  if(op==='resetBoard'){choice='all';needle='';board();$('findActivity').focus();return}
  if(op==='filterBoard'){
@@ -3783,10 +3905,9 @@ document.addEventListener('click',async e=>{
   return
  }
  if(op==='changeCover'&&tab==='account'&&state.authors[accountIndex()]?.mine)return changeCover()
- if(op==='myPosts'){privatePosts=id==='private';friendsOpen=id==='friends';accountPage();return rise(document.querySelectorAll('.userTabs~*'))}
+ if(op==='myPosts'){privatePosts=id==='private';friendsOpen=id==='friends';steady(accountPage);return rise(document.querySelectorAll('.userTabs~*'))}
  if(['feed','campus','saved','lib','account','more','chats'].includes(op)){if(op==='lib'&&tab!=='lib'&&shelf&&!shelfBusy)shelfRequest();visit(op);if(tab==='account'||tab==='campus'||tab==='feed'||tab==='saved')refresh();if(tab==='more')loadChatReports();return}
  if(op==='im')return chatAction(id,cid)
- if(op==='close')return leaveModal()
  if(op==='prefEdit'){
   fromPrefs=true;fromAccount=false;tab='profile'
   return turn(()=>{
@@ -3828,11 +3949,12 @@ document.addEventListener('click',async e=>{
  if(op==='reports')return loadChatReports().then(reportList)
  if(op==='dismiss'||op==='punish')return judge(op,id,cid)
  if(op==='report'){
-  const story=id==='story'
-  if(await refresh({op,kind:id,id:cid,cid:action.split(':')[3]})){
+  const story=id==='story',sub=action.split(':')[3]
+  if(id==='post')modal.close()
+  if(await refresh({op,kind:id,id:cid,cid:sub})){
    if(story)showStory(cid)
-   const row=story?null:id==='event'?state.activities.find(x=>x.id===cid):state.posts.find(x=>x.id===cid)?.comments.find(c=>c.id===action.split(':')[3])
-   if(row?.flagged)toast(reportSent[lang]||reportSent.en)
+   const post=state.posts.find(x=>x.id===cid),row=story?null:id==='event'?state.activities.find(x=>x.id===cid):id==='post'?post:post?.comments.find(c=>c.id===sub)
+   if(row)toast((row.flagged?reportSent:reportBack)[lang])
   }
   return
  }
@@ -3857,8 +3979,18 @@ addEventListener('touchstart',()=>{},{passive:true})
 window.addEventListener('popstate',e=>{ownMove=!!e.hasUAVisualTransition})
 // The browser would move the old page to the scroll of the new one before the glide starts.
 history.scrollRestoration='manual'
-window.addEventListener('hashchange',e=>{
+let letGo=false
+window.addEventListener('hashchange',async e=>{
  if(!state?.profile)return
+ const draft=unsaved()
+ if(!letGo&&e.oldURL&&(draft||edited())){
+  // The address returns to the page with the text, and the person decides.
+  history.pushState(null,'',e.oldURL);ownMove=false
+  if(draft)await leaveModal()
+  if(draft?!modal.open:await dropEdits()){letGo=true;history.back()}
+  return
+ }
+ letGo=false
  if(e.oldURL)spots.set(new URL(e.oldURL).hash,scrollY)
  tab=route();privatePosts=friendsOpen=false;if(modal.open)modal.close()
  const draw=()=>{render();scrollTo(0,spots.get(location.hash)||0);meet()}
