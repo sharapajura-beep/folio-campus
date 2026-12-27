@@ -268,3 +268,13 @@ test('inside Instagram the sign-in page explains how to get out',async t=>{
  }
  const usual=await page('','en',t,{path:'/#join/ABCD2345'});assert.equal(usual.$('#escape').hidden,true);assert.equal(usual.$('#create').hidden,false);assert.match(usual.$('#invited').textContent,/invited/)
 })
+
+test('feedback reaches only the moderator, has a limit and goes when it is done',async()=>{
+ const text='The menu is empty',r=await run('late',{op:'feedback',text,about:'iPhone · Safari'})
+ assert.equal(r.notes,undefined);assert.doesNotMatch(JSON.stringify(await run('alice')),/The menu is empty/)
+ const boss=await run('boss'),note=boss.notes[0];assert.equal(note.text,text);assert.equal(note.about,'iPhone · Safari');assert.equal(boss.authors[note.who].name,'late')
+ assert.equal((await call('late',{op:'feedback',text:'  '})).status,400);assert.equal((await call('late',{op:'noted',id:note.id})).status,403)
+ assert.equal((await call('stranger',{op:'feedback',text})).status,403)
+ let last;for(let i=0;i<11;i++)last=await call('late',{op:'feedback',text:'again '+i});assert.equal(last.status,429)
+ const left=await run('boss',{op:'noted',id:note.id});assert(!left.notes.some(n=>n.id===note.id));assert(left.notes.length)
+})

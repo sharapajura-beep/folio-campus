@@ -23,7 +23,7 @@ a{color:var(--accent)}li{margin:6px 0}.date{color:var(--grey);font-size:14px}[hi
 <h2>Co ukládáme</h2><ul>
 <li><b>Přihlášení.</b> Od Googlu dostaneme jen technické číslo účtu a uložíme jeho otisk. O e-mail ani jméno Google nežádáme. U přístupového klíče ukládáme jeho veřejnou část. Otisk prstu ani obličej zařízení nikdy neodesílá.</li>
 <li><b>Profil.</b> Jméno, které si zvolíš, fakultu a podle tvé volby fotku, text o sobě a odkazy na sociální sítě.</li>
-<li><b>Obsah.</b> Příspěvky, komentáře, hlasy, příběhy, akce, záložky, nahlášení, knihovnu, přátele, žádosti o přátelství a seznam zablokovaných.</li>
+<li><b>Obsah.</b> Příspěvky, komentáře, hlasy, příběhy, akce, záložky, nahlášení, knihovnu, přátele, žádosti o přátelství, seznam zablokovaných a zprávy, které napíšeš moderátorovi, spolu s typem zařízení, prohlížečem a velikostí okna.</li>
 <li><b>Zprávy.</b> Soukromé a skupinové chaty, jejich členy a nahlášené zprávy. Text ukládáme zašifrovaný klíčem na našem serveru. Není to koncové šifrování: kdo spravuje server, mohl by ho technicky přečíst.</li>
 <li><b>Dvoufázové ověření.</b> Pokud ho zapneš, uložíme jeho tajný klíč zašifrovaně.</li>
 <li><b>Ochrana před zneužitím.</b> Počítáme pokusy o přihlášení a nahrané fotky. Z IP adresy přitom uložíme jen otisk, nejdéle na den.</li></ul>
@@ -38,6 +38,7 @@ a{color:var(--accent)}li{margin:6px 0}.date{color:var(--grey);font-size:14px}[hi
 <h2>Jak dlouho</h2><ul>
 <li>Příspěvky mažeme po 60 dnech, uložené v něčích záložkách po 180 dnech. Je-li nástěnka plná, i dříve.</li>
 <li>Příběhy zmizí po 24 hodinách, akce s datem den po začátku.</li>
+<li>Zprávy pro moderátora mažeme, jakmile je vyřídíme, nejpozději po 90 dnech.</li>
 <li>Zprávy mažeme nejpozději po 180 dnech bez aktivity v chatu. V dlouhém chatu zůstává jen přibližně 500 posledních. Vlastní zprávu můžeš smazat všem.</li>
 <li>Pro případ poruchy děláme zálohu nástěnky a zašifrovanou zálohu chatů a knihoven. Smazané věci z ní zmizí s další zálohou, obvykle do jednoho dne. Po smazání účtu odstraníme starou zálohu hned.</li>
 <li>Profil, knihovna a ostatní údaje zůstávají do smazání účtu. Přihlášení trvá nejvýše 30 dní.</li></ul>
@@ -52,7 +53,7 @@ a{color:var(--accent)}li{margin:6px 0}.date{color:var(--grey);font-size:14px}[hi
 <h2>What we store</h2><ul>
 <li><b>Sign-in.</b> Google gives us only a technical account number, and we store its hash. We do not ask Google for your email or name. For a passkey we store its public part. Your fingerprint or face never leaves your device.</li>
 <li><b>Profile.</b> The name you choose, your faculty and, if you add them, a photo, a short bio and social links.</li>
-<li><b>Content.</b> Posts, comments, votes, stories, events, bookmarks, reports, your library, friends, friend requests and your list of blocked users.</li>
+<li><b>Content.</b> Posts, comments, votes, stories, events, bookmarks, reports, your library, friends, friend requests, your list of blocked users and the feedback you send us, together with your device type, browser and window size.</li>
 <li><b>Messages.</b> Private and group chats, their members and reported messages. We store the text encrypted with a key on our server. This is not end-to-end encryption: whoever runs the server could technically read it.</li>
 <li><b>Two-factor authentication.</b> If you turn it on, we store its secret key encrypted.</li>
 <li><b>Protection from abuse.</b> We count sign-in attempts and uploaded photos. From an IP address we keep only a keyed hash, for a day at most.</li></ul>
@@ -67,6 +68,7 @@ a{color:var(--accent)}li{margin:6px 0}.date{color:var(--grey);font-size:14px}[hi
 <h2>How long</h2><ul>
 <li>We delete posts after 60 days, or after 180 days if someone bookmarked them. When the feed is full, they may go sooner.</li>
 <li>Stories disappear after 24 hours, events with a date one day after they start.</li>
+<li>We delete feedback once it is dealt with, after 90 days at the latest.</li>
 <li>We delete messages after at most 180 days without activity in the chat. A long chat keeps only about its last 500. You can delete your own message for everyone.</li>
 <li>In case of a failure we keep a backup of the feed and an encrypted backup of chats and libraries. Deleted items leave it with the next backup, usually within a day. When you delete your account, we remove the old backup at once.</li>
 <li>Your profile, library and other data stay until you delete your account. A sign-in lasts at most 30 days.</li></ul>
@@ -81,7 +83,7 @@ a{color:var(--accent)}li{margin:6px 0}.date{color:var(--grey);font-size:14px}[hi
 <h2>Что мы храним</h2><ul>
 <li><b>Вход.</b> От Google мы получаем только технический номер аккаунта и храним его хеш. Почту и имя у Google не запрашиваем. Для ключа доступа храним его открытую часть. Отпечаток пальца и лицо устройство никуда не отправляет.</li>
 <li><b>Профиль.</b> Имя, которое ты выбираешь, факультет и, если добавишь, фото, рассказ о себе и ссылки на соцсети.</li>
-<li><b>Контент.</b> Посты, комментарии, голоса, истории, события, закладки, жалобы, библиотеку и список заблокированных.</li>
+<li><b>Контент.</b> Посты, комментарии, голоса, истории, события, закладки, жалобы, библиотеку, друзей, заявки в друзья, список заблокированных и отзывы, которые ты нам пишешь, вместе с типом устройства, браузером и размером окна.</li>
 <li><b>Сообщения.</b> Личные и групповые чаты, их участников и сообщения, на которые пожаловались. Текст хранится зашифрованным ключом на нашем сервере. Это не сквозное шифрование: тот, кто управляет сервером, технически мог бы его прочитать.</li>
 <li><b>Двухфакторный вход.</b> Если включишь его, секретный ключ хранится в зашифрованном виде.</li>
 <li><b>Защита от злоупотреблений.</b> Мы считаем попытки входа и загруженные фото. От IP-адреса при этом хранится только хеш, не дольше суток.</li></ul>
@@ -96,6 +98,7 @@ a{color:var(--accent)}li{margin:6px 0}.date{color:var(--grey);font-size:14px}[hi
 <h2>Как долго</h2><ul>
 <li>Посты удаляются через 60 дней, а сохранённые кем-то в закладки — через 180. Если лента заполнена, это может случиться раньше.</li>
 <li>Истории исчезают через 24 часа, события с датой — через день после начала.</li>
+<li>Отзывы удаляются, когда мы их разобрали, но не позже чем через 90 дней.</li>
 <li>Сообщения удаляются не позже чем через 180 дней без активности в чате. В длинном чате остаются примерно 500 последних. Своё сообщение можно удалить у всех.</li>
 <li>На случай сбоя мы храним копию ленты и зашифрованную копию чатов и библиотек. Удалённое исчезает из неё со следующей копией, обычно в течение суток. Когда удаляют аккаунт, старая копия стирается сразу.</li>
 <li>Профиль, библиотека и остальные данные хранятся до удаления аккаунта. Вход действует не дольше 30 дней.</li></ul>
@@ -110,7 +113,7 @@ a{color:var(--accent)}li{margin:6px 0}.date{color:var(--grey);font-size:14px}[hi
 <h2>Що ми зберігаємо</h2><ul>
 <li><b>Вхід.</b> Від Google ми отримуємо лише технічний номер акаунта і зберігаємо його хеш. Пошту та ім’я в Google не запитуємо. Для ключа доступу зберігаємо його відкриту частину. Відбиток пальця та обличчя пристрій нікуди не надсилає.</li>
 <li><b>Профіль.</b> Ім’я, яке ти обираєш, факультет і, якщо додаси, фото, розповідь про себе та посилання на соцмережі.</li>
-<li><b>Контент.</b> Дописи, коментарі, голоси, історії, події, закладки, скарги, бібліотеку та список заблокованих.</li>
+<li><b>Контент.</b> Дописи, коментарі, голоси, історії, події, закладки, скарги, бібліотеку, друзів, запити в друзі, список заблокованих і відгуки, які ти нам пишеш, разом із типом пристрою, браузером і розміром вікна.</li>
 <li><b>Повідомлення.</b> Особисті та групові чати, їхніх учасників і повідомлення, на які поскаржилися. Текст зберігається зашифрованим ключем на нашому сервері. Це не наскрізне шифрування: той, хто керує сервером, технічно міг би його прочитати.</li>
 <li><b>Двофакторний вхід.</b> Якщо увімкнеш його, секретний ключ зберігається зашифрованим.</li>
 <li><b>Захист від зловживань.</b> Ми рахуємо спроби входу та завантажені фото. Від IP-адреси при цьому зберігається лише хеш, не довше доби.</li></ul>
@@ -125,6 +128,7 @@ a{color:var(--accent)}li{margin:6px 0}.date{color:var(--grey);font-size:14px}[hi
 <h2>Як довго</h2><ul>
 <li>Дописи видаляються через 60 днів, а збережені кимось у закладки — через 180. Якщо стрічка заповнена, це може статися раніше.</li>
 <li>Історії зникають через 24 години, події з датою — через день після початку.</li>
+<li>Відгуки видаляються, коли ми їх розібрали, але не пізніше ніж через 90 днів.</li>
 <li>Повідомлення видаляються не пізніше ніж через 180 днів без активності в чаті. У довгому чаті залишаються приблизно 500 останніх. Своє повідомлення можна видалити в усіх.</li>
 <li>На випадок збою ми зберігаємо копію стрічки й зашифровану копію чатів і бібліотек. Видалене зникає з неї з наступною копією, зазвичай протягом доби. Коли видаляють акаунт, стара копія стирається одразу.</li>
 <li>Профіль, бібліотека та інші дані зберігаються до видалення акаунта. Вхід діє не довше 30 днів.</li></ul>

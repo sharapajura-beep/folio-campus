@@ -74,7 +74,7 @@ const SEAT='0576686ce0e50540846f9642ac93568fa1f790fbf5ec8aaf8c32e85cbea4b8e2'
 async function tell(){
  const to=process.env.FOLIO_ALERT_URL
  if(!to||await tooMany(['alert',1,600]))return
- await fetch(to,{method:'POST',body:'Folio Campus: nové nahlášení',signal:AbortSignal.timeout(3000)}).catch(e=>console.error('alert',e.name))
+ await fetch(to,{method:'POST',body:'Folio Campus: nové nahlášení nebo zpráva',signal:AbortSignal.timeout(3000)}).catch(e=>console.error('alert',e.name))
 }
 // How long a sign-in lasts, in seconds. NIST SP 800-63B-4 advises 30 days at most for ordinary services.
 const SIGNED_IN=30*86400

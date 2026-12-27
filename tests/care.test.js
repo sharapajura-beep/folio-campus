@@ -134,3 +134,12 @@ test('every topic has its own picture and stays chosen after a tap',async t=>{
  own(pictures('.chips'));await p.click('cat:market');assert.equal(p.$('.chips .active').dataset.a,'cat:market');assert(p.$('.firstPost .tone-market'));assert.equal(p.doc.activeElement.dataset.a,'cat:market')
  await p.click('campus');own(pictures('.boardTabs'));await p.click('filterBoard:group');assert.equal(p.$('.boardTabs [aria-pressed=true]').dataset.a,'filterBoard:group');assert(p.$('#resultsBoard .tone-group'))
 })
+
+test('a newcomer is greeted once and can write to the moderator',async t=>{
+ const p=await page('alice',t);assert(p.$('.helloCard'));await p.click('feedback')
+ p.$('#dialogform textarea').value='I cannot find my group';p.$('#dialogform').requestSubmit();await p.wait()
+ assert(!p.$('#modal').open);assert.match(p.note(),/Thank you/)
+ await p.click('hello');assert.equal(p.$('.helloCard'),null)
+ const boss=await page('boss',t,{hash:'#settings'});assert(boss.$('#profile .badge'));await boss.click('notes');assert.match(boss.$('#modal').textContent,/I cannot find my group/)
+ await boss.click(boss.$('[data-a^="noted:"]').dataset.a);assert.doesNotMatch(boss.$('#modal').textContent,/I cannot find/)
+})

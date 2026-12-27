@@ -26,7 +26,7 @@
 - **Canteen menus** — dishes, prices and allergens of the university canteens; events can be added to a calendar
 - **UKAŽ research & personal shelf** — search academic papers and save bookmarks
 - **Security** — Passkeys (WebAuthn), Google Sign-In, optional 2FA (TOTP), remote session revocation
-- **4 languages** — Czech, English, Russian, Ukrainian
+- **10 languages** — Czech, English, Russian, Ukrainian, Slovak, German, Spanish, French, Polish, Chinese
 
 ## English
 
@@ -43,6 +43,10 @@ New sign-ins last up to 30 days. Existing sessions keep their original expiry. A
 The moderator is the account whose code is in `FOLIO_ADMIN_ID`. While there is no moderator, only the owner's secret link (`/#moderator/…`) shows the code of the signed-in account; the server knows just the SHA-256 of that secret (`FOLIO_SEAT`). In settings the moderator can take a copy of the two server keys, encrypted for the key in `lib/key-copy.js`. In settings the moderator can close the pilot: new people then need a link or a code, and those already inside stay. The moderator can also close an account. Everything its owner wrote disappears, and opening it again brings everything back. Closing an account through an anonymous post does not show who wrote it.
 
 Reports appear as a number on the moderator’s profile button. If `FOLIO_ALERT_URL` is set, the server also sends a short note without names to that address, at most every 10 minutes.
+
+### Feedback
+
+**Settings → Something wrong, or an idea?** sends up to 1,000 characters to the moderator, together with the device, the browser and the size of the window, which the person sees before sending. The moderator reads them under **Settings → Feedback**. They are deleted when marked as done, after 90 days, or with the account.
 
 ### Data retention and account deletion
 
