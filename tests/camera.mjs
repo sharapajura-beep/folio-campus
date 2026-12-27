@@ -55,8 +55,8 @@ assert(!doc.querySelector('#storyCamera').hidden)
 assert(!doc.querySelector('#storyPick').disabled)
 modal.close()
 // A picture becomes a tall 9:16 story: a tall one fills the frame, a wide one stays whole until it is filled and moved.
-const drawn=[]
-w.HTMLCanvasElement.prototype.getContext=function(){const c=this;return {fillRect(){},drawImage(im,...a){drawn.push([a.slice(0,4).map(Math.round),c.width,c.height])}}}
+const drawn=[],flips=[]
+w.HTMLCanvasElement.prototype.getContext=function(){const c=this;return {fillRect(){},translate(){},scale(x){flips.push(x)},drawImage(im,...a){drawn.push([a.slice(0,4).map(Math.round),c.width,c.height])}}}
 w.HTMLCanvasElement.prototype.toDataURL=()=>'data:image/jpeg;base64,'+Buffer.concat([Buffer.from([255,216,255]),Buffer.alloc(200),Buffer.from([255,217])]).toString('base64')
 const pick=async(width,height)=>{
  w.createImageBitmap=async()=>({width,height,close(){}})
@@ -77,6 +77,15 @@ const [[x,,width,height]]=await send()
 assert(x>656);assert.equal(width,608);assert.equal(height,1080)
 await open();await pick(1920,1080);assert.deepEqual(await send(),[[0,0,1920,1080],1600,900])
 await open();await pick(1080,1920);assert(doc.querySelector('#storyFill').hidden);modal.close()
+// A selfie is seen and taken as in a mirror, the other camera is not.
+w.navigator.mediaDevices.getUserMedia=camera
+for(const k of ['videoWidth','videoHeight'])Object.defineProperty(w.HTMLVideoElement.prototype,k,{value:k==='videoWidth'?1080:1920})
+await open();flips.length=0
+const video=doc.querySelector('#storyVideo');video.onloadedmetadata()
+assert(!video.classList.contains('selfie'));doc.querySelector('#snapStory').click();assert.deepEqual(flips,[])
+doc.querySelector('#storyCamera').click();await wait();doc.querySelector('#storyFlip').click();await wait();video.onloadedmetadata()
+assert(video.classList.contains('selfie'));doc.querySelector('#snapStory').click();assert.deepEqual(flips,[-1])
+modal.close()
 console.log('Tall stories, whole photos and moving them OK')
 console.log('Camera switching, cleanup, late permission and fallback OK')
 process.exit(0)

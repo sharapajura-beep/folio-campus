@@ -846,6 +846,7 @@ dialog.studioModal{width:min(760px,94vw);max-height:94dvh}
 #storyStage video,#storyStage img:not(.avatar img),.studioSky{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:-1}
 #storyStage video,#storyStage .haze,.filled #storyImage{object-fit:cover!important}
 .filled #storyWords{pointer-events:none}
+#storyVideo.selfie{transform:scaleX(-1)}
 .filled #storyImage{touch-action:none;cursor:grab}
 #storyFill{position:absolute;top:26px;right:10px;z-index:1;width:40px;height:40px;padding:0;border-radius:50%;background:#10141866;color:#fff}
 .studioBy{pointer-events:none}.still .studioBy>span{margin-right:44px}
@@ -2170,10 +2171,11 @@ async function readPhoto(file){
  return createImageBitmap(file)
 }
 // Draws a part of a picture onto a new canvas, the longer side at most this long.
-function cutOut(im,[x,y,w,h],most){
+function cutOut(im,[x,y,w,h],most,flip){
  const scale=Math.min(1,most/Math.max(w,h)),c=document.createElement('canvas')
  c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale))
  const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height)
+ if(flip){g.translate(c.width,0);g.scale(-1,1)}
  g.drawImage(im,x,y,w,h,0,0,c.width,c.height)
  return c
 }
@@ -2245,7 +2247,7 @@ const studioStrings={
 function composeStory(){
  const s=i=>(studioStrings[lang]||studioStrings.en).split('|')[i]
  const phone=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&matchMedia('(max-width:900px)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
- let source=null,fill=false,at={x:50,y:50},stream=null,serial=0,mode='edit',front=false,native=!navigator.mediaDevices?.getUserMedia,busy=false
+ let source=null,fill=false,at={x:50,y:50},selfie=false,stream=null,serial=0,mode='edit',front=false,native=!navigator.mediaDevices?.getUserMedia,busy=false
  popup(w(6),`<input hidden type=file id=storyGallery accept="image/jpeg,image/png,image/webp"><input hidden type=file id=storyLens accept="image/*" capture="environment">
  <div class=storyStudio>
  <div class=studioFrame><div id=storyStage aria-label="${s(11)}">
@@ -2321,6 +2323,9 @@ function composeStory(){
    stream=next
    const track=stream.getVideoTracks()[0]
    track.onended=()=>{if(job===serial)fail()}
+   // People know their own face from a mirror, so a selfie looks the same way, and so does the photo.
+   selfie=(track.getSettings?.().facingMode||(front?'user':''))==='user'
+   video.classList.toggle('selfie',selfie)
    video.srcObject=stream
    await video.play()
    if(job!==serial||!alive())return
@@ -2332,7 +2337,7 @@ function composeStory(){
   if(!stream||!video.videoWidth||!video.videoHeight)return
   try{
    // What was seen in the frame is what is taken.
-   use(cutOut(video,storyCrop(video.videoWidth,video.videoHeight),1920))
+   use(cutOut(video,storyCrop(video.videoWidth,video.videoHeight),1920,selfie))
   }catch{fail()}
  }
  $('storyFlip').onclick=()=>{front=!front;camera()}
