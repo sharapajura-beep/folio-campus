@@ -48,12 +48,12 @@ section,aside{min-width:0;overflow-wrap:anywhere}
 /* Buttons */
 button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 var(--sub)/20px var(--title);padding:8px 12px;border:0;border-radius:var(--r);background:none;transition:background .15s,color .15s,border-color .15s,transform .2s var(--spring),box-shadow .2s}
 button:active:not(:disabled){transform:scale(.95)}
-button:hover{background:var(--soft)}
+button:hover{background-color:var(--soft)}
 button:disabled{opacity:.5;cursor:default}
 .primary{color:#fff;background:var(--primary);padding:10px 18px;border-radius:24px}
-.primary:hover{color:#fff;background:var(--primary-hover)}
+.primary:hover{color:#fff;background-color:var(--primary-hover)}
 .soft,.editUser,.blockUser{background:var(--card);border:1px solid var(--edge);color:var(--ink);padding:9px 17px;border-radius:24px}
-.soft:hover,.editUser:hover,.blockUser:hover{background:var(--soft)}
+.soft:hover,.editUser:hover,.blockUser:hover{background-color:var(--soft)}
 .danger{color:var(--red)}
 .danger:hover{color:var(--red);background:var(--rose)}
 .marked{color:var(--accent)}
@@ -401,9 +401,9 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 .activity.whole .manage{display:grid;grid-template-columns:1fr 1fr;border:0;padding-top:4px}
 .whole .manage>span:empty{display:none}
 .activity.whole .manage>button{min-height:48px;margin:0;border-radius:24px;background:var(--soft);color:var(--accent)!important}
-.activity.whole .manage>.primary{grid-column:1/-1;background:var(--primary);color:#fff!important}
+.activity.whole .manage>.primary{grid-column:1/-1;background-color:var(--primary);color:#fff!important}
 .activity.whole .manage>:is([data-a^=withdraw],[data-a^=cancel]){color:var(--red)!important}
-.activity .manage .soft{background:var(--soft);border-color:transparent;color:var(--accent)!important}
+.activity .manage .soft{background-color:var(--soft);border-color:transparent;color:var(--accent)!important}
 #dialogform .planHint{display:block;background:var(--soft);border-radius:var(--r);padding:12px}
 #dialogform input[type=datetime-local]{max-width:100%;appearance:none;min-height:42px}
 @media(max-width:600px){
@@ -578,7 +578,7 @@ button.userNick{display:inline-flex;gap:6px;padding:4px 10px 4px 0;margin:-6px 0
 .bond button{white-space:nowrap}
 .bond .only.only{flex:none;width:46px;height:46px;padding:0}
 @media(max-width:380px){.bond:has(.only) button{padding:12px 8px}.bond:has(.only) .primary svg{display:none}}
-.bond .soft:first-child{color:var(--accent);background:var(--tint);border-color:transparent}
+.bond .soft:first-child{color:var(--accent);background-color:var(--tint);border-color:transparent}
 .bondNote{display:flex;gap:10px;align-items:flex-start;margin:20px 0 -4px;padding:12px 14px;border-radius:16px;background:var(--tint);color:var(--accent);font-size:var(--sub);line-height:20px;font-weight:500}
 .beckon{animation:beckon 1.6s .3s ease-out 3}
 @keyframes beckon{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 55%,transparent)}70%,to{box-shadow:0 0 0 16px transparent}}
@@ -1196,6 +1196,48 @@ details[open] #follow{animation:lift .18s var(--ease)}
  :root[data-theme=dark]{--grey:#d3d0e3;--rule:#6b6686;--edge:#928daf}
  input,select,textarea,.box,.publish,.activity,.paperCard,.prefCard,.userPanel,.talkList{border-color:var(--edge)}
 }
+
+/* Raised buttons: one material, smooth enamel. Light falls from above, the lower edge is visible,
+   a pressed button sinks. Only what is a button is raised; posts and labels stay flat.
+   After "skeuomorphic-ui" of MengTo/Skills and micheltucker/pressable.css, both MIT. */
+:root{--sheen:linear-gradient(180deg,#ffffff38,#ffffff0a 46%,#0000 50%,#0000001f);--satin:linear-gradient(180deg,#fff,#fff0 55%,#4f40a012);--glaze:linear-gradient(180deg,#ffffff8c,#fff0 60%,#4f40a00d);--lit:#fff;--ring:#1a173017;--side:#cdc8e2;--fall:#1a173033}
+:root[data-theme=dark]{--satin:linear-gradient(180deg,#ffffff1c,#fff0 55%,#0003);--glaze:linear-gradient(180deg,#ffffff1f,#fff0 60%,#0003);--lit:#ffffff2e;--ring:#ffffff12;--side:#0b0914;--fall:#000a}
+:is(.primary,.topic:has(:checked)){--c:var(--primary);--dark:color-mix(in srgb,var(--c) 66%,#000);background-image:var(--sheen);box-shadow:inset 0 1px 0 #ffffff80,inset 0 0 0 1px #ffffff1f,inset 0 -3px 4px -2px #0004,0 2px 0 var(--dark),0 4px 4px -1px var(--fall),0 10px 18px -6px color-mix(in srgb,var(--c) 62%,transparent)}
+.primary{text-shadow:0 1px 1px #0003}
+.topic:has(:checked){--c:var(--kf)}
+:is(.soft,.editUser,.blockUser,.activity .manage>button:not(.primary),dialog:not(.storyModal,.quickMenu) [data-a=close]){background-image:var(--satin);box-shadow:inset 0 1px 0 var(--lit),0 2px 0 var(--side),0 5px 10px -3px var(--fall)}
+:is(.soft,.editUser,.blockUser){border-color:color-mix(in srgb,var(--edge) 60%,transparent)}
+.topic:not(:has(:checked)){box-shadow:inset 0 1px 0 var(--lit),0 2px 0 color-mix(in srgb,var(--kb) 78%,var(--kf)),0 4px 8px -3px var(--fall)}
+/* Those without a frame get a thin one, so that the upper edge is seen on white */
+:is(.activity .manage>button:not(.primary),dialog:not(.storyModal,.quickMenu) [data-a=close],.bond .soft:first-child){background-image:var(--glaze);box-shadow:inset 0 0 0 1px var(--ring),inset 0 2px 0 -1px var(--lit),0 2px 0 var(--side),0 5px 10px -3px var(--fall)}
+.right .agenda .soft.soft{background-image:none;box-shadow:none}
+/* Pressed: it goes down by the height of its edge */
+:is(.primary,.soft,.editUser,.blockUser,.activity .manage>button,dialog [data-a=close]):active:not(:disabled),.topic:active{transform:translateY(2px);box-shadow:inset 0 2px 5px #0005,inset 0 0 0 1px #0001,0 0 0 var(--side);transition-duration:.06s}
+:is(.soft,.editUser,.blockUser,dialog [data-a=close]):active:not(:disabled){box-shadow:inset 0 2px 5px #1a173038}
+.primary:active:not(:disabled){background-color:color-mix(in srgb,var(--primary) 88%,#000)}
+/* The chosen filter */
+@media(min-width:811px){:is(.chips,.boardTabs){padding-block:2px 8px;margin-bottom:-6px}.boardTabs{margin-block:10px 6px}}
+:is(.chips .active,.boardTabs [aria-pressed=true]),:is(.chips .active,.boardTabs [aria-pressed=true]):hover{position:relative;isolation:isolate;background:none}
+:is(.chips .active,.boardTabs [aria-pressed=true])::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:20px;background:var(--sheen) var(--kf);box-shadow:inset 0 1px 0 #ffffff80,inset 0 -3px 4px -2px #0004,0 2px 0 color-mix(in srgb,var(--kf) 66%,#000),0 3px 4px var(--fall)}
+/* Big coloured keys on the campus and in the search */
+:is(.launchers,.topicGrid) button{background-image:var(--glaze);box-shadow:inset 0 1.5px 0 var(--lit),inset 0 0 0 1px color-mix(in srgb,var(--kf) 12%,transparent),0 3px 0 color-mix(in srgb,var(--kb) 72%,var(--kf)),0 10px 18px -8px color-mix(in srgb,var(--kf) 55%,transparent)}
+:is(.launchers,.topicGrid) button:hover{background-color:var(--kb)}
+:is(.launchers,.topicGrid) button:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 2px 6px color-mix(in srgb,var(--kf) 40%,transparent)}
+/* The plus is a polished ball */
+:is(.launchCreate .i,.quickMenu [data-a=close][data-a=close]){box-shadow:inset 0 1.5px 1px #ffffff8c,inset 0 8px 10px -5px #ffffff59,inset 0 -5px 8px -3px #3a064a80,0 2px 0 #7d1b3f,0 8px 16px -2px #8a2f7a80}
+/* Tracks are pressed into the page, what slides in them is raised */
+:is(.switch,.toggleLine input){box-shadow:inset 0 2px 4px #1a173040,inset 0 0 0 1px #1a17300f}
+:is(.switch,.toggleLine input)::after{background:linear-gradient(180deg,#fff,#e9e6f3);box-shadow:inset 0 1px 0 #fff,0 1px 1px #0003,0 3px 6px #0004}
+:is(.sortBar,.shelfSwitch){box-shadow:inset 0 1px 3px #1a173026}
+:is(.sortBar .chosen,.shelfSwitch [aria-pressed=true]){background-image:var(--satin);box-shadow:inset 0 1px 0 var(--lit),0 1px 0 var(--side),0 3px 6px -1px var(--fall)}
+@media(max-width:810px){
+ .userTabs:has(button){box-shadow:inset 0 1px 3px #1a173026}
+ .userTabs button.current{position:relative;isolation:isolate;background:none}
+ .userTabs button.current::before{content:'';position:absolute;inset:0 3px 1px;z-index:-1;border-radius:20px;background:var(--satin) var(--card);box-shadow:inset 0 1px 0 var(--lit),0 1px 0 var(--side),0 3px 6px -1px var(--fall)}
+ [data-theme=dark] .userTabs button.current{background:none}
+ [data-theme=dark] .userTabs button.current::before{background-color:var(--edge)}
+}
+@media(forced-colors:active),(prefers-contrast:more){:is(.primary,.soft,.editUser,.blockUser,.topic,.launchers button){background-image:none;text-shadow:none}}
 
 /* Liquid glass, switched on in the settings. As in Apple's own rules, only what floats above the
    page is glass: menus, bars, windows. Posts stay solid, so they are easy to read. The menus are
