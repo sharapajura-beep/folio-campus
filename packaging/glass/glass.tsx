@@ -13,8 +13,7 @@ const solid = matchMedia('(prefers-reduced-transparency:reduce),(prefers-contras
 const PANES: Pane[] = [
   { at: '#nav', when: () => phone.matches, props: { surface: 'hybrid', floating: true, swell: false, flash: 0.25, slack: { x: 40, y: 40, fixedWidth: true }, optics: { pointerLight: false } } },
   { at: 'body:not(.new)>header', when: () => !phone.matches, props: { surface: 'hybrid', darkSurface: 'frosted', floating: true, swell: false } },
-  { at: '#profile', when: () => phone.matches, props: { surface: 'hybrid' } },
-  { at: '#inbox', when: () => phone.matches, props: { surface: 'hybrid' } },
+  { at: 'body:not(.new)>header>div', when: () => phone.matches, props: { surface: 'hybrid', floating: true, swell: false } },
 ]
 
 const ICON = { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
