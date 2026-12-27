@@ -12,8 +12,8 @@
 <script id="glass">(window.folioGlass=()=>{let on='';try{on=localStorage.folioGlass}catch{}document.documentElement.toggleAttribute('data-glass',on==='1')})()</script>
 <style>@font-face{font-family:Manrope;src:url(/manrope-latin.woff2) format("woff2");font-weight:600 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Manrope;src:url(/manrope-latin-ext.woff2) format("woff2");font-weight:600 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+2113}@font-face{font-family:Manrope;src:url(/manrope-cyrillic.woff2) format("woff2");font-weight:600 800;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 *{box-sizing:border-box}
-:root{color-scheme:light;--blueb:#e2edff;--bluef:#1d57b8;--coralb:#ffe6df;--coralf:#b23514;--amberb:#fff0cc;--amberf:#8a5a00;--greenb:#d9f5e6;--greenf:#0c6e49;--violetb:#ece5ff;--violetf:#6340c4;--pinkb:#ffe2ee;--pinkf:#b3245f;--red:#b80f2e;--primary:#4a39ba;--primary-hover:#3b2c9e;--accent:#4433b0;--solid:#4a39ba;--tint:#eceafd;--ink:#1a1730;--grey:#5f5c75;--rule:#e6e4f0;--edge:#cbc8dc;--paper:#fff;--card:#fff;--field:#fff;--bg:#f5f4fb;--soft:#f1f0f8;--rose:#fdf0f2;--ok:#126946;--ok-tint:#e5f5ee;--ease:cubic-bezier(.22,.75,.23,1);--r:12px;--rl:20px;--title:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--flame:linear-gradient(135deg,#6a3bd0,#c22f6c 62%,#e4513f);--lift:0 1px 2px #1a17300d,0 6px 20px #1a17300a;--dusk:linear-gradient(#14264f,#513a7d 52%,#d9657a 88%,#f59b78);--spring:cubic-bezier(.3,1.6,.5,1);--shadow:0 12px 40px #0f1b2826;--top:0px}
-:root[data-theme=dark]{color-scheme:dark;--blueb:#1c3154;--bluef:#9cc3ff;--coralb:#4a261e;--coralf:#ffae98;--amberb:#42330f;--amberf:#ffd27a;--greenb:#143c2c;--greenf:#86e2b6;--violetb:#322858;--violetf:#c9b5ff;--pinkb:#4a2035;--pinkf:#ffa6c8;--red:#ff8b9f;--primary:#5f4fd6;--primary-hover:#6f60e2;--accent:#beb4ff;--solid:#5646c8;--tint:#2c2752;--ink:#eeecf8;--grey:#aaa6c2;--rule:#2c293f;--edge:#4b4766;--paper:#110f1c;--card:#1b1829;--field:#211e31;--bg:#110f1c;--soft:#272439;--lift:none;--rose:#43242d;--ok:#8bdcb4;--ok-tint:#1d3b30;--shadow:0 12px 40px #0009}
+:root{color-scheme:light;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f5c75' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");--t1:#0d7f57;--t2:#2b66d9;--t3:#cf4420;--blueb:#e2edff;--bluef:#1d57b8;--coralb:#ffe6df;--coralf:#b23514;--amberb:#fff0cc;--amberf:#8a5a00;--greenb:#d9f5e6;--greenf:#0c6e49;--violetb:#ece5ff;--violetf:#6340c4;--pinkb:#ffe2ee;--pinkf:#b3245f;--red:#b80f2e;--primary:#4a39ba;--primary-hover:#3b2c9e;--accent:#4433b0;--solid:#4a39ba;--tint:#eceafd;--ink:#1a1730;--grey:#5f5c75;--rule:#e6e4f0;--edge:#cbc8dc;--paper:#fff;--card:#fff;--field:#fff;--bg:#f5f4fb;--soft:#f1f0f8;--rose:#fdf0f2;--ok:#126946;--ok-tint:#e5f5ee;--ease:cubic-bezier(.22,.75,.23,1);--r:12px;--rl:20px;--title:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--flame:linear-gradient(135deg,#6a3bd0,#c22f6c 62%,#e4513f);--lift:0 1px 2px #1a17300d,0 6px 20px #1a17300a;--dusk:linear-gradient(#14264f,#513a7d 52%,#d9657a 88%,#f59b78);--spring:cubic-bezier(.3,1.6,.5,1);--shadow:0 12px 40px #0f1b2826;--top:0px}
+:root[data-theme=dark]{color-scheme:dark;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aaa6c2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");--blueb:#1c3154;--bluef:#9cc3ff;--coralb:#4a261e;--coralf:#ffae98;--amberb:#42330f;--amberf:#ffd27a;--greenb:#143c2c;--greenf:#86e2b6;--violetb:#322858;--violetf:#c9b5ff;--pinkb:#4a2035;--pinkf:#ffa6c8;--red:#ff8b9f;--primary:#5f4fd6;--primary-hover:#6f60e2;--accent:#beb4ff;--solid:#5646c8;--tint:#2c2752;--ink:#eeecf8;--grey:#aaa6c2;--rule:#2c293f;--edge:#4b4766;--paper:#110f1c;--card:#1b1829;--field:#211e31;--bg:#110f1c;--soft:#272439;--lift:none;--rose:#43242d;--ok:#8bdcb4;--ok-tint:#1d3b30;--shadow:0 12px 40px #0009}
 
 /* Base */
 body{margin:0;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg)}
@@ -21,7 +21,8 @@ button,input,textarea,select,a{color:inherit;font:inherit}
 button,a,summary,select{cursor:pointer;touch-action:manipulation}
 [hidden]{display:none!important}
 h1,h2,h3,p{margin:0 0 12px}
-h1,h2{font:800 28px/1.2 var(--title);letter-spacing:-.03em}
+h1,h2{font:800 28px/1.2 var(--title);letter-spacing:-.03em;text-wrap:balance}
+h2:focus{outline:none}
 h3{font:700 16px/1.35 var(--title);letter-spacing:-.01em}
 b,strong{font-weight:600}
 small,.muted,time{color:var(--grey);font-size:14px}
@@ -63,7 +64,7 @@ input::placeholder,textarea::placeholder{color:var(--grey);opacity:1}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
 input:is([type=checkbox],[type=radio]){width:18px;height:18px;margin:0;padding:0;flex:none;accent-color:var(--accent)}
 input[type=search]{appearance:none}
-select{appearance:none;padding-right:32px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--grey) 50%),linear-gradient(135deg,var(--grey) 50%,transparent 50%);background-size:5px 5px;background-repeat:no-repeat;background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%}
+select{appearance:none;padding-right:32px;text-overflow:ellipsis;background-image:var(--chev);background-size:18px;background-repeat:no-repeat;background-position:calc(100% - 9px) 50%}
 textarea{resize:none;field-sizing:content;min-height:120px;max-height:50vh}
 label{display:block;font-size:14px;font-weight:500;margin:16px 0}
 label :is(input:not([type=checkbox],[type=radio]),textarea,select){display:block;font-size:16px;font-weight:400;margin-top:6px}
@@ -96,7 +97,7 @@ body.new :is(nav,.profile,.right){display:none}
 nav{isolation:isolate;position:relative}
 #marker{position:absolute;inset:0 auto auto 0;z-index:-1;transition:transform .38s var(--spring);pointer-events:none}
 #marker::before{content:'';display:block;margin:auto;background:var(--tint)}
-nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring)}
+nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:color-mix(in srgb,currentColor 24%,transparent)}
 @media(min-width:811px){
  body:not(.new){padding-left:240px}
  body:not(.new)>header{position:fixed;inset:12px auto 12px 12px;width:228px;border-radius:24px;box-shadow:var(--lift)}
@@ -134,7 +135,8 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring)}
 @media(min-width:811px) and (max-width:1000px){body:not(.new) main{display:block;max-width:728px}.right{display:none}}
 @media(max-width:810px){
  :root{--top:56px}
- body>header{position:sticky;top:0;border-bottom:1px solid var(--rule)}
+ body>header{position:sticky;top:0;background:none}
+ body>header::before{content:'';position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(18px) saturate(1.7);-webkit-backdrop-filter:blur(18px) saturate(1.7);border-bottom:1px solid var(--rule)}
  body>header>div,body.new header>div{height:56px;padding:0 16px;display:flex;align-items:center;gap:8px}
  header img{width:28px;height:28px}
  .name{display:none}
@@ -150,7 +152,11 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring)}
  nav button{flex:1;min-width:0;flex-direction:column;gap:2px;font-size:11px;line-height:14px;letter-spacing:-.02em;padding:6px 0;border-radius:28px;color:var(--grey);white-space:nowrap}
  nav button:hover{background:none}
  nav .on{color:var(--accent)}
- #marker{inset:4px auto 4px 4px;width:calc((100% - 8px)/5);transform:translateX(calc(var(--n)*100%))}
+ nav [data-a=account],#marker[data-n="4"]{display:none}
+ nav .launchCreate.launchCreate{display:grid;place-items:center;flex:0 0 20%;padding:0;color:#fff;border-radius:0}
+ .launchCreate .i{box-sizing:content-box;width:24px;height:24px;padding:12px;border-radius:50%;background:var(--flame);box-shadow:0 6px 16px #8a2f7a4d;stroke-width:2.2}
+ nav .launchCreate:active:not(:disabled){transform:scale(.9)}
+ #marker{inset:4px auto 4px 4px;width:calc((100% - 8px)/5);transform:translateX(calc(var(--m)*100%))}
  #marker::before{height:100%;border-radius:28px}
  main,body.new main{display:block;max-width:660px;margin:16px auto calc(96px + env(safe-area-inset-bottom));padding:0 16px}
  .right{display:none}
@@ -181,9 +187,13 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring)}
 .right .box>:last-child{padding-bottom:0}
 .right a,.right button{display:flex;width:100%;justify-content:space-between;padding:8px 0;font-size:14px;font-weight:400;color:var(--grey);border:0;border-radius:0;background:none;text-align:left}
 .right :is(a,button):hover{color:var(--accent);background:none;text-decoration:none}
-.right a::after{content:'↗';font-size:12px}
+.right a{align-items:center}
+.right a::after{content:'';width:14px;height:14px;background:currentColor;opacity:.7;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 18L18 6M8 6h10v10'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .25s var(--spring)}
+.right a:hover::after{transform:translate(2px,-2px)}
 .right .side button,.right .agenda .soft{justify-content:flex-start}
-.right .agenda button:not(.soft){display:block;color:var(--ink);overflow-wrap:anywhere}
+.right .agenda button:not(.soft){justify-content:flex-start;gap:12px;color:var(--ink);overflow-wrap:anywhere;font-weight:600;line-height:18px}
+.right .agenda .stamp{flex:none;width:44px;height:44px;font-size:11px;line-height:13px}
+.right .agenda .stamp strong{font-size:18px;line-height:19px}
 .right .agenda small{display:block}
 .right small{font-size:12px;line-height:1.5}
 
@@ -192,7 +202,7 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring)}
 .feedHead .pragueScene{position:absolute;inset:auto 0 0;width:100%;height:132px;z-index:-1}
 .feedHead .sceneSun{fill:#ffd9a0;transform:translateY(44px)}
 #main .feedHead h2{font-size:32px}
-.feedHead .choose select{color:#fff;border-color:#fff3;background-color:#ffffff2b;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%)}
+.feedHead .choose select{color:#fff;border-color:#fff3;background-color:#ffffff2b;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
 .feedHead .choose option{color:var(--ink);background:var(--card)}
 .feedHead button{color:#fff}
 .feedHead button:hover{background:#ffffff2b}
@@ -232,6 +242,9 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring)}
 .who>div{min-width:0}
 .who :is(.person,.mask) b{align-self:flex-start;padding-bottom:20px}
 .who .meta{display:block;position:relative;margin:-20px 0 0 52px;line-height:20px;pointer-events:none}
+.who>.dots{flex:none;width:32px;height:32px;padding:0;margin:-5px -6px 0 -2px;color:var(--grey);border-radius:50%}
+.dots .i{stroke-width:3}
+.dots.danger{color:var(--red)}
 .tag{flex:none;font:700 12px/22px var(--title);padding:0 10px;border-radius:10px;background:var(--kb);color:var(--kf)}
 .social article.box{transition:border-color .2s,box-shadow .2s}
 @media(hover:hover){.social article.box:hover{border-color:var(--edge);box-shadow:0 6px 20px #0f1b280f}}
@@ -248,12 +261,30 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring)}
 .voteBar b{font:800 14px/20px var(--title);min-width:16px;text-align:center;color:var(--ink)}
 .voteBar .voted{color:var(--accent)}
 .voteBar .voted .i{stroke-width:2.6}
-.reply{border-left:2px solid var(--rule);padding-left:16px;margin:16px 0}
+.score{display:inline-flex;justify-content:center;font-variant-numeric:tabular-nums}
+.digit{display:inline-grid;overflow:hidden}
+.digit i{grid-area:1/1;font-style:normal;animation:.38s var(--ease) both}
+.digit.up i:first-child{animation-name:upOut}.digit.up i:last-child{animation-name:upIn}
+.digit.down i:first-child{animation-name:downOut}.digit.down i:last-child{animation-name:downIn}
+@keyframes upOut{to{transform:translateY(-100%);opacity:0}}@keyframes upIn{from{transform:translateY(100%);opacity:0}}
+@keyframes downOut{to{transform:translateY(100%);opacity:0}}@keyframes downIn{from{transform:translateY(-100%);opacity:0}}
+.replies{margin-top:16px;border-top:1px solid var(--rule);padding-top:4px}
+.replies.unfold>*{animation:lift .34s var(--ease) backwards}
+.replies.unfold>:nth-child(2){animation-delay:.05s}.replies.unfold>:nth-child(n+3){animation-delay:.1s}
+.replyForm{align-items:flex-end;margin-top:12px}
+.replyForm .avatar{width:32px;height:32px;font-size:12px;margin-bottom:5px}
+.replyForm textarea{flex:1;min-height:42px;max-height:140px;padding:9px 16px;border-radius:21px;background:var(--soft);border-color:transparent}
+.replyForm .primary{flex:none;width:42px;height:42px;padding:0;transition:opacity .2s,transform .25s var(--spring),background .15s}
+.replyForm:has(textarea:placeholder-shown) .primary{opacity:.4;transform:scale(.86)}
+.reply{margin:12px 0}
 .reply .avatar{width:28px;height:28px;font-size:12px}
 .reply .person{font-size:14px;gap:8px}
-.reply p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0}
+.reply p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 0 36px}
 .pollView{display:grid;gap:8px;margin:12px 0}
-.pollView button{justify-content:space-between;text-align:left;padding:11px 16px;border:1px solid transparent;border-radius:22px;background:linear-gradient(var(--violetb),var(--violetb)) 0/var(--pct) 100% no-repeat var(--soft)}
+.pollView button{justify-content:space-between;text-align:left;padding:11px 16px;border:1px solid transparent;border-radius:22px;background:var(--soft);position:relative;isolation:isolate;overflow:hidden}
+.pollView button::before{content:'';position:absolute;inset:0 auto 0 0;z-index:-1;width:var(--pct);border-radius:0 14px 14px 0;background:color-mix(in srgb,var(--accent) 13%,transparent)}
+.pollView button[aria-pressed=true]::before{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.pollView b{font:800 14px/20px var(--title);font-variant-numeric:tabular-nums}
 .pollView button:hover{background-color:var(--soft);border-color:var(--accent)}
 .pollView button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 .pollView span{min-width:0;overflow-wrap:anywhere}
@@ -268,6 +299,7 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring)}
 .stories button{flex:none;flex-direction:column;gap:6px;padding:2px;font-size:12px;line-height:16px;max-width:76px}
 .stories button:hover{background:none}
 .stories button>span:last-child{max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ring.seen{background:var(--edge)}
 .newstory,.ring{display:grid;place-items:center;width:60px;height:60px;border-radius:50%}
 .ring{background:conic-gradient(#c22f6c,#f0705a,#6a3bd0,#c22f6c);transition:transform .3s var(--spring)}
 .stories button:hover .ring{transform:scale(1.06) rotate(6deg)}
@@ -278,26 +310,36 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring)}
 @media(max-width:810px){
  .feedView .publish,#main .feedTools h2{display:none}
  .feedHead,.feedHead+.publish{margin:-16px -16px 16px}
- .feedHead{border-radius:0 0 28px 28px;padding:16px 16px 60px}
- .feedHead .pragueScene{height:76px}
- .feedTools{gap:4px}
- .choose{flex:1;min-width:0}
- .choose select{flex:1;max-width:none;font-size:16px}
- .choose button .i{display:none}
+ .feedHead{border-radius:0 0 28px 28px;padding:14px 16px 78px}
+ .feedHead .pragueScene{height:92px}
+ .feedTools{gap:8px}
+ .choose{flex:1;min-width:0;justify-content:space-between}
+ .feedHead .choose select{flex:0 1 auto;max-width:none;field-sizing:content;font:800 24px/32px var(--title);letter-spacing:-.03em;padding:4px 30px 4px 0;border:0;border-radius:var(--r);background-color:transparent;background-position:right 4px top 55%;background-size:22px}
+ .feedHead .feedTools button{width:40px;height:40px;padding:0;flex:none;font-size:0;gap:0;border-radius:50%;background:#ffffff26}
  .feedBar{gap:8px}
  .feedBar .chips{flex:1;margin-left:-16px;padding:0 20px 0 16px;mask-image:linear-gradient(90deg,transparent,#000 16px calc(100% - 24px),transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 16px calc(100% - 24px),transparent)}
  .sortBar{display:none}
  #order{display:block;flex:none;width:auto;max-width:42%;border:0;border-radius:20px;background-color:var(--card);box-shadow:var(--lift);font:700 14px/20px var(--title);padding-block:7px}
  .box{padding:16px}
- .feedView .launchCreate{display:flex;position:fixed;z-index:4;bottom:calc(84px + env(safe-area-inset-bottom));right:max(16px,calc(50vw - 314px));width:56px;height:56px;padding:0;border-radius:50%;color:#fff;background:var(--flame);box-shadow:0 8px 22px #8a2f7a59;transition:transform .2s var(--ease),opacity .2s}
- .launchCreate .i{width:24px;height:24px}
- body.feedView.scrolledDown .launchCreate:not(:focus-visible){transform:translateY(24px);opacity:0;pointer-events:none}
 }
+
+/* The sky over the bridge follows the clock */
+.feedHead{background:var(--sky,var(--dusk))}
+[data-sky=dawn]{--sky:linear-gradient(#23407a,#76589a 48%,#e68a86 84%,#ffc79b)}
+[data-sky=day]{--sky:linear-gradient(#1b56a3,#3a7fc4 50%,#86bce2 84%,#f3d6b0)}
+[data-sky=night]{--sky:linear-gradient(#0a1030,#1b1e4d 52%,#3b3070 86%,#5c4383)}
+[data-sky=night] .feedHead .sceneSun{fill:#f6f0dc;transform:translate(14px,34px) scale(.98)}
+[data-sky=day] .feedHead .sceneSun{fill:#fff1c4}
+[data-sky=day] .feedHead :is([fill="#c3a9d6"],[fill="#dccbe8"]){fill:#4a78b5}
+[data-sky=day] .feedHead [fill="#b59ccc"]{fill:#3b66a4}
+[data-sky=night] .feedHead::before{content:'';position:absolute;inset:0 0 40%;z-index:-1;background:radial-gradient(circle,#fff 0 1px,transparent 1.5px) 12px 9px/97px 61px,radial-gradient(circle,#ffffffa6 0 .8px,transparent 1.3px) 48px 33px/71px 47px;opacity:.7;mask-image:linear-gradient(#000 40%,transparent)}
+.feedHead .sceneSun{animation:sunrise 1.1s var(--ease) backwards}
 
 /* Campus */
 .launchers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:24px}
-.launchers button{display:grid;justify-content:stretch;justify-items:start;align-content:start;gap:2px;padding:16px;text-align:left;background:var(--kf);color:var(--kb);--line:var(--kf);border-radius:24px;overflow-wrap:anywhere}
-.launchers button:hover{transform:translateY(-4px);box-shadow:0 10px 24px color-mix(in srgb,var(--kf) 22%,transparent)}
+.launchers button{display:grid;justify-content:stretch;justify-items:start;align-content:start;gap:2px;padding:16px;text-align:left;background:linear-gradient(165deg,var(--line),color-mix(in srgb,var(--line) 78%,#0a0830));color:#fff;border-radius:24px;overflow-wrap:anywhere}
+.launchers button{--line:var(--t1)}.launchers button:nth-child(2){--line:var(--t2)}.launchers button:nth-child(3){--line:var(--t3)}
+.launchers button:hover{transform:translateY(-4px);box-shadow:0 12px 26px color-mix(in srgb,var(--line) 34%,transparent)}
 .launchers .drawing{margin-bottom:12px}
 .launchers :is(strong,small){min-width:0;line-height:20px}
 .launchers strong{font:800 18px/22px var(--title);letter-spacing:-.02em}
@@ -311,15 +353,33 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring)}
 .activity h3 button{display:inline;padding:0;background:none;color:inherit;font:inherit;text-align:left;white-space:normal;overflow-wrap:anywhere}
 .activity h3 button:hover{text-decoration:underline}
 .activity p{margin:8px 0;white-space:pre-wrap}
-.activity p:empty{display:none}
+.activity:not(.whole) p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--grey)}
+.activity p:empty{display:none!important}
+.facts{display:grid;gap:4px;margin-top:6px}
+.facts>div{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.facts span{min-width:0;overflow-wrap:anywhere}
+.facts .i{width:16px;height:16px;margin-top:2.5px;color:var(--grey)}
+.crowd{display:flex;align-items:center;gap:8px}
+.stack{display:flex;padding-left:8px}
+.stack .avatar{width:30px;height:30px;font-size:10px;letter-spacing:-.03em;margin-left:-8px;box-shadow:0 0 0 2px var(--card)}
 .activity small{font-size:12px}
 .stamp{display:grid;place-items:center;align-content:center;height:52px;border-radius:var(--r);background:var(--kb);color:var(--kf);font:700 12px/16px var(--title)}
 .stamp strong{font:800 22px/24px var(--title)}
 .stamp .hour{font-size:14px;line-height:20px}
 .dayTitle{margin:24px 0 12px;font-size:16px}
 .dayTitle::first-letter{text-transform:uppercase}
-.activity.whole{margin-top:12px}
-.activity.whole h3{font-size:22px;line-height:28px}
+.activity.whole{display:block;margin-top:12px;padding:0 20px 20px;overflow:hidden}
+.activity.whole h3{font:800 26px/32px var(--title);letter-spacing:-.03em;margin:4px 0 12px;text-wrap:balance}
+.eventCover{position:relative;height:148px;margin:0 -20px 40px;--line:var(--t3);background:radial-gradient(circle at 82% 30%,#ffffff3d,transparent 46%),linear-gradient(120deg,color-mix(in srgb,var(--line) 62%,#0a0830),var(--line));color:#fff}
+.eventCover.group{--line:var(--t1)}.eventCover.study{--line:var(--t2)}
+.eventCover .drawing{position:absolute;right:28px;top:22px;width:140px;height:105px}
+.eventCover .stamp{position:absolute;left:20px;bottom:-28px;width:64px;height:64px;border-radius:18px;background:var(--card);box-shadow:var(--shadow)}
+.whole .facts{gap:10px;font-size:16px}
+.whole .facts .i{width:20px;height:20px;margin-top:2px;color:var(--accent)}
+.activity.whole p{font-size:16px;margin:16px 0}
+.whole .guests{margin:16px 0}
+.whole .guests .person{font-size:14px;gap:8px;padding:4px 12px 4px 4px;border-radius:20px;background:var(--soft)}
+.whole .guests .avatar{width:28px;height:28px;font-size:11px}
 .guests{grid-column:1/-1}
 .guests .row{gap:8px;flex-wrap:wrap;margin-top:8px}
 .back .i{transform:rotate(180deg)}
@@ -331,6 +391,7 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring)}
 .activity summary{color:var(--grey)}
 .activity details button{padding:4px 8px}
 .activity .manage>button:not(.primary){color:var(--grey)}
+.activity .manage .soft{background:var(--soft);border-color:transparent;color:var(--accent)!important}
 #dialogform .planHint{display:block;background:var(--soft);border-radius:var(--r);padding:12px}
 #dialogform input[type=datetime-local]{max-width:100%;appearance:none;min-height:42px}
 @media(max-width:600px){
@@ -340,6 +401,9 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring)}
  .launchers strong{font-size:14px;line-height:18px}
  .launchers small{display:none}
  .activity{padding:16px;column-gap:12px}
+ .activity.whole{padding:0 16px 16px}
+ .eventCover{margin-inline:-16px}
+ .eventCover .stamp{left:16px}
 }
 @media(max-width:374px){.launchers button{padding:10px 8px}.launchers strong{font-size:12px;line-height:16px}}
 
@@ -348,7 +412,9 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring)}
 .menzaCard :is(strong,small){display:block}
 .menzaCard strong{font:800 16px/22px var(--title)}
 .menzaCard small{font-weight:400;color:var(--grey)}
-.menzaCard .i:first-child{color:var(--coralf)}
+.menzaCard .i:first-child{box-sizing:content-box;padding:12px;border-radius:14px;background:var(--coralb);color:var(--coralf)}
+.menzaCard .i:last-child{width:16px;height:16px;color:var(--grey)}
+.menzaCard:hover{background:var(--card);border-color:var(--edge)}
 .dishes{list-style:none;margin:0 0 16px;padding:0}
 .dishes li{display:flex;gap:16px;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--rule)}
 .dishes li>div:first-child{min-width:0;overflow-wrap:anywhere}
@@ -469,7 +535,72 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring)}
  .userActions>.avatar,.liveFace{margin-top:-40px}
  .userActions .push{margin-top:12px}
 }
-@media(max-width:480px){.writeUser+.blockUser{font-size:0;gap:0;padding:9px}}
+@media(max-width:480px){.blockUser{font-size:0;gap:0;padding:9px}.userTabs{gap:20px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}.userTabs .primary{display:none}}
+
+/* Friends */
+.userNick{display:block;padding:0;margin:-2px 0 8px;color:var(--accent);font:700 16px/22px var(--title);overflow-wrap:anywhere;text-align:left}
+button.userNick,.qrNick{flex-direction:row-reverse}
+button.userNick{display:inline-flex;gap:6px;padding:4px 10px 4px 0;margin:-6px 0 4px}
+.userNick .i{width:15px;height:15px;opacity:.7}
+.codeButton{flex:none;padding:9px;font-size:0;gap:0}
+.codeButton+.editUser{white-space:nowrap}
+@media(max-width:480px){.codeButton+.editUser{padding:9px 14px}.codeButton+.editUser .i{display:none}}
+.userActions .codeButton+.editUser{margin-top:16px}
+.bond{margin-top:20px}
+.bond{flex-wrap:wrap}
+.bond button{flex:3 0 auto;padding:12px 16px;border-radius:24px;font-size:15px}
+.bond .soft{flex:1 0 auto}
+.bond button{white-space:nowrap}
+.bond .only.only{flex:none;width:46px;height:46px;padding:0}
+@media(max-width:380px){.bond:has(.only) button{padding:12px 8px}.bond:has(.only) .primary svg{display:none}}
+.bond .soft:first-child{color:var(--accent);background:var(--tint);border-color:transparent}
+.bondNote{display:flex;gap:10px;align-items:flex-start;margin:20px 0 -4px;padding:12px 14px;border-radius:16px;background:var(--tint);color:var(--accent);font-size:14px;line-height:20px;font-weight:500}
+.beckon{animation:beckon 1.6s .3s ease-out 3}
+@keyframes beckon{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 55%,transparent)}70%,to{box-shadow:0 0 0 16px transparent}}
+.friendTools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.friendTools .soft,.friendTools .primary{padding:10px 16px}
+@media(max-width:600px){.friendTools{display:grid;grid-template-columns:1fr 1fr}.friendTools .primary{grid-column:1/-1}.friendTools .primary,.friendTools .soft{padding:12px}}
+.friendBox{padding:4px 16px;margin-bottom:24px}
+.friendRow{display:flex;align-items:center;gap:8px;padding:12px 0}
+.friendRow+.friendRow{border-top:1px solid var(--rule)}
+.friendRow .person{flex:1}
+.friendRow .person:hover{background:none}
+.friendRow .primary{padding:8px 14px}
+.only.only{flex:none;width:40px;height:40px;padding:0}
+.qrModal{text-align:center}
+.qrModal .row{text-align:left}
+.qrCard{padding:20px 20px 16px;border-radius:28px;color:#fff;background:radial-gradient(circle at 100% 0,#ff6a5c 0,transparent 48%),radial-gradient(circle at 0 0,#7a5cf0 0,transparent 55%),linear-gradient(160deg,#4a39ba,#a5184a)}
+.qrPaper{position:relative;width:min(272px,100%);margin:0 auto 14px;padding:16px;border-radius:24px;background:#fff}
+.qr{display:block;width:100%}
+.qrPaper img{position:absolute;inset:0;margin:auto;width:17%;height:auto;border-radius:27%}
+.qrCard>b{display:block;font:800 20px/26px var(--title);letter-spacing:-.02em;overflow-wrap:anywhere}
+.qrNick{padding:4px 10px;color:#fff;font-size:15px;opacity:.92}
+.qrNick:hover{background:#ffffff26}
+.qrNick .i{width:15px;height:15px}
+.qrHelp{margin:16px 8px;color:var(--grey);font-size:14px;line-height:20px;text-align:center;text-wrap:balance}
+.qrTools button{flex:1;padding:12px 16px}
+.qrModal .quiet{margin:10px auto -8px;color:var(--grey);font-weight:600}
+.replyForm{scroll-margin-bottom:120px}
+.nickField span{position:relative;display:block}
+.nickField i{position:absolute;left:14px;top:10px;font-style:normal;color:var(--grey)}
+.nickField input{padding-left:33px}
+.scanView{position:relative;aspect-ratio:1;border-radius:24px;overflow:hidden;background:#0d1014}
+.scanView video{width:100%;height:100%;object-fit:cover;display:block}
+.scanView i{position:absolute;inset:16%;border-radius:28px;box-shadow:0 0 0 400px #0d101480;outline:3px solid #fff;outline-offset:-3px;animation:aim 1.8s ease-in-out infinite alternate}
+@keyframes aim{to{inset:19%}}
+.partyModal{text-align:center;overflow:hidden}
+.partyModal h2{margin-left:32px;flex:1}
+.partyFaces{display:flex;justify-content:center;align-items:center;padding:20px 0 16px;position:relative}
+.partyFaces .avatar{width:92px;height:92px;font-size:30px;box-shadow:0 0 0 5px var(--card)}
+.partyFaces .avatar:first-child{margin-right:-14px;animation:fromLeft .55s var(--ease) both}
+.partyFaces .avatar:last-child{margin-left:-14px;animation:fromRight .55s var(--ease) both}
+.partyFaces i{z-index:1;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--greenf);color:var(--card);box-shadow:0 0 0 4px var(--card);animation:stampIn .4s .4s var(--ease) both}
+.partyFaces i .i{stroke-width:2.6}
+.partyName{margin-bottom:20px}.partyName b{display:block;font:800 20px/26px var(--title)}
+.partyModal .primary{width:100%;padding:12px}
+@keyframes fromLeft{from{transform:translateX(-70px) rotate(-14deg);opacity:0}}
+@keyframes fromRight{from{transform:translateX(70px) rotate(14deg);opacity:0}}
+@keyframes stampIn{from{transform:scale(0)}60%{transform:scale(1.25)}}
 
 /* Settings */
 .editProfile main{max-width:664px}
@@ -487,13 +618,15 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring)}
 .prefRow+.prefRow,.securityButtons+.prefRow{border-top:1px solid var(--rule)}
 a.prefRow:hover{text-decoration:none;background:var(--soft)}
 .prefRow>.i{width:16px;height:16px;color:var(--grey)}
-.prefIcon{display:grid;color:var(--grey)}
+.prefIcon{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;background:var(--kb);color:var(--kf)}
+.prefIcon .i{width:18px;height:18px}
+.prefCard>:nth-child(5n+1){--kb:var(--blueb);--kf:var(--bluef)}.prefCard>:nth-child(5n+2){--kb:var(--violetb);--kf:var(--violetf)}.prefCard>:nth-child(5n+3){--kb:var(--pinkb);--kf:var(--pinkf)}.prefCard>:nth-child(5n+4){--kb:var(--greenb);--kf:var(--greenf)}.prefCard>:nth-child(5n){--kb:var(--amberb);--kf:var(--amberf)}
 .prefText{flex:1;min-width:0;overflow-wrap:anywhere}
 .prefText small{display:block;font-weight:400}
 #prefLang,#prefTheme{margin:0;width:auto;max-width:48%;font-size:14px;padding-block:6px}
 .securityState{font-size:12px;font-weight:500;padding:2px 8px;background:var(--soft);color:var(--grey);border-radius:6px}
 .securityState.secure{background:var(--ok-tint);color:var(--ok)}
-.securityButtons{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 16px 48px}
+.securityButtons{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 16px 60px}
 .prefLinks a{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;color:var(--ink);font-size:14px}
 .prefLinks a+a{border-top:1px solid var(--rule)}
 .prefLinks a:hover{background:var(--soft);text-decoration:none}
@@ -564,7 +697,15 @@ body.new #main:has(#settings){display:grid;grid-template-columns:minmax(0,5fr) m
 
 /* Dialogs */
 dialog{border:0;border-radius:28px;color:inherit;background:var(--card);width:min(480px,94%);max-height:90dvh;padding:24px;overscroll-behavior:contain;box-shadow:var(--shadow)}
-dialog::backdrop{background:#0c1a2680}
+dialog::backdrop{background:#120f2680;transition:background .26s,display .26s allow-discrete,overlay .26s allow-discrete}
+dialog{transition:opacity .2s,transform .26s var(--ease),display .26s allow-discrete,overlay .26s allow-discrete}
+dialog:not([open]){opacity:0;transform:translateY(10px) scale(.98)}
+dialog:not([open])::backdrop{background:#120f2600}
+.asking{width:min(340px,88%);text-align:center;padding:28px 20px 20px}
+.asking p{margin:0 0 20px;font:700 17px/1.4 var(--title);text-wrap:balance;overflow-wrap:anywhere}
+.asking .row{margin:0!important}
+.asking button{flex:1;padding-block:11px}
+.asking .yes{background:#b80f2e}.asking .yes:hover{background:#980b25}
 dialog h2{margin:0;font-size:22px;overflow-wrap:anywhere}
 dialog>.row:first-child{margin-bottom:16px}
 dialog [data-a=close]{width:36px;height:36px;padding:0;flex:none;color:var(--grey);background:var(--soft);border-radius:50%}
@@ -591,8 +732,10 @@ dialog [data-a=close] .i{width:16px;height:16px;stroke-width:2.4}
 .privacyNote{display:block;margin:-8px 0 12px;font-size:12px}
 #optionsBlock input{margin-bottom:8px}
 .createMenu{display:grid;gap:4px;margin:0 -8px}
-.createMenu button{justify-content:flex-start;gap:16px;padding:14px 8px;font-size:16px}
-.createMenu .i{color:var(--accent)}
+.createMenu button{justify-content:flex-start;gap:16px;padding:8px;font-size:16px;border-radius:20px}
+.createMenu .i{box-sizing:content-box;padding:10px;border-radius:14px;background:var(--kb);color:var(--kf)}
+.createMenu button:nth-child(1){--kb:var(--violetb);--kf:var(--violetf)}.createMenu button:nth-child(2){--kb:var(--blueb);--kf:var(--bluef)}.createMenu button:nth-child(3){--kb:var(--pinkb);--kf:var(--pinkf)}.createMenu button:nth-child(4){--kb:var(--coralb);--kf:var(--coralf)}
+.createMenu .danger{--kb:var(--rose)!important;--kf:var(--red)!important}
 .cover{width:100%;display:block;max-height:180px;object-fit:contain;margin-bottom:12px}
 .qr svg{display:block;width:min(205px,100%);height:auto;margin:auto}
 .storyview{border-radius:var(--r);overflow:auto;max-height:58vh;margin:16px 0;background:linear-gradient(150deg,#14264f,#513a7d 60%,#b04a72);color:#fff;font-size:20px}
@@ -612,10 +755,71 @@ dialog [data-a=close] .i{width:16px;height:16px;stroke-width:2.4}
 .coverTypes span{max-width:100%}
 .coverHint{display:block;margin-top:8px}
 @media(max-width:600px){
- dialog:not(.studioModal){width:100%;max-width:100%;margin:auto auto 0;border-radius:28px 28px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+ dialog:not(.studioModal,.asking){width:100%;max-width:100%;margin:auto auto 0;border-radius:28px 28px 0 0;padding:28px 16px calc(20px + env(safe-area-inset-bottom))}
+ dialog:not(.studioModal,.asking,.quickMenu):not([open]){opacity:1;transform:translateY(100%)}
+ #modal:not(.studioModal,.quickMenu,.storyModal)::before{content:'';position:absolute;inset:10px 0 auto;margin:auto;width:36px;height:5px;border-radius:3px;background:var(--edge)}
+ #modal>.row:first-child{touch-action:none}
  dialog :is(input,textarea,select){font-size:16px}
  .coverTypes{grid-template-columns:1fr 1fr}
 }
+
+/* The menu of the plus: it grows out of the button, and the button itself becomes the cross */
+@media(max-width:810px){
+ dialog.quickMenu.quickMenu{display:flex;flex-direction:column-reverse;align-items:center;gap:20px;width:min(300px,92%);margin:auto auto calc(16px + env(safe-area-inset-bottom));padding:0;background:none;box-shadow:none;border-radius:0;overflow:visible;animation:none}
+ dialog.quickMenu.quickMenu:not([open]){display:none;opacity:0;transform:none}
+ .quickMenu>.row.row{margin:0}
+ .quickMenu h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .quickMenu [data-a=close][data-a=close]{width:48px;height:48px;margin:0;color:#fff;background:var(--flame);box-shadow:0 6px 16px #8a2f7a4d}
+ .quickMenu [data-a=close] .i{width:22px;height:22px;stroke-width:2.2;animation:turn .4s var(--spring)}
+ .quickMenu form{width:100%;padding:8px;border-radius:28px;background:var(--card);box-shadow:var(--shadow);transform-origin:50% calc(100% + 44px);animation:sprout .36s var(--spring);transition:transform .22s var(--ease),opacity .18s}
+ .quickMenu:not([open]) form{transform:scale(.4);opacity:0}
+ .quickMenu:not([open]) [data-a=close] .i{transform:rotate(-45deg);transition:transform .22s}
+ .quickMenu .createMenu{margin:0}
+ .quickMenu .createMenu button{animation:lift .32s var(--ease) backwards}
+ .quickMenu .createMenu button:nth-last-child(1){animation-delay:.04s}.quickMenu .createMenu button:nth-last-child(2){animation-delay:.08s}.quickMenu .createMenu button:nth-last-child(3){animation-delay:.12s}.quickMenu .createMenu button:nth-last-child(4){animation-delay:.16s}
+}
+@keyframes sprout{from{transform:scale(.3);opacity:0}}
+@keyframes turn{from{transform:rotate(-45deg)}}
+
+/* Watching a story: the whole screen of a phone, a tall card on a computer */
+dialog.storyModal.storyModal{width:min(420px,94vw);height:min(760px,92dvh);max-height:none;padding:0;overflow:hidden;background:#14181d;color:#fff}
+.storyModal>.row.row{position:absolute;top:24px;right:12px;z-index:3;margin:0}
+.storyModal h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.storyModal [data-a=close][data-a=close]{background:#0003;color:#fff}
+.storyModal #dialogform{height:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.storyModal .storyview{position:absolute;inset:0;display:grid;place-items:center;max-height:none;margin:0;border-radius:0;touch-action:none}
+.storyModal .storyview p{padding:96px 32px;font:800 28px/1.3 var(--title);letter-spacing:-.02em;text-align:center;text-wrap:balance;overflow-wrap:anywhere}
+.sky0{background:linear-gradient(160deg,#14264f,#513a7d 55%,#d9657a)}
+.sky1{background:linear-gradient(160deg,#0b3b4a,#17706f 55%,#7fc8a0)}
+.sky2{background:linear-gradient(160deg,#5b1740,#b03a5b 55%,#f08a5d)}
+.sky3{background:linear-gradient(160deg,#1a1d57,#4338b8 55%,#8f7bff)}
+.storyModal .withpic{background:#0d1014}
+.storyModal .withpic img{max-height:none;height:100%;position:absolute;inset:0}
+.storyModal .withpic p{align-self:end;width:100%;padding:72px 24px 76px;font-size:18px;text-align:left;background:linear-gradient(transparent,#0d1014d9 60%);z-index:1}
+.storyBars{position:absolute;inset:12px 12px auto;z-index:3;display:flex;gap:4px}
+.storyBars i{flex:1;height:3px;border-radius:2px;background:#ffffff4d;overflow:hidden}
+.storyBars i::before{content:'';display:block;height:100%;border-radius:inherit;background:#fff;transform-origin:0 50%;transform:scaleX(0)}
+.storyBars .past::before{transform:none}
+.storyBars .now::before{animation:fill 6s linear forwards}
+@keyframes fill{to{transform:none}}
+.storyBy{position:absolute;inset:24px 56px auto 12px;z-index:3;gap:8px}
+.storyBy .person{color:#fff;font-size:14px;gap:8px}
+.storyBy .avatar{width:36px;height:36px;font-size:12px}
+.storyBy small{color:#ffffffc4;font-size:12px;white-space:nowrap}
+.storyTap.storyTap{position:absolute;inset:80px 0 72px auto;z-index:2;width:50%;padding:12px;justify-content:flex-end;background:none;color:#fff;border-radius:0;touch-action:manipulation}
+.storyTap.prior{inset:80px auto 72px 0;width:32%;justify-content:flex-start}
+.storyTap.storyTap:active{transform:none}
+.storyTap .i{box-sizing:content-box;padding:10px;border-radius:50%;background:#0003;opacity:0;transition:opacity .2s}
+.storyTap.prior .i{transform:rotate(180deg)}
+@media(hover:hover){.storyTap:hover .i,.storyTap:focus-visible .i{opacity:1}}
+.storyTools{position:absolute;inset:auto 12px 12px;z-index:3}
+.storyTools button{color:#fff;border-radius:20px}
+.storyTools button:hover{color:#fff;background:#ffffff26}
+.storyModal #error{position:absolute;inset:auto 16px 56px;z-index:3;color:#fff;margin:0}
+.held .storyBars i::before{animation-play-state:paused}
+.held :is(.storyBars,.storyBy,.storyTools){opacity:0;transition:opacity .2s .15s}
+@media(max-width:600px){dialog.storyModal.storyModal{width:100vw;max-width:none;height:100dvh;border-radius:0}.storyBars{top:calc(12px + env(safe-area-inset-top))}.storyBy,.storyModal>.row.row{top:calc(24px + env(safe-area-inset-top))}.storyTools{bottom:calc(12px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.storyBars .now::before{transform:none}}
 
 /* Story studio */
 dialog.studioModal{width:min(760px,94vw);max-height:94dvh}
@@ -695,8 +899,10 @@ dialog.studioModal{width:min(760px,94vw);max-height:94dvh}
 .bubble.mine{align-self:flex-end}
 .bubble .line{display:flex;align-items:center;gap:4px}
 .bubble.mine .line{flex-direction:row-reverse}
-.bubble p{margin:0;padding:8px 14px;border-radius:20px;background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4;min-width:0}
-.bubble.mine p{background:var(--solid);color:#fff}
+.bubble p{margin:0;padding:8px 14px;border-radius:20px 20px 20px 6px;background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4;min-width:0}
+.bubble.same p{border-radius:6px 20px 20px 6px}
+.bubble.mine p{background:var(--solid);color:#fff;border-radius:20px 20px 6px 20px}
+.bubble.mine.same p{border-radius:20px 6px 6px 20px}
 .bubble p small{float:right;font-size:12px;margin:4px 0 -2px 12px}
 .bubble.mine p small{color:#ffffffc4}
 .bubble .from{padding:0 12px 2px;font-size:12px;color:var(--accent);background:none}
@@ -707,7 +913,15 @@ dialog.studioModal{width:min(760px,94vw);max-height:94dvh}
 #talkFoot{border-top:1px solid var(--rule);padding:12px;flex:none}
 #say{margin:0}
 #say .row{align-items:flex-end}
-#say textarea{flex:1;margin:0;resize:none;max-height:140px;min-height:42px;height:42px}
+#say textarea{flex:1;margin:0;resize:none;max-height:140px;min-height:42px;height:42px;border-radius:21px;padding-inline:16px;background:var(--soft);border-color:transparent}
+#say button{transition:opacity .2s,transform .25s var(--spring),background .15s}
+#say:has(textarea:placeholder-shown) button{opacity:.4;transform:scale(.86)}
+.ghosts .talkRow{pointer-events:none}
+.ghosts i{display:block;border-radius:8px;height:12px;width:120px;background:linear-gradient(100deg,var(--soft) 40%,var(--rule) 50%,var(--soft) 60%) 0/300% 100%;animation:sheen 1.3s linear infinite}
+.ghosts .talkRow>i{width:40px;height:40px;border-radius:50%;flex:none}
+.ghosts span{display:grid;gap:8px;align-content:center}
+.ghosts span i:last-child{width:190px;max-width:44vw}
+@keyframes sheen{from{background-position:100% 0}to{background-position:0 0}}
 #say button{width:42px;height:42px;padding:0;flex:none}
 #say.sending button{opacity:.5}
 #say small{display:block;margin:0 0 8px;font-size:12px}
@@ -728,7 +942,7 @@ dialog.studioModal{width:min(760px,94vw);max-height:94dvh}
 }
 
 /* Messages at the bottom, start screen */
-#note{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#17202a;color:#fff;z-index:20;padding:12px 16px;border-radius:var(--r);font-size:14px;width:max-content;max-width:90%;box-shadow:var(--shadow)}
+#note{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#17142b;color:#fff;z-index:20;padding:12px 20px;border-radius:24px;font-weight:500;font-size:14px;width:max-content;max-width:90%;box-shadow:var(--shadow)}
 #note:empty{display:none}
 @media(max-width:810px){#note{bottom:calc(84px + env(safe-area-inset-bottom))}}
 body:has(#folioLaunch){padding:0}
@@ -755,12 +969,12 @@ body:has(#folioLaunch)>:is(header,#demomode){display:none}
 @keyframes lean{to{transform:rotate(7deg)}}
 @keyframes sunrise{from{transform:translateY(90px);opacity:0}}
 @keyframes drift{to{transform:translateX(26px)}}
-@keyframes grow{from{background-size:0 100%}}
+@keyframes grow{from{width:0}}
 dialog[open]{animation:lift .32s var(--spring)}
 dialog[open]::backdrop{animation:shade .2s}
 @keyframes shade{from{opacity:0}}
 details[open] #follow{animation:lift .18s var(--ease)}
-@media(max-width:600px){dialog[open]:not(.studioModal){animation:sheet .3s var(--ease)}}
+@media(max-width:600px){dialog[open]:not(.studioModal,.asking,.quickMenu){animation:sheet .34s var(--ease)}html:has(dialog[open]){overflow:hidden}}
 @keyframes sheet{from{transform:translateY(100%)}}
 #main.fresh>*,#main.fresh .launchers button,#main.fresh .topicGrid button{animation:lift .42s var(--ease) backwards}
 #main.fresh>:nth-child(2){animation-delay:.04s}
@@ -776,7 +990,7 @@ details[open] #follow{animation:lift .18s var(--ease)}
 .pop .i{animation:pop .5s var(--spring)}
 .pop::after{content:'';position:absolute;inset:0;border-radius:50%;border:3px solid currentColor;animation:burst .5s ease-out forwards;pointer-events:none}
 .pollView .pop::after{display:none}
-.pollView.grow button{animation:grow .6s var(--ease)}
+.pollView.grow button::before{animation:grow .6s var(--ease)}
 .drawing :is(.floatA,.floatB){animation:float 2.4s ease-in-out infinite alternate}
 .drawing .floatB{animation-delay:-1.2s}
 .drawing .twinkle{transform-box:fill-box;transform-origin:center;animation:twinkle 2.6s ease-in-out infinite}
@@ -789,12 +1003,17 @@ details[open] #follow{animation:lift .18s var(--ease)}
 .launchers .drawing *{animation-play-state:paused}
 .launchers button:is(:hover,:focus-visible) .drawing *{animation-play-state:running}
 .sceneWater{animation:drift 4s ease-in-out infinite alternate}
-.launchCreate:active .i{transform:rotate(90deg)}
 .launchCreate .i{transition:transform .25s var(--spring)}
+.launchCreate:active .i{transform:rotate(45deg)}
 .badge{animation:pop .4s var(--spring)}
 #note:not(:empty){animation:toast .35s var(--spring)}
 @keyframes toast{from{opacity:0;transform:translate(-50%,16px)}}
 [data-a=reload]:active .i{transform:rotate(180deg);transition:transform .3s}
+
+/* A new theme spreads from its switch */
+.inking::view-transition-old(root){animation:none}
+.inking::view-transition-new(root){mix-blend-mode:normal;animation:ink .6s var(--ease)}
+@keyframes ink{from{clip-path:circle(0 at var(--x) var(--y))}to{clip-path:circle(150vmax at var(--x) var(--y))}}
 
 /* Liquid glass, switched on in the settings. As in Apple's own rules, only what floats above the
    page is glass: menus, bars, windows. Posts stay solid, so they are easy to read. */
@@ -811,21 +1030,21 @@ details[open] #follow{animation:lift .18s var(--ease)}
 [data-glass] #demomode{background:none!important}
 [data-glass] #note{background:#1a1730b3;box-shadow:inset 0 1px 1px #ffffff59,inset 0 0 0 1px #ffffff26,0 12px 34px #1a17304d;backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-radius:24px}
 [data-glass] #catalogMenu{border-color:transparent;border-radius:20px}
-[data-glass] dialog:not(.studioModal){background:color-mix(in srgb,var(--card) 80%,transparent);box-shadow:var(--shine),var(--glow);backdrop-filter:blur(30px) saturate(1.9);-webkit-backdrop-filter:blur(30px) saturate(1.9)}
+[data-glass] dialog:not(.studioModal,.quickMenu,.storyModal){background:color-mix(in srgb,var(--card) 80%,transparent);box-shadow:var(--shine),var(--glow);backdrop-filter:blur(30px) saturate(1.9);-webkit-backdrop-filter:blur(30px) saturate(1.9)}
 [data-glass] dialog::backdrop{background:#1a173047}
 [data-glass] .feedHead .choose select{border-color:transparent;box-shadow:inset 0 1px 1px #ffffff99,inset 0 0 0 1px #ffffff33;border-radius:24px}
+@media(max-width:760px){[data-glass] .feedHead .choose select{box-shadow:none}}
 [data-glass] :is(.sortBar .chosen,.shelfSwitch [aria-pressed=true]){box-shadow:var(--shine),0 2px 6px #1a17301f}
 @media(min-width:811px){[data-lens] body:not(.new)>header::before{backdrop-filter:blur(8px) url(#lens-bar) saturate(1.9)}}
 @media(max-width:810px){
  [data-glass] nav::before{content:'';position:absolute;inset:0;z-index:-2;border-radius:inherit;background:var(--glass);box-shadow:var(--shine),var(--glow);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
  [data-glass] body>header::before{box-shadow:inset 0 -1px 0 #ffffff40}
  [data-lens] nav::before{backdrop-filter:blur(5px) url(#lens-nav) saturate(1.9)}
- [data-glass] .feedView .launchCreate{background:linear-gradient(135deg,#6a3bd0c4,#c22f6cc4 62%,#e4513fc4);box-shadow:inset 0 1px 2px #ffffffb3,inset 0 0 0 1px #ffffff40,0 10px 26px #8a2f7a59;backdrop-filter:blur(8px) saturate(1.6);-webkit-backdrop-filter:blur(8px) saturate(1.6)}
- [data-lens] .feedView .launchCreate{backdrop-filter:blur(2px) url(#lens-add) saturate(1.6)}
+ [data-glass] .launchCreate .i{color:#fff;box-shadow:inset 0 1px 2px #ffffffb3,inset 0 0 0 1px #ffffff40,0 8px 20px #8a2f7a59}
 }
 /* No blur in the browser, or the person asked for less transparency: the same shapes, but solid. */
-@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){[data-glass]{--glass:var(--card)}[data-glass] dialog:not(.studioModal){background:var(--card)}[data-glass] body::before{display:none}}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){[data-glass]{--glass:var(--card)}[data-glass] dialog:not(.studioModal){background:var(--card)}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){[data-glass]{--glass:var(--card)}[data-glass] dialog:not(.studioModal,.quickMenu,.storyModal){background:var(--card)}[data-glass] body::before{display:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){[data-glass]{--glass:var(--card)}[data-glass] dialog:not(.studioModal,.quickMenu,.storyModal){background:var(--card)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.loadTrack:after{width:100%}}
 </style><body><header><div><img src="/192.png?v=dialog1" alt=""><b>Folio <span>Campus</span></b><nav id="nav"></nav><select class="push" aria-label="Language" id="lang"></select><button id="inbox" data-a="chats" hidden></button><button class="profile" id="profile"></button></div></header><style>:root{--strip:34px}</style><div id="demomode" style="text-align:center;height:34px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:7px 10px;background:var(--tint);color:var(--accent);font-size:13px"></div>
 <main><section id="main"><div id="folioLaunch" role="status"><div class="brand"><img src="/192.png?v=dialog1" alt=""><b>Folio <span>Campus</span></b><i class="loadTrack" role="progressbar" aria-label="Folio Campus"></i></div><svg class=pragueScene aria-hidden=true viewBox="0 0 2000 270" preserveAspectRatio="xMidYMax slice" >
@@ -849,6 +1068,12 @@ const invitation=sessionStorage.getItem('folioEvent')
 if(invitation){
  sessionStorage.removeItem('folioEvent')
  if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#event/'+invitation)
+}
+// So does the person from a QR code.
+const stranger=sessionStorage.getItem('folioFriend')
+if(stranger){
+ sessionStorage.removeItem('folioFriend')
+ if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#u/'+stranger)
 }
 // The code from an invitation link waits here until the profile is saved.
 const seat=location.hash.match(/^#moderator\/([a-f0-9]{32})$/)?.[1]
@@ -910,7 +1135,7 @@ async function api(url,opts={}){
  return res
 }
 async function localApi(url,opts){
- return (await import('/device.js?v=5ed71e1152ca')).run(url,opts)
+ return (await import('/device.js?v=ec8d9640ac7c')).run(url,opts)
 }
 async function loadPhotos(){
  const ids=new Set([...document.querySelectorAll('img[data-photo]')].map(img=>img.dataset.photo))
@@ -953,15 +1178,15 @@ const ac=i=>acctText[lang].split('|')[i]
 let privatePosts=false,fromAccount=false
 function eventKey(){return location.hash.startsWith('#event/')?location.hash.slice(7):''}
 function route(){
- return location.hash==='#library'?'lib':location.hash==='#saved'?'saved':location.hash==='#campus'||eventKey()?'campus':location.hash==='#settings'?'more':location.hash==='#chats'||location.hash.startsWith('#chat/')?'chats':location.hash==='#profile'||location.hash.startsWith('#student/')?'account':'feed'
+ return location.hash==='#library'?'lib':location.hash==='#saved'?'saved':location.hash==='#campus'||eventKey()?'campus':location.hash==='#settings'?'more':location.hash==='#chats'||location.hash.startsWith('#chat/')?'chats':location.hash==='#profile'||/^#(student|u)[/]/.test(location.hash)?'account':'feed'
 }
 function visit(next,person=''){
  const hash=next==='lib'?'#library':next==='saved'?'#saved':next==='account'?person?'#student/'+person:'#profile':next==='more'?'#settings':next==='campus'?person?'#event/'+person:'#campus':next==='chats'?person?'#chat/'+person:'#chats':''
  if(location.hash!==hash)history.pushState(null,'',location.pathname+location.search+hash)
- privatePosts=false;tab=next;cat='all';render();scrollTo(0,0)
+ privatePosts=friendsOpen=false;tab=next;cat='all';render();scrollTo(0,0)
 }
 function accountIndex(){
- return location.hash.startsWith('#student/')?state.authors.findIndex(x=>x.ref===location.hash.slice(9)):0
+ return location.hash.startsWith('#student/')?state.authors.findIndex(x=>x.ref===location.hash.slice(9)):personLink()?-1:0
 }
 function showPerson(i){
  const a=state.authors[i]
@@ -1096,7 +1321,7 @@ const guardWords={
 }
 const gw=i=>(guardWords[lang]||guardWords.en).split('|')[i]
 async function banPerson(what){
- if(confirm(gw(6))&&await refresh({op:'ban',...what})){toast(gw(7));return true}
+ if(await ask(gw(6))&&await refresh({op:'ban',...what})){toast(gw(7));return true}
 }
 function bannedList(){
  popup(gw(8),(state.banned||[]).map(x=>`<div class="row blockedRow"><b>${esc(x.name||gw(10))}</b>${btn('unban:'+x.key,gw(9),'','soft push')}</div>`).join('')||`<p>${jw(6)}</p>`)
@@ -1113,7 +1338,7 @@ async function invites(what){
   }catch{}
   return
  }
- if(what==='new'&&!confirm(gw(12)))return
+ if(what==='new'&&!await ask(gw(12)))return
  if(what&&!await refresh({op:'invite',on:what!=='off'}))return
  inviteBox()
 }
@@ -1126,7 +1351,7 @@ function watchReports(){
  loadChatReports().then(paintAlarm)
 }
 function paintAlarm(){
- const button=$('profile'),n=alarms()
+ const button=$('profile'),n=alarms()+(button.dataset.a==='more'?0:state?.asks?.length||0)
  button.querySelector('.badge')?.remove()
  if(n)button.insertAdjacentHTML('beforeend','<span class=badge>'+n+'</span>')
 }
@@ -1207,7 +1432,7 @@ async function keysBox(v){
  }
 }
 async function dropKey(key){
- if(!confirm(kw(7)))return
+ if(!await ask(kw(7)))return
  try{const v=await keyCall({op:'drop',key});modal.close();await keysBox(v)}catch{toast(kw(6))}
 }
 // Our apps say their version in the name of the browser. The oldest one that still works well:
@@ -1221,13 +1446,13 @@ const updateRow=()=>outdatedShell()&&appFile()?`<div class="prefCard updateCard"
 async function judge(op,kind,key){
  if(kind==='im'){
   const [id,n]=key.split('/')
-  if(op==='punish'&&!confirm(t('Opravdu smazat?','Удалить безвозвратно?')))return
+  if(op==='punish'&&!await ask(t('Opravdu smazat?','Удалить безвозвратно?')))return
   await loadChatReports({op:'judge',id,n:+n,remove:op==='punish'})
   return reportList()
  }
  const [id,cid]=key.split('/'),row=reported().find(r=>r.kind===kind&&r.id===id&&r.cid===cid)
  if(!row)return reportList()
- if(op==='punish'&&!confirm(t('Opravdu smazat?','Удалить безвозвратно?')))return
+ if(op==='punish'&&!await ask(t('Opravdu smazat?','Удалить безвозвратно?')))return
  if(await refresh(op==='punish'?{op:row.op,id,cid}:{op,kind,id,cid}))reportList()
 }
 // Private and group chats. "im:" buttons lead here.
@@ -1253,6 +1478,7 @@ let watchDue=0,chatDue=0
 let lively=0
 const rest=what=>{
  const idle=Date.now()-Math.max(touched,what==='talk'?lively:0)
+ if(what==='feed'&&modal.open&&modal.classList.contains('qrModal'))what='talk'
  return pace[what]*(idle>(what==='talk'?180000:300000)?4:what==='talk'&&idle>60000?2:1)
 }
 let chatsOn=false,unread=0,chatVersion='',chatPeople=[],chatList=null,talk=null,talkKey=null,talkError=false,chatWait,chatTimer,chatDelay=1000,chatTurn=0,chatShown=0,chatReports=[]
@@ -1368,7 +1594,7 @@ function paintChats(){
  }
  $('main').innerHTML=`<div class="row chatsTop"><h2>${im(0)}</h2>${btn('im:group','','group','soft push',im(2))}${btn('im:find','','pen','primary',im(1))}</div>
  ${asks.length?`<h3>${im(8)}</h3><div class=talkList>${asks.map(row).join('')}</div>`:''}
- ${open.length?`${asks.length?'<h3>'+im(0)+'</h3>':''}<div class=talkList>${open.map(row).join('')}</div>`:chatList&&!asks.length?`<div class=blankUser>${blank('chat')}<h3>${im(6)}</h3><p>${im(7)}</p>${btn('im:find',im(1),'pen','primary')}</div>`:chatList?'':'<div class=chatWait><i class=loadTrack role=progressbar></i></div>'}
+ ${open.length?`${asks.length?'<h3>'+im(0)+'</h3>':''}<div class=talkList>${open.map(row).join('')}</div>`:chatList&&!asks.length?`<div class=blankUser>${blank('chat')}<h3>${im(6)}</h3><p>${im(7)}</p>${btn('im:find',im(1),'pen','primary')}</div>`:chatList?'':`<div class="talkList ghosts" role=progressbar>${'<div class=talkRow><i></i><span><i></i><i></i></span></div>'.repeat(4)}</div>`}
  <small class=chatNote>${im(43)}</small>`
 }
 function talkMessages(){
@@ -1385,7 +1611,7 @@ function talkFoot(){
  const c=talk
  if(c.state==='request'||c.state==='invite')return `<div class=askBox><p>${c.state==='invite'?esc(named(c.who))+' · '+im(9):im(13)}</p><div class=row>${btn('im:decline',im(11),'','soft')}${btn('im:accept',im(10),'','primary')}</div></div>`
  if(c.state==='asked')return `<p class=askBox>${im(12)}</p>`
- return `<form id=say>${c.state==='new'?'<small>'+im(36)+'</small>':''}<div class=row><textarea name=text rows=1 maxlength=1000 placeholder="${im(14)}" aria-label="${im(14)}" enterkeyhint=send></textarea>${btn('im:send','','up','primary',im(15))}</div></form>`
+ return `<form id=say>${c.state==='new'&&!isFriend(c.who?.ref)?'<small>'+im(36)+'</small>':''}<div class=row><textarea name=text rows=1 maxlength=1000 placeholder="${im(14)}" aria-label="${im(14)}" enterkeyhint=send></textarea>${btn('im:send','','plane','primary',im(15))}</div></form>`
 }
 function paintTalk(whole){
  if(talkError){
@@ -1490,7 +1716,7 @@ function pickPeople(title,many,done,extra=''){
  const paint=()=>{
   if(many)$('chosen').innerHTML=[...chosen.values()].map(p=>`<button type=button class=soft data-pick="${esc(p.ref)}">${esc(p.name)} ×</button>`).join('')
   if(field.value.trim().length<3)box.innerHTML=`<p class=muted>${im(4)}</p>`
-  else box.innerHTML=found.filter(p=>!chosen.has(p.ref)).map(p=>`<button type=button class=talkRow data-pick="${esc(p.ref)}">${avatar(p.name,p.photo)}<span class=talkText><b>${esc(p.name)}</b><small>${esc(faculties[p.home])}</small></span></button>`).join('')||(found.length?'':`<p class=muted>${im(5)}</p>`)
+  else box.innerHTML=found.filter(p=>!chosen.has(p.ref)).map(p=>`<button type=button class=talkRow data-pick="${esc(p.ref)}">${avatar(p.name,p.photo)}<span class=talkText><b>${esc(p.name)}</b><small>${esc([at(p),faculties[p.home]].filter(Boolean).join(' · '))}</small></span></button>`).join('')||(found.length?'':`<p class=muted>${im(5)}</p>`)
  }
  field.oninput=()=>{
   clearTimeout(wait);const now=++turn
@@ -1574,14 +1800,14 @@ async function chatAction(sub,arg){
  }
  if(sub==='unsend'||sub==='report'){
   const n=+arg,m=[...talk.early,...talk.messages].find(m=>m.n===n)
-  if(!m||m.flagged||!confirm(im(sub==='unsend'?29:30)))return
+  if(!m||m.flagged||!await ask(im(sub==='unsend'?29:30)))return
   if(!ok(await chatCall({op:sub,id,n}))||talk?.id!==id)return
   if(sub==='report'){m.flagged=true;toast(reportSent[lang]||reportSent.en)}
   else for(const k of ['early','messages'])talk[k]=talk[k].filter(m=>m.n!==n)
   return paintTalk()
  }
  if(sub==='accept'){const v=await chatCall({op:'accept',id});if(ok(v))showTalk(v);return}
- if(sub==='leave'&&!confirm(im(45))||sub==='drop'&&!confirm(im(27)))return
+ if(sub==='leave'&&!await ask(im(45))||sub==='drop'&&!await ask(im(27)))return
  if(['decline','leave','drop'].includes(sub)&&ok(await chatCall({op:sub,id}))){if(modal.open)modal.close();chatList=null;visit('chats')}
 }
 // Reported messages join the admin's list of reports.
@@ -1598,18 +1824,229 @@ const bw=i=>(blockWords[lang]||blockWords.en).split('|')[i]
 const contact='sharapajura@icloud.com'
 async function blockPerson(i){
  const a=state.authors[i]
- if(!a||a.mine||!confirm(bw(1)+' '+a.name+'?'))return
+ if(modal.open)modal.close()
+ if(!a||a.mine||!await ask(bw(1)+' '+a.name+'?'))return
  if(await refresh({op:'block',ref:a.ref})){visit('feed');toast(bw(2))}
 }
 function blockedList(){
  popup(bw(3),state.blocked.map(x=>`<div class="row blockedRow">${avatar(x.name,'')}<b>${esc(x.name)}</b>${btn('unblock:'+x.ref,bw(4),'','soft push')}</div>`).join(''))
 }
+// Friends, usernames and personal QR codes.
+Object.assign(paths,{
+ qr:'M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H16V16H14ZM20 14V16M18 18V20H20M14 20V19',
+ scan:'M3 8V5A2 2 0 0 1 5 3H8M16 3H19A2 2 0 0 1 21 5V8M21 16V19A2 2 0 0 1 19 21H16M8 21H5A2 2 0 0 1 3 19V16M6 12H18',
+ befriend:'M13 8A4 4 0 1 1 5 8A4 4 0 1 1 13 8M2 20A7 7 0 0 1 16 20M19 8V14M16 11H22',
+ people:'M13 8A4 4 0 1 1 5 8A4 4 0 1 1 13 8M2 20A7 7 0 0 1 16 20M16 4.5A4 4 0 0 1 16 11.5M18.5 14.5A7 7 0 0 1 22 20',
+ check:'M5 13L10 18L19 7',at:'M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12M16 8V13A2.5 2.5 0 0 0 21 13V12A9 9 0 1 0 17 19.5'
+})
+const friendWords={
+ ru:'Добавить в друзья|Запрос отправлен|Принять|Отклонить|Друзья|Убрать из друзей?|Мой QR-код|Наведи камеру телефона на код. Откроется твой профиль с кнопкой «Добавить в друзья».|Поделиться|Сменить код|Старый код перестанет работать. Продолжить?|Сканировать|Имя пользователя|От 3 до 20 символов: латинские буквы, цифры и _|Это имя уже занято|Это имя взять нельзя|Хотят дружить|Пока нет друзей|Покажи однокурснику свой QR-код или найди его по имени.|Теперь вы друзья|Найти людей|Наведи камеру на QR-код из Folio|Камера недоступна. Наведи на код обычную камеру телефона.|Это не код из Folio|Ссылка скопирована|Отменить запрос?|Это личный код этого человека: вы сразу станете друзьями.|Хочет дружить с тобой',
+ cs:'Přidat do přátel|Žádost odeslána|Přijmout|Odmítnout|Přátelé|Odebrat z přátel?|Můj QR kód|Namiř na kód foťák telefonu. Otevře se tvůj profil s tlačítkem „Přidat do přátel“.|Sdílet|Změnit kód|Starý kód přestane fungovat. Pokračovat?|Naskenovat|Uživatelské jméno|3 až 20 znaků: písmena bez háčků a čárek, číslice a _|Tohle jméno už někdo má|Tohle jméno si vzít nejde|Chtějí se přátelit|Zatím žádní přátelé|Ukaž spolužákovi svůj QR kód nebo ho najdi podle jména.|Teď jste přátelé|Najít lidi|Namiř foťák na QR kód z Folia|Foťák není dostupný. Namiř na kód běžný foťák telefonu.|Tohle není kód z Folia|Odkaz je zkopírovaný|Zrušit žádost?|Máš kód přímo od téhle osoby, takže budete přátelé hned.|Chce se s tebou přátelit',
+ uk:'Додати в друзі|Запит надіслано|Прийняти|Відхилити|Друзі|Прибрати з друзів?|Мій QR-код|Наведи камеру телефона на код. Відкриється твій профіль із кнопкою «Додати в друзі».|Поділитися|Змінити код|Старий код перестане працювати. Продовжити?|Сканувати|Ім’я користувача|Від 3 до 20 символів: латинські літери, цифри та _|Це ім’я вже зайняте|Це ім’я взяти не можна|Хочуть дружити|Поки немає друзів|Покажи однокурснику свій QR-код або знайди його за ім’ям.|Тепер ви друзі|Знайти людей|Наведи камеру на QR-код із Folio|Камера недоступна. Наведи на код звичайну камеру телефона.|Це не код із Folio|Посилання скопійовано|Скасувати запит?|Цей код показала сама людина, тож ви одразу станете друзями.|Хоче дружити з тобою',
+ en:'Add friend|Request sent|Accept|Decline|Friends|Remove from friends?|My QR code|Point a phone camera at the code. Your profile opens with an “Add friend” button.|Share|Change code|The old code will stop working. Continue?|Scan|Username|3 to 20 characters: Latin letters, digits and _|This username is taken|This username is not available|Want to be friends|No friends yet|Show a classmate your QR code or find them by name.|You are friends now|Find people|Point the camera at a QR code from Folio|The camera is not available. Use your phone’s own camera app instead.|This is not a Folio code|Link copied|Cancel the request?|You have this person’s own code, so you become friends right away.|Wants to be your friend',
+ sk:'Pridať do priateľov|Žiadosť odoslaná|Prijať|Odmietnuť|Priatelia|Odobrať z priateľov?|Môj QR kód|Namier na kód fotoaparát telefónu. Otvorí sa tvoj profil s tlačidlom „Pridať do priateľov“.|Zdieľať|Zmeniť kód|Starý kód prestane fungovať. Pokračovať?|Naskenovať|Používateľské meno|3 až 20 znakov: písmená bez diakritiky, číslice a _|Toto meno už niekto má|Toto meno sa nedá použiť|Chcú sa priateliť|Zatiaľ žiadni priatelia|Ukáž spolužiakovi svoj QR kód alebo ho nájdi podľa mena.|Teraz ste priatelia|Nájsť ľudí|Namier fotoaparát na QR kód z Folia|Fotoaparát nie je dostupný. Namier na kód bežný fotoaparát telefónu.|Toto nie je kód z Folia|Odkaz je skopírovaný|Zrušiť žiadosť?|Máš kód priamo od tejto osoby, takže budete priatelia hneď.|Chce sa s tebou priateliť',
+ de:'Als Freund hinzufügen|Anfrage gesendet|Annehmen|Ablehnen|Freunde|Aus Freunden entfernen?|Mein QR-Code|Richte eine Handykamera auf den Code. Dein Profil öffnet sich mit dem Button „Als Freund hinzufügen“.|Teilen|Code ändern|Der alte Code funktioniert dann nicht mehr. Fortfahren?|Scannen|Nutzername|3 bis 20 Zeichen: lateinische Buchstaben, Ziffern und _|Dieser Name ist schon vergeben|Dieser Name ist nicht verfügbar|Möchten befreundet sein|Noch keine Freunde|Zeig deinen QR-Code oder such jemanden nach Namen.|Ihr seid jetzt befreundet|Leute finden|Richte die Kamera auf einen QR-Code aus Folio|Die Kamera ist nicht verfügbar. Nimm die normale Kamera-App deines Handys.|Das ist kein Code aus Folio|Link kopiert|Anfrage zurückziehen?|Du hast den Code direkt von dieser Person, ihr seid also sofort befreundet.|Möchte mit dir befreundet sein',
+ es:'Añadir a amigos|Solicitud enviada|Aceptar|Rechazar|Amigos|¿Quitar de amigos?|Mi código QR|Apunta al código con la cámara del móvil. Se abrirá tu perfil con el botón «Añadir a amigos».|Compartir|Cambiar código|El código anterior dejará de funcionar. ¿Continuar?|Escanear|Nombre de usuario|De 3 a 20 caracteres: letras latinas, cifras y _|Este nombre ya está ocupado|Este nombre no está disponible|Quieren ser tus amigos|Aún no hay amigos|Enseña tu código QR o busca a alguien por su nombre.|Ya sois amigos|Buscar gente|Apunta la cámara a un código QR de Folio|La cámara no está disponible. Usa la cámara normal del móvil.|Este código no es de Folio|Enlace copiado|¿Cancelar la solicitud?|Tienes el código de esta persona, así que seréis amigos al instante.|Quiere ser tu amigo o amiga',
+ fr:'Ajouter en ami|Demande envoyée|Accepter|Refuser|Amis|Retirer de tes amis ?|Mon QR code|Vise le code avec l’appareil photo du téléphone. Ton profil s’ouvre avec le bouton « Ajouter en ami ».|Partager|Changer le code|L’ancien code ne marchera plus. Continuer ?|Scanner|Nom d’utilisateur|3 à 20 caractères : lettres latines, chiffres et _|Ce nom est déjà pris|Ce nom n’est pas disponible|Veulent être amis|Pas encore d’amis|Montre ton QR code ou cherche quelqu’un par son nom.|Vous êtes amis|Trouver des gens|Vise un QR code de Folio|L’appareil photo n’est pas disponible. Utilise celui du téléphone.|Ce n’est pas un code Folio|Lien copié|Annuler la demande ?|Tu as le code de cette personne : vous serez amis tout de suite.|Veut devenir ton ami(e)',
+ pl:'Dodaj do znajomych|Zaproszenie wysłane|Przyjmij|Odrzuć|Znajomi|Usunąć ze znajomych?|Mój kod QR|Skieruj na kod aparat telefonu. Otworzy się twój profil z przyciskiem „Dodaj do znajomych”.|Udostępnij|Zmień kod|Stary kod przestanie działać. Kontynuować?|Skanuj|Nazwa użytkownika|Od 3 do 20 znaków: litery łacińskie, cyfry i _|Ta nazwa jest już zajęta|Tej nazwy nie można użyć|Chcą cię dodać|Nie masz jeszcze znajomych|Pokaż komuś swój kod QR albo znajdź go po nazwie.|Jesteście znajomymi|Znajdź ludzi|Skieruj aparat na kod QR z Folio|Aparat jest niedostępny. Użyj zwykłego aparatu w telefonie.|To nie jest kod z Folio|Link skopiowany|Cofnąć zaproszenie?|Masz kod od tej osoby, więc od razu będziecie znajomymi.|Chce dodać cię do znajomych',
+ zh:'加为好友|请求已发送|接受|拒绝|好友|要删除好友吗？|我的二维码|用手机相机对准二维码，即可打开你的个人资料和“加为好友”按钮。|分享|更换二维码|旧二维码将失效。继续吗？|扫一扫|用户名|3 到 20 个字符：拉丁字母、数字和 _|用户名已被占用|该用户名不可用|想加你为好友|还没有好友|向同学展示你的二维码，或按名字查找。|你们已成为好友|找人|将相机对准 Folio 二维码|相机不可用，请使用手机自带相机。|这不是 Folio 的二维码|链接已复制|要取消请求吗？|这是对方本人的二维码，可以立即成为好友。|想加你为好友'
+}
+const fw=i=>(friendWords[lang]||friendWords.en).split('|')[i]
+const at=a=>a?.nick?'@'+a.nick:''
+// The secret key from a scanned code waits here until "Add friend" is tapped.
+const near=new Map()
+let friendsOpen=false
+const personLink=(text=location.hash)=>text.match(/#u\/([a-z0-9_]{3,20})(?:\/([A-Z0-9]{8}))?$/i)
+const isFriend=ref=>!!state?.friends?.some(i=>state.authors[i].ref===ref)
+async function meet(){
+ const m=personLink()
+ if(!m||!state?.profile)return
+ const found=await refresh({op:'look',nick:m[1],key:m[2]}),met=found&&state.met,a=met&&state.authors[met.who]
+ if(!personLink())return
+ if(a&&!a.mine){known.set(a.ref,a);if(met.near)near.set(a.ref,m[2])}
+ tab='account'
+ history.replaceState(null,'',location.pathname+location.search+(a?.mine?'#profile':'#student/'+(a?a.ref:'unknown')))
+ render()
+ if(met?.near&&!a.mine&&!isFriend(a.ref))document.querySelector('.bond .primary')?.classList.add('beckon')
+}
+function bond(i,a){
+ const write=chatsOn?btn('im:to:'+a.ref,im(1),'bubble','soft writeUser'):''
+ if(state.friends.includes(i))return `<div class="row bond">${write?write.replace('soft writeUser','primary writeUser'):''}${btn('unfriend:'+i,fw(4),'check','soft')}</div>`
+ if(state.asks.includes(i))return `<p class=bondNote>${icon('people')}${fw(27)}</p><div class="row bond">${btn('befriend:'+i,fw(2),'check','primary')}${btn('refuse:'+i,fw(3),'','soft')}${chatsOn?btn('im:to:'+a.ref,'','bubble','soft only',im(1)):''}</div>`
+ if(state.asked.includes(i)&&!near.has(a.ref))return `<div class="row bond">${btn('unask:'+i,fw(1),'check','soft')}${write}</div>`
+ return `${near.has(a.ref)?`<p class=bondNote>${icon('qr')}${fw(26)}</p>`:''}<div class="row bond">${btn('befriend:'+i,fw(0),'befriend','primary')}${write}</div>`
+}
+async function friendAction(op,i){
+ const a=state.authors[i]
+ if(!a||(op==='unfriend'||op==='unask')&&!await ask(fw(op==='unask'?25:5)+(op==='unfriend'?' '+a.name:'')))return
+ const key=near.get(a.ref),done=await refresh({op:op==='befriend'?op:'unfriend',ref:a.ref,...key?{key}:{}})
+ if(!done)return
+ near.delete(a.ref)
+ if(op==='befriend'&&!isFriend(a.ref)){render();toast(fw(1))}
+}
+function friendList(){
+ const row=(i,buttons)=>{const a=state.authors[i];return `<div class=friendRow><button type=button class=person data-a="person:${i}">${avatar(a.name,a.photo)}<span class=talkText><b>${esc(a.name)}</b><small>${esc([at(a),a.home].filter(Boolean).join(' · '))}</small></span></button>${buttons(a)}</div>`}
+ const {friends,asks,asked}=state,box=(list,buttons)=>list.length?`<div class="box friendBox">${list.map(i=>row(i,buttons)).join('')}</div>`:''
+ const sorted=[...friends].sort((x,y)=>state.authors[x].name.localeCompare(state.authors[y].name,lang))
+ return `<div class=friendTools>${btn('myCode',fw(6),'qr','primary')}${canScan()?btn('scan',fw(11),'scan','soft'):''}${chatsOn?btn('findFriend',fw(20),'search','soft'):''}</div>
+ ${asks.length?`<h3>${fw(16)} · ${asks.length}</h3>`:''}${box(asks,a=>{const i=state.authors.indexOf(a);return btn('befriend:'+i,fw(2),'','primary')+btn('refuse:'+i,'','cross','soft only',fw(3))})}
+ ${friends.length&&(asks.length||asked.length)?`<h3>${fw(4)} · ${friends.length}</h3>`:''}${box(sorted,a=>chatsOn?btn('im:to:'+a.ref,'','bubble','soft only',im(1)):'')}
+ ${asked.length?`<h3>${fw(1)} · ${asked.length}</h3>`:''}${box(asked,a=>btn('unask:'+state.authors.indexOf(a),'','cross','soft only',fw(25)))}
+ ${friends.length||asks.length||asked.length?'':`<div class=blankUser>${blank('group')}<h3>${fw(17)}</h3><p>${fw(18)}</p></div>`}`
+}
+// Both people see this, also the one who only shows the code.
+function friendParty(a){
+ popup(fw(19),`<div class=partyFaces>${avatar(state.name)}<i>${icon('check')}</i>${avatar(a.name,a.photo)}</div><p class=partyName><b>${esc(a.name)}</b><small>${esc([at(a),faculties[a.home]].filter(Boolean).join(' · '))}</small></p>${chatsOn?btn('im:to:'+a.ref,im(1),'bubble','primary'):''}`)
+ modal.classList.add('partyModal')
+}
+function newFriend(old,a){
+ if(!old?.friends)return
+ const before=new Set(old.friends.map(i=>old.authors[i].ref)),i=state.friends.find(i=>!before.has(state.authors[i].ref))
+ if(i===undefined)return
+ const p=state.authors[i],showing=modal.classList.contains('qrModal')&&modal.open
+ if(a?.op==='befriend'||showing){if(modal.open)modal.close();friendParty(p)}
+ else toast(fw(19)+': '+p.name)
+}
+// A QR code of version 6 with the correction level Q: 41 dots a side, up to 74 characters. A quarter may be covered, so the logo fits in.
+function qrCode(text){
+ const size=41,data=[...new TextEncoder().encode(text)],bits=[]
+ if(data.length>74)throw Error('Too long for the code')
+ const put=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push(v>>i&1)}
+ put(4,4);put(data.length,8);for(const v of data)put(v,8)
+ put(0,Math.min(4,608-bits.length));while(bits.length%8)bits.push(0)
+ const words=[];for(let i=0;i<bits.length;i+=8)words.push(parseInt(bits.slice(i,i+8).join(''),2))
+ for(let v=236;words.length<76;v^=253)words.push(v)
+ // Reed and Solomon: four blocks of 19 words get 24 words of correction each.
+ const exp=[],log=[];for(let i=0,x=1;i<255;i++){exp[i]=x;log[x]=i;x<<=1;if(x>255)x^=285}
+ const times=(a,b)=>a&&b?exp[(log[a]+log[b])%255]:0
+ let maker=[1];for(let i=0;i<24;i++)maker=[...maker,0].map((v,k)=>v^(k?times(maker[k-1],exp[i]):0))
+ const blocks=[0,1,2,3].map(b=>words.slice(b*19,b*19+19)),fixes=blocks.map(block=>{
+  const rest=[...block,...Array(24).fill(0)]
+  for(let i=0;i<19;i++){const top=rest[i];if(top)maker.forEach((v,k)=>{rest[i+k]^=times(v,top)})}
+  return rest.slice(19)
+ })
+ const stream=[];for(let i=0;i<19;i++)for(const b of blocks)stream.push(b[i]);for(let i=0;i<24;i++)for(const b of fixes)stream.push(b[i])
+ const grid=Array.from({length:size},()=>Array(size).fill(0)),fixed=grid.map(r=>r.map(()=>false))
+ const set=(y,x,v)=>{if(y>=0&&x>=0&&y<size&&x<size){grid[y][x]=+v;fixed[y][x]=true}}
+ for(const [y,x] of [[3,3],[3,size-4],[size-4,3]])for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const d=Math.max(Math.abs(i),Math.abs(j));set(y+i,x+j,d!==2&&d!==4)}
+ for(let i=8;i<size-8;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+ for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)set(34+i,34+j,Math.max(Math.abs(i),Math.abs(j))!==1)
+ const about=mask=>{
+  const v=3<<3|mask;let rest=v;for(let i=0;i<10;i++)rest=rest<<1^(rest>>9)*1335
+  const code=(v<<10|rest)^21522,bit=i=>code>>i&1
+  for(let i=0;i<=5;i++)set(i,8,bit(i))
+  set(7,8,bit(6));set(8,8,bit(7));set(8,7,bit(8));for(let i=9;i<15;i++)set(8,14-i,bit(i))
+  for(let i=0;i<8;i++)set(8,size-1-i,bit(i));for(let i=8;i<15;i++)set(size-15+i,8,bit(i))
+  set(size-8,8,1)
+ }
+ about(0)
+ let n=0
+ for(let right=size-1;right>0;right-=2){
+  if(right===6)right=5
+  for(let k=0;k<size;k++)for(const x of [right,right-1]){
+   const y=(right+1&2)===0?size-1-k:k
+   if(!fixed[y][x]){grid[y][x]=n<1376?stream[n>>3]>>7-(n&7)&1:0;n++}
+  }
+ }
+ const masks=[(y,x)=>(y+x)%2,y=>y%2,(y,x)=>x%3,(y,x)=>(y+x)%3,(y,x)=>((y>>1)+Math.floor(x/3))%2,(y,x)=>y*x%2+y*x%3,(y,x)=>(y*x%2+y*x%3)%2,(y,x)=>((y+x)%2+y*x%3)%2]
+ let best,least=Infinity
+ masks.forEach((test,mask)=>{
+  about(mask)
+  const g=grid.map((r,y)=>r.map((v,x)=>fixed[y][x]?v:v^(test(y,x)===0?1:0)))
+  let bad=0
+  for(const lines of [g,g[0].map((_,x)=>g.map(r=>r[x]))])for(const line of lines)for(const run of line.join('').match(/0+|1+/g))if(run.length>4)bad+=run.length-2
+  for(let y=1;y<size;y++)for(let x=1;x<size;x++)if(g[y][x]===g[y-1][x]&&g[y][x]===g[y][x-1]&&g[y][x]===g[y-1][x-1])bad+=3
+  if(bad<least){least=bad;best=g}
+ })
+ return best
+}
+function qrSvg(text){
+ const g=qrCode(text),size=g.length,corner=(y,x)=>(y<7||y>=size-7)&&x<7||y<7&&x>=size-7,middle=(y,x)=>Math.abs(y-20)<5&&Math.abs(x-20)<5
+ let dots=''
+ g.forEach((r,y)=>{for(let x=0;x<size;x++){
+  const free=k=>r[k]&&!corner(y,k)&&!middle(y,k)
+  if(!free(x))continue
+  let end=x;while(end+1<size&&free(end+1))end++
+  dots+=`<rect x="${x+.04}" y="${y+.06}" width="${end-x+.92}" height=".88" rx=".44"/>`;x=end
+ }})
+ const eyes=[[0,0],[size-7,0],[0,size-7]].map(([x,y])=>`<path fill-rule="evenodd" d="M${x+2} ${y}h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2zm0 1a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1z"/><rect x="${x+2}" y="${y+2}" width="3" height="3" rx=".9"/>`).join('')
+ return `<svg class=qr viewBox="0 0 ${size} ${size}" role=img aria-label="${fw(6)}"><defs><linearGradient id=qrInk x1=0 y1=0 x2=1 y2=1><stop stop-color="#3a2aa0"/><stop offset=1 stop-color="#a81240"/></linearGradient></defs><g fill="url(#qrInk)">${dots}${eyes}</g></svg>`
+}
+// People of the demo live only in this browser, so its code leads to the demo itself.
+const codeLink=()=>shares()?location.origin+'/#u/'+state.profile.nick+'/'+state.profile.key:'https://folio-campus.vercel.app/demo.html'
+async function myCode(sub){
+ if(sub==='share'){
+  const url=codeLink()
+  if(navigator.share&&matchMedia('(hover: none)').matches)try{return await navigator.share({title:'Folio Campus · @'+state.profile.nick,url})}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);toast(fw(24))}catch{offerCopy(fw(6),esc(fw(7)),url)}
+  return
+ }
+ if(sub==='new'&&!await ask(fw(10)))return
+ if((sub==='new'||!state.profile.key||!state.profile.nick)&&!await refresh({op:'card',fresh:sub==='new'}))return
+ popup(fw(6),`<div class=qrCard><div class=qrPaper>${qrSvg(codeLink())}<img src="/192.png?v=dialog1" alt=""></div><b>${esc(state.name)}</b>${btn('nick','@'+state.profile.nick,'pen','qrNick',fw(12))}</div><p class=qrHelp>${fw(7)}</p><div class="row qrTools">${btn('myCode:share',fw(8),'send','primary')}${canScan()?btn('scan',fw(11),'scan','soft'):''}</div>${btn('myCode:new',fw(9),'','quiet')}`)
+ modal.classList.add('qrModal')
+ planWatch()
+}
+function editNick(){
+ const back=modal.classList.contains('qrModal')
+ popup(fw(12),`<label class=nickField>${fw(12)}<span><i>@</i><input name=nick required minlength=3 maxlength=20 pattern="[A-Za-z0-9_]{3,20}" autocapitalize=none autocomplete=off spellcheck=false value="${esc(state.profile.nick||'')}"></span></label><small>${fw(13)}</small><button class=primary>${t('Potvrdit','Подтвердить')}</button>`)
+ $('dialogform').onsubmit=async e=>{
+  e.preventDefault()
+  const button=e.target.querySelector('.primary');button.disabled=true
+  if(await refresh({op:'nick',nick:new FormData(e.target).get('nick')})){modal.close();if(back)myCode()}
+  button.disabled=false
+ }
+ const field=$('dialogform').elements.nick
+ field.focus();field.setSelectionRange?.(99,99)
+}
+// The camera inside Folio. The phone's own camera works as well.
+const canScan=()=>shares()&&!!navigator.mediaDevices?.getUserMedia
+async function scanCode(){
+ popup(fw(11),`<div class=scanView><video muted playsinline></video><i></i></div><p class=qrHelp>${fw(21)}</p>`)
+ modal.classList.add('scanModal')
+ const video=modal.querySelector('video'),box=$('dialogform')
+ let stream
+ const live=()=>modal.open&&$('dialogform')===box
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false})
+  if(!live())return
+  video.srcObject=stream;await video.play()
+  const read=await codeReader()
+  let told=''
+  while(live()){
+   const text=await read(video)
+   if(text&&live()){
+    const m=text.startsWith(location.origin+'/')&&personLink(text)
+    if(m){navigator.vibrate?.(30);modal.close();history.pushState(null,'',location.pathname+location.search+m[0]);tab='account';render();return meet()}
+    if(text!==told){told=text;$('error').textContent=fw(23)}
+   }
+   await new Promise(ok=>setTimeout(ok,140))
+  }
+ }catch{if(live()){modal.querySelector('.scanView').hidden=true;modal.querySelector('.qrHelp').textContent=fw(22)}}
+ finally{for(const track of stream?.getTracks()||[])track.stop()}
+}
+async function codeReader(){
+ if(window.BarcodeDetector&&(await BarcodeDetector.getSupportedFormats().catch(()=>[])).includes('qr_code')){
+  const reader=new BarcodeDetector({formats:['qr_code']})
+  return async video=>(await reader.detect(video).catch(()=>[]))[0]?.rawValue||''
+ }
+ // iPhones have no reader for pages, so this one loads only when it is needed.
+ if(!window.jsQR)await new Promise((ok,fail)=>{const s=document.createElement('script');s.src='/jsqr.js';s.onload=ok;s.onerror=fail;document.head.append(s)})
+ const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true})
+ return async video=>{
+  const k=Math.min(1,640/Math.max(video.videoWidth,video.videoHeight,1))
+  c.width=Math.max(1,video.videoWidth*k);c.height=Math.max(1,video.videoHeight*k);g.drawImage(video,0,0,c.width,c.height)
+  const {data}=g.getImageData(0,0,c.width,c.height)
+  return window.jsQR(data,c.width,c.height,{inversionAttempts:'dontInvert'})?.data||''
+ }
+}
 function accountPage(){
  clearTimeout(expiry)
  const i=accountIndex(),a=state.authors[i]
- if(!a){$('main').innerHTML=`<h2>${ac(3)}</h2>${btn('feed',t('Nástěnka','Лента'))}`;return}
+ if(!a&&personLink()){$('main').innerHTML='<div class="box ghosts" aria-hidden=true>'+'<i></i><p></p>'.repeat(3)+'</div>';return}
+ if(!a){$('main').innerHTML=`<div class=blankUser>${blank('search')}<h2>${ac(3)}</h2>${btn('feed',t('Nástěnka','Лента'),'feed','soft')}</div>`;return}
  const posts=state.posts.filter(p=>!p.hidden&&p.who===i)
- const mine=a.mine,anonymous=mine?state.posts.filter(p=>p.mine&&p.hidden):[],hidden=mine&&privatePosts
+ const mine=a.mine,anonymous=mine?state.posts.filter(p=>p.mine&&p.hidden):[],hidden=mine&&privatePosts,pals=mine&&friendsOpen
  const visible=(hidden?anonymous:posts).sort((a,b)=>b.at-a.at)
  const contacts=Object.entries(networks).map(([k,[label,base]])=>a.social[k]?link(base+encodeURIComponent(a.social[k]),label+' @'+a.social[k]):'').join('')
  const story=state.stories.find(s=>s.who===i&&s.until>Date.now())
@@ -1617,16 +2054,18 @@ function accountPage(){
  $('main').innerHTML=`<div class=userPanel><div class=coverWrap>${coverFace(a)}${mine?btn('changeCover',cw(0),'poster','coverChange'):''}</div>
  <div class=userInfo>
  <div class="row userActions">${story?'<button class=liveFace data-a="watch:'+story.id+'" aria-label="'+esc(w(5))+'">'+face+'</button>':face}
- ${mine?btn('profile',t('Upravit profil','Изменить профиль'),'pen','push editUser'):(chatsOn?btn('im:to:'+a.ref,im(1),'bubble','primary push writeUser'):'')+btn('block:'+i,bw(0),'ban','push blockUser')}</div>
+ ${mine?btn('myCode','','qr','push editUser codeButton',fw(6))+btn('profile',t('Upravit profil','Изменить профиль'),'pen','editUser'):btn('block:'+i,bw(0),'ban','push blockUser')}</div>
  <h1>${esc(a.name)}</h1>
+ ${mine?btn('nick',at(a)||'@'+fw(12),'pen','userNick',fw(12)):a.nick?'<div class=userNick>'+esc(at(a))+'</div>':''}
  <div class=userFaculty>${icon('cap')}${esc(faculties[a.home])}</div>
  ${a.bio?'<p class=bio>'+esc(a.bio)+'</p>':''}
  ${contacts?'<div class=userLinks>'+contacts+'</div>':''}
+ ${mine?'':bond(i,a)}
  ${state.admin&&!mine?btn('banUser:'+i,gw(5),'ban','danger closeUser'):''}
  </div></div>
- <div class=userTabs>${mine?btn('myPosts:public',ac(0)+' · '+posts.length,'',hidden?'':'current')+btn('myPosts:private',tr(7)+' · '+anonymous.length,'',hidden?'current':'')+btn('create','','pen','primary push',t('Nový příspěvek','Новая публикация')):'<h3>'+ac(0)+' · '+posts.length+'</h3>'}</div>
+ <div class=userTabs>${mine?btn('myPosts:public',ac(0)+' · '+posts.length,'',hidden||pals?'':'current')+btn('myPosts:friends',fw(4)+' · '+state.friends.length,'',pals?'current':'')+btn('myPosts:private',tr(7)+' · '+anonymous.length,'',hidden?'current':'')+btn('create','','pen','primary push',t('Nový příspěvek','Новая публикация')):'<h3>'+ac(0)+' · '+posts.length+'</h3>'}</div>
  ${hidden?'<p class=onlyMe>'+icon('shield')+ac(2)+'</p>':''}
- ${visible.map(card).join('')||`<div class=blankUser>${blank('study')}<h3>${ac(1)}</h3>${mine?btn('create',t('Nový příspěvek','Новая публикация'),'add','soft'):''}</div>`}`
+ ${pals?friendList():visible.map(card).join('')||`<div class=blankUser>${blank('study')}<h3>${ac(1)}</h3>${mine?btn('create',t('Nový příspěvek','Новая публикация'),'add','soft'):''}</div>`}`
 }
 async function compress(file,face){
  if(!file?.size||file.size>10000000||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error()
@@ -1672,9 +2111,15 @@ function portrait(f,temp){
   finally{save.disabled=false;pick.value=''}
  }
 }
+// Stories already watched keep a quiet ring.
+let seen=new Set();try{seen=new Set(JSON.parse(localStorage.folioSeen||'[]'))}catch{}
+function markSeen(id){
+ seen.add(id);localStorage.folioSeen=JSON.stringify([...seen].slice(-100))
+ document.querySelector('.stories [data-a="watch:'+CSS.escape(id)+'"] .ring')?.classList.add('seen')
+}
 function stories(list){
  const current=state.stories.filter(i=>i.until>Date.now()&&(i.mine||list.includes(state.authors[i.who].home)))
- return `<div class=stories><button data-a="story"><span class=newstory>${icon('add')}</span>${esc(w(5))}</button>${current.map(i=>{const a=state.authors[i.who];return `<button data-a="watch:${i.id}"><span class=ring>${avatar(a.name,a.photo)}</span><span>${esc(a.name)}</span></button>`}).join('')}</div>`
+ return `<div class=stories><button data-a="story"><span class=newstory>${icon('add')}</span>${esc(w(5))}</button>${current.map(i=>{const a=state.authors[i.who];return `<button data-a="watch:${i.id}" title="${esc(a.name)}"><span class="ring${seen.has(i.id)?' seen':''}">${avatar(a.name,a.photo)}</span><span>${esc(a.name.trim().split(/\s+/)[0])}</span></button>`}).join('')}</div>`
 }
 const studioStrings={
  ru:'Галерея|Камера|Снять фото|Сменить камеру|Текст|Перетащи фото сюда|Выбрать фото|Добавить подпись|Открываю камеру…|Камера недоступна. Выбери фото или нажми «Камера» для системной съёмки.|Заменить фото|Предпросмотр',
@@ -1819,12 +2264,26 @@ function storyJPEG(c){
  throw Error()
 }
 function showStory(id){
- const list=Array.from(document.querySelectorAll('.stories button[data-a^="watch:"]')).map(b=>b.dataset.a.slice(6)),i=list.indexOf(id)
+ const row=Array.from(document.querySelectorAll('.stories button[data-a^="watch:"]')).map(b=>b.dataset.a.slice(6)),list=row.includes(id)?row:[id],i=list.indexOf(id)
  const item=state.stories.find(s=>s.id===id&&s.until>Date.now())
  if(!item){modal.close();render();return}
  clearTimeout(storyTimer)
- const a=state.authors[item.who]
- popup(w(5),`<div class=row>${author(item.who)}<small class=push>${new Date(item.at).toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'})}</small></div><div class="storyview ${item.photo?'withpic':''}">${item.photo?pic(item.photo):''}${item.text?'<p>'+esc(item.text)+'</p>':''}</div><div class=row>${i>0?btn('watch:'+list[i-1],w(23)):''}${i>=0&&i<list.length-1?btn('watch:'+list[i+1],w(22)):''}${reportButton('story',item,id,'','push')}${item.mine||state.admin?btn('unstory:'+id,'','trash',item.mine?'push danger':'danger',t('Smazat','Удалить')):''}</div>`)
+ const a=state.authors[item.who],shade=[...a.name].reduce((n,c)=>n+c.codePointAt(0),0)%4
+ popup(w(5),`<div class=storyBars aria-hidden=true>${list.map((x,n)=>`<i class="${n<i?'past':n===i?'now':''}"></i>`).join('')}</div>
+ <div class="row storyBy">${author(item.who)}<small>${relative(item.at)}</small></div>
+ <div class="storyview sky${shade} ${item.photo?'withpic':''}">${item.photo?pic(item.photo):''}${item.text?'<p>'+esc(item.text)+'</p>':''}</div>
+ ${i>0?btn('watch:'+list[i-1],'','arrow','storyTap prior',w(23)):''}${i<list.length-1?btn('watch:'+list[i+1],'','arrow','storyTap',w(22)):''}
+ <div class="row storyTools">${reportButton('story',item,id,'','push')}${item.mine||state.admin?btn('unstory:'+id,'','trash',item.mine?'push':'',t('Smazat','Удалить')):''}</div>`)
+ modal.classList.add('storyModal')
+ if(window.CSS?.escape)markSeen(id)
+ // The bar on top fills up and turns the page. Holding a finger on the story stops it.
+ const stage=$('dialogform')
+ let held=0
+ stage.onpointerdown=()=>{held=Date.now();stage.classList.add('held')}
+ stage.onpointerup=stage.onpointercancel=stage.onpointerleave=()=>stage.classList.remove('held')
+ stage.addEventListener('click',e=>{if(e.target.closest('.storyTap')&&held&&Date.now()-held>350){e.stopPropagation();e.preventDefault()}},true)
+ stage.querySelector('.now')?.addEventListener('animationend',()=>i<list.length-1?showStory(list[i+1]):modal.close())
+ modal.onkeydown=e=>{const to=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:-1;if(modal.querySelector('.storyview')&&list[to])showStory(list[to])}
  storyTimer=setTimeout(()=>{if(modal.querySelector('.storyview'))modal.close();if(tab==='feed'&&!locked)render()},item.until-Date.now())
 }
 
@@ -1877,7 +2336,8 @@ function deleteAccount(){
 function leaveAccount(){history.replaceState(null,"",location.pathname);location.reload()}
 let fromPrefs=false
 Object.assign(paths,{
- cross:'M6 6L18 18M18 6L6 18',
+ cross:'M6 6L18 18M18 6L6 18',dots:'M5 12H5.01M12 12H12.01M19 12H19.01',
+ pin:'M12 21.500Q5 14.500 5 9.500A7 7 0 0 1 19 9.500Q19 14.500 12 21.500ZM14.500 9.500A2.500 2.500 0 1 1 9.500 9.500A2.500 2.500 0 1 1 14.500 9.500',plane:'M4 12L20 4L15 20L11.500 13ZM11.500 13L20 4',
  drop:'M12 3Q19 11 19 15A7 7 0 0 1 5 15Q5 11 12 3ZM9 15A3 3 0 0 0 12 18',
  arrow:'M9 5L16 12L9 19',outward:'M6 18L18 6M7 6H18V17',
  campusLight:'M20 14.5A8.5 8.5 0 1 1 9.5 4A7 7 0 0 0 20 14.5Z',
@@ -1901,6 +2361,8 @@ function preferences(){
  ${btn('profile',t('Upravit profil','Изменить профиль'),'pen','soft')}</div></div>
  <div class=prefOptions>
  <h3>${pref(0)}</h3><div class=prefCard>
+ ${row('nick','at',fw(12),p.nick?'@'+p.nick:'')}
+ ${row('myCode','qr',fw(6))}
  ${row('prefEdit:options','cap',t('Fakulty','Факультеты'),[p.home,...p.follow].join(' · '))}
  ${row('prefEdit:socials','chain',w(3),Object.keys(networks).filter(k=>p.social?.[k]).map(k=>networks[k][0]).join(' · '))}
  </div>
@@ -1984,6 +2446,29 @@ function scheduleLock(){
 scheduleLock()
 
 
+// A question in the look of the app. The browser's own window stays for browsers that cannot animate it.
+const canLeave=!!window.CSS?.supports?.('transition-behavior','allow-discrete')
+function ask(text){
+ if(!canLeave)return Promise.resolve(confirm(text))
+ return new Promise(done=>{
+  const box=document.createElement('dialog');box.className='asking';box.setAttribute('role','alertdialog');box.setAttribute('aria-labelledby','askText')
+  box.innerHTML=`<p id=askText>${esc(text)}</p><div class=row><button type=button class=soft autofocus>${msg(26)}</button><button type=button class="primary yes">${t('Potvrdit','Подтвердить')}</button></div>`
+  document.body.append(box)
+  const [no,yes]=box.querySelectorAll('button')
+  no.onclick=()=>box.close();yes.onclick=()=>box.close('yes')
+  box.onclick=e=>{if(e.target===box)box.close()}
+  box.onclose=()=>{done(box.returnValue==='yes');setTimeout(()=>box.remove(),300)}
+  box.showModal()
+ })
+}
+// The new colours spread from the switch like ink.
+function spreadTheme(from){
+ const box=from.getBoundingClientRect(),root=document.documentElement
+ if(!document.startViewTransition||reduce.matches)return window.folioTheme?.()
+ root.style.setProperty('--x',box.left+box.width/2+'px');root.style.setProperty('--y',box.top+box.height/2+'px')
+ root.classList.add('inking')
+ document.startViewTransition(()=>window.folioTheme()).finished.finally(()=>root.classList.remove('inking'))
+}
 function toast(s){$('note').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('note').textContent='',3800)}
 function banner(){
  const b=state.banner
@@ -2007,7 +2492,7 @@ function settings(temp){
  if(temp?.expanded)$('options').open=true
  f.onsubmit=async e=>{e.preventDefault();const d=new FormData(f);const social=socials(f)
  for(const [k,v] of Object.entries(social))if(v&&(!handles[k].test(v)||/^\.+$/.test(v))){$('socials').open=true;f.elements.namedItem(k).focus();$('error').textContent=w(21);return}
- if(await refresh({op:'profile',photo:f.newPhoto,bio:d.get('bio'),social,name:d.get('name'),home:d.get('home'),follow:d.getAll('follow'),...state.closed?{invite:d.get('invite')}:{}})){sessionStorage.removeItem('folioJoin');scope='';eventKey()?visit('campus',eventKey()):visit(fromPrefs?'more':fromAccount?'account':'feed')}}
+ if(await refresh({op:'profile',photo:f.newPhoto,bio:d.get('bio'),social,name:d.get('name'),home:d.get('home'),follow:d.getAll('follow'),...state.closed?{invite:d.get('invite')}:{}})){sessionStorage.removeItem('folioJoin');scope='';personLink()?(tab='account',render(),meet()):eventKey()?visit('campus',eventKey()):visit(fromPrefs?'more':fromAccount?'account':'feed')}}
 }
 let ranking='hot'
 const feedWords={
@@ -2024,7 +2509,12 @@ const retention=i=>({
 const tr=i=>(feedWords[lang]||feedWords.en).split('|')[i]
 function relative(at){
  const m=Math.floor((Date.now()-at)/60000),fmt=new Intl.RelativeTimeFormat(lang,{style:'short'})
- return m<1?tr(20):m<60?fmt.format(-m,'minute'):m<1440?fmt.format(-Math.floor(m/60),'hour'):new Date(at).toLocaleDateString(lang)
+ return m<1?tr(20):m<60?fmt.format(-m,'minute'):m<1440&&sameDay(at,Date.now())||m<360?fmt.format(-Math.floor(m/60),'hour'):past(at)
+}
+// "Yesterday", then "3 days ago", then a short date. The year appears only when it is another one.
+function past(at){
+ const d=new Date(at),now=new Date(),days=Math.round((new Date(now).setHours(0,0,0,0)-new Date(at).setHours(0,0,0,0))/86400000)
+ return days<7?new Intl.RelativeTimeFormat(lang,{numeric:'auto'}).format(-days,'day'):d.toLocaleDateString(lang,{day:'numeric',month:'short',...d.getFullYear()===now.getFullYear()?{}:{year:'numeric'}})
 }
 function sortFeed(rows){
  const now=Date.now(),heat=p=>(1+Math.max(0,p.score)+p.comments.length*1.6+(p.poll||[]).reduce((a,v)=>a+v.count,0)*.5)/(2+Math.max(0,now-p.at)/3600000)**1.25
@@ -2043,18 +2533,22 @@ function pollView(p){
  }).join('')}<small>${tr(10)} · ${n}</small></div>`
 }
 function votes(p){
- return `<div class=voteBar>${toggle(p.liked,btn('likes:'+p.id,'','up',p.liked?'voted':'',tr(8)))}<b>${p.score}</b>${toggle(p.down,btn('down:'+p.id,'','down',p.down?'voted':'',tr(9)))}</div>`
+ return `<div class=voteBar>${toggle(p.liked,btn('likes:'+p.id,'','up',p.liked?'voted':'',tr(8)))}<b class=score>${p.score}</b>${toggle(p.down,btn('down:'+p.id,'','down',p.down?'voted':'',tr(9)))}</div>`
 }
 function sideFeed(){
  const events=state.activities.filter(x=>x.start>Date.now()).sort((a,b)=>a.start-b.start).slice(0,3)
- return `<div class="box agenda"><h3>${events.length?tr(17):msg(1)}</h3>${events.map(x=>`<button data-a="event:${x.id}"><small>${new Date(x.start).toLocaleString(lang,{dateStyle:'short',timeStyle:'short'})}</small>${esc(x.title)}</button>`).join('')}${btn('campus',tr(18),'campus','soft')}</div>`
+ return `<div class="box agenda"><h3>${events.length?tr(17):msg(1)}</h3>${events.map(x=>`<button data-a="event:${x.id}"><span class="stamp ${x.kind}"><strong>${new Date(x.start).getDate()}</strong>${new Date(x.start).toLocaleString(lang,{month:'short'})}</span><span>${esc(x.title)}<small>${new Date(x.start).toLocaleString(lang,{weekday:'short',hour:'2-digit',minute:'2-digit'})}</small></span></button>`).join('')}${btn('campus',tr(18),'campus','soft')}</div>`
+}
+// The sky over the bridge follows the time of day.
+function sky(){
+ const h=new Date().getHours()
+ document.documentElement.dataset.sky=h<6||h>20?'night':h<10?'dawn':h<16?'day':'dusk'
 }
 function front(list){
  const current=scope==='uk'?Object.keys(faculties):scope?[scope]:list
  return `<div class=feedHead>${bridgeArt}<div class=feedTools><h2>${t('Nástěnka','Лента')}</h2>${switcher()}${state.admin?btn('banner',t('Banner','Баннер')):''}${btn('reload','','refresh','',t('Obnovit','Обновить'))}</div></div>
  <div class=publish><div class=row>${avatar(state.name)}${btn('create',t('Co chceš sdílet?','Чем хочешь поделиться?'),'pen','writeHere')}</div><div class=quick>${btn('poll',tr(3),'poll')}${btn('story',w(5),'add')}${btn('campus',msg(1),'campus')}</div></div>
  ${banner()}${state.stories.some(x=>x.until>Date.now()&&(x.mine||current.includes(state.authors[x.who].home)))?stories(current):''}
- ${btn('launchCreate','','add','launchCreate',t('Nový příspěvek','Новая публикация'))}
  <div class=feedBar><select id=order aria-label="${[0,1,2].map(tr).join(' / ')}">${['hot','new','top'].map((k,i)=>`<option value=${k} ${ranking===k?'selected':''}>${tr(i)}</option>`).join('')}</select><div class=sortBar>${['hot','new','top'].map((k,i)=>toggle(ranking===k,btn('sort:'+k,tr(i),'',ranking===k?'chosen':''))).join('')}</div>
  <div class=chips>${Object.entries(labels()).map(([k,v])=>toggle(cat===k,btn('cat:'+k,v,'',cat===k?'active':''))).join('')}</div></div>`
 }
@@ -2064,10 +2558,35 @@ function emptyFeed(){
 
 function switcher(){
  const list=[state.profile.home,...state.profile.follow]
- return `<div class="row choose"><select id=scope aria-label="${t('Fakulty','Факультеты')}"><option value="uk" ${scope==='uk'?'selected':''}>Univerzita Karlova</option><option value="" ${!scope?'selected':''}>${t('Moje odběry','Мои подписки')} · ${list.length}</option>${list.map(k=>`<option value="${k}" ${scope===k?'selected':''}>${k} · ${faculties[k]}</option>`).join('')}</select>${btn('profile',t('Fakulty','Факультеты'),'add')}</div>`
+ return `<div class="row choose"><select id=scope aria-label="${t('Fakulty','Факультеты')}"><option value="uk" ${scope==='uk'?'selected':''}>Univerzita Karlova</option><option value="" ${!scope?'selected':''}>${t('Moje odběry','Мои подписки')} · ${list.length}</option>${list.map(k=>`<option value="${k}" ${scope===k?'selected':''}>${k} · ${faculties[k]}</option>`).join('')}</select>${btn('profile',t('Fakulty','Факультеты'),'cap')}</div>`
 }
 document.addEventListener('change',e=>{if(e.target.id==='order'){ranking=e.target.value;render();$('order')?.focus()}if(e.target.id==='scope'){scope=e.target.value;render()}})
-let lastView='',freshTimer,priorNav=''
+let lastView='',freshTimer,priorNav='',held=null,taps=0
+// A tap answers at once and the server hears about it a moment later. If it refuses, the old numbers return.
+async function tap(a){
+ const p=state.posts.find(p=>p.id===a.id)
+ if(!p)return refresh(a)
+ const before=JSON.stringify(state),score=String(p.score)
+ if(a.op==='saves')p.saved=!p.saved
+ else if(a.op==='ballot')p.poll.forEach((o,i)=>{const mine=i===a.option;o.count+=mine-o.mine;o.mine=mine})
+ else{
+  const up=a.op==='likes'&&!p.liked,down=a.op==='down'&&!p.down
+  p.likes+=up-p.liked;p.score+=up-p.liked-(down-p.down);p.liked=up;p.down=down
+ }
+ // The post under the finger stays where it is, even if its new place would be higher.
+ held={view:lastView,ids:[...document.querySelectorAll('#main article[data-post]')].map(el=>el.dataset.post)}
+ taps++;render();celebrate(a);roll(a.id,score)
+ const done=await refresh(a,false,true)
+ taps--
+ if(!done&&!taps&&state&&!locked){state=JSON.parse(before);render();refresh()}
+}
+// Only the digits that changed turn over, like on a counter.
+function roll(id,from){
+ const b=document.querySelector('article[data-post="'+id+'"] .score'),to=b?.textContent
+ if(!b||from===to||reduce.matches)return
+ const old=from.padStart(to.length),way=+to>+from?'up':'down'
+ b.innerHTML=[...to].map((c,i)=>c===old[i]?c:`<span class="digit ${way}"><i aria-hidden=true>${old[i]}</i><i>${c}</i></span>`).join('')
+}
 let lastScroll=0
 window.addEventListener('scroll',()=>{
  const y=Math.max(0,window.scrollY)
@@ -2185,10 +2704,17 @@ function activityCard(x,whole){
  const control=x.mine?'':x.joined?whole?btn('withdraw:'+x.id,msg(group?24:25)):'':started||full?`<small>${msg(started?28:27)}</small>`:btn('attend:'+x.id,msg(group?22:23),'','primary')
  const place=/^https:\/\/[^\s]+$/i.test(x.place)?`<a target="_blank" rel="noopener noreferrer" href="${esc(x.place)}">${esc(x.place)}</a>`:esc(x.place)
  const stamp=!d?icon('group'):whole||started?`<strong>${d.getDate()}</strong>${d.toLocaleString(lang,{month:'short'})}`:`<strong class=hour>${d.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}</strong>`
- const when=d&&(whole||started)?' · '+d.toLocaleString(lang,{dateStyle:whole?'full':'medium',timeStyle:'short'}):''
+ const when=d&&started?' · '+d.toLocaleString(lang,{dateStyle:'medium',timeStyle:'short'}):''
  const talkTo=chatsOn&&x.joined?btn('im:go:'+x.id,whole?im(40):'','bubble',whole?'soft':'soft only',ew(15)):'',share=shares()?btn('shareEvent:'+x.id,whole?ew(0):'','send',whole?'soft':'soft only',ew(0)):''
- const people=whole&&x.people.length?`<div class=guests><small>${msg(29)} · ${x.count} / ${x.limit}</small><div class=row>${x.people.map(i=>author(i)).join('')}</div></div>`:`<small>${x.joined&&!whole?'✓ ':''}${msg(29)} · ${x.count} / ${x.limit}</small>`
- return `<article class="activity${whole?' whole':''}"><div class="stamp ${x.kind}">${stamp}</div><div><small>${x.fac} · ${msg(3+kinds.indexOf(x.kind))}${when}</small><h3>${whole?esc(x.title):`<button type=button data-a="event:${x.id}">${esc(x.title)}</button>`}</h3><div>${place}</div><p>${esc(x.details)}</p><small>${msg(36)} · ${esc(state.authors[x.host].name)}</small></div>${whole?people:''}<div class=manage>${whole?control||'<span></span>':people}${talkTo}${share}${whole?`${d&&!started?btn('calendar:'+x.id,mz(10),'campus'):''}${x.mine&&!started?btn('editEvent:'+x.id,ew(3),'pen'):''}${reportButton('event',x,x.id)}${x.mine||state.admin?btn('cancelActivity:'+x.id,msg(26),'trash'):''}`:control}</div></article>`
+ const crowd=`${x.joined&&!whole?'✓ ':''}${msg(29)} · ${x.count} / ${x.limit}`
+ const faces=x.people.length?x.people:[x.host],stack=`<span class=stack aria-hidden=true>${faces.slice(0,4).map(i=>avatar(state.authors[i].name,state.authors[i].photo)).join('')}</span>`
+ const people=whole&&x.people.length?`<div class=guests><small>${crowd}</small><div class=row>${x.people.map(i=>author(i)).join('')}</div></div>`:`<span class=crowd>${stack}<small>${crowd}</small></span>`
+ const host=esc(state.authors[x.host].name),fact=(k,body)=>`<div>${icon(k)}<span>${body}</span></div>`
+ const kind=msg(3+kinds.indexOf(x.kind))
+ if(whole)return `<article class="activity whole"><div class="eventCover ${x.kind}">${draw(x.kind)}<div class="stamp ${x.kind}">${stamp}</div></div><div class=eventBody><small>${x.fac} · ${kind}</small><h3>${esc(x.title)}</h3>
+ <div class=facts>${d?fact('campus',esc(d.toLocaleString(lang,{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',...d.getFullYear()===new Date().getFullYear()?{}:{year:'numeric'}}))):''}${fact('pin',place)}${fact('account',msg(36)+' · '+host)}</div>
+ <p>${esc(x.details)}</p></div>${people}<div class=manage>${control||'<span></span>'}${talkTo}${share}${d&&!started?btn('calendar:'+x.id,mz(10),'campus'):''}${x.mine&&!started?btn('editEvent:'+x.id,ew(3),'pen'):''}${reportButton('event',x,x.id)}${x.mine||state.admin?btn('cancelActivity:'+x.id,msg(26),'trash'):''}</div></article>`
+ return `<article class=activity><div class="stamp ${x.kind}">${stamp}</div><div><small>${x.fac} · ${kind}${when}</small><h3><button type=button data-a="event:${x.id}">${esc(x.title)}</button></h3><div class=facts>${fact('pin',place)}${fact('account',host)}</div><p>${esc(x.details)}</p></div><div class=manage>${people}${talkTo}${share}${control}</div></article>`
 }
 function eventPage(){
  const x=state.activities.find(x=>x.id===eventKey())
@@ -2234,12 +2760,12 @@ function enter(){
  clearTimeout(freshTimer);freshTimer=setTimeout(()=>$('main').classList.remove('fresh'),900)
 }
 function mark(){
- const bar=$('marker'),n=[...$('nav').querySelectorAll('button')].findIndex(b=>b.classList.contains('on'))
+ const bar=$('marker'),n=[...$('nav').querySelectorAll('button:not(.launchCreate)')].findIndex(b=>b.classList.contains('on'))
  if(!bar)return
  bar.hidden=n<0
  if(n<0)return
  const moved=bar.style.getPropertyValue('--n')
- bar.style.setProperty('--n',n)
+ bar.style.setProperty('--n',n);bar.style.setProperty('--m',n<2?n:n+1);bar.dataset.n=n
  // The highlight stretches on its way like a drop of water.
  if(moved&&moved!==String(n)&&!reduce.matches)bar.animate?.([{scale:'1'},{scale:innerWidth>810?'.94 1.3':'1.25 .82',offset:.35},{scale:'1'}],{duration:420,easing:'ease-out'})
 }
@@ -2256,7 +2782,7 @@ function bendLight(){
   box=$('lenses')
  }
  const side=innerWidth>810,bar=document.querySelector('body>header'),nav=$('nav')
- const shapes=[['bar',bar.offsetWidth,bar.offsetHeight,side?24:0],['nav',nav.offsetWidth,nav.offsetHeight,32],['add',56,56,28]]
+ const shapes=[['bar',bar.offsetWidth,bar.offsetHeight,side?24:0],['nav',nav.offsetWidth,nav.offsetHeight,32]]
  box.innerHTML=shapes.filter(([,w,h])=>w&&h).map(([name,w,h,r])=>{
   const rim=Math.min(16,h/4)
   const map=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs><linearGradient id="x"><stop stop-color="#000"/><stop offset="1" stop-color="#f00"/></linearGradient><linearGradient id="y" x2="0" y2="1"><stop stop-color="#000"/><stop offset="1" stop-color="#00f"/></linearGradient></defs><rect width="100%" height="100%"/><rect width="100%" height="100%" rx="${r}" fill="url(#x)"/><rect width="100%" height="100%" rx="${r}" fill="url(#y)" style="mix-blend-mode:screen"/><rect x="${rim/2}" y="${rim/2}" width="${w-rim}" height="${h-rim}" rx="${Math.max(0,r-rim/2)}" fill="#800080" style="filter:blur(${rim/2}px)"/></svg>`
@@ -2285,6 +2811,7 @@ function render(){
  $('demomode').textContent=({cs:"Ukázka · Data jen v tomto prohlížeči",ru:"Демо · Данные только в этом браузере",uk:"Демо · Дані лише в цьому браузері",sk:"Ukážka · Údaje iba v tomto prehliadači",de:"Demo · Daten nur in diesem Browser",es:"Demo · Datos solo en este navegador",fr:"Démo · Données dans ce navigateur uniquement",pl:"Demo · Dane tylko w tej przeglądarce",zh:"演示 · 数据仅保存在此浏览器中"})[lang]||"Demo · Data stays in this browser"
  $('lang').value=lang
  if(!state)return
+ sky()
  $('profile').title=t('Můj profil','Мой профиль');$('profile').setAttribute('aria-label',$('profile').title)
  $('profile').innerHTML=avatar(state.name)+'<span class=name>'+esc(state.name||t('Můj profil','Мой профиль'))+'</span>'
  const tabs={feed:t('Nástěnka','Лента'),campus:msg(0),lib:t('Knihovna','Библиотека'),saved:t('Uložené','Закладки'),account:w(20)}
@@ -2306,10 +2833,13 @@ function render(){
  document.body.classList.toggle('board',!!state.profile&&tab==='campus')
  document.body.classList.toggle('new',!state.profile)
  if(priorNav!==lang){
-  $('nav').innerHTML=Object.entries(tabs).map(([k,v])=>btn(k,v,k)).join('')+'<i id=marker aria-hidden=true></i>'
+  const all=Object.entries(tabs).map(([k,v])=>btn(k,v,k))
+  // On a phone the plus stands in the middle and the profile is the picture at the top.
+  all.splice(2,0,btn('launchCreate','','add','launchCreate',t('Nový příspěvek','Новая публикация')))
+  $('nav').innerHTML=all.join('')+'<i id=marker aria-hidden=true></i>'
   priorNav=lang
  }
- for(const b of $('nav').querySelectorAll('button')){
+ for(const b of $('nav').querySelectorAll('button:not(.launchCreate)')){
   const on=b.dataset.a===((tab==='more'||tab==='profile')?'account':tab)
   b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')
  }
@@ -2322,7 +2852,7 @@ function render(){
   clearTimeout(expiry);$('main').innerHTML=btn('account',t('Můj profil','Мой профиль'),'arrow','returnAccount')+preferences()
   $('prefLang').value=lang
   $('prefTheme').value=['light','dark'].includes(localStorage.folioTheme)?localStorage.folioTheme:''
-  $('prefTheme').onchange=e=>{localStorage.folioTheme=e.target.value;window.folioTheme?.()}
+  $('prefTheme').onchange=e=>{localStorage.folioTheme=e.target.value;spreadTheme(e.target)}
   $('prefGlass').checked=document.documentElement.hasAttribute('data-glass')
   $('prefGlass').onchange=e=>{localStorage.folioGlass=e.target.checked?'1':'';window.folioGlass();bendLight()}
   $('prefLang').onchange=e=>{$('lang').value=e.target.value;$('lang').onchange();$('prefLang')?.focus()}
@@ -2334,7 +2864,11 @@ function render(){
  if(scope!=='uk'&&!list.includes(scope))scope=''
  
  const post=state.posts.filter(p=>tab==='saved'?p.saved:(scope==='uk'||(scope?p.fac===scope:list.includes(p.fac)))&&(cat==='all'||p.cat===cat))
- if(tab==='feed')sortFeed(post)
+ if(tab==='feed'){
+  sortFeed(post)
+  if(held?.view===lastView)post.sort((a,b)=>held.ids.indexOf(a.id)-held.ids.indexOf(b.id))
+  else held=null
+ }
  $('main').innerHTML=tab==='lib'?library(): tab==='saved'?bookmarks(post,tabs):front(list)+(post.map(card).join('')||emptyFeed())
  clearTimeout(expiry)
  if(tab==='feed'&&state.stories.length)expiry=setTimeout(()=>{if(!locked&&state&&tab==='feed')render()},Math.max(1,Math.min(...state.stories.filter(i=>i.until>Date.now()).map(i=>i.until-Date.now()),86400000)+20))
@@ -2392,7 +2926,26 @@ function webLink(v){
 }
 function card(p){
  const id=p.id,show=opened.has(id)
- return `<article class=box data-post="${esc(id)}"><div class=who><div>${p.hidden?masked():author(p.who)}<small class=meta>${p.fac} · ${relative(p.at)}</small></div><span class="tag push ${p.cat}">${labels()[p.cat]}</span></div><div class=post>${p.text.split(/(https?:\/\/[^\s]+)/gi).map(v=>/^https?:\/\//i.test(v)?webLink(v):esc(v)).join('')}</div>${pollView(p)}<div class="row foot">${votes(p)+btn('chat:'+id,p.comments.length,'chat',show?'marked':'',t('Komentáře','Комментарии'))+btn('saves:'+id,'','saved',p.saved?'push marked':'push',p.saved?savedLabel(7):t('Uložit','Сохранить'))+(!p.mine?btn('flags:'+id,p.reports||'','flag',p.flagged?'danger':'',t('Nahlásit','Пожаловаться')):'')+(state.admin||p.mine?btn('remove:'+id,'','trash','',t('Smazat','Удалить')):'')}</div>${show?p.comments.map(c=>`<div class=reply><div class=row>${c.who===null?masked():author(c.who)}${reportButton('comment',c,id,c.id,'push',false)}${state.admin||c.mine?btn('uncomment:'+id+':'+c.id,'','trash',c.mine?'push':'',t('Smazat','Удалить')):''}</div><p>${esc(c.text)}</p></div>`).join('')+btn('comment:'+id,t('Přidat komentář','Комментировать'),'chat','marked'):''}</article>`
+ return `<article class=box data-post="${esc(id)}"><div class=who><div>${p.hidden?masked():author(p.who)}<small class=meta>${p.fac} · ${relative(p.at)}</small></div><span class="tag push ${p.cat}">${labels()[p.cat]}</span>${btn('postMenu:'+id,p.reports||'','dots',p.flagged?'dots danger':'dots',t('Více','Подробнее'))}</div><div class=post>${p.text.split(/(https?:\/\/[^\s]+)/gi).map(v=>/^https?:\/\//i.test(v)?webLink(v):esc(v)).join('')}</div>${pollView(p)}<div class="row foot">${votes(p)+btn('chat:'+id,p.comments.length||'','chat',show?'marked':'',t('Komentáře','Комментарии'))+btn('saves:'+id,'','saved',p.saved?'push marked':'push',p.saved?savedLabel(7):t('Uložit','Сохранить'))}</div>${show?`<div class="replies${justOpened===id?' unfold':''}">`+p.comments.map(c=>`<div class=reply><div class=row>${c.who===null?masked():author(c.who)}${reportButton('comment',c,id,c.id,'push',false)}${state.admin||c.mine?btn('uncomment:'+id+':'+c.id,'','trash',c.mine?'push':'',t('Smazat','Удалить')):''}</div><p>${esc(c.text)}</p></div>`).join('')+`<form class="row replyForm" data-id="${esc(id)}">${avatar(state.name)}<textarea name=text rows=1 required maxlength=600 placeholder="${t('Přidat komentář','Комментировать')}" aria-label="${t('Přidat komentář','Комментировать')}">${esc(replies.get(id)||'')}</textarea>${btn('sendReply','','plane','primary',t('Přidat komentář','Комментировать')).replace('type=button','type=submit')}</form></div>`:''}</article>`
+}
+let justOpened=''
+const replies=new Map()
+document.addEventListener('input',e=>{const f=e.target.closest?.('.replyForm');if(f)replies.set(f.dataset.id,e.target.value)})
+document.addEventListener('keydown',e=>{
+ const f=e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target.closest?.('.replyForm')
+ if(f&&matchMedia('(hover: hover)').matches){e.preventDefault();f.requestSubmit()}
+})
+async function reply(f){
+ const id=f.dataset.id,text=f.elements.text.value.trim(),button=f.querySelector('.primary')
+ if(!text||button.disabled)return
+ button.disabled=true
+ if(await refresh({op:'comment',id,text,name:state.name})){replies.delete(id);render()}
+ else button.disabled=false
+}
+// What can be done with a post besides voting lives behind the three dots.
+function postMenu(p){
+ const a=p.hidden?null:state.authors[p.who]
+ popup(esc(a?.name||tr(7)),`<div class=createMenu>${!p.mine?btn('flags:'+p.id,p.flagged?reportSent[lang]||reportSent.en:t('Nahlásit','Пожаловаться'),'flag',p.flagged?'danger':''):''}${a&&!p.mine?btn('block:'+p.who,bw(0),'ban'):''}${state.admin||p.mine?btn('remove:'+p.id,t('Smazat','Удалить'),'trash','danger'):''}</div>`)
 }
 const base='https://cuni.primo.exlibrisgroup.com/discovery/'
 const lookupLabels={
@@ -2598,8 +3151,8 @@ async function shelfAction(op,id){
  if(op==='renameFolder')return shelfDialog(null,shelf.folders.find(f=>f.id===shelfMode))
  if(op==='filePaper')return shelfDialog(found.rows[id])
  if(op==='editPaper')return shelfDialog(shelf.papers.find(x=>x.key===id))
- if(op==='dropFolder'&&confirm(sw(10)))await shelfRequest({op:'drop',id:shelfMode})
- if(op==='forgetPaper'&&confirm(sw(12)))await shelfRequest({op:'forget',id})
+ if(op==='dropFolder'&&await ask(sw(10)))await shelfRequest({op:'drop',id:shelfMode})
+ if(op==='forgetPaper'&&await ask(sw(12)))await shelfRequest({op:'forget',id})
 }
 
 function library(){
@@ -2620,7 +3173,7 @@ function livePage(){
  return !locked&&state?.profile&&['feed','campus','account','saved'].includes(tab)&&!document.hidden&&navigator.onLine!==false
 }
 function canPaint(){
- return livePage()&&!modal.open&&!$('settings')&&!document.activeElement?.matches('input,textarea,select,[contenteditable=true]')&&!window.getSelection()?.toString()
+ return livePage()&&(!modal.open||modal.classList.contains('qrModal'))&&!$('settings')&&!document.activeElement?.matches('input,textarea,select,[contenteditable=true]')&&!window.getSelection()?.toString()
 }
 function planWatch(delay=needsSync?600:rest('feed')){
  if(livePage()&&sooner(watchDue,delay))return
@@ -2669,11 +3222,11 @@ window.addEventListener('online',resumeFeed)
 window.addEventListener('offline',()=>planWatch())
 window.addEventListener('pagehide',()=>{clearTimeout(watchTimer);watchDue=0;watchController?.abort()})
 window.addEventListener('pageshow',e=>{if(e.persisted)resumeFeed()})
-async function refresh(a,background=false){
+async function refresh(a,background=false,soft=false){
  if(busy){
   if(!a)return false
   await busy
-  if(busy)return refresh(a)
+  if(busy)return refresh(a,false,soft)
  }
  let release;busy=new Promise(ok=>release=ok)
  try{
@@ -2695,33 +3248,58 @@ async function refresh(a,background=false){
  if(page&&!fresh.authors.some(x=>x.ref===page.ref))fresh.authors.push(page)
  const keep=new Set([...fresh.authors,...fresh.stories,...known.values()].flatMap(i=>[i.photo,i.cover]))
  for(const [id,url] of blobs)if(!keep.has(id)){URL.revokeObjectURL(url);blobs.delete(id)}
- if(!a&&state&&JSON.stringify(state)===JSON.stringify(fresh))return true
+ if((!a||soft)&&state&&JSON.stringify(state)===JSON.stringify(fresh))return true
+ // Another tap is already on its way, so this answer is older than the screen.
+ if(soft&&taps>1)return true
  const anchor=background&&scrollY>100&&[...document.querySelectorAll('article[data-post]')].find(el=>el.getBoundingClientRect().bottom>90)
  const top=anchor&&anchor.getBoundingClientRect().top
- state=fresh;render();celebrate(a);watchReports();takeSeat()
+ const old=state
+ state=fresh;render();if(!soft)celebrate(a);newFriend(old,a);if(!a&&personLink())meet();watchReports();takeSeat()
  if(anchor){
   const next=document.querySelector('article[data-post="'+CSS.escape(anchor.dataset.post)+'"]')
   if(next)window.scrollBy(0,next.getBoundingClientRect().top-top)
  }
  return true
  }catch(e){
- if(background)return false
- const s={code:gw(16),wait:gw(17),photos:gw(18)}[e.why]||(e.message==='422'?wordsRefused[lang]||wordsRefused.en:e.message==='429'&&a?.op==='post'?retention(1):e.message==='409'&&['attend','organize','editActivity'].includes(a?.op)?msg(35):e.message==='429'&&a?.op==='comment'?( {cs:'Limit komentářů',ru:'Достигнут лимит комментариев',uk:'Досягнуто ліміту коментарів',de:'Kommentarlimit erreicht',fr:'Limite de commentaires atteinte',es:'Límite de comentarios alcanzado',pl:'Limit komentarzy',sk:'Limit komentárov',zh:'已达到评论上限'}[lang]||'Comment limit reached')+' (80)': ['400' ,'403','404','413'].includes(e.message)?t('Zkontroluj pole a obrázek.','Проверь поля и изображение.'):e.message==='401'?t('Přihlášení vypršelo. Přihlas se znovu.','Сеанс истёк. Войди снова.'):e.message==='409'?t('Limit pilotu nebo souběžná změna.','Лимит пилота или одновременное изменение.'):t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.'))
+ if(background||a?.op==='look'&&e.why==='person')return false
+ const s={code:gw(16),wait:gw(17),photos:gw(18),nick:fw(13),nickBad:fw(15),taken:fw(14),person:ac(3)}[e.why]||(e.message==='422'?wordsRefused[lang]||wordsRefused.en:e.message==='429'&&a?.op==='post'?retention(1):e.message==='409'&&['attend','organize','editActivity'].includes(a?.op)?msg(35):e.message==='429'&&a?.op==='comment'?( {cs:'Limit komentářů',ru:'Достигнут лимит комментариев',uk:'Досягнуто ліміту коментарів',de:'Kommentarlimit erreicht',fr:'Limite de commentaires atteinte',es:'Límite de comentarios alcanzado',pl:'Limit komentarzy',sk:'Limit komentárov',zh:'已达到评论上限'}[lang]||'Comment limit reached')+' (80)': ['400' ,'403','404','413'].includes(e.message)?t('Zkontroluj pole a obrázek.','Проверь поля и изображение.'):e.message==='401'?t('Přihlášení vypršelo. Přihlas se znovu.','Сеанс истёк. Войди снова.'):e.message==='409'?t('Limit pilotu nebo souběžná změna.','Лимит пилота или одновременное изменение.'):t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.'))
  if(!state)$('main').innerHTML=`<div class=box>${s} ${btn('reload',t('Obnovit','Обновить'))}</div>`
- if($('error'))$('error').textContent=s;else toast(s)
+ const place=$('error')
+ if(place&&(modal.open||!modal.contains(place)))place.textContent=s;else toast(s)
  return false
  }finally{busy=false;release();planWatch()}
 }
 const modal=$('modal')
 const sceneArt=document.querySelector('#folioLaunch>svg')?.outerHTML||''
-modal.addEventListener('close',()=>{if(!modal.open){modal.replaceChildren();clearTimeout(storyTimer)}})
+// The window leaves with a movement, so its content waits until it is gone.
+function emptyModal(){if(!modal.open){modal.replaceChildren();modal.className='';modal.onkeydown=null}}
+modal.addEventListener('close',()=>{clearTimeout(storyTimer);if(canLeave&&!reduce.matches)setTimeout(emptyModal,280);else emptyModal()})
+modal.addEventListener('click',e=>{if(e.target===modal&&!modal.querySelector('textarea,input'))modal.close()})
+// On a phone the window can be pulled down by its title or thrown away with a quick swipe.
+let pull=null
+modal.addEventListener('pointerdown',e=>{
+ if(innerWidth>600||!(e.target===modal||e.target.closest('dialog>.row:first-child,.storyview'))||e.target.closest('button')||modal.matches('.studioModal,.quickMenu'))return
+ pull={y:e.clientY,at:Date.now(),d:0,id:e.pointerId}
+})
+modal.addEventListener('pointermove',e=>{
+ if(pull?.id!==e.pointerId)return
+ pull.d=Math.max(0,e.clientY-pull.y)
+ if(pull.d>6){modal.setPointerCapture?.(e.pointerId);modal.style.transition='none';modal.style.transform=`translateY(${pull.d}px)`}
+})
+for(const end of ['pointerup','pointercancel'])modal.addEventListener(end,()=>{
+ if(!pull)return
+ const gone=end==='pointerup'&&(pull.d>120||pull.d>30&&pull.d/(Date.now()-pull.at)>.6)
+ pull=null;modal.style.transition=modal.style.transform=''
+ if(gone)modal.close()
+})
 function mediaPick(name,hint){
  const caption=({cs:'Přidat fotku',ru:'Добавить фото',en:'Add photo',uk:'Додати фото',sk:'Pridať fotku',de:'Foto hinzufügen',es:'Añadir foto',fr:'Ajouter une photo',pl:'Dodaj zdjęcie',zh:'添加照片'})[lang]
  return `<label class=mediaPick><svg viewBox="0 0 24 24" aria-hidden=true><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M3 17l5-4 4 3 4-5 5 5"/></svg><span>${caption}<small aria-live=polite>${hint}</small></span><input type=file name="${name}" aria-label="${caption}" accept="image/png,image/jpeg,image/webp"></label>`
 }
 const closeButton=label=>`<button type=button data-a=close class=push title="${label}" aria-label="${label}">${icon('cross')}</button>`
 function popup(title,body,save){
- modal.innerHTML=`<div class=row><h2>${title}</h2>${closeButton(({cs:'Zavřít',ru:'Закрыть',uk:'Закрити',sk:'Zavrieť',de:'Schließen',es:'Cerrar',fr:'Fermer',pl:'Zamknij',zh:'关闭'})[lang]||'Close')}</div><form id=dialogform>${body}<p id=error></p>${save?'<button class=primary>'+t('Potvrdit','Подтвердить')+'</button>':''}</form>`
+ modal.className=''
+ modal.innerHTML=`<div class=row><h2 tabindex=-1 autofocus>${title}</h2>${closeButton(({cs:'Zavřít',ru:'Закрыть',uk:'Закрити',sk:'Zavrieť',de:'Schließen',es:'Cerrar',fr:'Fermer',pl:'Zamknij',zh:'关闭'})[lang]||'Close')}</div><form id=dialogform>${body}<p id=error></p>${save?'<button class=primary>'+t('Potvrdit','Подтвердить')+'</button>':''}</form>`
  for(const input of modal.querySelectorAll('.mediaPick input')){
   const label=input.parentElement.querySelector('small'),hint=label.textContent
   input.addEventListener('change',()=>{label.textContent=input.files[0]?.name||hint})
@@ -2767,6 +3345,7 @@ $('lang').onchange=()=>{
  if(old)settings(old)
 }
 document.addEventListener('submit',e=>{
+ if(e.target.matches?.('.replyForm')){e.preventDefault();return reply(e.target)}
  if(e.target.matches?.('form.prefLogout')){
   e.preventDefault()
   const label=({cs:'Odhlašování z účtu…',ru:'Выход из аккаунта…',uk:'Вихід з акаунта…',en:'Signing out…'})[lang]||'Signing out…'
@@ -2783,7 +3362,7 @@ document.addEventListener('submit',e=>{
 document.addEventListener('click',async e=>{
  const action=e.target.closest('[data-a]')?.dataset.a;if(!action)return
  const [op,id,cid]=action.split(':')
- if(op==='reload')return refresh()
+ if(op==='reload'){held=null;if(state?.profile&&tab==='feed')render();return refresh()}
  if(!state)return
  if(!state.profile&&op!=='install'&&op!=='close')return
  if(['openFolder','newFolder','renameFolder','dropFolder','editPaper','forgetPaper','filePaper','retryShelf'].includes(op))return shelfAction(op,id)
@@ -2795,6 +3374,7 @@ document.addEventListener('click',async e=>{
  if(op==='sort'){ranking=id;render();return}
  if(op==='launchCreate'){
   popup(t('Nový příspěvek','Новая публикация'),`<div class=createMenu>${btn('create',t('Text příspěvku','Текст поста'),'pen')}${btn('poll',tr(3),'poll')}${btn('story',w(5),'camera')}${btn('campus',msg(1),'campus')}</div>`)
+  modal.classList.add('quickMenu')
   return
  }
  if(e.target.closest('.createMenu')){
@@ -2802,9 +3382,18 @@ document.addEventListener('click',async e=>{
   else queueMicrotask(()=>{modal.scrollTop=0;modal.querySelector('textarea[name=text], [data-a=close]')?.focus({preventScroll:true})})
  }
  if(op==='poll')return create(cat,'',true)
- if(op==='ballot')return refresh({op,id,option:Number(cid)})
+ if(op==='ballot')return tap({op,id,option:Number(cid)})
+ if(['likes','down','saves'].includes(op))return tap({op,id})
+ if(op==='sendReply')return
+ if(op==='postMenu')return postMenu(state.posts.find(p=>p.id===id))
+ if(op==='flags'||op==='remove')modal.close()
  if(op==='plan')return plan(id)
  if(op==='event'){if(modal.open)modal.close();visit('campus',id);refresh();return}
+ if(['befriend','unfriend','refuse','unask'].includes(op))return friendAction(op,+id)
+ if(op==='myCode')return myCode(id)
+ if(op==='nick')return editNick()
+ if(op==='scan')return scanCode()
+ if(op==='findFriend')return pickPeople(fw(20),false,ref=>chatAction('person',ref))
  if(op==='shareEvent')return shareEvent(state.activities.find(x=>x.id===id))
  if(op==='editEvent'){const x=state.activities.find(x=>x.id===id);return plan(x.kind,x)}
  if(op==='menza')return openMenza()
@@ -2817,12 +3406,12 @@ document.addEventListener('click',async e=>{
   listBoard();return
  }
  if(['attend','withdraw','cancelActivity'].includes(op)){
-  if(op==='cancelActivity'&&!confirm(msg(34)))return
+  if(op==='cancelActivity'&&!await ask(msg(34)))return
   if(!await refresh({op,id}))await refresh()
   return
  }
  if(op==='changeCover'&&tab==='account'&&state.authors[accountIndex()]?.mine)return changeCover()
- if(op==='myPosts'){privatePosts=id==='private';return accountPage()}
+ if(op==='myPosts'){privatePosts=id==='private';friendsOpen=id==='friends';return accountPage()}
  if(['feed','campus','saved','lib','account','more','chats'].includes(op)){if(op==='lib'&&tab!=='lib'&&shelf&&!shelfBusy)shelfRequest();visit(op);if(tab==='account'||tab==='campus'||tab==='feed'||tab==='saved')refresh();if(tab==='more')loadChatReports();return}
  if(op==='im')return chatAction(id,cid)
  if(op==='close')return modal.close()
@@ -2838,7 +3427,7 @@ document.addEventListener('click',async e=>{
  if(op==='editself'){fromPrefs=false;if(location.hash==='#campus'||eventKey())history.pushState(null,'',location.pathname+location.search);modal.close();tab='profile';render();scrollTo(0,0);return}
  if(op==='story')return composeStory()
  if(op==='watch')return showStory(id)
- if(op==='unstory'){if(confirm(t('Opravdu smazat?','Удалить безвозвратно?'))&&await refresh({op,id}))modal.close();return}
+ if(op==='unstory'){if(await ask(t('Opravdu smazat?','Удалить безвозвратно?'))&&await refresh({op,id}))modal.close();return}
  if(op==='begin'||op==='lock')return factor(op)
  if(op==='disable'){
   popup(w(10)+' · 2FA',codeInput(false)+`<button class=primary>${w(10)}</button>`)
@@ -2884,12 +3473,11 @@ document.addEventListener('click',async e=>{
  if(op==='allPapers'){page=0;return search()}
  if(op==='share'){const x=found.rows[id];return create('study',x.title+'\n'+(x.doi?'https://doi.org/'+x.doi:base+'search?vid=420CKIS_INST:UKAZ&query=any,contains,'+encodeURIComponent(x.title)))}
  if(op==='next'||op==='prev'){if(!pending)page+=op==='next'?1:-1;scrollTo(0,0);return search()}
- if(op==='chat'){opened.has(id)?opened.delete(id):opened.add(id);return render()}
- if(op==='comment')return popup(t('Komentář','Комментарий'),'<textarea name=text required maxlength=600></textarea>',v=>({...v,name:state.name,op,id}))
- if(['remove','uncomment'].includes(op)&&!confirm(t('Opravdu smazat?','Удалить безвозвратно?')))return
+ if(op==='chat'){justOpened='';if(opened.has(id))opened.delete(id);else{opened.add(id);justOpened=id}render();if(justOpened)document.querySelector('article[data-post="'+CSS.escape(id)+'"] .replyForm')?.scrollIntoView?.({block:'nearest',behavior:reduce.matches?'auto':'smooth'});justOpened='';return}
+ if(['remove','uncomment'].includes(op)&&!await ask(t('Opravdu smazat?','Удалить безвозвратно?')))return
  await refresh({op,id,cid})
 })
-window.addEventListener('hashchange',()=>{if(state?.profile){tab=route();privatePosts=false;if(modal.open)modal.close();render();scrollTo(0,0)}})
+window.addEventListener('hashchange',()=>{if(state?.profile){tab=route();privatePosts=friendsOpen=false;if(modal.open)modal.close();render();scrollTo(0,0);meet()}})
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})
 refresh()
 setInterval(()=>{if(canPaint()&&!busy)refresh(null,true)},180000)

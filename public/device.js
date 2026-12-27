@@ -2,6 +2,7 @@
 const un64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0))
 const utf=new TextEncoder()
 const as64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)))
+const rand=n=>crypto.getRandomValues(new Uint8Array(n))
 async function digest(s){return as64(await crypto.subtle.digest('SHA-256',utf.encode(s))).replaceAll('/','_')}
 const handles={instagram:/^[a-z0-9._]{1,30}$/i,tiktok:/^[a-z0-9._]{1,24}$/i,facebook:/^[a-z0-9.]{1,60}$/i,snapchat:/^[a-z][a-z0-9._-]{2,14}$/i}
 function socialLinks(values){
@@ -84,13 +85,32 @@ function barredFor(db,u){
  for(const [id,list] of Object.entries(db.blocks||{}))if(list.includes(u))barred.add(id)
  return barred
 }
+// Usernames: small Latin letters, digits and "_". The name before the last change stays taken, so nobody can pose as its owner.
+const nickRule=/^(?=.*[a-z])[a-z0-9_]{3,20}$/
+const OWN_NICKS='admin administrator moderator mod folio foliocampus campus cuni univerzita karlova support podpora help system official'.split(' ')
+const ROMAN={а:'a',б:'b',в:'v',г:'g',ґ:'g',д:'d',е:'e',ё:'e',є:'ie',ж:'zh',з:'z',и:'i',і:'i',ї:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'shch',ъ:'',ы:'y',ь:'',э:'e',ю:'iu',я:'ia',ł:'l',đ:'d',ø:'o',ß:'ss',æ:'ae'}
+const badNick=n=>OWN_NICKS.includes(n.replace(/[_\d]/g,''))||banned(n,n.replace(/_/g,' '))
+const nickTaken=(db,u,n)=>Object.entries(db.profiles).some(([id,p])=>id!==u&&(p.nick===n||p.was===n))
+function freeNick(db,u,name){
+ let base=Array.from(name.toLowerCase(),c=>ROMAN[c]??c).join('').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,20).replace(/_$/,'')
+ if(!nickRule.test(base)||badNick(base))base='student'
+ for(let n=base;;n=base.slice(0,15)+'_'+(1000+rand(2).reduce((x,y)=>x*256+y)%9000))if(!nickTaken(db,u,n)&&(n!=='student'))return n
+}
+// Friends stand on both lists of db.friends. db.asks[u] holds the people who wait for the answer of u.
+function part(db,a,b){
+ for(const map of [db.friends,db.asks])for(const [who,id] of [[a,b],[b,a]])if(map?.[who]){
+  map[who]=map[who].filter(x=>x!==id)
+  if(!map[who].length)delete map[who]
+ }
+}
+async function byRef(db,ref){for(const id of Object.keys(db.profiles))if(await publicRef(id)===ref)return id}
 // The moderator hides everything a banned person wrote, also what they posted anonymously. Lifting the ban brings it back.
 const shown=(db,barred,p)=>!db.banned?.[p.uid]&&(p.hidden||!barred.has(p.uid))
 const inviteCode=v=>cut(v,40).toUpperCase().replace(/[^A-Z0-9]/g,'')
 // No letters and digits that look alike.
 const newCode=()=>Array.from(rand(8),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('')
 const publicRef=async id=>(await digest('public-profile:'+id)).slice(0,24)
-async function view(db,u,enabled){
+async function view(db,u,enabled,look){
  // While the pilot is closed, people without an invitation see only the form for their profile.
  const closed=!!db.invite&&!db.profiles[u]&&!(false)
  if(closed)db={...db,posts:[],activities:[],stories:[],banner:null}
@@ -99,7 +119,7 @@ async function view(db,u,enabled){
   if(!index.has(id)){
    const x=db.profiles[id]||{}
    index.set(id,authors.length)
-   authors.push({name:db.names[id]||'',home:x.home,bio:x.bio||'',social:x.social||{},photo:x.photo||'',cover:x.cover||'',theme:x.theme||'',mine:u===id})
+   authors.push({name:db.names[id]||'',home:x.home,bio:x.bio||'',social:x.social||{},photo:x.photo||'',cover:x.cover||'',theme:x.theme||'',nick:x.nick||'',mine:u===id})
   }
   return index.get(id)
  }
@@ -110,6 +130,11 @@ async function view(db,u,enabled){
   id,fac,title,place,details,kind,limit,start,host:author(uid),mine:uid===u,joined:members.includes(u),count:members.length,people:members.includes(u)||admin?members.filter(id=>!barred.has(id)).map(author):[]
  })),stories:db.stories.filter(i=>i.until>Date.now()&&!barred.has(i.uid)).map(i=>({...reports(i,i.uid===u),id:i.id,at:i.at,until:i.until,photo:i.photo,text:i.text,who:author(i.uid),mine:i.uid===u})),profile:db.profiles[u]||null,admin,name:db.names[u]||"",banner:db.banner,posts:db.posts.filter(p=>shown(db,barred,p)).map(p=>({hidden:!!p.hidden,who:p.hidden?null:author(p.uid),score:p.likes.length-(p.down||[]).length,down:(p.down||[]).includes(u),
  poll:p.poll?.map(o=>({label:o.label,count:o.ids.length,mine:o.ids.includes(u)})),fac:p.fac||'PedF',id:p.id,cat:p.cat,at:p.at,text:p.text,by:p.hidden?'':db.names[p.uid],mine:p.uid===u,likes:p.likes.length,liked:p.likes.includes(u),saved:p.saves.includes(u),reports:admin?p.flags.length:0,flagged:p.flags.includes(u),comments:p.comments.filter(c=>p.hidden&&p.uid===c.uid||!barred.has(c.uid)).map(c=>({...reports(c,c.uid===u),id:c.id,who:p.hidden&&p.uid===c.uid?null:author(c.uid),by:p.hidden&&p.uid===c.uid?'':db.names[c.uid],text:c.text,mine:c.uid===u}))}))}
+ // Nobody else sees whose friend a person is.
+ const people=list=>closed?[]:(list||[]).filter(id=>db.profiles[id]&&!barred.has(id)).map(author)
+ result.friends=people(db.friends?.[u]);result.asks=people(db.asks?.[u])
+ result.asked=people(Object.keys(db.asks||{}).filter(id=>db.asks[id].includes(u)))
+ if(look)result.met={who:author(look.id),near:look.near}
  await Promise.all([...index].map(async ([uid,i])=>{authors[i].ref=await publicRef(uid)}))
  if(admin){
   result.invite=db.invite||''
@@ -142,6 +167,7 @@ async function eraseAccount(b,u,chats){
    delete db.blocks[u]
    for(const [id,list] of Object.entries(db.blocks))db.blocks[id]=without(list)
   }
+  for(const id of [...db.friends?.[u]||[],...db.asks?.[u]||[],...Object.keys(db.asks||{})])part(db,u,id)
   delete db.names[u]
   // A ban outlives the account, but without the name.
   if(db.banned?.[u])delete db.banned[u].name
@@ -205,7 +231,7 @@ async function feed(req,b,u,enabled,chats,tell){
   let upload=null
   // What the chats of events have to know once the change is saved.
   const told=[]
-  let alarm=false
+  let alarm=false,look
   const admin=false
   if(write){
    const barred=barredFor(db,u)
@@ -230,8 +256,48 @@ async function feed(req,b,u,enabled,chats,tell){
       }else photo=''
       if(old.photo)removed.push(old.photo)
      }
-     db.profiles[u]={photo,cover:old.cover||'',theme:old.theme||'',bio:a.bio===undefined?old.bio||'':cut(a.bio,240),social:links,home:a.home,follow:Object.keys(faculties).filter(k=>k!==a.home&&a.follow.includes(k))};db.names[u]=name
+     db.profiles[u]={nick:old.nick||freeNick(db,u,name),was:old.was||'',key:old.key||newCode(),photo,cover:old.cover||'',theme:old.theme||'',bio:a.bio===undefined?old.bio||'':cut(a.bio,240),social:links,home:a.home,follow:Object.keys(faculties).filter(k=>k!==a.home&&a.follow.includes(k))};db.names[u]=name
    }else if(!db.profiles[u])return send({},403)
+   else if(a.op==='nick'||a.op==='card'){
+    const me=db.profiles[u]
+    if(a.op==='card'){
+     me.nick||=freeNick(db,u,db.names[u]||'')
+     if(!me.key||a.fresh===true)me.key=newCode()
+    }else{
+     const nick=cut(a.nick,40).replace(/^@/,'').toLowerCase()
+     if(!nickRule.test(nick))return send({error:'nick'},400)
+     if(badNick(nick))return send({error:'nickBad'},422)
+     if(nickTaken(db,u,nick))return send({error:'taken'},409)
+     if(nick!==me.nick){
+      if(!i&&await chats?.hit('nick:'+u,86400)>6)return send({error:'wait'},429)
+      me.was=me.nick||'';me.nick=nick
+     }
+    }
+   }else if(a.op==='look'){
+    // Finds the person from a link or a QR code. The code holds a secret key: whoever shows it agrees to become friends.
+    if(!i&&await chats?.hit('look:'+u,3600)>150)return send({error:'wait'},429)
+    const key=inviteCode(a.key),nick=cut(a.nick,40).toLowerCase(),find=test=>Object.keys(db.profiles).find(id=>test(db.profiles[id]))
+    const owner=key&&find(x=>x.key===key),id=owner||nick&&(find(x=>x.nick===nick)||find(x=>x.was===nick))
+    if(!id||barred.has(id))return send({error:'person'},404)
+    look={id,near:!!owner}
+   }else if(a.op==='befriend'||a.op==='unfriend'){
+    const target=await byRef(db,a.ref),friends=db.friends??={},asks=db.asks??={}
+    if(!target||target===u)return send({error:'person'},404)
+    if(a.op==='unfriend')part(db,u,target)
+    else if(barred.has(target))return send({error:'person'},404)
+    else if(!friends[u]?.includes(target)){
+     if(!i&&await chats?.hit('friend:'+u,86400)>80)return send({error:'wait'},429)
+     const key=inviteCode(a.key)
+     if(asks[u]?.includes(target)||key&&key===db.profiles[target].key){
+      if([u,target].some(id=>friends[id]?.length>=1000))return send({error:'full'},409)
+      part(db,u,target)
+      for(const [who,id] of [[u,target],[target,u]])friends[who]=[...friends[who]||[],id]
+     }else if(!asks[target]?.includes(u)){
+      if(asks[target]?.length>=300)return send({error:'full'},409)
+      asks[target]=[...asks[target]||[],u]
+     }
+    }
+   }
    else if(a.op==='cover'){
     const owner=db.profiles[u]
     let cover='',theme=''
@@ -329,6 +395,7 @@ async function feed(req,b,u,enabled,chats,tell){
     if(a.op==='block'){
      if(list.length>=500)return send({error:'full'},409)
      db.blocks[u].push(target)
+     part(db,u,target)
      // Neither side stays on the other's guest list.
      for(const x of db.activities)if(x.uid===u||x.uid===target){
       const guest=x.uid===u?target:u
@@ -392,7 +459,7 @@ async function feed(req,b,u,enabled,chats,tell){
    else return send({},403)
   }
   let version=obj?.etag
-  if(!obj||!obj.stale&&(write||expired.length||cleaned)){
+  if(!obj||!obj.stale&&(write&&!look||expired.length||cleaned)){
    let raw=JSON.stringify(db)
    while(byteSize(raw)>POSTS.bytes){
     if(!dropOldest(db,now,a.id))return send({error:"full"},409)
@@ -412,7 +479,7 @@ async function feed(req,b,u,enabled,chats,tell){
    if(alarm)await tell?.()
    if(chats)for(const news of told)await eventChat(chats,...news).catch(e=>console.error('event chat',e.name))
   }
-  const response=send(await view(db,u,enabled))
+  const response=send(await view(db,u,enabled,look))
   if(version)response.headers.set('x-feed-version',version)
   return response
  }
@@ -735,7 +802,7 @@ async function chatApi(req,store,b,u,tell){
   if(!index.has(id)){
    const x=db.profiles[id]||{}
    index.set(id,people.length)
-   people.push({name:db.names[id]||'',home:x.home,bio:x.bio||'',social:x.social||{},photo:x.photo||'',cover:x.cover||'',theme:x.theme||'',mine:u===id})
+   people.push({name:db.names[id]||'',home:x.home,bio:x.bio||'',social:x.social||{},photo:x.photo||'',cover:x.cover||'',theme:x.theme||'',nick:x.nick||'',mine:u===id})
   }
   return index.get(id)
  }
@@ -751,11 +818,13 @@ async function chatApi(req,store,b,u,tell){
   return found
  }
  const other=chat=>chat.members.find(id=>id!==u)
+ // Friends need no request to write to each other.
+ const friendly=id=>!!db.friends?.[u]?.includes(id)
  // A chat with a blocked person disappears for both, until they are unblocked.
  const activity=id=>(db.activities||[]).find(x=>x.id===id),signedUp=x=>!!x&&x.members.includes(u)&&!barred.has(x.uid)
  const tied=chat=>!!chat.event&&(!!activity(chat.id)||!takenPlace(chat))
  const visible=chat=>tied(chat)?signedUp(activity(chat.id)):chat.kind==='direct'?chat.members.includes(u)&&!barred.has(other(chat)):chat.members.includes(u)||chat.invited.includes(u)&&!barred.has(chat.owner)
- const stateOf=chat=>chat.kind==='group'?chat.members.includes(u)||tied(chat)?'open':'invite':chat.state==='open'?'open':chat.asker===u?'asked':'request'
+ const stateOf=chat=>chat.kind==='group'?chat.members.includes(u)||tied(chat)?'open':'invite':chat.state==='open'||friendly(other(chat))?'open':chat.asker===u?'asked':'request'
  const messages=list=>list.filter(m=>!barred.has(m.u)).map(m=>({n:m.n,who:person(m.u),at:m.at,text:m.text||'',event:m.e||'',mine:m.u===u,flagged:!!m.f?.includes(u)}))
  const summary=chat=>{
   const state=stateOf(chat),last=state==='invite'?null:chat.messages.findLast(m=>!barred.has(m.u))
@@ -779,7 +848,7 @@ async function chatApi(req,store,b,u,tell){
   let reopened=false
   if(chat.kind==='direct'&&chat.state!=='open'){
    // The asker is never told that the request was declined.
-   if(chat.asker===u)return {error:409,why:'wait'}
+   if(chat.asker===u&&!friendly(other(chat)))return {error:409,why:'wait'}
    chat.state='open';reopened=true
   }
   addMessage(chat,u,{text})
@@ -827,10 +896,10 @@ async function chatApi(req,store,b,u,tell){
   return answer({messages:messages(page?.data.messages||[]),older:n>firstPage(chat)?n-1:-1})
  }
  if(a.op==='find'){
-  const plainName=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),q=plainName(cut(a.q,36))
-  if(q.length<3)return answer({found:[]})
+  const plainName=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),q=plainName(cut(a.q,36)),nick=q.replace(/^@/,'')
+  if(nick.length<3)return answer({found:[]})
   if(await tooFast('find',40,60))return fail(429,'fast')
-  const ids=Object.keys(db.profiles).filter(id=>id!==u&&!barred.has(id)&&plainName(db.names[id]||'').includes(q)).slice(0,15)
+  const ids=Object.keys(db.profiles).filter(id=>id!==u&&!barred.has(id)&&(plainName(db.names[id]||'').includes(q)||db.profiles[id].nick?.startsWith(nick))).slice(0,15)
   return answer({found:ids.map(person)})
  }
  if(a.op==='with'||a.op==='write'){
@@ -841,7 +910,7 @@ async function chatApi(req,store,b,u,tell){
   if(old)return sent(await editChat(store,id,say))
   if(await tooFast('ask',15,86400))return fail(429,'asks')
   if(Object.values(await store.inbox(target)).filter(n=>n>=0).length>CHAT.open)return fail(429,'full')
-  const chat={id,kind:'direct',members:[u,target],invited:[],asker:u,state:'asked',seq:0,pages:0,messages:[]}
+  const chat={id,kind:'direct',members:[u,target],invited:[],asker:u,state:friendly(target)?'open':'asked',seq:0,pages:0,messages:[]}
   addMessage(chat,u,{text})
   if(!await store.put(chatKey(id),chat,'',CHAT.days))return sent(await editChat(store,id,say))
   await store.mark([[u,id,'set',0],[target,id,'set',1]])

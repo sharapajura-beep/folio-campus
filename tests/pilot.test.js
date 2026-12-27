@@ -173,7 +173,7 @@ async function page(uid,lang,t,{path='/api/campus',agent}={}){
  const dom=new JSDOM(html,{runScripts:'dangerously',url:origin+path,pretendToBeVisual:true,beforeParse(w){
   if(agent)Object.defineProperty(w.navigator,'userAgent',{value:agent})
   w.scrollTo=()=>{};w.localStorage.folioLang=lang;w.confirm=()=>true;w.matchMedia=()=>({matches:true});w.Element.prototype.getAnimations=()=>[]
-  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))}
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;if(this.className==='asking')this.querySelector('.yes').click()};w.HTMLDialogElement.prototype.close=function(v){this.open=false;if(v)this.returnValue=v;this.dispatchEvent(new w.Event('close'))}
   w.PublicKeyCredential=function(){}
   w.fetch=(url,o={})=>{const q=new URL(url,origin).searchParams;return q.get('op')==='app'?call(uid,o.body&&JSON.parse(o.body),q.get('path')):raw(q.toString(),{body:o.body&&JSON.parse(o.body)})}
  }})

@@ -1,13 +1,13 @@
-<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Folio Campus</title><meta name="description" content="Studentská aplikace pro Univerzitu Karlovu: příspěvky, akce, zprávy a odborné články na jednom místě. An independent app for students of Charles University.">
+<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Folio Campus</title><meta name="description" content="Studentská aplikace pro Univerzitu Karlovu: příspěvky, akce, zprávy a odborné články na jednom místě. An independent app for students of Charles University.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Folio Campus"><meta property="og:title" content="Folio Campus"><meta property="og:description" content="Studentská aplikace pro Univerzitu Karlovu: příspěvky, akce a zprávy na jednom místě."><meta property="og:url" content="https://folio-campus.vercel.app/"><meta property="og:image" content="https://folio-campus.vercel.app/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" sizes="32x32" href="/32.png?v=dialog1"><link rel="apple-touch-icon" href="/180.png?v=dialog1"><link rel="manifest" href="/manifest.webmanifest?v=dialog1">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0d1a44">
 <script id="theme">(()=>{
  const system=window.matchMedia?.('(prefers-color-scheme: dark)')
  window.folioTheme=()=>{
   let choice='';try{choice=localStorage.folioTheme}catch{}
   const dark=choice==='dark'||choice!=='light'&&!!system?.matches
   document.documentElement.dataset.theme=dark?'dark':'light'
-  document.querySelector('meta[name=theme-color]').content=dark?'#1c2229':'#ffffff'
+  document.querySelector('meta[name=theme-color]').content='#0d1a44'
  }
  folioTheme();system?.addEventListener?.('change',folioTheme)
 })()</script>
@@ -20,20 +20,22 @@
 :root[data-theme=dark]{color-scheme:dark;--red:#ff8b9f;--primary:#5f4fd6;--primary-hover:#6f60e2;--accent:#beb4ff;--solid:#5646c8;--tint:#2c2752;--ink:#eeecf8;--grey:#aaa6c2;--rule:#2c293f;--edge:#4b4766;--paper:#110f1c;--card:#1b1829;--field:#211e31;--bg:#110f1c;--soft:#272439;--rose:#43242d;--ok:#8bdcb4;--ok-tint:#1d3b30;--shadow:0 12px 40px #0009}
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px max(5vw,calc(50vw - 500px))}
-header{background:var(--card);border-bottom:1px solid var(--rule)}
-header b{font-size:16px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:4px;color:var(--accent)}
-header img{border-radius:var(--r);margin-right:8px}
+body{display:flex;flex-direction:column;min-height:100svh;background:linear-gradient(#0d1a44,#2c2867 38%,#7a4287 66%,#dd6a7c 88%,#f59b78) no-repeat #1d2450}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px max(5vw,calc(50vw - 540px))}
+header b{font-size:18px;display:flex;align-items:center;gap:5px;color:#fff}header b span{color:#ffb3c0}
+#desktop{margin-left:auto;padding:9px 6px;color:#fff;font-size:14px;font-weight:500;text-decoration:none}#desktop:hover{text-decoration:underline}
+header img{border-radius:10px;margin-right:6px;width:36px;height:36px}
 span{color:var(--red)}a{color:var(--accent)}
-select{font:inherit;font-size:14px;border:1px solid var(--edge);background:var(--card);border-radius:var(--r);padding:7px 8px;color:inherit;max-width:38vw}
-main{width:min(1000px,90%);min-height:calc(100svh - 145px);padding:40px 0;margin:auto;display:grid;grid-template-columns:1.1fr 1fr;align-items:stretch;align-content:center;gap:32px}
-article{position:relative;isolation:isolate;overflow:hidden;padding:40px 40px 180px;background:var(--dusk);color:#fff;border-radius:var(--rl)}
-article small{font-size:14px;font-weight:500;opacity:.8}
-article svg{position:absolute;inset:auto 0 0;width:100%;z-index:-1}
-h1{font-size:40px;font-weight:600;line-height:1.15;letter-spacing:-.02em;margin:16px 0;text-wrap:balance;overflow-wrap:anywhere}
-p{margin:0;opacity:.85;max-width:400px}
-section{min-width:0;background:var(--card);border:1px solid var(--rule);border-radius:var(--rl);padding:32px}
-h2{font-size:24px;font-weight:600;letter-spacing:-.015em;margin:0 0 20px}
+select{appearance:none;font:inherit;font-size:14px;font-weight:500;border:0;background:#ffffff24 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 12px center/16px no-repeat;border-radius:20px;padding:9px 36px 9px 16px;color:#fff;max-width:44vw}select option{color:#1a1730}
+main{position:relative;isolation:isolate;flex:1;width:100%;padding:32px max(5vw,calc(50vw - 540px)) 88px;display:grid;grid-template-columns:minmax(0,1fr) 420px;align-items:center;gap:64px;overflow:hidden}
+main::before{content:'';position:absolute;inset:0 0 45%;z-index:-2;background:radial-gradient(circle,#fff 1px,transparent 1.4px) 20px 30px/210px 170px,radial-gradient(circle,#ffffffa0 1px,transparent 1.4px) 130px 95px/260px 210px,radial-gradient(circle,#ffffff70 1px,transparent 1.3px) 70px 140px/150px 230px;mask:linear-gradient(#000,transparent)}
+article{color:#fff;padding-bottom:18vh}
+article small{font-size:14px;font-weight:600;opacity:.85}
+article svg{position:absolute;inset:auto 0 0;width:100%;height:min(300px,38vh);z-index:-1}
+h1{font-size:clamp(40px,4.6vw,60px);line-height:1.06;letter-spacing:-.035em;margin:14px 0 18px;text-wrap:balance;overflow-wrap:anywhere}
+p{margin:0;opacity:.9;max-width:430px}article p{font-size:18px;line-height:27px}
+section{min-width:0;background:var(--card);border-radius:28px;padding:32px;box-shadow:0 24px 70px #0a0c3066}
+h2{font-size:26px;letter-spacing:-.02em;margin:0 0 20px}
 button,.provider,#demo{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;gap:8px;font:inherit;font-size:14px;font-weight:500;line-height:20px;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--edge);border-radius:24px;width:100%;padding:11px 16px;min-height:46px;margin:12px 0}
 button b{font-weight:500}
 button:hover,.provider:hover{background:var(--soft)}
@@ -49,12 +51,12 @@ button:hover,.provider:hover{background:var(--soft)}
 @keyframes in{from{opacity:0;transform:translateY(12px)}}
 @keyframes sunrise{from{opacity:0;transform:translateY(60px)}}
 article,section{animation:in .5s cubic-bezier(.22,.75,.23,1) backwards}section{animation-delay:.1s}
-article svg circle{animation:sunrise 1.4s .2s cubic-bezier(.22,.75,.23,1) backwards}
+article .sceneSun{animation:sunrise 1.4s .2s cubic-bezier(.22,.75,.23,1) backwards}
 button{transition:transform .2s,background .15s}button:active:not(:disabled){transform:scale(.97)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-section small,footer{font-size:12px;color:var(--grey)}
+section small{font-size:12px;color:var(--grey)}footer{font-size:12px;color:#c9c6e6}footer a{color:#fff}
 section small{display:block;margin-top:16px}
 #msg{color:var(--red);font-size:14px}
 #invited{margin:-12px 0 20px;font-size:14px}#invited:empty{display:none}
@@ -62,29 +64,26 @@ label{display:block;font-size:14px;font-weight:500;margin:12px 0}[hidden]{displa
 input{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;padding:11px 14px;border:1px solid var(--edge);border-radius:var(--r);background:var(--field);color:inherit}
 #escape p{max-width:none;font-size:15px;opacity:1}
 .apps{display:flex;gap:4px 16px;flex-wrap:wrap;justify-content:flex-end;margin-bottom:4px}
-footer{border-top:1px solid var(--rule);text-align:right}
+footer{background:#1d2450;text-align:right}
 footer b{white-space:nowrap;font-weight:600}
-@media(max-width:780px){
- header{padding:12px 16px}header img{width:28px;height:28px}
- main{width:min(calc(100% - 32px),510px);grid-template-columns:minmax(0,1fr);gap:16px;padding:16px 0 24px;min-height:0}
- article{padding:20px 20px 72px}
- article svg{height:56px;width:auto;left:auto}
- h1{font-size:24px;margin:8px 0}
- p{font-size:14px}
- section{padding:20px 16px}
- h2{font-size:20px;margin-bottom:16px}
- footer{padding:16px}
+@media(max-width:860px){
+ #desktop{display:none}
+ header{padding:calc(14px + env(safe-area-inset-top)) 20px 10px}header img{width:32px;height:32px}
+ main{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0}
+ body{background:#0d1a44}main::before{display:none}
+ article{position:relative;isolation:isolate;padding:14px 20px 140px;background:linear-gradient(#0d1a44,#2c2867 36%,#7a4287 66%,#dd6a7c 88%,#f59b78)}
+ article svg{height:128px;bottom:20px}
+ h1{font-size:34px;margin:8px 0 10px}
+ article p{font-size:16px;line-height:23px}
+ section{position:relative;flex:1;width:100%;margin-top:-28px;padding:28px 20px 24px;border-radius:28px 28px 0 0;box-shadow:none}
+ section>*{max-width:480px;margin-left:auto;margin-right:auto}
+ h2{font-size:24px;margin-bottom:16px}
+ footer{padding:18px 20px calc(18px + env(safe-area-inset-bottom))}
 }
 </style>
-<header><b><img src="/192.png?v=dialog1" width="32" height="32" alt="">Folio <span>Campus</span></b><select aria-label="Language" id="lang"><option value="cs">Čeština</option><option value="ru">Русский</option><option value="uk">Українська</option><option value="en">English</option></select></header>
-<main><article><small>Univerzita Karlova · Praha</small><h1 id="hero"></h1><p id="desc"></p><svg aria-hidden="true" viewBox="0 0 560 148" fill="none" stroke="#ffc9a0" stroke-width="1.5" stroke-linejoin="round">
-<circle cx="418" cy="50" r="31" fill="#ffd18f" stroke="none"/>
-<path opacity=".45" d="M0 98h52V70l23-19 23 19v28h22V52l18-16 18 16v46h36V74l22-18 22 18v24h64V62l23-15 23 15v36h214"/>
-<path fill="#171d45" d="M0 91h560v17h-10q-38-4-42 32h-16q-5-41-53-33-30 3-34 33h-16q-5-41-53-33-30 3-34 33h-16q-5-41-53-33-30 3-34 33h-16q-5-41-53-33-30 3-34 33H80Q76 101 29 107 4 110 0 134Z"/>
-<path fill="#171d45" d="M372 91V39l-5 5 5-29 6 22 16-33 16 33 6-22 5 29-5-5v52h-12V73q-10-19-20 0v18Z"/>
-<path d="M371 43h46m-37 8v7m14-7v7m14-7v7M0 97h560M27 140h29m151-6h40m74 8h35m62-10h41m-15 7h30M252 28q8-2 14 6 2-9 12-10m14 15q5-2 9 3 2-6 7-6"/>
-</svg></article><section><h2 id="heading"></h2><p id="invited"></p><div id="escape" hidden><p id="escapeText"></p><a class="provider main" id="escapeOpen" hidden></a><button type="button" id="escapeCopy"></button></div><label id="codeLine" hidden><span id="codeName" style="color:inherit"></span><input id="code" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><div id="cuniLogin"></div><button id="googleLogin" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><b id="googleText"></b></button><div id="providers"></div><button id="enter" disabled></button><button id="create" disabled></button><small id="hint"></small><div role="status" id="msg"></div><a id="demo" href="/demo.html"></a></section></main>
-<footer><b>Folio Campus</b><div><nav class="apps" aria-label="Folio Campus"><a href="https://github.com/sharapajura-beep/folio-campus/releases/latest/download/Folio-Campus-Android.apk">Android</a><a href="https://github.com/sharapajura-beep/folio-campus/releases/latest/download/Folio-Campus-Mac.dmg">Mac</a><a href="https://github.com/sharapajura-beep/folio-campus/releases/latest/download/Folio-Campus-Windows-Setup.exe">Windows</a></nav><div id="pilot"></div><a id="privacy" href="/privacy.html"></a></div></footer>
+<header><b><img src="/192.png?v=dialog1" width="32" height="32" alt="">Folio <span>Campus</span></b><a id="desktop" href="/download"></a><select aria-label="Language" id="lang"><option value="cs">Čeština</option><option value="ru">Русский</option><option value="uk">Українська</option><option value="en">English</option></select></header>
+<main><article><small>Univerzita Karlova · Praha</small><h1 id="hero"></h1><p id="desc"></p><svg class=pragueScene aria-hidden=true viewBox="0 0 2000 270" preserveAspectRatio="xMidYMax slice" ><circle class=sceneSun cx=1150 cy=78 r=50 fill="#ffc27d"/><g opacity=.5><path fill="#c3a9d6" d="M452 112V78H560V68H640V78H752V112ZM590.5 74V26.1L596 14L601.5 26.1V74ZM610.5 74V26.1L616 14L621.5 26.1V74ZM590 80V48H664L672 60V80ZM657 64V17.400000000000002L664 2L671 17.400000000000002V64ZM1216 176V112Q1216 92 1236 90V80L1240 68L1244 80V90Q1264 92 1264 112V176ZM1277 176V89.4L1284 74L1291 89.4V176Z"/><path fill="#dccbe8" d="M210 176Q330 100 520 92T860 112T1230 176Z"/><path fill="#b59ccc" d="M-14 176V152L9 140L32 152V176ZM40 176V138L66.5 121L93 138V176ZM94 176V147L119.5 134L145 147V176ZM148 176V133L172.5 115L197 133V176ZM202 176V142L225.5 128L249 142V176ZM256 176V151L283 132L310 151V176ZM310 176V137L336 122L362 137V176ZM364 176V146L389 126L414 146V176ZM418 176V132L442 116L466 132V176ZM472 176V141L495 129L518 141V176ZM526 176V150L552.5 133L579 150V176ZM580 176V136L605.5 123L631 136V176ZM634 176V145L658.5 127L683 145V176ZM688 176V131L711.5 117L735 131V176ZM742 176V140L769 121L796 140V176ZM796 176V149L822 134L848 149V176ZM850 176V135L875 115L900 135V176ZM904 176V144L928 128L952 144V176ZM958 176V130L981 118L1004 130V176ZM1012 176V139L1038.5 122L1065 139V176ZM1066 176V148L1091.5 135L1117 148V176ZM1120 176V134L1144.5 116L1169 134V176ZM1174 176V143L1197.5 129L1221 143V176ZM1228 176V152L1255 133L1282 152V176ZM1282 176V138L1308 123L1334 138V176ZM1336 176V147L1361 127L1386 147V176ZM1390 176V133L1414 117L1438 133V176ZM1444 176V142L1467 130L1490 142V176ZM1498 176V151L1524.5 134L1551 151V176ZM1552 176V137L1577.5 124L1603 137V176ZM1606 176V146L1630.5 128L1655 146V176ZM1660 176V132L1683.5 118L1707 132V176ZM1714 176V141L1741 122L1768 141V176ZM1768 176V150L1794 135L1820 150V176ZM1822 176V136L1847 116L1872 136V176ZM1876 176V145L1900 129L1924 145V176ZM1930 176V131L1953 119L1976 131V176ZM1984 176V140L2010.5 123L2037 140V176Z"/></g><path fill="#1d2450" d="M-90 270V214L-75 200L-61 214V270ZM46 270V214L61 200L75 214V270ZM182 270V214L197 200L211 214V270ZM318 270V214L333 200L347 214V270ZM454 270V214L469 200L483 214V270ZM590 270V214L605 200L619 214V270ZM726 270V214L741 200L755 214V270ZM862 270V214L877 200L891 214V270ZM998 270V214L1013 200L1027 214V270ZM1134 270V214L1149 200L1163 214V270ZM1270 270V214L1285 200L1299 214V270ZM1406 270V214L1421 200L1435 214V270ZM1542 270V214L1557 200L1571 214V270ZM1678 270V214L1693 200L1707 214V270ZM1814 270V214L1829 200L1843 214V270ZM1950 270V214L1965 200L1979 214V270Z"/><path fill="#2b3270" d="M984 174V90H981V83H1043V90H1040V174H1025V146Q1023 130 1012 124Q1001 130 999 146V174ZM988 83L1004.72 36.800000000000004H1019.28L1036 83ZM981.5 86V65.18L986 55.28L990.5 65.18V86ZM1033.5 86V65.18L1038 55.28L1042.5 65.18V86ZM404 174V118H401V111H447V118H444V174ZM408 111L418.8 80H429.2L440 111ZM401.5 114V103.10000000000001L406 93.2L410.5 103.10000000000001V114ZM437.5 114V103.10000000000001L442 93.2L446.5 103.10000000000001V114ZM455 174V132H452V125H488V132H485V174ZM459 125L466.1 103.5H473.9L481 125ZM452.5 128V123.30000000000001L457 113.4L461.5 123.30000000000001V128ZM478.5 128V123.30000000000001L483 113.4L487.5 123.30000000000001V128Z"/><path fill="#2b3270" fill-rule=evenodd d="M-20 172H2020V270H-20ZM-62 270V232A55 46 0 0 1 48 232V270ZM74 270V232A55 46 0 0 1 184 232V270ZM210 270V232A55 46 0 0 1 320 232V270ZM346 270V232A55 46 0 0 1 456 232V270ZM482 270V232A55 46 0 0 1 592 232V270ZM618 270V232A55 46 0 0 1 728 232V270ZM754 270V232A55 46 0 0 1 864 232V270ZM890 270V232A55 46 0 0 1 1000 232V270ZM1026 270V232A55 46 0 0 1 1136 232V270ZM1162 270V232A55 46 0 0 1 1272 232V270ZM1298 270V232A55 46 0 0 1 1408 232V270ZM1434 270V232A55 46 0 0 1 1544 232V270ZM1570 270V232A55 46 0 0 1 1680 232V270ZM1706 270V232A55 46 0 0 1 1816 232V270ZM1842 270V232A55 46 0 0 1 1952 232V270ZM1978 270V232A55 46 0 0 1 2088 232V270Z"/><g fill="#1d2450"><path transform="translate(-75 165)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(61 165) scale(-1 1)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(197 165)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(333 165) scale(-1 1)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(605 165) scale(-1 1)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(741 165)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(877 165) scale(-1 1)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(1149 165) scale(-1 1)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(1285 165)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(1421 165) scale(-1 1)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(1557 165)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(1693 165) scale(-1 1)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(1829 165)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(1965 165) scale(-1 1)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/></g><path fill=none stroke="#1d2450" stroke-width=2 d="M-7 166v-19m-4 0h8l-1.500-7h-5zM129 166v-19m-4 0h8l-1.500-7h-5zM265 166v-19m-4 0h8l-1.500-7h-5zM537 166v-19m-4 0h8l-1.500-7h-5zM673 166v-19m-4 0h8l-1.500-7h-5zM809 166v-19m-4 0h8l-1.500-7h-5zM1217 166v-19m-4 0h8l-1.500-7h-5zM1353 166v-19m-4 0h8l-1.500-7h-5zM1489 166v-19m-4 0h8l-1.500-7h-5zM1625 166v-19m-4 0h8l-1.500-7h-5zM1761 166v-19m-4 0h8l-1.500-7h-5zM1897 166v-19m-4 0h8l-1.500-7h-5zM2033 166v-19m-4 0h8l-1.500-7h-5z"/><path fill="#1d2450" d="M-20 165H984V172H-20ZM1040 165H2020V172H1040Z"/><path fill=none stroke="#ffc9a0" stroke-width=1.600 opacity=.85 d="M-20 178H2020M-68 232A61 52 0 0 1 54 232M68 232A61 52 0 0 1 190 232M204 232A61 52 0 0 1 326 232M340 232A61 52 0 0 1 462 232M476 232A61 52 0 0 1 598 232M612 232A61 52 0 0 1 734 232M748 232A61 52 0 0 1 870 232M884 232A61 52 0 0 1 1006 232M1020 232A61 52 0 0 1 1142 232M1156 232A61 52 0 0 1 1278 232M1292 232A61 52 0 0 1 1414 232M1428 232A61 52 0 0 1 1550 232M1564 232A61 52 0 0 1 1686 232M1700 232A61 52 0 0 1 1822 232M1836 232A61 52 0 0 1 1958 232M1972 232A61 52 0 0 1 2094 232M984 112h13m30 0h13M988 100v8m16-8v8m16-8v8m16-8v8"/><g class=sceneWater stroke="#ffc9a0" stroke-width=1.600 opacity=.7><path d="M-40 252h30m-52 10h36"/><path d="M96 252h41m-52 10h53"/><path d="M232 252h52m-52 10h40"/><path d="M368 252h37m-52 10h57"/><path d="M504 252h48m-52 10h44"/><path d="M640 252h33m-52 10h61"/><path d="M776 252h44m-52 10h48"/><path d="M912 252h55m-52 10h65"/><path d="M1048 252h40m-52 10h52"/><path d="M1184 252h51m-52 10h39"/><path d="M1320 252h36m-52 10h56"/><path d="M1456 252h47m-52 10h43"/><path d="M1592 252h32m-52 10h60"/><path d="M1728 252h43m-52 10h47"/><path d="M1864 252h54m-52 10h64"/><path d="M2000 252h39m-52 10h51"/></g></svg></article><section><h2 id="heading"></h2><p id="invited"></p><div id="escape" hidden><p id="escapeText"></p><a class="provider main" id="escapeOpen" hidden></a><button type="button" id="escapeCopy"></button></div><label id="codeLine" hidden><span id="codeName" style="color:inherit"></span><input id="code" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><div id="cuniLogin"></div><button id="googleLogin" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><b id="googleText"></b></button><div id="providers"></div><button id="enter" disabled></button><button id="create" disabled></button><small id="hint"></small><div role="status" id="msg"></div><a id="demo" href="/demo.html"></a></section></main>
+<footer><b>Folio Campus</b><div><nav class="apps" aria-label="Folio Campus"><a href="https://github.com/sharapajura-beep/folio-campus/releases/latest/download/Folio-Campus-Android.apk">Android</a><a href="/download#for-mac">Mac</a><a href="/download#for-windows">Windows</a></nav><div id="pilot"></div><a id="privacy" href="/privacy.html"></a></div></footer>
 <script src="/passkey.js"></script><script>
 const el=id=>document.getElementById(id)
 const copy={
@@ -97,20 +96,24 @@ let data,words
 // A link to an event has to survive the sign-in: Google and CAS leave this page and come back.
 const event=location.hash.match(/^#event\/([a-f0-9-]{36})$/)?.[1]
 if(event)sessionStorage.setItem('folioEvent',event)
+// So does the person from a QR code.
+const person=location.hash.match(/^#u\/([a-z0-9_]{3,20}(?:\/[A-Z0-9]{8})?)$/i)?.[1]
+if(person)sessionStorage.setItem('folioFriend',person)
 // So does the code of an invitation to Folio. Some apps cut off the part after #, so "?join=" works too.
 const seat=location.hash.match(/^#moderator\/([a-f0-9]{32})$/)?.[1]
 if(seat){sessionStorage.setItem('folioSeat',seat);history.replaceState(null,'',location.pathname+location.search)}
 const joining=(location.hash.match(/^#join\/([\w-]{4,40})$/)||location.search.match(/^\?join=([\w-]{4,40})$/))?.[1]
 if(joining)sessionStorage.setItem('folioJoin',joining)
-window.addEventListener('hashchange',()=>{if(/^#(event|join)\//.test(location.hash))location.reload()})
+window.addEventListener('hashchange',()=>{if(/^#(event|join|u)\//.test(location.hash))location.reload()})
+const personText={cs:'Přihlas se a hned uvidíš profil z toho QR kódu.',ru:'Войди, и сразу откроется профиль с этого QR-кода.',uk:'Увійди, і одразу відкриється профіль із цього QR-коду.',en:'Sign in and the profile from this QR code opens right away.'}
 const joinText={cs:'Máš pozvánku do Folia. Přihlas se a vytvoř si profil.',ru:'Тебя пригласили в Folio. Войди и создай профиль.',uk:'Тебе запросили до Folio. Увійди та створи профіль.',en:'You are invited to Folio. Sign in and create your profile.'}
 const codeText={cs:['Kód pozvánky','Folio je zatím jen na pozvánky. Zadej kód od toho, kdo tě pozval.','Příliš mnoho pokusů. Zkus to později.'],ru:['Код приглашения','Folio пока открыт только по приглашениям. Введи код от того, кто тебя позвал.','Слишком много попыток. Попробуй позже.'],uk:['Код запрошення','Folio поки відкритий лише за запрошеннями. Введи код від того, хто тебе покликав.','Забагато спроб. Спробуй пізніше.'],en:['Invitation code','Folio is open by invitation only for now. Enter the code from the person who invited you.','Too many attempts. Try again later.']}
 // Google refuses to sign people in inside the browsers of these apps, and passkeys do not work there either.
 const agent=navigator.userAgent||'',inside=/Instagram|FBAN|FBAV|FB_IAB|musical_ly|Bytedance|TikTok|Snapchat|\bLine\/|LinkedInApp|Telegram-Android/i.test(agent)
 const escapeText={cs:['Tady přihlášení nefunguje: jsi v prohlížeči jiné aplikace. Klepni na ⋯ a zvol „Otevřít v prohlížeči“, nebo zkopíruj odkaz do Safari či Chromu.','Otevřít v Chromu','Zkopírovat odkaz','Zkopírováno'],ru:['Здесь войти не получится: страница открыта внутри другого приложения. Нажми ⋯ и выбери «Открыть в браузере» или скопируй ссылку в Safari или Chrome.','Открыть в Chrome','Скопировать ссылку','Скопировано'],uk:['Тут увійти не вийде: сторінка відкрита всередині іншого застосунку. Натисни ⋯ і вибери «Відкрити в браузері» або скопіюй посилання в Safari чи Chrome.','Відкрити в Chrome','Скопіювати посилання','Скопійовано'],en:['You cannot sign in here: this page is open inside another app. Tap ⋯ and choose “Open in browser”, or copy the link to Safari or Chrome.','Open in Chrome','Copy link','Copied']}
 const outside=()=>{
- const join=sessionStorage.getItem('folioJoin'),to=sessionStorage.getItem('folioEvent')
- return location.host+'/'+(to?'#event/'+to:join?'#join/'+join:'')
+ const join=sessionStorage.getItem('folioJoin'),to=sessionStorage.getItem('folioEvent'),friend=sessionStorage.getItem('folioFriend')
+ return location.host+'/'+(friend?'#u/'+friend:to?'#event/'+to:join?'#join/'+join:'')
 }
 const inviteText={cs:'Máš pozvánku na setkání. Po přihlášení ji hned uvidíš.',ru:'Тебя пригласили на встречу. Она откроется сразу после входа.',uk:'Тебе запросили на зустріч. Вона відкриється одразу після входу.',en:'You have an invitation. It opens right after you sign in.'}
 const nativeLang=new URLSearchParams(location.search).get('nativeLang')
@@ -123,9 +126,11 @@ function draw(){
   if(option.value==='uk')option.textContent=({cs:'Ukrajinština',en:'Ukrainian'})[lang.value]||'Українська'
  }
  words=copy[lang.value]
- el('invited').textContent=sessionStorage.getItem('folioEvent')?inviteText[lang.value]:sessionStorage.getItem('folioJoin')?joinText[lang.value]:''
+ el('invited').textContent=sessionStorage.getItem('folioFriend')?personText[lang.value]:sessionStorage.getItem('folioEvent')?inviteText[lang.value]:sessionStorage.getItem('folioJoin')?joinText[lang.value]:''
  el('codeName').textContent=codeText[lang.value][0]
  el('privacy').textContent={cs:'Soukromí a pravidla',ru:'Конфиденциальность и правила',uk:'Конфіденційність і правила'}[lang.value]||'Privacy and rules'
+ el('desktop').textContent={cs:'Do počítače',ru:'На компьютер',uk:'На комп’ютер'}[lang.value]||'For your computer'
+ el('desktop').hidden=!!window.folioShell||/FolioApp/.test(navigator.userAgent)
  el('privacy').href='/privacy.html?lang='+lang.value
  ;['hero','desc','heading','enter','create','hint','demo','pilot'].forEach((id,i)=>el(id).textContent=words[i])
  el('hint').textContent+=' '+words[11]
@@ -213,7 +218,7 @@ async function start(){
  if(credential&&await googleReturn(credential))return
  if(failure&&failure!=='access_denied')el('msg').textContent=words[8]
  data=await call('status')
- if((event||joining)&&data.signedIn)return location.replace('/api/campus')
+ if((event||joining||person)&&data.signedIn)return location.replace('/api/campus')
  draw();busy(false)
 }
 start().catch(()=>{el('msg').textContent=words[8]})

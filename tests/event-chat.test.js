@@ -133,7 +133,7 @@ async function page(uid,lang,t,{hash='',saved}={}){
   if(saved)w.sessionStorage.setItem('folioEvent',saved)
   w.scrollTo=()=>{};w.localStorage.folioLang=lang;w.confirm=()=>true;w.matchMedia=()=>({matches:false});w.Element.prototype.getAnimations=()=>[]
   w.navigator.clipboard={writeText:async v=>{copied.push(v)}}
-  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))}
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;if(this.className==='asking')this.querySelector('.yes').click()};w.HTMLDialogElement.prototype.close=function(v){this.open=false;if(v)this.returnValue=v;this.dispatchEvent(new w.Event('close'))}
   w.fetch=(url,o={})=>{
    const stop=new AbortController();stops.push(stop)
    return new Promise((ok,no)=>{

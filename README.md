@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v6.3.2-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v6.4.0-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Lang-CS%20%7C%20EN%20%7C%20RU%20%7C%20UK-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -49,6 +49,10 @@ Reports appear as a number on the moderator’s profile button. If `FOLIO_ALERT_
 Posts are deleted after 60 days, or after 180 days if someone bookmarked them. When the shared feed is full (300 posts or 3 MB), the oldest posts go first, but never those from the last 24 hours. An author can publish 10 posts a day and keep 60. Limits are set in `POSTS` in `lib/app.js`. The demo keeps its posts.
 
 **Profile → Settings → Delete account** permanently erases the user's content, library, 2FA data and passkey record, and ends all sessions. Only a random session marker remains.
+
+### Friends, usernames and QR codes
+
+Everybody has a unique username (`@name`): the server makes one from the name, and the person can change it. **Profile → QR** shows a personal code. A phone camera opens `/#u/username/KEY`, which leads through the sign-in to the profile with an “Add friend” button. The key means the owner showed the code, so the friendship starts at once; without it the other person has to accept. The key can be changed at any time. Friends write to each other without a request. The part after `#` never reaches the server logs. `qrCode` in `lib/app.js` draws the code; `public/jsqr.js` reads it on phones whose browser cannot.
 
 ### Chats
 
@@ -135,6 +139,10 @@ Počet nahlášení je vidět na tlačítku profilu moderátora. Pokud je nastav
 Příspěvky se mažou po 60 dnech, uložené po 180 dnech. Když je nástěnka plná (300 příspěvků nebo 3 MB), mažou se nejstarší, nikdy však příspěvky z posledních 24 hodin. Autor může zveřejnit 10 příspěvků denně a mít jich nejvýše 60. Limity jsou v konstantě `POSTS` v souboru `lib/app.js`. V ukázce se příspěvky nemažou.
 
 **Profil → Nastavení → Smazat účet** trvale odstraní obsah uživatele, knihovnu, údaje 2FA i záznam přístupového klíče a ukončí všechny relace. Zůstane jen náhodná značka relace.
+
+### Přátelé, uživatelská jména a QR kódy
+
+Každý má vlastní uživatelské jméno (`@jméno`). Server ho vytvoří ze jména a dá se změnit. **Profil → QR** ukáže osobní kód. Fotoaparát telefonu otevře `/#u/jméno/KLÍČ` a po přihlášení se ukáže profil s tlačítkem „Přidat do přátel“. Klíč znamená, že kód ukázal jeho majitel, proto přátelství začne hned. Bez klíče musí druhý člověk žádost přijmout. Klíč lze kdykoli změnit. Přátelé si píšou bez žádosti. Část adresy za `#` se do záznamů serveru nedostane. Kód kreslí `qrCode` v souboru `lib/app.js`, v prohlížečích bez vlastní čtečky ho čte `public/jsqr.js`.
 
 ### Uložení a obnova nástěnky
 
