@@ -33,6 +33,7 @@ async function setup(){
  await run(alice,{op:'post',name:'Alice',cat:'life',text:'Hidden',hidden:true})
  const start=Date.now()+1e8,event=(await run(bob,{op:'organize',kind:'study',title:'T',place:'P',limit:5,start})).activities[0].id
  await run(alice,{op:'attend',id:event});await run(alice,{op:'organize',kind:'group',title:'A',place:'P',limit:5})
+ await run(alice,{op:'feedback',text:'Alice has an idea'})
  await run(alice,{op:'create',name:'Folder'},'/shelf')
  await bucket.put('factor/'+digest('alice'),JSON.stringify({enabled:false}))
  await bucket.put('credentials/key',JSON.stringify({id:'1',uid:'alice'}));await bucket.put('passkey-index/alice',JSON.stringify({key:'credentials/key'}))

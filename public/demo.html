@@ -84,6 +84,7 @@ header{background:var(--card);z-index:5}
 header img{width:32px;height:32px;border-radius:var(--r)}
 header b{font:800 17px/1.4 var(--title);letter-spacing:-.03em;white-space:nowrap;color:var(--accent)}
 header b span{color:var(--red)}
+.beta{display:inline-block;margin-left:5px;padding:2px 5px;border-radius:6px;background:var(--tint);color:var(--accent);font:700 10px/1.2 var(--title);letter-spacing:0;vertical-align:6px}
 .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .avatar{position:relative;overflow:hidden;display:inline-grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;font:800 14px/1 var(--title)}
 .avatar{background:var(--kb);color:var(--kf)}
@@ -237,6 +238,16 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 :is(.chips,.boardTabs) .i{width:18px;height:18px;color:var(--kf)}
 :is(.chips,.boardTabs){isolation:isolate}
 @media(max-width:660px){main{overflow-x:clip}}
+@media(min-width:811px) and (max-width:1160px){.feedBar{gap:8px}.feedBar .chips{gap:0}.feedBar .chips button{padding-inline:8px;gap:5px}.feedBar .chips .i{width:16px;height:16px}.feedBar .sortBar button{padding-inline:9px}}
+.helloCard{display:grid;grid-template-columns:56px 1fr 40px;gap:0 12px;align-items:start}
+.helloCard .drawing{width:56px;color:var(--violetf);--line:var(--card)}
+.helloCard h3{margin:0 0 4px}
+.helloCard p{margin:0}
+.helloCard .row{grid-column:1/-1;gap:8px;margin-top:12px}
+.helloAway{width:44px;height:44px;padding:0;margin:-10px -10px 0 0;color:var(--grey);border-radius:50%}
+@media(min-width:811px){.helloCard .row{grid-column:2/-1}}
+.noteMore{margin:4px 0 0 36px}
+.noteCard{margin-top:16px}
 :is(.chips .active,.boardTabs [aria-pressed=true]),:is(.chips .active,.boardTabs [aria-pressed=true]):hover{background:var(--kf);color:var(--kb)}
 .person{padding:0;gap:12px;font-size:var(--body);text-align:left;justify-content:flex-start;overflow-wrap:anywhere;min-width:0}
 .person:hover{background:none}
@@ -1308,7 +1319,7 @@ details[open] #follow{animation:lift .18s var(--ease)}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){[data-glass]{--glass:var(--card)}[data-glass] dialog:not(.studioModal,.quickMenu,.storyModal){background:var(--card)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){[data-glass]{--glass:var(--card)}[data-glass] dialog:not(.studioModal,.quickMenu,.storyModal){background:var(--card)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.loadTrack:after{width:100%}}
-</style><body><header><div><img src="/192.png?v=dialog1" alt=""><b>Folio <span>Campus</span></b><nav id="nav"></nav><select class="push" aria-label="Language" id="lang"></select><button id="inbox" data-a="chats" hidden></button><button class="profile" id="profile"></button></div></header><style>:root{--strip:34px}</style><div id="demomode" style="text-align:center;height:34px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:7px 10px;background:var(--tint);color:var(--accent);font-size:13px"></div>
+</style><body><header><div><img src="/192.png?v=dialog1" alt=""><b>Folio <span>Campus</span><small class=beta>Beta</small></b><nav id="nav"></nav><select class="push" aria-label="Language" id="lang"></select><button id="inbox" data-a="chats" hidden></button><button class="profile" id="profile"></button></div></header><style>:root{--strip:34px}</style><div id="demomode" style="text-align:center;height:34px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:7px 10px;background:var(--tint);color:var(--accent);font-size:13px"></div>
 <main><section id="main"><div id="folioLaunch" role="status"><div class="brand"><img src="/192.png?v=dialog1" alt=""><b>Folio <span>Campus</span></b><i class="loadTrack" role="progressbar" aria-label="Folio Campus"></i></div><svg class=pragueScene aria-hidden=true viewBox="0 0 2000 270" preserveAspectRatio="xMidYMax slice" >
 <circle class=sceneSun cx=1150 cy=78 r=50 fill="#ffc27d"/>
 <g opacity=.5><path fill="#c3a9d6" d="M452 112V78H560V68H640V78H752V112ZM590.5 74V26.1L596 14L601.5 26.1V74ZM610.5 74V26.1L616 14L621.5 26.1V74ZM590 80V48H664L672 60V80ZM657 64V17.400000000000002L664 2L671 17.400000000000002V64ZM1216 176V112Q1216 92 1236 90V80L1240 68L1244 80V90Q1264 92 1264 112V176ZM1277 176V89.4L1284 74L1291 89.4V176Z"/><path fill="#dccbe8" d="M210 176Q330 100 520 92T860 112T1230 176Z"/><path fill="#b59ccc" d="M-14 176V152L9 140L32 152V176ZM40 176V138L66.5 121L93 138V176ZM94 176V147L119.5 134L145 147V176ZM148 176V133L172.5 115L197 133V176ZM202 176V142L225.5 128L249 142V176ZM256 176V151L283 132L310 151V176ZM310 176V137L336 122L362 137V176ZM364 176V146L389 126L414 146V176ZM418 176V132L442 116L466 132V176ZM472 176V141L495 129L518 141V176ZM526 176V150L552.5 133L579 150V176ZM580 176V136L605.5 123L631 136V176ZM634 176V145L658.5 127L683 145V176ZM688 176V131L711.5 117L735 131V176ZM742 176V140L769 121L796 140V176ZM796 176V149L822 134L848 149V176ZM850 176V135L875 115L900 135V176ZM904 176V144L928 128L952 144V176ZM958 176V130L981 118L1004 130V176ZM1012 176V139L1038.5 122L1065 139V176ZM1066 176V148L1091.5 135L1117 148V176ZM1120 176V134L1144.5 116L1169 134V176ZM1174 176V143L1197.5 129L1221 143V176ZM1228 176V152L1255 133L1282 152V176ZM1282 176V138L1308 123L1334 138V176ZM1336 176V147L1361 127L1386 147V176ZM1390 176V133L1414 117L1438 133V176ZM1444 176V142L1467 130L1490 142V176ZM1498 176V151L1524.5 134L1551 151V176ZM1552 176V137L1577.5 124L1603 137V176ZM1606 176V146L1630.5 128L1655 146V176ZM1660 176V132L1683.5 118L1707 132V176ZM1714 176V141L1741 122L1768 141V176ZM1768 176V150L1794 135L1820 150V176ZM1822 176V136L1847 116L1872 136V176ZM1876 176V145L1900 129L1924 145V176ZM1930 176V131L1953 119L1976 131V176ZM1984 176V140L2010.5 123L2037 140V176Z"/></g>
@@ -1355,7 +1366,7 @@ function languageNames(){
 $('lang').value=lang
 }
 languageNames()
-const paths={send:'M12 15V3M7 8L12 3L17 8M5 12V19A2 2 0 0 0 7 21H17A2 2 0 0 0 19 19V12',menza:'M7 11V21M4 3V8A3 3 0 0 0 10 8V3M7 3V8M17 21V3Q13 6 13 14H17',folder:'M3 6A2 2 0 0 1 5 4H9L12 7H19A2 2 0 0 1 21 9V18A2 2 0 0 1 19 20H5A2 2 0 0 1 3 18Z',bubble:'M4 4H20A2 2 0 0 1 22 6V15A2 2 0 0 1 20 17H11L6 21V17H4A2 2 0 0 1 2 15V6A2 2 0 0 1 4 4Z',all:'M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z',life:'M5 9H17V15A5 5 0 0 1 12 20H10A5 5 0 0 1 5 15ZM17 10H18.5A2.5 2.5 0 0 1 18.5 15H17M9 3V6M13 3V6',mine:'M14 8A4 4 0 1 1 6 8A4 4 0 1 1 14 8M2 21V19Q2 14 10 14Q12 14 13 14.5M14 19L17 22L22 16',search:'M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10M16 16L22 22',marketBag:'M5 8H19L21 21H3ZM9 10V6A3 3 0 0 1 15 6V10',camera:'M3 7H7L9 4H15L17 7H21V20H3ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13',account:'M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4 21V19Q4 14 12 14T20 19V21Z',up:'M5 15L12 8L19 15',down:'M5 9L12 16L19 9',poll:'M4 20V12M12 20V4M20 20V9',pen:'M4 16L16 4L20 8L8 20H4ZM13 7L17 11',campus:'M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21M8 15H11M14 15H16',event:'M2 6H22V10A2 2 0 0 0 22 14V18H2V14A2 2 0 0 0 2 10ZM15 6V18',study:'M2 5Q8 3 12 7Q16 3 22 5V20Q16 18 12 21Q8 18 2 20ZM12 7V21',group:'M3 21V18Q3 14 9 14T15 18V21M13 8A4 4 0 1 1 5 8A4 4 0 1 1 13 8M16 5Q22 8 16 11M18 15Q22 16 21 21',feed:"M3 10 12 3 21 10V21H15V14H9V21H3Z",saved:"M6 3H18V21L12 17 6 21Z",lib:"M3 4H9Q12 4 12 7Q12 4 15 4H21V19H15Q12 19 12 21Q12 19 9 19H3Z M12 7V21",add:"M4 12H20M12 4V20",heart:"M12 21 4 13C-3 5 7 0 12 7C17 0 27 5 20 13Z",chat:"M4 4H20V17H11L5 21V17H4Z",more:"M4 6H20M4 12H20M4 18H20",trash:"M4 6H20M9 6V3H15V6M6 6L7 21H17L18 6",flag:"M5 22V3H19L16 8 19 13H5",refresh:"M20 5V11H14M20 11A8 8 0 1 0 19 17"}
+const paths={send:'M12 15V3M7 8L12 3L17 8M5 12V19A2 2 0 0 0 7 21H17A2 2 0 0 0 19 19V12',menza:'M7 11V21M4 3V8A3 3 0 0 0 10 8V3M7 3V8M17 21V3Q13 6 13 14H17',folder:'M3 6A2 2 0 0 1 5 4H9L12 7H19A2 2 0 0 1 21 9V18A2 2 0 0 1 19 20H5A2 2 0 0 1 3 18Z',bubble:'M4 4H20A2 2 0 0 1 22 6V15A2 2 0 0 1 20 17H11L6 21V17H4A2 2 0 0 1 2 15V6A2 2 0 0 1 4 4Z',all:'M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z',life:'M5 9H17V15A5 5 0 0 1 12 20H10A5 5 0 0 1 5 15ZM17 10H18.5A2.5 2.5 0 0 1 18.5 15H17M9 3V6M13 3V6',mine:'M14 8A4 4 0 1 1 6 8A4 4 0 1 1 14 8M2 21V19Q2 14 10 14Q12 14 13 14.5M14 19L17 22L22 16',x:'M6 6L18 18M18 6L6 18',search:'M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10M16 16L22 22',marketBag:'M5 8H19L21 21H3ZM9 10V6A3 3 0 0 1 15 6V10',camera:'M3 7H7L9 4H15L17 7H21V20H3ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13',account:'M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4 21V19Q4 14 12 14T20 19V21Z',up:'M5 15L12 8L19 15',down:'M5 9L12 16L19 9',poll:'M4 20V12M12 20V4M20 20V9',pen:'M4 16L16 4L20 8L8 20H4ZM13 7L17 11',campus:'M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21M8 15H11M14 15H16',event:'M2 6H22V10A2 2 0 0 0 22 14V18H2V14A2 2 0 0 0 2 10ZM15 6V18',study:'M2 5Q8 3 12 7Q16 3 22 5V20Q16 18 12 21Q8 18 2 20ZM12 7V21',group:'M3 21V18Q3 14 9 14T15 18V21M13 8A4 4 0 1 1 5 8A4 4 0 1 1 13 8M16 5Q22 8 16 11M18 15Q22 16 21 21',feed:"M3 10 12 3 21 10V21H15V14H9V21H3Z",saved:"M6 3H18V21L12 17 6 21Z",lib:"M3 4H9Q12 4 12 7Q12 4 15 4H21V19H15Q12 19 12 21Q12 19 9 19H3Z M12 7V21",add:"M4 12H20M12 4V20",heart:"M12 21 4 13C-3 5 7 0 12 7C17 0 27 5 20 13Z",chat:"M4 4H20V17H11L5 21V17H4Z",more:"M4 6H20M4 12H20M4 18H20",trash:"M4 6H20M9 6V3H15V6M6 6L7 21H17L18 6",flag:"M5 22V3H19L16 8 19 13H5",refresh:"M20 5V11H14M20 11A8 8 0 1 0 19 17"}
 const icon=k=>`<svg class=i viewBox="0 0 24 24" aria-hidden=true><path d="${paths[k]}"/></svg>`
 const star=(x,y,k=1)=>`<path class=twinkle d="M${x} ${y-8*k}l${2.4*k} ${5.6*k} ${5.6*k} ${2.4*k}-${5.6*k} ${2.4*k}-${2.4*k} ${5.6*k}-${2.4*k}-${5.6*k}-${5.6*k}-${2.4*k} ${5.6*k}-${2.4*k}z"/>`
 const drawings={
@@ -1410,7 +1421,7 @@ async function api(url,opts={}){
  return res
 }
 async function localApi(url,opts){
- return (await import('/device.js?v=2f0b414ad3be')).run(url,opts)
+ return (await import('/device.js?v=22020869c0b1')).run(url,opts)
 }
 async function loadPhotos(){
  const ids=new Set([...document.querySelectorAll('img[data-photo]')].map(img=>img.dataset.photo))
@@ -1626,6 +1637,49 @@ const reported=()=>[
  ...state.stories.map(x=>({kind:'story',n:3,op:'unstory',x,id:x.id,text:x.text,photo:x.photo})),
  ...state.activities.map(x=>({kind:'event',n:4,op:'cancelActivity',x,id:x.id,text:[x.title,x.place,x.details].filter(Boolean).join('\n')}))
 ].filter(r=>r.x.reports).sort((a,b)=>b.x.reports-a.x.reports)
+// People tell the moderator what is broken or missing, without leaving Folio.
+const noteWords={
+ ru:'Что-то не так или есть идея?|Напиши, это сразу увидит модератор|Что случилось и чего ты ждал(а)?|Вместе с текстом отправим|Спасибо! Сообщение получено.|Ты здесь среди первых|Если что-то сломалось или непонятно, напиши. Это очень помогает.|Написать|Отзывы|Пока ничего нет|Готово|Понятно',
+ cs:'Něco nefunguje, nebo máš nápad?|Napiš, moderátor to hned uvidí|Co se stalo a co jsi čekal(a)?|Spolu s textem pošleme|Díky! Zpráva dorazila.|Jsi tu mezi prvními|Když něco nefunguje nebo není jasné, napiš. Moc to pomáhá.|Napsat|Zpětná vazba|Zatím nic|Hotovo|Rozumím',
+ uk:'Щось не так або є ідея?|Напиши, модератор одразу це побачить|Що сталося і чого ти очікував(-ла)?|Разом із текстом надішлемо|Дякуємо! Повідомлення отримано.|Ти тут серед перших|Якщо щось зламалося або незрозуміло, напиши. Це дуже допомагає.|Написати|Відгуки|Поки нічого немає|Готово|Зрозуміло',
+ en:'Something wrong, or an idea?|Write to us, the moderator sees it right away|What happened, and what did you expect?|Sent along with your text|Thank you! We got your message.|You are one of the first here|If something breaks or feels unclear, tell us. It helps a lot.|Tell us|Feedback|Nothing yet|Done|Got it',
+ sk:'Niečo nefunguje alebo máš nápad?|Napíš, moderátor to hneď uvidí|Čo sa stalo a čo si čakal(a)?|Spolu s textom pošleme|Vďaka! Správa prišla.|Si tu medzi prvými|Ak niečo nefunguje alebo nie je jasné, napíš. Veľmi to pomáha.|Napísať|Spätná väzba|Zatiaľ nič|Hotovo|Rozumiem',
+ de:'Stimmt etwas nicht, oder hast du eine Idee?|Schreib uns, die Moderation sieht es sofort|Was ist passiert, und was hast du erwartet?|Mit dem Text senden wir|Danke! Deine Nachricht ist da.|Du gehörst hier zu den Ersten|Wenn etwas nicht klappt oder unklar ist, schreib uns. Das hilft sehr.|Schreiben|Feedback|Noch nichts|Erledigt|Alles klar',
+ es:'¿Algo va mal o tienes una idea?|Escríbenos, la moderación lo ve enseguida|¿Qué ha pasado y qué esperabas?|Junto con el texto enviamos|¡Gracias! Hemos recibido tu mensaje.|Estás entre los primeros|Si algo falla o no queda claro, escríbenos. Ayuda mucho.|Escribir|Comentarios|Aún no hay nada|Hecho|Entendido',
+ fr:'Un problème ou une idée ?|Écris-nous, la modération le voit tout de suite|Que s’est-il passé, et à quoi t’attendais-tu ?|Envoyé avec ton texte|Merci ! Ton message est arrivé.|Tu es parmi les premiers ici|Si quelque chose ne marche pas ou n’est pas clair, écris-nous. Ça aide beaucoup.|Écrire|Retours|Rien pour l’instant|Terminé|Compris',
+ pl:'Coś nie działa albo masz pomysł?|Napisz, moderator od razu to zobaczy|Co się stało i czego się spodziewasz?|Razem z tekstem wyślemy|Dzięki! Wiadomość dotarła.|Jesteś tu wśród pierwszych|Jeśli coś nie działa lub jest niejasne, napisz. To bardzo pomaga.|Napisz|Opinie|Na razie nic|Gotowe|Rozumiem',
+ zh:'遇到问题或有想法？|写给我们，管理员会马上看到|发生了什么？你原本期待什么？|将随文字一起发送|谢谢！我们已收到。|你是这里的第一批用户|如果有什么出错或不清楚，请告诉我们，这很有帮助。|告诉我们|反馈|暂无内容|完成|知道了'
+}
+const nw=i=>(noteWords[lang]||noteWords.en).split('|')[i]
+const inApp=()=>!!window.__TAURI_INTERNALS__||/; wv\)/.test(navigator.userAgent)||!!navigator.standalone||matchMedia('(display-mode: standalone)').matches
+function device(){
+ const a=navigator.userAgent,touch=navigator.maxTouchPoints>1
+ const os=/iPhone/.test(a)?'iPhone':/iPad/.test(a)||/Macintosh/.test(a)&&touch?'iPad':/Android/.test(a)?'Android':/Windows/.test(a)?'Windows':/Macintosh/.test(a)?'Mac':/Linux/.test(a)?'Linux':''
+ const by=inApp()?'Folio':/Edg/.test(a)?'Edge':/Firefox|FxiOS/.test(a)?'Firefox':/Chrome|CriOS/.test(a)?'Chrome':/Safari/.test(a)?'Safari':''
+ return [os,by,innerWidth+'×'+innerHeight].filter(Boolean).join(' · ')
+}
+function writeNote(){
+ const about=device()
+ popup(nw(0),`<label>${nw(2)}<textarea name=text required maxlength=1000 rows=5></textarea></label><small>${nw(3)}: ${esc(about)}</small><button class=primary>${im(15)}</button>`)
+ modal.dataset.draft='1'
+ $('dialogform').onsubmit=async e=>{
+  e.preventDefault()
+  const button=e.target.querySelector('.primary'),field=e.target.elements.text
+  if(!field.value.trim()){field.value='';field.reportValidity();return}
+  button.disabled=true
+  if(await refresh({op:'feedback',text:field.value,about})){modal.close();toast(nw(4))}
+  button.disabled=false
+ }
+ $('dialogform').elements.text.focus()
+}
+function noteList(){
+ popup(nw(8),(state.notes||[]).map(n=>`<div class=reply><div class=row>${author(n.who)}<small class=push>${relative(n.at)}</small></div><p>${esc(n.text)}</p><div class=noteMore><small>${esc(n.about)}</small><div class="row tools">${btn('noted:'+n.id,nw(10),'','soft')}</div></div></div>`).join('')||`<p>${nw(9)}</p>`)
+}
+// Once, for people who have just come.
+function hello(){
+ if(!shares()||localStorage.folioHello)return ''
+ return `<div class="box helloCard">${draw('chat')}<div><h3>${nw(5)}</h3><p>${nw(6)}</p></div>${btn('hello','','x','helloAway',nw(11))}<div class=row>${btn('feedback',nw(7),'','primary')}${/iPhone|Android/.test(navigator.userAgent)&&!inApp()?btn('install',t('Přidat na plochu','Добавить на экран'),'','soft'):''}</div></div>`
+}
 function reportList(){
  popup(jw(0),reported().map(r=>{
   const who=r.kind==='event'?r.x.host:r.x.who,key=r.kind+':'+r.id+(r.cid?'/'+r.cid:'')
@@ -1670,7 +1724,7 @@ async function invites(what){
 }
 // Reports must not wait until the moderator happens to open the settings.
 let chatReportsAt=0
-const alarms=()=>state?.admin&&!locked?reported().length+chatReports.length:0
+const alarms=()=>state?.admin&&!locked?reported().length+chatReports.length+(state.notes?.length||0):0
 function watchReports(){
  if(!state?.admin||!chatsOn||Date.now()-chatReportsAt<300000)return
  chatReportsAt=Date.now()
@@ -2793,12 +2847,14 @@ function preferences(){
  <label class="prefRow themeRow"><span class=prefIcon>${icon('campusLight')}</span><span class=prefText>${themeLabels[lang].split('|')[0]}</span><select id=prefTheme>${['','light','dark'].map((v,i)=>`<option value="${v}">${themeLabels[lang].split('|')[i+1]}</option>`).join('')}</select></label>
  <label class="prefRow glassRow"><span class=prefIcon>${icon('drop')}</span><span class=prefText>${glassLabels[lang].split('|')[0]}<small>${glassLabels[lang].split('|')[1]}</small></span><input type=checkbox role=switch class=switch id=prefGlass></label>
  ${row('install','device',t('Jak přidat aplikaci','Как установить'))}
+ ${state.admin?row('notes','bubble',nw(8),String(state.notes?.length||0)):''}
  ${state.admin?row('reports','flag',jw(0),String(reported().length+chatReports.length)):''}
  ${state.admin?row('invites','group',gw(0),state.invite||gw(1)):''}
  ${state.admin&&state.banned?.length?row('closedList','ban',gw(8),String(state.banned.length)):''}
  ${state.admin?row('serverCopy','shield',copyText(0),copyText(1)):''}
  ${state.admin?row('banner','poster',t('Správa banneru','Управление баннером')):''}
  </div>
+ ${shares()?`<div class="prefCard noteCard">${row('feedback','bubble',nw(0),nw(1))}</div>`:''}
  <h3>${bw(5)}</h3><div class=prefCard>
  ${state.blocked?.length?row('blocked','ban',bw(3),String(state.blocked.length)):''}
  <a class=prefRow href="https://folio-campus.vercel.app/privacy.html?lang=${lang}"><span class=prefIcon>${icon('shield')}</span><span class=prefText>${bw(6)}</span>${icon('arrow')}</a>
@@ -3002,7 +3058,7 @@ function front(list){
  const current=scope==='uk'?Object.keys(faculties):scope?[scope]:list
  return `<div class=feedHead>${bridgeArt}<div class=feedTools><h2>${t('Nástěnka','Лента')}</h2>${switcher()}${state.admin?btn('banner',t('Banner','Баннер')):''}${btn('reload','','refresh','',t('Obnovit','Обновить'))}</div></div>
  <div class=publish><div class=row>${avatar(state.name)}${btn('create',t('Co chceš sdílet?','Чем хочешь поделиться?'),'pen','writeHere')}</div><div class=quick>${btn('poll',tr(3),'poll')}${btn('story',w(5),'add')}${btn('campus',msg(1),'campus')}</div></div>
- ${banner()}${state.stories.some(x=>x.until>Date.now()&&(x.mine||current.includes(state.authors[x.who].home)))?stories(current):''}
+ ${hello()}${banner()}${state.stories.some(x=>x.until>Date.now()&&(x.mine||current.includes(state.authors[x.who].home)))?stories(current):''}
  <div class=feedBar><select id=order aria-label="${[0,1,2].map(tr).join(' / ')}">${['hot','new','top'].map((k,i)=>`<option value=${k} ${ranking===k?'selected':''}>${tr(i)}</option>`).join('')}</select><div class=sortBar>${['hot','new','top'].map((k,i)=>toggle(ranking===k,btn('sort:'+k,tr(i),'',ranking===k?'chosen':''))).join('')}</div>
  <div class=chips>${Object.entries(labels()).map(([k,v])=>toggle(cat===k,btn('cat:'+k,v,topicIcons[k],cat===k?'active':''))).join('')}</div></div>`
 }
@@ -3990,6 +4046,10 @@ document.addEventListener('click',async e=>{
   if(await banPerson(id==='ref'?{ref:cid}:{kind:id,id:item,cid:sub})){await loadChatReports();reportList()}
   return
  }
+ if(op==='feedback')return writeNote()
+ if(op==='notes')return noteList()
+ if(op==='noted'){if(await refresh({op,id}))noteList();return}
+ if(op==='hello'){localStorage.folioHello='1';render();return}
  if(op==='reports')return loadChatReports().then(reportList)
  if(op==='dismiss'||op==='punish')return judge(op,id,cid)
  if(op==='report'){

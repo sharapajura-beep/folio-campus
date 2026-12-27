@@ -134,6 +134,7 @@ async function view(db,u,enabled,look){
  const people=list=>closed?[]:(list||[]).filter(id=>db.profiles[id]&&!barred.has(id)).map(author)
  result.friends=people(db.friends?.[u]);result.asks=people(db.asks?.[u])
  result.asked=people(Object.keys(db.asks||{}).filter(id=>db.asks[id].includes(u)))
+ if(admin)result.notes=(db.notes||[]).map(n=>({id:n.id,at:n.at,text:n.text,about:n.about,who:author(n.uid)}))
  if(look)result.met={who:author(look.id),near:look.near}
  await Promise.all([...index].map(async ([uid,i])=>{authors[i].ref=await publicRef(uid)}))
  if(admin){
@@ -146,6 +147,8 @@ async function view(db,u,enabled,look){
 }
 // Posts leave the feed after 60 days, or 180 days if anyone bookmarked them.
 const DAY=86400000,POSTS={life:Infinity,savedLife:Infinity,total:300,author:60,daily:10,bytes:3000000}
+// What people write to the moderator about the app.
+const NOTES={life:90,total:200,own:20}
 const outdated=(p,now)=>now-p.at>(p.saves.length?POSTS.savedLife:POSTS.life)*DAY
 const byteSize=s=>utf.encode(s).length
 // Free space by dropping the oldest post, unsaved ones first. Never touch the last 24 hours.
@@ -172,6 +175,7 @@ async function eraseAccount(b,u,chats){
   // A ban outlives the account, but without the name.
   if(db.banned?.[u])delete db.banned[u].name
   db.stories=(db.stories||[]).filter(s=>s.uid!==u)
+  if(db.notes)db.notes=db.notes.filter(n=>n.uid!==u)
   db.activities=(db.activities||[]).filter(x=>x.uid!==u)
   for(const x of db.activities)x.members=without(x.members)
   for(const x of [...db.stories,...db.activities,...db.posts.flatMap(p=>p.comments)])if(x.flags)x.flags=without(x.flags)
@@ -227,7 +231,9 @@ async function feed(req,b,u,enabled,chats,tell){
   for(const story of expired)if(story.photo)removed.push(story.photo)
   const now=Date.now(),before=db.posts.length
   db.posts=db.posts.filter(p=>!outdated(p,now))
-  const cleaned=db.posts.length<before
+  const notes=db.notes?.length||0
+  if(notes)db.notes=db.notes.filter(n=>now-n.at<NOTES.life*DAY)
+  const cleaned=db.posts.length<before||notes>(db.notes?.length||0)
   let upload=null
   // What the chats of events have to know once the change is saved.
   const told=[]
@@ -359,6 +365,17 @@ async function feed(req,b,u,enabled,chats,tell){
      alarm=!item.flags?.includes(u)
      item.flags=item.flags?.includes(u)?item.flags.filter(id=>id!==u):[...item.flags||[],u]
     }
+   }
+   else if(a.op==='feedback'){
+    if(!text)return send({error:'empty'},400)
+    const list=db.notes??=[]
+    if(list.length>=NOTES.total||list.filter(n=>n.uid===u).length>=NOTES.own||!i&&await chats?.hit('note:'+u,86400)>10)return send({error:'wait'},429)
+    list.unshift({id:crypto.randomUUID(),uid:u,at:now,text:text.slice(0,1000),about:cut(a.about,80)})
+    alarm=true
+   }
+   else if(a.op==='noted'){
+    if(!admin)return send({},403)
+    db.notes=(db.notes||[]).filter(n=>n.id!==a.id)
    }
    else if(a.op==='invite'){
     if(!admin)return send({},403)
