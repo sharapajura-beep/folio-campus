@@ -144,6 +144,10 @@ Příspěvky se mažou po 60 dnech, uložené po 180 dnech. Když je nástěnka 
 
 **Profil → Nastavení → Smazat účet** trvale odstraní obsah uživatele, knihovnu, údaje 2FA i záznam přístupového klíče a ukončí všechny relace. Zůstane jen náhodná značka relace.
 
+### Tekuté sklo
+
+**Nastavení → Tekuté sklo** udělá z nabídek opravdové sklo, které ohýbá stránku pod sebou. Kreslí ho WebGL2 v `public/glass.js`, soubor se načte jen se zapnutým nastavením. Bez WebGL2 zůstane obyčejný rozmazaný panel. Základem je sada [liquid-glass](https://github.com/bilalgursen/liquid-glass) (MIT, Bilal Abdullah Gürşen), beze změn uložená v `packaging/glass/kit`.
+
 ### Přátelé, uživatelská jména a QR kódy
 
 Každý má vlastní uživatelské jméno (`@jméno`). Server ho vytvoří ze jména a dá se změnit. **Profil → QR** ukáže osobní kód. Fotoaparát telefonu otevře `/#u/jméno/KLÍČ` a po přihlášení se ukáže profil s tlačítkem „Přidat do přátel“. Klíč znamená, že kód ukázal jeho majitel, proto přátelství začne hned. Bez klíče musí druhý člověk žádost přijmout. Klíč lze kdykoli změnit. Přátelé si píšou bez žádosti. Část adresy za `#` se do záznamů serveru nedostane. Kód kreslí `qrCode` v souboru `lib/app.js`, v prohlížečích bez vlastní čtečky ho čte `public/jsqr.js`.
