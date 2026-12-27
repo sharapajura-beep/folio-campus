@@ -1,11 +1,11 @@
-<!doctype html><html lang="cs"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Folio Campus</title><link rel="icon" sizes="32x32" href="/32.png?v=dialog1"><link rel="apple-touch-icon" href="/180.png?v=dialog1"><link rel="manifest" href="/manifest.webmanifest?v=dialog1"><meta name="theme-color" content="#ffffff">
+<!doctype html><html lang="cs"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Folio Campus</title><link rel="icon" sizes="32x32" href="/32.png?v=dialog1"><link rel="apple-touch-icon" href="/180.png?v=dialog1"><link rel="manifest" href="/manifest.webmanifest?v=dialog1"><meta name="theme-color" content="#f5f4fb">
 <script id="theme">(()=>{
  const system=window.matchMedia?.('(prefers-color-scheme: dark)')
  window.folioTheme=()=>{
   let choice='';try{choice=localStorage.folioTheme}catch{}
   const dark=choice==='dark'||choice!=='light'&&!!system?.matches
   document.documentElement.dataset.theme=dark?'dark':'light'
-  document.querySelector('meta[name=theme-color]').content=dark?'#1c2229':'#ffffff'
+  document.querySelector('meta[name=theme-color]').content=dark?'#110f1c':'#f5f4fb'
  }
  folioTheme();system?.addEventListener?.('change',folioTheme)
 })()</script>
@@ -13,20 +13,20 @@
 <style>@font-face{font-family:Manrope;src:url(/manrope-latin.woff2) format("woff2");font-weight:600 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Manrope;src:url(/manrope-latin-ext.woff2) format("woff2");font-weight:600 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+2113}@font-face{font-family:Manrope;src:url(/manrope-cyrillic.woff2) format("woff2");font-weight:600 800;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 *{box-sizing:border-box}
 button,summary,label,.netLink{-webkit-tap-highlight-color:transparent}
-:root{color-scheme:light;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f5c75' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");--t1:#0d7f57;--t2:#2b66d9;--t3:#cf4420;--blueb:#e2edff;--bluef:#1d57b8;--coralb:#ffe6df;--coralf:#b23514;--amberb:#fff0cc;--amberf:#8a5a00;--greenb:#d9f5e6;--greenf:#0c6e49;--violetb:#ece5ff;--violetf:#6340c4;--pinkb:#ffe2ee;--pinkf:#b3245f;--red:#b80f2e;--primary:#4a39ba;--primary-hover:#3b2c9e;--accent:#4433b0;--solid:#4a39ba;--tint:#eceafd;--ink:#1a1730;--grey:#5f5c75;--rule:#e6e4f0;--edge:#cbc8dc;--paper:#fff;--card:#fff;--field:#fff;--bg:#f5f4fb;--soft:#f1f0f8;--rose:#fdf0f2;--ok:#126946;--ok-tint:#e5f5ee;--ease:cubic-bezier(.22,.75,.23,1);--r:12px;--rl:20px;--title:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--flame:linear-gradient(135deg,#6a3bd0,#c22f6c 62%,#e4513f);--lift:0 1px 2px #1a17300d,0 6px 20px #1a17300a;--dusk:linear-gradient(#14264f,#513a7d 52%,#d9657a 88%,#f59b78);--spring:cubic-bezier(.3,1.6,.5,1);--shadow:0 12px 40px #0f1b2826;--top:0px}
-:root[data-theme=dark]{color-scheme:dark;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aaa6c2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");--blueb:#1c3154;--bluef:#9cc3ff;--coralb:#4a261e;--coralf:#ffae98;--amberb:#42330f;--amberf:#ffd27a;--greenb:#143c2c;--greenf:#86e2b6;--violetb:#322858;--violetf:#c9b5ff;--pinkb:#4a2035;--pinkf:#ffa6c8;--red:#ff8b9f;--primary:#5f4fd6;--primary-hover:#6f60e2;--accent:#beb4ff;--solid:#5646c8;--tint:#2c2752;--ink:#eeecf8;--grey:#aaa6c2;--rule:#2c293f;--edge:#4b4766;--paper:#110f1c;--card:#1b1829;--field:#211e31;--bg:#110f1c;--soft:#272439;--lift:none;--rose:#43242d;--ok:#8bdcb4;--ok-tint:#1d3b30;--shadow:0 12px 40px #0009}
+:root{color-scheme:light;--lens:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f5c75' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M16 16l5 5'/%3E%3C/svg%3E");--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f5c75' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");--t1:#0d7f57;--t2:#2b66d9;--t3:#cf4420;--blueb:#e2edff;--bluef:#1d57b8;--coralb:#ffe6df;--coralf:#b23514;--amberb:#fff0cc;--amberf:#8a5a00;--greenb:#d9f5e6;--greenf:#0c6e49;--violetb:#ece5ff;--violetf:#6340c4;--pinkb:#ffe2ee;--pinkf:#b3245f;--red:#b80f2e;--primary:#4a39ba;--primary-hover:#3b2c9e;--accent:#4433b0;--solid:#4a39ba;--tint:#eceafd;--ink:#1a1730;--grey:#5f5c75;--rule:#e6e4f0;--edge:#cbc8dc;--paper:#fff;--card:#fff;--field:#6c62961f;--bg:#f5f4fb;--soft:#f1f0f8;--rose:#fdf0f2;--ok:#126946;--ok-tint:#e5f5ee;--foot:12px;--sub:14px;--body:16px;--ease:cubic-bezier(.22,.75,.23,1);--r:12px;--rl:20px;--title:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--flame:linear-gradient(135deg,#6a3bd0,#c22f6c 62%,#e4513f);--lift:0 1px 2px #1a17300d,0 6px 20px #1a17300a;--dusk:linear-gradient(#14264f,#513a7d 52%,#d9657a 88%,#f59b78);--spring:cubic-bezier(.3,1.6,.5,1);--shadow:0 12px 40px #0f1b2826;--top:0px}
+:root[data-theme=dark]{color-scheme:dark;--lens:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aaa6c2' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M16 16l5 5'/%3E%3C/svg%3E");--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aaa6c2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");--blueb:#1c3154;--bluef:#9cc3ff;--coralb:#4a261e;--coralf:#ffae98;--amberb:#42330f;--amberf:#ffd27a;--greenb:#143c2c;--greenf:#86e2b6;--violetb:#322858;--violetf:#c9b5ff;--pinkb:#4a2035;--pinkf:#ffa6c8;--red:#ff8b9f;--primary:#5f4fd6;--primary-hover:#6f60e2;--accent:#beb4ff;--solid:#5646c8;--tint:#2c2752;--ink:#eeecf8;--grey:#aaa6c2;--rule:#2c293f;--edge:#4b4766;--paper:#110f1c;--card:#1b1829;--field:#aaa0dc26;--bg:#110f1c;--soft:#272439;--lift:none;--rose:#43242d;--ok:#8bdcb4;--ok-tint:#1d3b30;--shadow:0 12px 40px #0009}
 
 /* Base */
-body{margin:0;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg)}
+body{margin:0;color:var(--ink);font:var(--body)/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg)}
 button,input,textarea,select,a{color:inherit;font:inherit}
 button,a,summary,select{cursor:pointer;touch-action:manipulation}
 [hidden]{display:none!important}
 h1,h2,h3,p{margin:0 0 12px}
 h1,h2{font:800 28px/1.2 var(--title);letter-spacing:-.03em;text-wrap:balance}
 h2:focus{outline:none}
-h3{font:700 16px/1.35 var(--title);letter-spacing:-.01em}
+h3{font:700 var(--body)/1.35 var(--title);letter-spacing:-.01em}
 b,strong{font-weight:600}
-small,.muted,time{color:var(--grey);font-size:14px}
+small,.muted,time{color:var(--grey);font-size:var(--sub)}
 a{color:var(--accent);text-decoration:none;font-weight:500}
 a:hover{text-decoration:underline}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -46,7 +46,7 @@ section,aside{min-width:0;overflow-wrap:anywhere}
 :is(.tone-saved,.shade5){--kb:var(--pinkb);--kf:var(--pinkf)}
 
 /* Buttons */
-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 14px/20px var(--title);padding:8px 12px;border:0;border-radius:var(--r);background:none;transition:background .15s,color .15s,border-color .15s,transform .2s var(--spring),box-shadow .2s}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 var(--sub)/20px var(--title);padding:8px 12px;border:0;border-radius:var(--r);background:none;transition:background .15s,color .15s,border-color .15s,transform .2s var(--spring),box-shadow .2s}
 button:active:not(:disabled){transform:scale(.95)}
 button:hover{background:var(--soft)}
 button:disabled{opacity:.5;cursor:default}
@@ -60,23 +60,24 @@ button:disabled{opacity:.5;cursor:default}
 .marked .i{fill:currentColor}
 
 /* Fields */
-input,select,textarea{width:100%;min-width:0;padding:9px 12px;border:1px solid var(--edge);border-radius:var(--r);background-color:var(--field);line-height:22px}
+input,select,textarea{width:100%;min-width:0;padding:9px 12px;border:1px solid transparent;border-radius:var(--r);background-color:var(--field);line-height:22px}
 input::placeholder,textarea::placeholder{color:var(--grey);opacity:1}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
 input:is([type=checkbox],[type=radio]){width:18px;height:18px;margin:0;padding:0;flex:none;accent-color:var(--accent)}
 input[type=search]{appearance:none}
+:is(#bookmarkSearch,#bookFilter){padding-left:40px;background-image:var(--lens);background-repeat:no-repeat;background-position:12px 50%;background-size:20px}
 select{appearance:none;padding-right:32px;text-overflow:ellipsis;background-image:var(--chev);background-size:18px;background-repeat:no-repeat;background-position:calc(100% - 9px) 50%}
 textarea{resize:none;field-sizing:content;min-height:120px;max-height:50vh}
-label{display:block;font-size:14px;font-weight:500;margin:16px 0}
-label :is(input:not([type=checkbox],[type=radio]),textarea,select){display:block;font-size:16px;font-weight:400;margin-top:6px}
-#error{color:var(--red);font-size:14px}
+label{display:block;font-size:var(--sub);font-weight:500;margin:16px 0}
+label :is(input:not([type=checkbox],[type=radio]),textarea,select){display:block;font-size:var(--body);font-weight:400;margin-top:6px}
+#error{color:var(--red);font-size:var(--sub)}
 details{margin:16px 0}
 summary{display:flex;align-items:center;gap:8px;font-weight:500;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary::before{content:'';width:7px;height:7px;margin:0 4px 0 2px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .25s var(--spring);flex:none}
 details[open]>summary::before{transform:rotate(45deg)}
 summary>:last-child:not(:only-child){margin-left:auto}
-code{display:block;overflow-wrap:anywhere;background:var(--soft);border-radius:var(--r);padding:12px;font-size:14px;user-select:all;margin:8px 0}
+code{display:block;overflow-wrap:anywhere;background:var(--soft);border-radius:var(--r);padding:12px;font-size:var(--sub);user-select:all;margin:8px 0}
 
 /* Shell: a side bar on a computer, a top bar and tabs on a phone */
 header{background:var(--card);z-index:5}
@@ -93,7 +94,7 @@ main{width:min(1000px,100%);padding:0 32px;margin:32px auto 64px;display:grid;gr
 body:not(.new) #lang{display:none}
 body.new header{border-bottom:1px solid var(--rule)}
 body.new header>div{max-width:1000px;margin:auto;padding:0 32px;display:flex;align-items:center;height:64px;gap:12px}
-#lang{width:auto;border:0;background-color:transparent;font-size:14px;color:var(--grey)}
+#lang{width:auto;border:0;background-color:transparent;font-size:var(--sub);color:var(--grey)}
 body.new :is(nav,.profile,.right){display:none}
 nav{isolation:isolate;position:relative}
 #marker{position:absolute;inset:0 auto auto 0;z-index:-1;transition:transform .38s var(--spring);pointer-events:none}
@@ -144,10 +145,10 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
  body:not(.new) header .profile{margin-left:auto}
  #inbox:not([hidden]){margin-left:auto}
  #inbox:not([hidden])+#profile#profile{margin-left:0}
- #inbox{position:relative;padding:10px;color:var(--ink)}
+ #inbox{position:relative;padding:12px;color:var(--ink)}
  #inbox[aria-current=page]{color:var(--accent);background:var(--tint)}
  :is(#inbox,#profile) .badge{position:absolute;top:-1px;right:-3px;border:2px solid var(--card);box-sizing:content-box;min-width:10px;height:16px;padding:0 3px}
- #profile{padding:4px;min-width:40px;min-height:40px}
+ #profile{padding:6px;min-width:44px;min-height:44px}
  #profile .avatar{width:32px;height:32px;font-size:12px}
  nav{position:fixed;inset:auto 12px calc(10px + env(safe-area-inset-bottom));display:flex;height:60px;padding:4px;border-radius:32px;background:var(--card);box-shadow:0 0 0 1px var(--rule),0 10px 30px #1a173029}
  nav button{flex:1;min-width:0;flex-direction:column;gap:2px;font-size:11px;line-height:14px;letter-spacing:-.02em;padding:6px 0;border-radius:28px;color:var(--grey);white-space:nowrap}
@@ -162,7 +163,7 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
  main,body.new main{display:block;max-width:660px;margin:16px auto calc(96px + env(safe-area-inset-bottom));padding:0 16px}
  .right{display:none}
 }
-@media(max-width:374px){nav button{font-size:10px;letter-spacing:-.03em}main,body.new main{padding:0 12px}}
+@media(max-width:374px){nav button{letter-spacing:-.05em}main,body.new main{padding:0 12px}}
 
 /* Cards share one frame */
 .box,.publish,.activity,.paperCard,.prefCard,.userPanel,.talkList,.talk,.catalogWait,.firstPost,.quietBoard,.bookmarkIntro,.emptyBooks,.blankUser{background:var(--card);border:1px solid var(--rule);border-radius:var(--rl);box-shadow:var(--lift)}
@@ -170,23 +171,23 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 .pageNote,.bookmarkPrivate{display:flex;align-items:center;gap:6px;margin:-12px 0 16px}
 .bookmarkPrivate .i{width:16px;height:16px}
 .bookmarkHead{display:flex;align-items:baseline;gap:8px}
-.bookmarkHead b{font-size:16px;font-weight:400;color:var(--grey)}
+.bookmarkHead b{font-size:var(--body);font-weight:400;color:var(--grey)}
 
 /* Empty places */
 .firstPost,.quietBoard,.bookmarkIntro,.emptyBooks,.blankUser{display:grid;justify-items:center;text-align:center;padding:32px 24px}
 .blank{display:grid;place-items:center;width:148px;height:112px;border-radius:44px;background:var(--kb);color:var(--kf);margin-bottom:16px}
 .drawing{display:block;width:96px;height:72px;fill:currentColor;overflow:visible}
 :is(.firstPost,.quietBoard,.bookmarkIntro,.emptyBooks,.blankUser) h3{margin:0}
-:is(.firstPost,.quietBoard,.bookmarkIntro,.emptyBooks,.blankUser) p{margin:4px 0 0;max-width:340px;font-size:14px;color:var(--grey)}
+:is(.firstPost,.quietBoard,.bookmarkIntro,.emptyBooks,.blankUser) p{margin:4px 0 0;max-width:340px;font-size:var(--sub);color:var(--grey)}
 :is(.firstPost,.quietBoard,.bookmarkIntro,.emptyBooks,.blankUser) button{margin-top:20px}
 
 /* Right column: plain lists, no frames */
 .right{align-self:start;position:sticky;top:32px}
 .right .box{padding:16px;margin:0 0 12px}
 .right>small{display:block;padding:4px 16px}
-.right h3{font-size:14px;margin:0 0 6px}
+.right h3{font-size:var(--sub);margin:0 0 6px}
 .right .box>:last-child{padding-bottom:0}
-.right a,.right button{display:flex;width:100%;justify-content:space-between;padding:8px 0;font-size:14px;font-weight:400;color:var(--grey);border:0;border-radius:0;background:none;text-align:left}
+.right a,.right button{display:flex;width:100%;justify-content:space-between;padding:8px 0;font-size:var(--sub);font-weight:400;color:var(--grey);border:0;border-radius:0;background:none;text-align:left}
 .right :is(a,button):hover{color:var(--accent);background:none;text-decoration:none}
 .right a{align-items:center}
 .right a::after{content:'';width:14px;height:14px;background:currentColor;opacity:.7;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 18L18 6M8 6h10v10'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .25s var(--spring)}
@@ -196,7 +197,7 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 .right .agenda .stamp{flex:none;width:44px;height:44px;font-size:11px;line-height:13px}
 .right .agenda .stamp strong{font-size:18px;line-height:19px}
 .right .agenda small{display:block}
-.right small{font-size:12px;line-height:1.5}
+.right small{font-size:var(--foot);line-height:1.5}
 
 /* Feed */
 .feedHead{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:var(--dusk);border-radius:28px;padding:20px 20px 104px;margin-bottom:-60px}
@@ -210,7 +211,7 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 .feedHead+.publish{position:relative;margin:0 20px 24px;border-color:transparent;box-shadow:0 10px 30px #1a17301f}
 .feedTools{display:flex;align-items:center;gap:8px}
 #main .feedTools h2{margin:0 auto 0 0;white-space:nowrap}
-.choose select{width:auto;max-width:260px;font-size:14px;font-weight:500;padding-block:7px}
+.choose select{width:auto;max-width:260px;font-size:var(--sub);font-weight:500;padding-block:7px}
 .choose button{white-space:nowrap}
 .publish{padding:16px 16px 8px;margin-bottom:24px}
 .publish .row{gap:12px}
@@ -233,7 +234,7 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 :is(.chips,.boardTabs) button:hover{color:var(--ink)}
 :is(.chips,.boardTabs) button{border-radius:20px}
 :is(.chips .active,.boardTabs [aria-pressed=true]),:is(.chips .active,.boardTabs [aria-pressed=true]):hover{background:var(--kf);color:var(--kb)}
-.person{padding:0;gap:12px;font-size:16px;text-align:left;justify-content:flex-start;overflow-wrap:anywhere;min-width:0}
+.person{padding:0;gap:12px;font-size:var(--body);text-align:left;justify-content:flex-start;overflow-wrap:anywhere;min-width:0}
 .person:hover{background:none}
 .person:hover b{text-decoration:underline}
 .person b{min-width:0;overflow-wrap:anywhere;line-height:20px}
@@ -246,7 +247,7 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 .who>.dots{flex:none;width:32px;height:32px;padding:0;margin:-5px -6px 0 -2px;color:var(--grey);border-radius:50%}
 .dots .i{stroke-width:3}
 .dots.danger{color:var(--red)}
-.tag{flex:none;font:700 12px/22px var(--title);padding:0 10px;border-radius:10px;background:var(--kb);color:var(--kf)}
+.tag{flex:none;font:700 var(--foot)/22px var(--title);padding:0 10px;border-radius:10px;background:var(--kb);color:var(--kf)}
 .social article.box{transition:border-color .2s,box-shadow .2s}
 @media(hover:hover){.social article.box:hover{border-color:var(--edge);box-shadow:0 6px 20px #0f1b280f}}
 .post{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 16px;font-size:17px;line-height:1.5}
@@ -259,7 +260,7 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 .voteBar:has(.voted){background:var(--tint)}
 .voteBar button{border-radius:50%}
 .foot [data-a^="chat:"]{padding-inline:12px}
-.voteBar b{font:800 14px/20px var(--title);min-width:16px;text-align:center;color:var(--ink)}
+.voteBar b{font:800 var(--sub)/20px var(--title);min-width:16px;text-align:center;color:var(--ink)}
 .voteBar .voted{color:var(--accent)}
 .voteBar .voted .i{stroke-width:2.6}
 .score{display:inline-flex;justify-content:center;font-variant-numeric:tabular-nums}
@@ -279,25 +280,25 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 .replyForm:has(textarea:placeholder-shown) .primary{opacity:.4;transform:scale(.86)}
 .reply{margin:12px 0}
 .reply .avatar{width:28px;height:28px;font-size:12px}
-.reply .person{font-size:14px;gap:8px}
+.reply .person{font-size:var(--sub);gap:8px}
 .reply p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 0 36px}
 .pollView{display:grid;gap:8px;margin:12px 0}
 .pollView button{justify-content:space-between;text-align:left;padding:11px 16px;border:1px solid transparent;border-radius:22px;background:var(--soft);position:relative;isolation:isolate;overflow:hidden}
 .pollView button::before{content:'';position:absolute;inset:0 auto 0 0;z-index:-1;width:var(--pct);border-radius:0 14px 14px 0;background:color-mix(in srgb,var(--accent) 13%,transparent)}
 .pollView button[aria-pressed=true]::before{background:color-mix(in srgb,var(--accent) 22%,transparent)}
-.pollView b{font:800 14px/20px var(--title);font-variant-numeric:tabular-nums}
+.pollView b{font:800 var(--sub)/20px var(--title);font-variant-numeric:tabular-nums}
 .pollView button:hover{background-color:var(--soft);border-color:var(--accent)}
 .pollView button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 .pollView span{min-width:0;overflow-wrap:anywhere}
 .hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(110deg,#14264f,#513a7d 60%,#d9657a);color:#fff;border-radius:var(--rl);padding:24px;margin-bottom:16px}
 .hero h1{font-size:20px;margin-bottom:4px}
-.hero p{margin:0;font-size:14px;max-width:460px}
-.hero a{display:inline-block;margin-top:12px;color:#fff;font-size:14px;text-decoration:underline}
+.hero p{margin:0;font-size:var(--sub);max-width:460px}
+.hero a{display:inline-block;margin-top:12px;color:#fff;font-size:var(--sub);text-decoration:underline}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.4;z-index:-1}
 .hero.custom{background:#0c1a26}
-.caps{font-size:12px;font-weight:500;margin-bottom:8px;opacity:.8}
+.caps{font-size:var(--foot);font-weight:500;margin-bottom:8px;opacity:.8}
 .stories{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 0 16px;padding:4px 0}
-.stories button{flex:none;flex-direction:column;gap:6px;padding:2px;font-size:12px;line-height:16px;max-width:76px}
+.stories button{flex:none;flex-direction:column;gap:6px;padding:2px;font-size:var(--foot);line-height:16px;max-width:76px}
 .stories button:hover{background:none}
 .stories button>span:last-child{max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ring.seen{background:var(--edge)}
@@ -320,7 +321,7 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
  .feedBar{gap:8px}
  .feedBar .chips{flex:1;margin-left:-16px;padding:0 20px 0 16px;mask-image:linear-gradient(90deg,transparent,#000 16px calc(100% - 24px),transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 16px calc(100% - 24px),transparent)}
  .sortBar{display:none}
- #order{display:block;flex:none;width:auto;max-width:42%;border:0;border-radius:20px;background-color:var(--card);box-shadow:var(--lift);font:700 14px/20px var(--title);padding-block:7px}
+ #order{display:block;flex:none;width:auto;max-width:42%;border:0;border-radius:20px;background-color:var(--card);box-shadow:var(--lift);font:700 var(--sub)/20px var(--title);padding-block:7px}
  .box{padding:16px}
 }
 
@@ -338,21 +339,25 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 
 /* Campus */
 .launchers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:24px}
-.launchers button{display:grid;justify-content:stretch;justify-items:start;align-content:start;gap:2px;padding:16px;text-align:left;background:linear-gradient(165deg,var(--line),color-mix(in srgb,var(--line) 78%,#0a0830));color:#fff;border-radius:24px;overflow-wrap:anywhere}
-.launchers button{--line:var(--t1)}.launchers button:nth-child(2){--line:var(--t2)}.launchers button:nth-child(3){--line:var(--t3)}
-.launchers button:hover{transform:translateY(-4px);box-shadow:0 12px 26px color-mix(in srgb,var(--line) 34%,transparent)}
+.launchers button{display:grid;justify-content:stretch;justify-items:start;align-content:start;gap:2px;padding:16px;text-align:left;background:var(--kb);color:var(--kf);border-radius:24px;overflow-wrap:anywhere}
+.launchers button:hover{transform:translateY(-2px)}
 .launchers .drawing{margin-bottom:12px}
 .launchers :is(strong,small){min-width:0;line-height:20px}
 .launchers strong{font:800 18px/22px var(--title);letter-spacing:-.02em}
-.launchers small{font-weight:400;font-size:12px;line-height:16px;color:inherit}
+.launchers small{font-weight:400;font-size:var(--foot);line-height:16px;color:inherit}
 .boardSearch{position:relative}
-.boardSearch .i{position:absolute;left:12px;top:11px;color:var(--grey);pointer-events:none}
+.boardSearch .i{position:absolute;left:12px;top:0;bottom:0;margin-block:auto;color:var(--grey);pointer-events:none}
 #findActivity{padding-left:40px}
 .boardTabs{margin:12px 0}
-.activity{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px 16px;padding:20px;margin-bottom:12px;font-size:14px;overflow-wrap:anywhere}
+.activity{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px 16px;padding:20px;margin-bottom:12px;font-size:var(--sub);overflow-wrap:anywhere}
 .activity h3{margin:2px 0 4px}
 .activity h3 button{display:inline;padding:0;background:none;color:inherit;font:inherit;text-align:left;white-space:normal;overflow-wrap:anywhere}
 .activity h3 button:hover{text-decoration:underline}
+.activity:not(.whole){position:relative}
+.activity h3 button::before{content:'';position:absolute;inset:0;border-radius:var(--rl)}
+.activity h3 button:active:not(:disabled){transform:none}
+.activity:not(.whole):has(h3 button:active){background:var(--soft)}
+.activity:not(.whole) :is(.manage button,.facts a){position:relative;z-index:1}
 .activity p{margin:8px 0;white-space:pre-wrap}
 .activity:not(.whole) p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--grey)}
 .activity p:empty{display:none!important}
@@ -363,11 +368,11 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 .crowd{display:flex;align-items:center;gap:8px}
 .stack{display:flex;padding-left:8px}
 .stack .avatar{width:30px;height:30px;font-size:10px;letter-spacing:-.03em;margin-left:-8px;box-shadow:0 0 0 2px var(--card)}
-.activity small{font-size:12px}
+.activity small{font-size:var(--foot)}
 .stamp{display:grid;place-items:center;align-content:center;height:52px;border-radius:var(--r);background:var(--kb);color:var(--kf);font:700 12px/16px var(--title)}
 .stamp strong{font:800 22px/24px var(--title)}
 .stamp .hour{font-size:14px;line-height:20px}
-.dayTitle{margin:24px 0 12px;font-size:16px}
+.dayTitle{margin:24px 0 12px;font-size:var(--body)}
 .dayTitle::first-letter{text-transform:uppercase}
 .activity.whole{display:block;margin-top:12px;padding:0 20px 20px;overflow:hidden}
 .activity.whole h3{font:800 26px/32px var(--title);letter-spacing:-.03em;margin:4px 0 12px;text-wrap:balance}
@@ -375,23 +380,29 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 .eventCover.group{--line:var(--t1)}.eventCover.study{--line:var(--t2)}
 .eventCover .drawing{position:absolute;right:28px;top:22px;width:140px;height:105px}
 .eventCover .stamp{position:absolute;left:20px;bottom:-28px;width:64px;height:64px;border-radius:18px;background:var(--card);box-shadow:var(--shadow)}
-.whole .facts{gap:10px;font-size:16px}
+.whole .facts{gap:10px;font-size:var(--body)}
 .whole .facts .i{width:20px;height:20px;margin-top:2px;color:var(--accent)}
-.activity.whole p{font-size:16px;margin:16px 0}
+.activity.whole p{font-size:var(--body);margin:16px 0}
 .whole .guests{margin:16px 0}
-.whole .guests .person{font-size:14px;gap:8px;padding:4px 12px 4px 4px;border-radius:20px;background:var(--soft)}
+.whole .guests .person{font-size:var(--sub);gap:8px;padding:4px 12px 4px 4px;border-radius:20px;background:var(--soft)}
 .whole .guests .avatar{width:28px;height:28px;font-size:11px}
 .guests{grid-column:1/-1}
 .guests .row{gap:8px;flex-wrap:wrap;margin-top:8px}
 .back .i{transform:rotate(180deg)}
 .manage .only{width:40px;height:40px;padding:0}
-.instead{display:flex;align-items:center;gap:12px;font-size:14px}
+.instead{display:flex;align-items:center;gap:12px;font-size:var(--sub)}
 .instead button{flex:none}
 .activity .manage{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:12px}
 .activity .manage>:first-child{margin:0 auto 0 0;min-width:0}
 .activity summary{color:var(--grey)}
 .activity details button{padding:4px 8px}
 .activity .manage>button:not(.primary){color:var(--grey)}
+/* On its own page an event has equal buttons in two columns, the main one across both */
+.activity.whole .manage{display:grid;grid-template-columns:1fr 1fr;border:0;padding-top:4px}
+.whole .manage>span:empty{display:none}
+.activity.whole .manage>button{min-height:48px;margin:0;border-radius:24px;background:var(--soft);color:var(--accent)!important}
+.activity.whole .manage>.primary{grid-column:1/-1;background:var(--primary);color:#fff!important}
+.activity.whole .manage>:is([data-a^=withdraw],[data-a^=cancel]){color:var(--red)!important}
 .activity .manage .soft{background:var(--soft);border-color:transparent;color:var(--accent)!important}
 #dialogform .planHint{display:block;background:var(--soft);border-radius:var(--r);padding:12px}
 #dialogform input[type=datetime-local]{max-width:100%;appearance:none;min-height:42px}
@@ -399,19 +410,19 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
  .launchers{gap:8px;margin-bottom:16px}
  .launchers button{padding:12px 10px;justify-items:center;text-align:center}
  .launchers .drawing{width:64px;height:48px;margin-bottom:8px}
- .launchers strong{font-size:14px;line-height:18px}
+ .launchers strong{font-size:var(--sub);line-height:18px}
  .launchers small{display:none}
  .activity{padding:16px;column-gap:12px}
  .activity.whole{padding:0 16px 16px}
  .eventCover{margin-inline:-16px}
  .eventCover .stamp{left:16px}
 }
-@media(max-width:374px){.launchers button{padding:10px 8px}.launchers strong{font-size:12px;line-height:16px}}
+@media(max-width:374px){.launchers button{padding:10px 8px}.launchers strong{font-size:var(--foot);line-height:16px}}
 
 .menzaCard{display:flex;align-items:center;gap:16px;width:100%;padding:16px;margin-bottom:16px;text-align:left;color:var(--ink)}
 .menzaCard span{flex:1;min-width:0}
 .menzaCard :is(strong,small){display:block}
-.menzaCard strong{font:800 16px/22px var(--title)}
+.menzaCard strong{font:800 var(--body)/22px var(--title)}
 .menzaCard small{font-weight:400;color:var(--grey)}
 .menzaCard .i:first-child{box-sizing:content-box;padding:12px;border-radius:14px;background:var(--coralb);color:var(--coralf)}
 .menzaCard .i:last-child{width:16px;height:16px;color:var(--grey)}
@@ -420,9 +431,9 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 .dishes li{display:flex;gap:16px;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--rule)}
 .dishes li>div:first-child{min-width:0;overflow-wrap:anywhere}
 .dishes :is(b,li>div>small){display:block}
-.dishes small{color:var(--grey);font-size:12px}
+.dishes small{color:var(--grey);font-size:var(--foot)}
 .dishes abbr{text-decoration:none}
-.cost{flex:none;display:grid;align-content:start;justify-items:end;font-size:14px;font-variant-numeric:tabular-nums}
+.cost{flex:none;display:grid;align-content:start;justify-items:end;font-size:var(--sub);font-variant-numeric:tabular-nums}
 .cost span:first-child{font-weight:700}
 .noMenu{padding:24px 0;text-align:center}
 .noMenu :is(h3,p){margin:0 0 4px}
@@ -435,15 +446,15 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 #search .row+.row{margin-top:8px}
 #search .queryRow{position:relative}
 #search .queryRow .primary{flex:none;white-space:nowrap;min-width:42px;min-height:42px}
-#search select{flex:1;font-size:14px;padding-block:7px}
+#search select{flex:1;font-size:var(--sub);padding-block:7px}
 #catalogMenu{position:absolute;inset:calc(100% + 6px) 0 auto;z-index:4;border:1px solid var(--rule);background:var(--card);box-shadow:var(--shadow);border-radius:var(--r);max-height:min(420px,48dvh);overflow-y:auto;overscroll-behavior:contain}
 #catalogItems [role=option]{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;cursor:pointer}
 #catalogItems [role=option]:is(:hover,[aria-selected=true]){background:var(--tint)}
 #catalogItems span{min-width:0}
-#catalogItems b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;font-weight:500}
-#catalogItems small{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#catalogItems b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:var(--sub);font-weight:500}
+#catalogItems small{display:block;font-size:var(--foot);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #catalogItems [role=option]>small{flex:none}
-#catalogStatus:not(:empty){padding:10px 12px;color:var(--grey);font-size:14px}
+#catalogStatus:not(:empty){padding:10px 12px;color:var(--grey);font-size:var(--sub)}
 .shelfSwitch{margin-bottom:16px}
 .shelfSwitch button{flex:1}
 .shelfTop,.shelfTitle{flex-wrap:wrap;margin-bottom:12px}
@@ -463,23 +474,23 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 .folders button[aria-pressed=true]{background:var(--tint);border-color:var(--accent)}
 .folders [aria-pressed=true] b{color:var(--accent)}
 #bookFilter{margin-bottom:12px}
-.paperCard{padding:20px;margin:0 0 12px;font-size:14px}
+.paperCard{padding:20px;margin:0 0 12px;font-size:var(--sub)}
 .paperCard h3{margin:0 0 4px}
 .paperCard p{margin:0 0 12px}
 .paperCard>.row{border-top:1px solid var(--rule);padding-top:12px;gap:16px}
 .folderTags{display:flex;gap:4px;flex-wrap:wrap}
 .folderTags:not(:empty){margin-bottom:12px}
-.folderTags button{padding:2px 8px;font-size:12px;border-radius:6px;background:var(--soft);color:var(--grey)}
+.folderTags button{padding:2px 8px;font-size:var(--foot);border-radius:6px;background:var(--soft);color:var(--grey)}
 #paperResults>.row{margin-bottom:12px}
 #paperResults>.soft{margin-bottom:12px}
-#paperResults>a{display:inline-block;margin:0 12px 12px 0;font-size:14px}
-.catalogWait{display:grid;justify-items:center;gap:12px;padding:24px;color:var(--grey);font-size:14px}
+#paperResults>a{display:inline-block;margin:0 12px 12px 0;font-size:var(--sub)}
+.catalogWait{display:grid;justify-items:center;gap:12px;padding:24px;color:var(--grey);font-size:var(--sub)}
 .folderChoices{max-height:30vh;overflow:auto}
 .folderChoices label{display:flex;align-items:center;gap:12px;padding:10px 0;margin:0;border-bottom:1px solid var(--rule);cursor:pointer}
 @media(max-width:600px){
  #search .primary span{display:none}
  #search .queryRow .primary{padding:0}
- #search select{font-size:16px}
+ #search select{font-size:var(--body)}
  .folders{grid-template-columns:repeat(2,minmax(0,1fr))}
  .paperCard{padding:16px}
  .paperCard>.row{gap:12px}
@@ -507,7 +518,7 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 .accountCover.cover-graphite{background:linear-gradient(132deg,#24232a 34%,transparent 34%),linear-gradient(65deg,#44424d 58%,#e13549 58% 60%,#16151b 60% 83%,#35343c 83%)}
 .coverWrap{position:relative}
 .coverWrap .accountCover,#coverPreview .accountCover{aspect-ratio:4/1}
-.coverChange{position:absolute;right:12px;top:12px;background:#0c1a26b3;color:#fff;font-size:12px;padding:6px 10px}
+.coverChange{position:absolute;right:12px;top:12px;background:#0c1a26b3;color:#fff;font-size:var(--foot);padding:6px 10px}
 .coverChange:hover{background:#0c1a26e6}
 .coverChange .i{width:16px;height:16px}
 .userInfo{padding:0 24px 24px}
@@ -519,7 +530,7 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 .writeUser+.blockUser{margin-left:0}
 .writeUser,.blockUser{white-space:nowrap}
 .userInfo h1{margin:0 0 4px}
-.userFaculty,.onlyMe{display:flex;align-items:center;gap:8px;color:var(--grey);font-size:14px}
+.userFaculty,.onlyMe{display:flex;align-items:center;gap:8px;color:var(--grey);font-size:var(--sub)}
 .bio{white-space:pre-wrap;overflow-wrap:anywhere}
 .userInfo .bio{margin:16px 0 0}
 .userLinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px;margin-top:16px;max-width:440px}
@@ -527,7 +538,7 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 .netLink:hover{background:var(--tint);text-decoration:none}.netLink:active{transform:scale(.96)}
 .netLink>span:last-child{min-width:0}
 .netLink :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.netLink b{font:700 14px/18px var(--title)}.netLink small{font-size:12px;line-height:16px;color:var(--grey)}
+.netLink b{font:700 var(--sub)/18px var(--title)}.netLink small{font-size:var(--foot);line-height:16px;color:var(--grey)}
 .socialMark{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;color:#fff;background:#111}
 .socialMark svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .on-instagram{background:radial-gradient(circle at 28% 108%,#ffd35c 8%,#ff6a3d 32%,#e22f73 58%,#8b3bd0 92%)}
@@ -552,7 +563,7 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 @media(max-width:480px){.blockUser{font-size:0;gap:0;padding:9px}.userTabs{gap:20px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}.userTabs .primary{display:none}}
 
 /* Friends */
-.userNick{display:block;padding:0;margin:-2px 0 8px;color:var(--accent);font:700 16px/22px var(--title);overflow-wrap:anywhere;text-align:left}
+.userNick{display:block;padding:0;margin:-2px 0 8px;color:var(--accent);font:700 var(--body)/22px var(--title);overflow-wrap:anywhere;text-align:left}
 button.userNick,.qrNick{flex-direction:row-reverse}
 button.userNick{display:inline-flex;gap:6px;padding:4px 10px 4px 0;margin:-6px 0 4px}
 .userNick .i{width:15px;height:15px;opacity:.7}
@@ -568,7 +579,7 @@ button.userNick{display:inline-flex;gap:6px;padding:4px 10px 4px 0;margin:-6px 0
 .bond .only.only{flex:none;width:46px;height:46px;padding:0}
 @media(max-width:380px){.bond:has(.only) button{padding:12px 8px}.bond:has(.only) .primary svg{display:none}}
 .bond .soft:first-child{color:var(--accent);background:var(--tint);border-color:transparent}
-.bondNote{display:flex;gap:10px;align-items:flex-start;margin:20px 0 -4px;padding:12px 14px;border-radius:16px;background:var(--tint);color:var(--accent);font-size:14px;line-height:20px;font-weight:500}
+.bondNote{display:flex;gap:10px;align-items:flex-start;margin:20px 0 -4px;padding:12px 14px;border-radius:16px;background:var(--tint);color:var(--accent);font-size:var(--sub);line-height:20px;font-weight:500}
 .beckon{animation:beckon 1.6s .3s ease-out 3}
 @keyframes beckon{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 55%,transparent)}70%,to{box-shadow:0 0 0 16px transparent}}
 .friendTools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
@@ -591,7 +602,7 @@ button.userNick{display:inline-flex;gap:6px;padding:4px 10px 4px 0;margin:-6px 0
 .qrNick{padding:4px 10px;color:#fff;font-size:15px;opacity:.92}
 .qrNick:hover{background:#ffffff26}
 .qrNick .i{width:15px;height:15px}
-.qrHelp{margin:16px 8px;color:var(--grey);font-size:14px;line-height:20px;text-align:center;text-wrap:balance}
+.qrHelp{margin:16px 8px;color:var(--grey);font-size:var(--sub);line-height:20px;text-align:center;text-wrap:balance}
 .qrTools button{flex:1;padding:12px 16px}
 .qrModal .quiet{margin:10px auto -8px;color:var(--grey);font-weight:600}
 .replyForm{scroll-margin-bottom:120px}
@@ -621,15 +632,19 @@ button.userNick{display:inline-flex;gap:6px;padding:4px 10px 4px 0;margin:-6px 0
 .returnAccount,.backPrefs{padding:4px 0;margin-bottom:12px;color:var(--grey)}
 :is(.returnAccount,.backPrefs):hover{background:none;color:var(--ink)}
 :is(.returnAccount,.backPrefs) .i{transform:rotate(180deg);width:16px;height:16px}
-.prefGrid h3{font-size:14px;color:var(--grey);margin:24px 0 8px}
+.prefGrid h3{font-size:var(--sub);color:var(--grey);margin:24px 0 8px}
 .prefCard{overflow:hidden}
 .accountCard .accountCover{display:none}
-.accountBody{display:flex;align-items:center;gap:16px;padding:16px;flex-wrap:wrap}
+.accountBody{display:flex;width:100%;justify-content:flex-start;text-align:left;gap:16px;padding:12px 16px;border-radius:0;color:var(--ink)}
 .accountBody .avatar{width:56px;height:56px;font-size:20px}
-.accountBody>div{flex:1;min-width:120px;overflow-wrap:anywhere}
-.accountBody h3{font-size:16px;color:var(--ink);margin:0}
-.prefRow{margin:0;padding:14px 16px;min-height:52px;display:flex;align-items:center;text-align:left;gap:12px;width:100%;font-size:14px;font-weight:500;border-radius:0;color:var(--ink)}
-.prefRow+.prefRow,.securityButtons+.prefRow{border-top:1px solid var(--rule)}
+.accountBody>span:not(.avatar){flex:1;min-width:0;overflow-wrap:anywhere}
+.accountBody :is(b,small){display:block}
+.accountBody b{font:700 20px/26px var(--title);letter-spacing:-.02em}
+.accountBody small{font-weight:400}
+.accountBody>.i{width:16px;height:16px;color:var(--grey)}
+.prefRow{margin:0;padding:14px 16px;min-height:52px;display:flex;align-items:center;text-align:left;gap:12px;width:100%;font-size:var(--sub);font-weight:500;border-radius:0;color:var(--ink)}
+/* The line between rows starts under the words, as in the settings of a phone */
+.prefRow+.prefRow,.securityButtons+.prefRow{background-image:linear-gradient(var(--rule),var(--rule));background-size:100% 1px;background-position:60px 0;background-repeat:no-repeat}
 a.prefRow:hover{text-decoration:none;background:var(--soft)}
 .prefRow>.i{width:16px;height:16px;color:var(--grey)}
 .prefIcon{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;background:var(--kb);color:var(--kf)}
@@ -637,22 +652,24 @@ a.prefRow:hover{text-decoration:none;background:var(--soft)}
 .prefCard>:nth-child(5n+1){--kb:var(--blueb);--kf:var(--bluef)}.prefCard>:nth-child(5n+2){--kb:var(--violetb);--kf:var(--violetf)}.prefCard>:nth-child(5n+3){--kb:var(--pinkb);--kf:var(--pinkf)}.prefCard>:nth-child(5n+4){--kb:var(--greenb);--kf:var(--greenf)}.prefCard>:nth-child(5n){--kb:var(--amberb);--kf:var(--amberf)}
 .prefText{flex:1;min-width:0;overflow-wrap:anywhere}
 .prefText small{display:block;font-weight:400}
-#prefLang,#prefTheme{margin:0;width:auto;max-width:48%;font-size:14px;padding-block:6px}
-.securityState{font-size:12px;font-weight:500;padding:2px 8px;background:var(--soft);color:var(--grey);border-radius:6px}
+#prefLang,#prefTheme{margin:0;width:auto;max-width:52%;font-size:inherit;padding-block:6px;background-color:transparent;color:var(--grey);text-align-last:right}
+.securityState{font-size:var(--foot);font-weight:500;padding:2px 8px;background:var(--soft);color:var(--grey);border-radius:6px}
 .securityState.secure{background:var(--ok-tint);color:var(--ok)}
 .securityButtons{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 16px 60px}
-.prefLinks a{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;color:var(--ink);font-size:14px}
+.prefLinks a{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;color:var(--ink);font-size:var(--sub)}
 .prefLinks a+a{border-top:1px solid var(--rule)}
 .prefLinks a:hover{background:var(--soft);text-decoration:none}
 .prefLinks .i{width:16px;height:16px;color:var(--grey)}
-.prefLogout{display:block;margin-top:24px}
-.prefLogout button,.prefDelete{padding-inline:8px;margin-left:-8px;color:var(--red)}
-.prefDelete{color:var(--grey);margin-top:4px}
-.prefNote{display:block;margin-top:24px;border-top:1px solid var(--rule);padding-top:16px;font-size:12px}
+.prefLogout{display:block}
+.prefOut{margin-top:24px}
+.prefOut button{width:100%;min-height:52px;border-radius:0;color:var(--red)}
+.prefOut .prefDelete{border-top:1px solid var(--rule)}
+.unlockExit button{color:var(--red)}
+.prefNote{display:block;margin-top:24px;border-top:1px solid var(--rule);padding-top:16px;font-size:var(--foot)}
 .blockedRow{padding:8px 0}
 .updateCard{margin-bottom:16px}
 .appLinks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.appLinks a{display:inline-flex;align-items:center;gap:8px;background:var(--tint);padding:10px 14px;border-radius:12px;font-size:14px;font-weight:600}
+.appLinks a{display:inline-flex;align-items:center;gap:8px;background:var(--tint);padding:10px 14px;border-radius:12px;font-size:var(--sub);font-weight:600}
 #profile{position:relative}
 #closed p{overflow-wrap:anywhere}
 .tools{flex-wrap:wrap;margin-top:12px}
@@ -686,7 +703,7 @@ body.new #main:has(#settings){display:grid;grid-template-columns:minmax(0,5fr) m
 #settings textarea{min-height:84px}
 #settings details{border-block:1px solid var(--rule);margin:16px 0}
 #socials+#options{margin-top:-17px}
-#settings summary{padding:14px 0;font-size:14px}
+#settings summary{padding:14px 0;font-size:var(--sub)}
 #count,#length{float:right}
 #follow{max-height:290px;overflow:auto;overscroll-behavior:contain}
 .school{display:flex;gap:12px;align-items:center;padding:10px 4px;margin:0;font-weight:400;border-top:1px solid var(--rule);cursor:pointer}
@@ -695,7 +712,7 @@ body.new #main:has(#settings){display:grid;grid-template-columns:minmax(0,5fr) m
 #settings .handle input{margin:0}
 .new .stick button{width:100%}
 .photoedit{gap:16px;margin:0 0 20px}
-.photoedit small{display:block;margin-top:6px;font-size:12px}
+.photoedit small{display:block;margin-top:6px;font-size:var(--foot)}
 #sample .avatar{width:72px;height:72px;font-size:24px}
 #main:has(#unlock){display:block}
 #unlock,.unlockExit{max-width:440px;margin:24px auto 0}
@@ -704,7 +721,7 @@ body.new #main:has(#settings){display:grid;grid-template-columns:minmax(0,5fr) m
  body.new #main:has(#settings){display:block}
  .welcome{position:relative;top:0;min-height:0;padding:20px 20px 88px;margin-bottom:16px}
  .welcome h1{font-size:20px;margin-bottom:4px}
- .welcome p{font-size:14px}
+ .welcome p{font-size:var(--sub)}
  .welcome svg{height:72px}
  #settings{padding:16px}
 }
@@ -720,7 +737,7 @@ dialog:not([open])::backdrop{background:#120f2600}
 .asking p{margin:0 0 20px;font:700 17px/1.4 var(--title);text-wrap:balance;overflow-wrap:anywhere}
 .asking .row{margin:0!important}
 .asking button{flex:1;padding-block:11px}
-.asking .yes{background:#b80f2e}.asking .yes:hover{background:#980b25}
+.asking .row{flex-direction:row-reverse}.asking button{align-self:stretch;padding-inline:12px;border:0;border-radius:24px;background:var(--soft);font-size:var(--body)}.asking button:hover{background:var(--tint)}.asking .yes{color:var(--accent)}.asking .yes.erase{color:var(--red)}
 dialog h2{margin:0;font-size:22px;overflow-wrap:anywhere}
 dialog>.row:first-child{margin-bottom:16px}
 dialog [data-a=close]{width:36px;height:36px;padding:0;flex:none;color:var(--grey);background:var(--soft);border-radius:50%}
@@ -735,19 +752,19 @@ dialog [data-a=close] .i{width:16px;height:16px;stroke-width:2.4}
 .mediaPick:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .mediaPick svg{width:24px;height:24px;color:var(--grey);flex:none;fill:none;stroke:currentColor;stroke-width:1.7}
 .mediaPick span{min-width:0}
-.mediaPick small{display:block;font-size:12px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mediaPick small{display:block;font-size:var(--foot);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dialogform .mediaPick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0;padding:0}
 .toggleLine{display:flex;flex-direction:row-reverse;justify-content:space-between;gap:12px;align-items:center;cursor:pointer}
 .topics{display:flex;flex-wrap:wrap;gap:8px}
-.topic.topic{display:flex;margin:0;padding:8px 14px;border-radius:20px;background:var(--kb);color:var(--kf);font:700 14px/20px var(--title);cursor:pointer;transition:background .2s,color .2s,transform .2s var(--spring)}
+.topic.topic{display:flex;margin:0;padding:8px 14px;border-radius:20px;background:var(--kb);color:var(--kf);font:700 var(--sub)/20px var(--title);cursor:pointer;transition:background .2s,color .2s,transform .2s var(--spring)}
 .topic:active{transform:scale(.95)}
 .topic:has(:checked){background:var(--kf);color:var(--kb)}
 .topic input{position:absolute;opacity:0;width:1px;height:1px}
 .topic:focus-within:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
-.privacyNote{display:block;margin:-8px 0 12px;font-size:12px}
+.privacyNote{display:block;margin:-8px 0 12px;font-size:var(--foot)}
 #optionsBlock input{margin-bottom:8px}
 .createMenu{display:grid;gap:4px;margin:0 -8px}
-.createMenu button{justify-content:flex-start;gap:16px;padding:8px;font-size:16px;border-radius:20px}
+.createMenu button{justify-content:flex-start;gap:16px;padding:8px;font-size:var(--body);border-radius:20px}
 .createMenu .i{box-sizing:content-box;padding:10px;border-radius:14px;background:var(--kb);color:var(--kf)}
 .createMenu button:nth-child(1){--kb:var(--violetb);--kf:var(--violetf)}.createMenu button:nth-child(2){--kb:var(--blueb);--kf:var(--bluef)}.createMenu button:nth-child(3){--kb:var(--pinkb);--kf:var(--pinkf)}.createMenu button:nth-child(4){--kb:var(--coralb);--kf:var(--coralf)}
 .createMenu .danger{--kb:var(--rose)!important;--kf:var(--red)!important}
@@ -755,7 +772,7 @@ dialog [data-a=close] .i{width:16px;height:16px;stroke-width:2.4}
 .qr svg{display:block;width:min(205px,100%);height:auto;margin:auto}
 .storyview{border-radius:var(--r);overflow:auto;max-height:58vh;margin:16px 0;background:linear-gradient(150deg,#14264f,#513a7d 60%,#b04a72);color:#fff;font-size:20px}
 .storyview p{padding:32px 24px;margin:0;white-space:pre-wrap}
-.storyview.withpic{background:#14181d;font-size:16px}
+.storyview.withpic{background:#14181d;font-size:var(--body)}
 .withpic p{padding:12px 16px}
 .storyview img{width:100%;display:block;max-height:48vh;object-fit:contain}
 #coverPreview{border-radius:var(--r);overflow:hidden;margin:12px 0;background:var(--soft)}
@@ -764,7 +781,7 @@ dialog [data-a=close] .i{width:16px;height:16px;stroke-width:2.4}
 #coverPreview canvas:focus-visible{outline-offset:-3px}
 #zoomCover{padding:0;accent-color:var(--accent)}
 .coverTypes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}
-.coverTypes button{flex-direction:column;justify-content:start;gap:6px;padding:4px;border:2px solid transparent;min-width:0;font-size:12px;overflow-wrap:anywhere}
+.coverTypes button{flex-direction:column;justify-content:start;gap:6px;padding:4px;border:2px solid transparent;min-width:0;font-size:var(--foot);overflow-wrap:anywhere}
 .coverTypes button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 .coverTypes .accountCover{width:100%;height:36px;border-radius:4px}
 .coverTypes span{max-width:100%}
@@ -774,7 +791,7 @@ dialog [data-a=close] .i{width:16px;height:16px;stroke-width:2.4}
  dialog:not(.studioModal,.asking,.quickMenu):not([open]){opacity:1;transform:translateY(100%)}
  #modal:not(.studioModal,.quickMenu,.storyModal)::before{content:'';position:absolute;inset:10px 0 auto;margin:auto;width:36px;height:5px;border-radius:3px;background:var(--edge)}
  #modal>.row:first-child{touch-action:none}
- dialog :is(input,textarea,select){font-size:16px}
+ dialog :is(input,textarea,select){font-size:var(--body)}
  .coverTypes{grid-template-columns:1fr 1fr}
 }
 
@@ -820,9 +837,9 @@ dialog.storyModal.storyModal{width:min(420px,94vw);height:min(760px,92dvh);max-h
 .storyBars .now::before{animation:fill 6s linear forwards}
 @keyframes fill{to{transform:none}}
 .storyBy{position:absolute;inset:24px 56px auto 12px;z-index:3;gap:8px}
-.storyBy .person{color:#fff;font-size:14px;gap:8px}
+.storyBy .person{color:#fff;font-size:var(--sub);gap:8px}
 .storyBy .avatar{width:36px;height:36px;font-size:12px}
-.storyBy small{color:#ffffffc4;font-size:12px;white-space:nowrap}
+.storyBy small{color:#ffffffc4;font-size:var(--foot);white-space:nowrap}
 .storyTap.storyTap{position:absolute;inset:80px 0 72px auto;z-index:2;width:50%;padding:12px;justify-content:flex-end;background:none;color:#fff;border-radius:0;touch-action:manipulation}
 .storyTap.prior{inset:80px auto 72px 0;width:32%;justify-content:flex-start}
 .storyTap.storyTap:active{transform:none}
@@ -854,22 +871,22 @@ dialog.studioModal{width:min(760px,94vw);max-height:94dvh}
 .studioSky .accountCover{position:absolute;bottom:0;right:0;width:135%;height:39%;background:none}
 .studioSky .accountCover svg{width:100%}
 .still .studioSky,.shooting .studioSky{display:none}
-.studioBy{position:absolute;inset:0 0 auto;padding:16px 16px 24px;background:linear-gradient(#0c1a2666,transparent);font-size:14px;font-weight:500}
+.studioBy{position:absolute;inset:0 0 auto;padding:16px 16px 24px;background:linear-gradient(#0c1a2666,transparent);font-size:var(--sub);font-weight:500}
 .studioBy>div{height:2px;background:#fffd;border-radius:2px;margin-bottom:12px}
 .studioBy>span{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
 .studioBy .avatar{width:32px;height:32px;font-size:12px}
 #storyWords{overflow:auto;max-height:66%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.3;font-size:20px;font-weight:600;padding:20px;width:100%;text-align:center}
-.still #storyWords:not(:empty){position:absolute;bottom:0;max-height:43%;font-size:16px;line-height:1.4;text-align:left;background:linear-gradient(transparent,#101418d9 35%);padding-top:40px}
+.still #storyWords:not(:empty){position:absolute;bottom:0;max-height:43%;font-size:var(--body);line-height:1.4;text-align:left;background:linear-gradient(transparent,#101418d9 35%);padding-top:40px}
 .studioControls{display:flex;flex-direction:column;justify-content:center;min-width:0}
 .studioInputs{display:flex;align-items:stretch;gap:8px}
 .studioInputs button{flex:1;min-width:0;min-height:44px;border:1px solid var(--edge)}
 #storyRemove{flex:0 0 44px;color:var(--red)}
-#storyHint{display:block;font-size:12px;margin:8px 0 0}
+#storyHint{display:block;font-size:var(--foot);margin:8px 0 0}
 #storyWriting{position:relative;margin:20px 0 16px}
 #storyWriting label{margin:0 0 6px}
 #storyCaption{display:block;min-height:128px;resize:none;padding-bottom:28px}
-#storyCount{position:absolute;bottom:8px;right:12px;font-size:12px;color:var(--grey)}
-.studioAudience{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:auto}
+#storyCount{position:absolute;bottom:8px;right:12px;font-size:var(--foot);color:var(--grey)}
+.studioAudience{display:flex;align-items:center;gap:8px;font-size:var(--foot);margin-top:auto}
 .studioAudience .i{width:16px;height:16px}
 #sendStory{margin-top:12px;min-height:44px}
 .studioModal #error{margin:8px 0 0}
@@ -898,7 +915,7 @@ dialog.studioModal{width:min(760px,94vw);max-height:94dvh}
 .chatsTop{margin-bottom:16px}
 #main .chatsTop h2{margin:0}
 .chatsTop button{width:40px;height:40px;padding:0;flex:none}
-.chats #main>h3{font-size:14px;color:var(--grey);margin:0 0 8px}
+.chats #main>h3{font-size:var(--sub);color:var(--grey);margin:0 0 8px}
 .talkList{overflow:hidden;margin-bottom:20px}
 .talkRow{display:flex;width:100%;justify-content:flex-start;text-align:left;gap:12px;padding:12px 16px;border-radius:0;font-weight:400}
 .talkRow+.talkRow{border-top:1px solid var(--rule)}
@@ -907,8 +924,8 @@ dialog.studioModal{width:min(760px,94vw);max-height:94dvh}
 :is(.talkText,.talkName) :is(b,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .talkRow.fresh .talkText small{color:var(--ink);font-weight:500}
 .talkSide{display:grid;justify-items:end;gap:4px;flex:none}
-.talkSide small{font-size:12px}
-.chatNote{display:block;font-size:12px;text-align:center;margin-top:16px}
+.talkSide small{font-size:var(--foot)}
+.chatNote{display:block;font-size:var(--foot);text-align:center;margin-top:16px}
 .chatWait{display:grid;place-items:center;padding:20px}
 .talk{display:flex;flex-direction:column;height:calc(var(--seen,100dvh) - 48px - var(--strip,0px));overflow:hidden}
 .inChat main{margin-block:24px 0}
@@ -918,10 +935,10 @@ dialog.studioModal{width:min(760px,94vw);max-height:94dvh}
 .talkName{min-width:0;justify-content:flex-start;gap:12px;text-align:left;padding:4px 8px}
 .talkName .avatar{width:36px;height:36px}
 .talkName span:last-child{display:grid;min-width:0}
-.talkName small{font-weight:400;font-size:12px;line-height:16px}
+.talkName small{font-weight:400;font-size:var(--foot);line-height:16px}
 #talkLog{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px;display:flex;flex-direction:column}
 #talkLog>:first-child{margin-top:auto}
-.talkDay,.talkEvent{align-self:center;text-align:center;font-size:12px;color:var(--grey);margin:12px 0 4px;overflow-wrap:anywhere}
+.talkDay,.talkEvent{align-self:center;text-align:center;font-size:var(--foot);color:var(--grey);margin:12px 0 4px;overflow-wrap:anywhere}
 .bubble{align-self:flex-start;max-width:80%;margin-top:12px}
 .bubble.same{margin-top:2px}
 .bubble.mine{align-self:flex-end}
@@ -931,9 +948,9 @@ dialog.studioModal{width:min(760px,94vw);max-height:94dvh}
 .bubble.same p{border-radius:6px 20px 20px 6px}
 .bubble.mine p{background:var(--solid);color:#fff;border-radius:20px 20px 6px 20px}
 .bubble.mine.same p{border-radius:20px 6px 6px 20px}
-.bubble p small{float:right;font-size:12px;margin:4px 0 -2px 12px}
+.bubble p small{float:right;font-size:var(--foot);margin:4px 0 -2px 12px}
 .bubble.mine p small{color:#ffffffc4}
-.bubble .from{padding:0 12px 2px;font-size:12px;color:var(--accent);background:none}
+.bubble .from{padding:0 12px 2px;font-size:var(--foot);color:var(--accent);background:none}
 .bubble .tool{padding:6px;color:var(--grey);opacity:.5;flex:none}
 .bubble .tool .i{width:16px;height:16px}
 .bubble .tool:is(:hover,:focus-visible,.danger){opacity:1}
@@ -952,8 +969,8 @@ dialog.studioModal{width:min(760px,94vw);max-height:94dvh}
 @keyframes sheen{from{background-position:100% 0}to{background-position:0 0}}
 #say button{width:42px;height:42px;padding:0;flex:none}
 #say.sending button{opacity:.5}
-#say small{display:block;margin:0 0 8px;font-size:12px}
-.askBox{margin:0;text-align:center;font-size:14px;color:var(--grey)}
+#say small{display:block;margin:0 0 8px;font-size:var(--foot)}
+.askBox{margin:0;text-align:center;font-size:var(--sub);color:var(--grey)}
 .askBox p{margin:0 0 12px}
 .askBox .row{justify-content:center}
 #found{max-height:44vh;overflow:auto;margin-top:8px}
@@ -970,7 +987,7 @@ dialog.studioModal{width:min(760px,94vw);max-height:94dvh}
 }
 
 /* Messages at the bottom, start screen */
-#note{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#17142b;color:#fff;z-index:20;padding:12px 20px;border-radius:24px;font-weight:500;font-size:14px;width:max-content;max-width:90%;box-shadow:var(--shadow)}
+#note{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#17142b;color:#fff;z-index:20;padding:12px 20px;border-radius:24px;font-weight:500;font-size:var(--sub);width:max-content;max-width:90%;box-shadow:var(--shadow)}
 #note:empty{display:none}
 @media(max-width:810px){#note{bottom:calc(84px + env(safe-area-inset-bottom))}}
 body:has(#folioLaunch){padding:0}
@@ -1077,6 +1094,109 @@ details[open] #follow{animation:lift .18s var(--ease)}
 .inking::view-transition-new(root){mix-blend-mode:normal;animation:ink .6s var(--ease)}
 @keyframes ink{from{clip-path:circle(0 at var(--x) var(--y))}to{clip-path:circle(150vmax at var(--x) var(--y))}}
 
+/* A phone, by Apple's guidelines: text is 17, 15 and 13, whatever can be tapped is 44 high,
+   cards lie on the page without frames. A small button keeps its look and only answers in a wider place. */
+@media(max-width:810px){
+ :root{--foot:13px;--sub:15px;--body:17px;--r:14px;--rl:24px}
+ #main>h2,.bookmarkHead h2,.chatsTop h2{font-size:32px}
+ .bookmarkHead b{font-size:20px}
+ .box,.publish,.activity,.paperCard,.prefCard,.userPanel,.talkList,.catalogWait,.firstPost,.quietBoard,.bookmarkIntro,.emptyBooks,.blankUser{border-color:transparent}
+ .avatar,.stamp,.badge,body>header,nav{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ .stack .avatar{font-size:11px}
+ input:not([type=checkbox],[type=radio],[type=range]),select{min-height:44px;padding-block:10px}
+ textarea{padding-block:10px}
+ :is(.primary,.soft,.editUser,.blockUser){min-height:44px;min-width:44px}
+ #search .queryRow .primary{width:44px;min-width:44px;height:44px}
+ .only.only,.codeButton,.chatsTop button,.talkTop .back,.manage .only{width:44px;height:44px;min-width:44px}
+ #dialogform>button.primary,.partyModal .primary,#unlock .primary{min-height:50px;font-size:var(--body);border-radius:25px}
+ .feedHead .feedTools button{width:44px;height:44px}
+ .feedHead .choose select{min-height:44px}
+ /* Pills look 36 high and are 44 high for the finger */
+ :is(.chips,.boardTabs){gap:0}
+ .boardTabs{margin:8px -4px}
+ #bookmarkSearch+.chips{margin:8px -4px}
+ :is(.chips,.boardTabs) button{min-height:44px;border:4px solid transparent;border-radius:24px;background-clip:padding-box!important}
+ .feedBar{margin-bottom:8px}
+ .feedBar .chips{padding-left:12px}
+ #order#order{min-height:44px;border:4px solid transparent;border-radius:24px;background-clip:padding-box;box-shadow:none}
+ .shelfSwitch button,.sortBar button{min-height:40px}
+ /* Wider place for the finger */
+ :is(.foot button,.who .person,.userNick,.folderTags button,.guests .person,.reply .row button,.storyBy .person,.storyTools button,dialog [data-a=close],.bubble .tool,.qrNick,.replyForm button){position:relative}
+ :is(.foot button,.who .person,.userNick,.folderTags button,.guests .person,.reply .row button,.storyBy .person,.storyTools button,dialog [data-a=close],.bubble .tool,.qrNick,.replyForm button,.coverChange)::before{content:'';position:absolute;top:50%;left:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
+ .userActions .codeButton+.editUser{white-space:nowrap}
+ .who>.dots{width:44px;height:44px;margin:-12px -14px -12px -10px}
+ .folderTags{gap:12px 8px}
+ .folderTags button{padding:6px 12px;border-radius:16px}
+ .paperCard>.row{gap:4px;padding-top:8px}
+ .paperCard>.row>a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+ .paperCard>.row>.danger{min-width:44px;min-height:44px}
+ .toggleLine{min-height:44px;margin:4px 0}
+ :is(.returnAccount,.backPrefs,.back){min-height:44px;color:var(--accent)}
+ :is(.returnAccount,.backPrefs,#main>.back){margin:-8px 0 4px;padding-inline:0 12px;font-size:var(--body);font-weight:600}
+ /* Lists: 17 for the name of a row, 13 for what stands under it */
+ .prefRow,.prefOut button{font-size:var(--body);line-height:22px;font-weight:400}
+ .prefRow{padding-block:11px;min-height:54px}
+ .prefOut button{font-weight:600}
+ .prefText small,.accountBody small{font-size:var(--foot);line-height:18px}
+ .prefLinks a{min-height:52px;font-size:var(--body);font-weight:400}
+ .prefGrid h3{margin:28px 16px 8px}
+ .talkRow+.talkRow{border-top:0;background-image:linear-gradient(var(--rule),var(--rule));background-size:100% 1px;background-position:68px 0;background-repeat:no-repeat}
+ :is(.switch.switch,.toggleLine input){width:51px;height:31px;border-radius:16px}
+ :is(.switch,.toggleLine input)::after{inset:2px auto 2px 2px;width:27px;border-radius:14px}
+ :is(.switch,.toggleLine input):active::after{width:31px}
+ :is(.switch,.toggleLine input):checked::after{transform:translateX(20px)}
+ :is(.switch,.toggleLine input):checked:active::after{transform:translateX(16px)}
+ /* Two or three lists of one person: one switch */
+ .userTabs:has(button){gap:0;padding:3px;border:0;border-radius:22px;background:var(--field)}
+ .userTabs button:not(.primary){flex:1 0 auto;min-height:44px;margin:0;padding:8px 10px;border:3px solid transparent;border-width:3px 0;border-radius:22px;background-clip:padding-box;color:var(--ink);font-size:14px}
+ .userTabs:has(button){padding-block:0}
+ .userTabs button.current{background-color:var(--card);color:var(--ink)}
+ [data-theme=dark] .userTabs button.current{background-color:var(--edge)}
+ .launchers button{min-height:104px}
+ #main .activity h3{font-size:var(--body);line-height:22px}
+ #main .activity.whole h3{font-size:26px;line-height:32px}
+ #say button,.replyForm .primary{width:44px;height:44px;min-height:0}
+ #say textarea,.replyForm textarea{min-height:44px;border-radius:22px}
+ #say textarea{height:44px}
+ .writeUser,.bond button{font-size:var(--sub)}
+}
+/* The narrowest phones: long words of a language still fit */
+@media(max-width:374px){
+ .userActions{gap:8px}
+ .userActions .avatar{width:72px;height:72px}
+ .userActions .codeButton+.editUser{padding:4px 12px;white-space:normal;font-size:14px;line-height:17px}
+ .launchers button{padding-inline:4px}
+ .launchers strong{font-size:12px;letter-spacing:-.03em}
+ .userTabs button:not(.primary){padding-inline:7px;font-size:13px;letter-spacing:-.02em}
+}
+/* A question on a phone stands at the bottom, next to the thumb */
+@media(max-width:600px){
+ .asking.asking{width:calc(100% - 16px);max-width:none;margin:auto auto calc(8px + env(safe-area-inset-bottom));padding:24px 16px 16px;border-radius:32px}
+ .asking .row{flex-direction:column;gap:8px}
+ .asking button{width:100%;min-height:50px;border-radius:25px}
+}
+/* Large text chosen in the settings of an iPhone: lines get room, titles grow only a little,
+   and what stood side by side stands one under another. */
+[data-big] :is(main,dialog) *{line-height:1.3!important}
+[data-big] :is(h1,h2,h3,.accountBody b,.folders,input,.who .person,.feedHead,.launchers,.userTabs,.badge,.chips,.boardTabs,#order,.stamp){-webkit-text-size-adjust:108%}
+[data-big] .launchers{grid-template-columns:1fr}
+[data-big] .launchers button{display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 16px;text-align:left}
+[data-big] .launchers .drawing{margin:0}
+[data-big] .folders{grid-template-columns:1fr}
+[data-big] .launchers strong{font-size:var(--body)}
+/* A phone on its side: nothing hides under the camera */
+@media(orientation:landscape){
+ body:not(.new)>header{margin-left:env(safe-area-inset-left)}
+ main{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+}
+@media(min-width:811px) and (max-height:500px){body:not(.new){padding-left:calc(72px + env(safe-area-inset-left))}}
+/* "Increase contrast" in the phone's settings */
+@media(prefers-contrast:more){
+ :root{--grey:#454257;--rule:#a5a1ba;--edge:#6d6985}
+ :root[data-theme=dark]{--grey:#d3d0e3;--rule:#6b6686;--edge:#928daf}
+ input,select,textarea,.box,.publish,.activity,.paperCard,.prefCard,.userPanel,.talkList{border-color:var(--edge)}
+}
+
 /* Liquid glass, switched on in the settings. As in Apple's own rules, only what floats above the
    page is glass: menus, bars, windows. Posts stay solid, so they are easy to read. The menus are
    drawn by public/glass.js (see packaging/glass); until it draws, and where it cannot, they are
@@ -1090,7 +1210,7 @@ details[open] #follow{animation:lift .18s var(--ease)}
 [data-glass] #demomode{background:none!important}
 [data-glass] #note{background:#1a1730b3;box-shadow:inset 0 1px 1px #ffffff59,inset 0 0 0 1px #ffffff26,0 12px 34px #1a17304d;backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-radius:24px}
 [data-glass] #catalogMenu{border-color:transparent;border-radius:20px}
-[data-glass] dialog:not(.studioModal,.quickMenu,.storyModal){background:color-mix(in srgb,var(--card) 80%,transparent);box-shadow:var(--shine),var(--glow);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6)}
+[data-glass] dialog:not(.studioModal,.quickMenu,.storyModal){background:color-mix(in srgb,var(--card) 95%,transparent);box-shadow:var(--shine),var(--glow);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6)}
 [data-glass] dialog::backdrop{background:#1a173047}
 [data-glass-host]{-webkit-tap-highlight-color:transparent}
 [data-glass-host]>style{display:none}
@@ -1114,8 +1234,9 @@ details[open] #follow{animation:lift .18s var(--ease)}
  [data-glass] body>header::before{background:linear-gradient(var(--bg) 20%,transparent);border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
  [data-glass] body.feedView>header::before{opacity:0}
  @supports(animation-timeline:scroll()){[data-glass] body>header::before{animation:uncover linear both;animation-timeline:scroll();animation-range:0 90px}}
- [data-glass] :is(#inbox,#profile){border-radius:50%;width:40px;height:40px}
- [data-glass] #inbox{padding:9px}
+ [data-glass] :is(#inbox,#profile){border-radius:50%;width:44px;height:44px}
+ [data-glass] #inbox{padding:11px}
+ [data-glass] body:not(.new)>header>div{gap:4px}
  /* The sky of the feed goes on behind the bar. */
  [data-glass] body:not(.new):not(:has(#demomode)) .feedHead{margin-top:calc(-16px - var(--top) - env(safe-area-inset-top));padding-top:calc(14px + var(--top) + env(safe-area-inset-top))}
  /* In the light theme the phone's clock is black: the sky begins under it. */
@@ -1278,6 +1399,8 @@ function route(){
  return location.hash==='#library'?'lib':location.hash==='#saved'?'saved':location.hash==='#campus'||eventKey()?'campus':location.hash==='#settings'?'more':location.hash==='#chats'||location.hash.startsWith('#chat/')?'chats':location.hash==='#profile'||/^#(student|u)[/]/.test(location.hash)?'account':'feed'
 }
 function visit(next,person='',topic='all'){
+ // The tab that is already open leads back to the top of its page.
+ if(next===tab&&!person&&topic===cat&&['feed','campus','lib','saved'].includes(next)&&!eventKey()&&scrollY>40)return scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'})
  const hash=next==='lib'?'#library':next==='saved'?'#saved':next==='account'?person?'#student/'+person:'#profile':next==='more'?'#settings':next==='campus'?person?'#event/'+person:'#campus':next==='chats'?person?'#chat/'+person:'#chats':''
  if(location.hash!==hash){spots.set(location.hash,scrollY);history.pushState(null,'',location.pathname+location.search+hash)}
  privatePosts=friendsOpen=false;tab=next;cat=topic
@@ -1440,7 +1563,7 @@ const guardWords={
 }
 const gw=i=>(guardWords[lang]||guardWords.en).split('|')[i]
 async function banPerson(what){
- if(await ask(gw(6))&&await refresh({op:'ban',...what})){toast(gw(7));return true}
+ if(await ask(gw(6),gw(5))&&await refresh({op:'ban',...what})){toast(gw(7));return true}
 }
 function bannedList(){
  popup(gw(8),(state.banned||[]).map(x=>`<div class="row blockedRow"><b>${esc(x.name||gw(10))}</b>${btn('unban:'+x.key,gw(9),'','soft push')}</div>`).join('')||`<p>${jw(6)}</p>`)
@@ -1457,7 +1580,7 @@ async function invites(what){
   }catch{}
   return
  }
- if(what==='new'&&!await ask(gw(12)))return
+ if(what==='new'&&!await ask(gw(12),gw(4),'',false))return
  if(what&&!await refresh({op:'invite',on:what!=='off'}))return
  inviteBox()
 }
@@ -1558,7 +1681,7 @@ async function keysBox(v){
  }
 }
 async function dropKey(key){
- if(!await ask(kw(7)))return
+ if(!await ask(kw(7),t('Smazat','Удалить')))return
  try{const v=await keyCall({op:'drop',key});modal.close();await keysBox(v)}catch{toast(kw(6))}
 }
 // Our apps say their version in the name of the browser. The oldest one that still works well:
@@ -1572,13 +1695,13 @@ const updateRow=()=>outdatedShell()&&appFile()?`<div class="prefCard updateCard"
 async function judge(op,kind,key){
  if(kind==='im'){
   const [id,n]=key.split('/')
-  if(op==='punish'&&!await ask(t('Opravdu smazat?','Удалить безвозвратно?')))return
+  if(op==='punish'&&!await ask(t('Opravdu smazat?','Удалить безвозвратно?'),t('Smazat','Удалить')))return
   await loadChatReports({op:'judge',id,n:+n,remove:op==='punish'})
   return reportList()
  }
  const [id,cid]=key.split('/'),row=reported().find(r=>r.kind===kind&&r.id===id&&r.cid===cid)
  if(!row)return reportList()
- if(op==='punish'&&!await ask(t('Opravdu smazat?','Удалить безвозвратно?')))return
+ if(op==='punish'&&!await ask(t('Opravdu smazat?','Удалить безвозвратно?'),t('Smazat','Удалить')))return
  if(await refresh(op==='punish'?{op:row.op,id,cid}:{op,kind,id,cid}))reportList()
 }
 // Private and group chats. "im:" buttons lead here.
@@ -1928,14 +2051,14 @@ async function chatAction(sub,arg){
  }
  if(sub==='unsend'||sub==='report'){
   const n=+arg,m=[...talk.early,...talk.messages].find(m=>m.n===n)
-  if(!m||m.flagged||!await ask(im(sub==='unsend'?29:30)))return
+  if(!m||m.flagged||!await ask(im(sub==='unsend'?29:30),sub==='unsend'?t('Smazat','Удалить'):t('Nahlásit','Пожаловаться')))return
   if(!ok(await chatCall({op:sub,id,n}))||talk?.id!==id)return
   if(sub==='report'){m.flagged=true;toast(reportSent[lang]||reportSent.en)}
   else for(const k of ['early','messages'])talk[k]=talk[k].filter(m=>m.n!==n)
   return paintTalk()
  }
  if(sub==='accept'){const v=await chatCall({op:'accept',id});if(ok(v))showTalk(v);return}
- if(sub==='leave'&&!await ask(im(45))||sub==='drop'&&!await ask(im(27)))return
+ if(sub==='leave'&&!await ask(im(45),im(25))||sub==='drop'&&!await ask(im(27),im(26)))return
  if(['decline','leave','drop'].includes(sub)&&ok(await chatCall({op:sub,id}))){if(modal.open)modal.close();chatList=null;visit('chats')}
 }
 // Reported messages join the admin's list of reports.
@@ -1953,7 +2076,7 @@ const contact='sharapajura@icloud.com'
 async function blockPerson(i){
  const a=state.authors[i]
  if(modal.open)modal.close()
- if(!a||a.mine||!await ask(bw(1)+' '+a.name+'?'))return
+ if(!a||a.mine||!await ask(bw(1)+' '+a.name+'?',bw(0)))return
  if(await refresh({op:'block',ref:a.ref})){visit('feed');toast(bw(2))}
 }
 function blockedList(){
@@ -2006,7 +2129,7 @@ function bond(i,a){
 }
 async function friendAction(op,i){
  const a=state.authors[i]
- if(!a||(op==='unfriend'||op==='unask')&&!await ask(fw(op==='unask'?25:5)+(op==='unfriend'?' '+a.name:'')))return
+ if(!a||(op==='unfriend'||op==='unask')&&!await ask(fw(op==='unask'?25:5)+(op==='unfriend'?' '+a.name:''),bare(fw(op==='unask'?25:5)),op==='unask'?im(37):''))return
  const key=near.get(a.ref),done=await refresh({op:op==='befriend'?op:'unfriend',ref:a.ref,...key?{key}:{}})
  if(!done)return
  near.delete(a.ref)
@@ -2109,7 +2232,7 @@ async function myCode(sub){
   try{await navigator.clipboard.writeText(url);toast(fw(24))}catch{offerCopy(fw(6),esc(fw(7)),url)}
   return
  }
- if(sub==='new'&&!await ask(fw(10)))return
+ if(sub==='new'&&!await ask(fw(10),fw(9),'',false))return
  if((sub==='new'||!state.profile.key||!state.profile.nick)&&!await refresh({op:'card',fresh:sub==='new'}))return
  popup(fw(6),`<div class=qrCard><div class=qrPaper>${qrSvg(codeLink())}<img src="/192.png?v=dialog1" alt=""></div><b>${esc(state.name)}</b>${btn('nick','@'+state.profile.nick,'pen','qrNick',fw(12))}</div><p class=qrHelp>${fw(7)}</p><div class="row qrTools">${btn('myCode:share',fw(8),'send','primary')}${canScan()?btn('scan',fw(11),'scan','soft'):''}</div>${btn('myCode:new',fw(9),'','quiet')}`)
  modal.classList.add('qrModal')
@@ -2525,8 +2648,7 @@ function preferences(){
  return `<h2>${t('Nastavení','Настройки')}</h2>${updateRow()}<div class=prefGrid>
  <div class="prefCard accountCard">
  ${coverFace(p)}
- <div class=accountBody>${avatar(state.name)}<div><h3>${esc(state.name)}</h3><small>${esc([at(p),p.home].filter(Boolean).join(' · '))}</small></div>
- ${btn('profile',t('Upravit profil','Изменить профиль'),'pen','soft')}</div></div>
+ <button type=button data-a=profile class=accountBody>${avatar(state.name)}<span><b>${esc(state.name)}</b><small>${t('Upravit profil','Изменить профиль')}</small></span>${icon('arrow')}</button></div>
  <div class=prefOptions>
  <h3>${pref(0)}</h3><div class=prefCard>
  ${row('nick','at',fw(12),p.nick?'@'+p.nick:'')}
@@ -2551,8 +2673,8 @@ function preferences(){
  <a class=prefRow href="mailto:${contact}"><span class=prefIcon>${icon('letter')}</span><span class=prefText>${bw(7)}<small>${contact}</small></span>${icon('arrow')}</a>
  </div></div>
  <div class=prefLinks><h3>${t('Po ruce','Быстрые ссылки')}</h3><div class=prefCard>${external.map(([title,url])=>`<a href="${url}" rel="noopener noreferrer" target="_blank">${title}${icon('outward')}</a>`).join('')}</div></div>
- <form class=prefLogout action="/"><button type=submit>${icon('exit')}${pref(5)}</button></form>
- ${btn('deleteAccount',rw(0),'','prefDelete danger')}
+ <div class="prefCard prefOut"><form class=prefLogout action="/"><button type=submit>${pref(5)}</button></form>
+ ${btn('deleteAccount',rw(0),'','prefDelete')}</div>
  </div><small class=prefNote>${t('Neoficiální prototyp. Přístup je omezený. Nezveřejňuj citlivé údaje ani cizí práce bez souhlasu.','Неофициальный закрытый прототип. Не публикуй личные данные и чужие работы без разрешения.')}</small>`
 }
 
@@ -2616,11 +2738,13 @@ scheduleLock()
 
 // A question in the look of the app. The browser's own window stays for browsers that cannot animate it.
 const canLeave=!!window.CSS?.supports?.('transition-behavior','allow-discrete')
-function ask(text){
+// The button says what will happen, not just "Confirm". When the deed itself is a cancellation, the way out is called "Back".
+const bare=s=>s.replace(/^¿|\s*[?？]$/g,'')
+function ask(text,deed,back,erase=true){
  if(!canLeave)return Promise.resolve(confirm(text))
  return new Promise(done=>{
   const box=document.createElement('dialog');box.className='asking';box.setAttribute('role','alertdialog');box.setAttribute('aria-labelledby','askText')
-  box.innerHTML=`<p id=askText>${esc(text)}</p><div class=row><button type=button class=soft autofocus>${msg(26)}</button><button type=button class="primary yes">${t('Potvrdit','Подтвердить')}</button></div>`
+  box.innerHTML=`<p id=askText>${esc(text)}</p><div class=row><button type=button class=soft autofocus>${esc(back||t('Zrušit','Отменить'))}</button><button type=button class="yes${erase?' erase':''}">${esc(deed)}</button></div>`
   document.body.append(box);gentle(box)
   const [no,yes]=box.querySelectorAll('button')
   no.onclick=()=>box.close();yes.onclick=()=>box.close('yes')
@@ -2637,6 +2761,18 @@ function spreadTheme(from){
  root.classList.add('inking')
  document.startViewTransition(()=>window.folioTheme()).finished.finally(()=>root.classList.remove('inking'))
 }
+// Text follows the size chosen in the settings of an iPhone (Dynamic Type). Android and computers do it by themselves.
+function textSize(){
+ if(!window.CSS?.supports?.('font','-apple-system-body')||!CSS.supports('-webkit-touch-callout','none'))return
+ const probe=document.createElement('i')
+ probe.style.cssText='position:absolute;font:-apple-system-body;-webkit-text-size-adjust:100%'
+ document.body.append(probe)
+ const size=parseFloat(getComputedStyle(probe).fontSize)/17||1
+ probe.remove()
+ document.documentElement.style.webkitTextSizeAdjust=Math.round(Math.min(1.35,Math.max(.85,size))*100)+'%'
+ document.documentElement.toggleAttribute('data-big',size>1.15)
+}
+textSize();document.addEventListener('visibilitychange',()=>{if(!document.hidden)textSize()})
 function toast(s){$('note').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('note').textContent='',3800)}
 function banner(){
  const b=state.banner
@@ -2894,7 +3030,7 @@ function board(){
  <small class=bookmarkPrivate>${icon('campus')}${msg(1)}</small>
  <div class=launchers>${kinds.map((k,i)=>`<button data-a="plan:${k}" title="${esc(msg(6+i))}">${draw(k)}<strong>${msg(3+i)}</strong><small>${msg(6+i)}</small></button>`).join('')}</div>
  <button type=button class="box menzaCard" data-a=menza>${icon('menza')}<span><strong>${mz(0)}</strong><small>${mz(1)}</small></span>${icon('arrow')}</button>
- <div class=boardSearch>${icon('search')}<input id=findActivity type=search aria-label="${msg(10)}" placeholder="${({ru:'Тема, место или факультет',cs:'Téma, místo či fakulta',uk:'Тема, місце або факультет',en:'Topic, place or faculty',de:'Thema, Ort oder Fakultät',es:'Tema, lugar o facultad',fr:'Sujet, lieu ou faculté',pl:'Temat, miejsce lub wydział',sk:'Téma, miesto či fakulta',zh:'主题、地点或院系'})[lang]||msg(10)}" value="${esc(needle)}"></div>
+ <div class=boardSearch>${icon('search')}<input id=findActivity type=search enterkeyhint=search aria-label="${msg(10)}" placeholder="${({ru:'Тема, место или факультет',cs:'Téma, místo či fakulta',uk:'Тема, місце або факультет',en:'Topic, place or faculty',de:'Thema, Ort oder Fakultät',es:'Tema, lugar o facultad',fr:'Sujet, lieu ou faculté',pl:'Temat, miejsce lub wydział',sk:'Téma, miesto či fakulta',zh:'主题、地点或院系'})[lang]||msg(10)}" value="${esc(needle)}"></div>
  <div class=boardTabs>${filters.map((v,i)=>`<button data-a="filterBoard:${v}" aria-pressed="${choice===v}">${msg(11+i)}</button>`).join('')}</div><div id=resultsBoard aria-live=polite></div>`
  $('findActivity').oninput=e=>{needle=e.target.value;listBoard()}
  listBoard()
@@ -2911,7 +3047,7 @@ function listBoard(){
 }
 function plan(kind,x){
  const local=x?.start?new Date(x.start-new Date(x.start).getTimezoneOffset()*60000).toISOString().slice(0,16):''
- popup(x?ew(3):msg(3+kinds.indexOf(kind)),`<small class=planHint>${x?ew(14):msg(33)}</small><label>${msg(16)}<input name=title required maxlength=90 value="${esc(x?.title)}"></label>${kind==='group'?'':`<label>${msg(18)}<input type=datetime-local required name=start value="${local}"></label>`}<label>${msg(17)}<input required name=place maxlength=150 value="${esc(x?.place)}"></label><label>${msg(19)}<input type=number name=limit required min=${Math.max(2,x?.count||0)} max=500 value="${x?.limit||(kind==='event'?50:8)}"></label><label>${msg(20)}<textarea maxlength=800 name=details>${esc(x?.details)}</textarea></label>`,v=>{
+ popup(x?ew(3):msg(3+kinds.indexOf(kind)),`<small class=planHint>${x?ew(14):msg(33)}</small><label>${msg(16)}<input name=title required maxlength=90 value="${esc(x?.title)}"></label>${kind==='group'?'':`<label>${msg(18)}<input type=datetime-local required name=start value="${local}"></label>`}<label>${msg(17)}<input required name=place maxlength=150 value="${esc(x?.place)}"></label><label>${msg(19)}<input type=number inputmode=numeric name=limit required min=${Math.max(2,x?.count||0)} max=500 value="${x?.limit||(kind==='event'?50:8)}"></label><label>${msg(20)}<textarea maxlength=800 name=details>${esc(x?.details)}</textarea></label>`,v=>{
  const start=kind==='group'?null:x&&v.start===local?x.start:new Date(v.start).getTime()
  if(kind!=='group'&&!(start>Date.now())){$('error').textContent=msg(32);return}
  return x?{...v,op:'editActivity',id:x.id,start}:{...v,op:'organize',kind,start}
@@ -3057,7 +3193,7 @@ function bookmarks(rows,tabs){
  }
  const counts=Object.entries(labels()).map(([k,v])=>[k,v,k==='all'?rows.length:rows.filter(p=>p.cat===k).length]).filter(x=>x[2])
  if(!counts.some(([k])=>k===savedTopic))savedTopic='all'
- return head+`<input type=search id=bookmarkSearch value="${esc(savedQuery)}" placeholder="${savedLabel(4)}" aria-label="${savedLabel(4)}">
+ return head+`<input type=search enterkeyhint=search id=bookmarkSearch value="${esc(savedQuery)}" placeholder="${savedLabel(4)}" aria-label="${savedLabel(4)}">
  <div class=chips>${counts.map(([k,v,n])=>btn('savedTopic:'+k,v+' · '+n,'',savedTopic===k?'active':'')).join('')}</div><div id=bookmarkList>${bookmarkResults(rows)}</div>`
 }
 function bookmarkResults(rows){
@@ -3259,7 +3395,7 @@ function paintShelf(){
  <div class="row wrap shelfTitle" ${!current&&!subset(shelfMode).length?'hidden':''}><h3>${esc(title)}</h3>${current?btn('renameFolder',sw(8),'pen','push')+btn('dropFolder','','trash','danger',sw(9)):''}</div><div id=readingList></div>`)
  if(!active){
   const papers=subset(shelfMode)
-  $('readingList').innerHTML=(papers.length>1?`<input type=search id=bookFilter placeholder="${sw(24)}" aria-label="${sw(24)}">`:'')+'<div id=bookRows></div>'
+  $('readingList').innerHTML=(papers.length>1?`<input type=search enterkeyhint=search id=bookFilter placeholder="${sw(24)}" aria-label="${sw(24)}">`:'')+'<div id=bookRows></div>'
   const show=q=>{
    const list=papers.filter(x=>normal([x.title,x.author,x.doi].join(' ')).includes(normal(q.trim())))
    $('bookRows').innerHTML=list.map(x=>paperCard(x,x.key,true)).join('')||`<div class=emptyBooks>${blank(q?'search':'lib')}<h3>${q?msg(31):sw(16)}</h3>${q?btn('clearBookFilter',savedLabel(6),'refresh','soft'):'<p>'+sw(17)+'</p>'+btn('focusCatalog',t('Hledat','Искать'),'search','soft')}</div>`
@@ -3303,13 +3439,13 @@ async function shelfAction(op,id){
  if(op==='renameFolder')return shelfDialog(null,shelf.folders.find(f=>f.id===shelfMode))
  if(op==='filePaper')return shelfDialog(found.rows[id])
  if(op==='editPaper')return shelfDialog(shelf.papers.find(x=>x.key===id))
- if(op==='dropFolder'&&await ask(sw(10)))await shelfRequest({op:'drop',id:shelfMode})
- if(op==='forgetPaper'&&await ask(sw(12)))await shelfRequest({op:'forget',id})
+ if(op==='dropFolder'&&await ask(sw(10),sw(9)))await shelfRequest({op:'drop',id:shelfMode})
+ if(op==='forgetPaper'&&await ask(sw(12),sw(11)))await shelfRequest({op:'forget',id})
 }
 
 function library(){
  const uk=base+'search?'+new URLSearchParams({vid:'420CKIS_INST:UKAZ',tab:'Everything',search_scope:'MyInst_and_CI',query:['any','title','creator'][field]+',contains,'+query,facet:'rtype,include,articles,1'})
- return `<div class=bookmarkHead><h2>${t('Knihovna','Библиотека')}</h2><b id=paperCount hidden></b></div><small class=bookmarkPrivate>${icon('lib')} UKAŽ · Crossref</small><form id=search class=box><div class="row queryRow"><input role=combobox autocomplete=off aria-label="${t('Téma, autor nebo DOI','Тема, автор или DOI')}" aria-autocomplete=list aria-controls=catalogItems aria-expanded=false required ${pending?"disabled":""} name=q maxlength=160 value="${esc(query)}" placeholder="${t('Téma, autor nebo DOI','Тема, автор или DOI')}"><button class=primary aria-label="${t('Hledat','Искать')}" ${pending?'disabled':''}>${icon('search')}<span>${t('Hledat','Искать')}</span></button><div id=catalogMenu hidden><div id=catalogItems role=listbox aria-label="${hintLabel(5)}"></div><div id=catalogStatus role=status></div></div></div><div class=row><select ${pending?"disabled":""} name=field aria-label="${t('Všechna pole','Все поля')}">${[t('Všechna pole','Все поля'),t('Název','Название'),t('Autor','Автор')].map((x,i)=>'<option value='+i+(i===field?' selected':'')+'>'+x+'</option>').join('')}</select><select ${pending?"disabled":""} name=src aria-label="UKAŽ / Crossref"><option value=uk>UKAŽ</option><option value=cross ${src==='cross'?'selected':''}>Crossref</option></select></div></form><div id=shelf></div><div id=paperResults>${query?link(uk,t('Hledat na UKAŽ','Искать в UKAŽ')):''}${pending?catalogWait(hintLabel(2)):found?.error?`<p>${t('Zdroj není dostupný. Vyzkoušej druhý katalog.','Источник не ответил. Выбери другой каталог.')}</p>`:found?(found.instead?`<p class=instead><span>${ew(13)}</span>${btn('askAgain',mz(9),'refresh','soft')}</p>`:'')+(found.single?btn('allPapers',hintLabel(6),'','soft'):`<div class=row>${t('Výsledky','Результаты')} · ${found.total}<span class=push></span>${page?btn('prev','←'):''} ${page+1} ${(page+1)*15<found.total&&page<99?btn('next','→'):''}</div>`)+found.rows.map((x,i)=>paperCard(x,i)).join(''):''}</div>`
+ return `<div class=bookmarkHead><h2>${t('Knihovna','Библиотека')}</h2><b id=paperCount hidden></b></div><small class=bookmarkPrivate>${icon('lib')} UKAŽ · Crossref</small><form id=search class=box><div class="row queryRow"><input role=combobox enterkeyhint=search autocomplete=off aria-label="${t('Téma, autor nebo DOI','Тема, автор или DOI')}" aria-autocomplete=list aria-controls=catalogItems aria-expanded=false required ${pending?"disabled":""} name=q maxlength=160 value="${esc(query)}" placeholder="${t('Téma, autor nebo DOI','Тема, автор или DOI')}"><button class=primary aria-label="${t('Hledat','Искать')}" ${pending?'disabled':''}>${icon('search')}<span>${t('Hledat','Искать')}</span></button><div id=catalogMenu hidden><div id=catalogItems role=listbox aria-label="${hintLabel(5)}"></div><div id=catalogStatus role=status></div></div></div><div class=row><select ${pending?"disabled":""} name=field aria-label="${t('Všechna pole','Все поля')}">${[t('Všechna pole','Все поля'),t('Název','Название'),t('Autor','Автор')].map((x,i)=>'<option value='+i+(i===field?' selected':'')+'>'+x+'</option>').join('')}</select><select ${pending?"disabled":""} name=src aria-label="UKAŽ / Crossref"><option value=uk>UKAŽ</option><option value=cross ${src==='cross'?'selected':''}>Crossref</option></select></div></form><div id=shelf></div><div id=paperResults>${query?link(uk,t('Hledat na UKAŽ','Искать в UKAŽ')):''}${pending?catalogWait(hintLabel(2)):found?.error?`<p>${t('Zdroj není dostupný. Vyzkoušej druhý katalog.','Источник не ответил. Выбери другой каталог.')}</p>`:found?(found.instead?`<p class=instead><span>${ew(13)}</span>${btn('askAgain',mz(9),'refresh','soft')}</p>`:'')+(found.single?btn('allPapers',hintLabel(6),'','soft'):`<div class=row>${t('Výsledky','Результаты')} · ${found.total}<span class=push></span>${page?btn('prev','←'):''} ${page+1} ${(page+1)*15<found.total&&page<99?btn('next','→'):''}</div>`)+found.rows.map((x,i)=>paperCard(x,i)).join(''):''}</div>`
 }
 async function search(){
  if(pending)return
@@ -3447,8 +3583,27 @@ gentle(modal)
 const sceneArt=document.querySelector('#folioLaunch>svg')?.outerHTML||''
 // The window leaves with a movement, so its content waits until it is gone.
 function emptyModal(){if(!modal.open){modal.replaceChildren();modal.className='';modal.onkeydown=null}}
-modal.addEventListener('close',()=>{clearTimeout(storyTimer);if(canLeave&&!reduce.matches)setTimeout(emptyModal,280);else emptyModal()})
+modal.addEventListener('close',()=>{modal.dataset.draft='';clearTimeout(storyTimer);if(canLeave&&!reduce.matches)setTimeout(emptyModal,280);else emptyModal()})
 modal.addEventListener('click',e=>{if(e.target===modal&&!modal.querySelector('textarea,input'))modal.close()})
+// A half-written text does not vanish with one careless swipe.
+const draftWords={
+ ru:'Удалить черновик? Текст не сохранится.|Удалить черновик|Продолжить',
+ cs:'Zahodit koncept? Text se neuloží.|Zahodit koncept|Pokračovat v psaní',
+ uk:'Видалити чернетку? Текст не збережеться.|Видалити чернетку|Писати далі',
+ en:'Discard this draft? The text will not be saved.|Discard draft|Keep writing',
+ sk:'Zahodiť koncept? Text sa neuloží.|Zahodiť koncept|Písať ďalej',
+ de:'Entwurf verwerfen? Der Text wird nicht gespeichert.|Entwurf verwerfen|Weiterschreiben',
+ es:'¿Descartar el borrador? El texto no se guardará.|Descartar borrador|Seguir escribiendo',
+ fr:'Supprimer ce brouillon ? Le texte ne sera pas enregistré.|Supprimer le brouillon|Continuer',
+ pl:'Odrzucić szkic? Tekst nie zostanie zapisany.|Odrzuć szkic|Pisz dalej',
+ zh:'放弃草稿？文字不会保存。|放弃草稿|继续编辑'
+}
+const unsaved=()=>modal.open&&modal.dataset.draft==='1'&&[...modal.querySelectorAll('textarea,input:not([type=radio],[type=checkbox],[type=file],[type=search],[readonly])')].some(f=>f.value.trim()&&f.value!==f.defaultValue)
+async function leaveModal(){
+ if(unsaved()&&!await ask(...(draftWords[lang]||draftWords.en).split('|')))return
+ modal.close()
+}
+modal.addEventListener('cancel',e=>{if(unsaved()){e.preventDefault();leaveModal()}})
 // On a phone the window can be pulled down by its title or thrown away with a quick swipe.
 let pull=null
 modal.addEventListener('pointerdown',e=>{
@@ -3464,7 +3619,7 @@ for(const end of ['pointerup','pointercancel'])modal.addEventListener(end,()=>{
  if(!pull)return
  const gone=end==='pointerup'&&(pull.d>120||pull.d>30&&pull.d/(Date.now()-pull.at)>.6)
  pull=null
- if(gone)modal.close()
+ if(gone)leaveModal()
  modal.style.transition=modal.style.transform=''
 })
 function mediaPick(name,hint){
@@ -3473,8 +3628,8 @@ function mediaPick(name,hint){
 }
 const closeButton=label=>`<button type=button data-a=close class=push title="${label}" aria-label="${label}">${icon('cross')}</button>`
 function popup(title,body,save){
- modal.className=''
- modal.innerHTML=`<div class=row><h2 tabindex=-1 autofocus>${title}</h2>${closeButton(({cs:'Zavřít',ru:'Закрыть',uk:'Закрити',sk:'Zavrieť',de:'Schließen',es:'Cerrar',fr:'Fermer',pl:'Zamknij',zh:'关闭'})[lang]||'Close')}</div><form id=dialogform>${body}<p id=error></p>${save?'<button class=primary>'+t('Potvrdit','Подтвердить')+'</button>':''}</form>`
+ modal.className='';modal.dataset.draft=save?'1':''
+ modal.innerHTML=`<div class=row><h2 tabindex=-1 autofocus>${title}</h2>${closeButton(({cs:'Zavřít',ru:'Закрыть',uk:'Закрити',sk:'Zavrieť',de:'Schließen',es:'Cerrar',fr:'Fermer',pl:'Zamknij',zh:'关闭'})[lang]||'Close')}</div><form id=dialogform>${body}<p id=error></p>${save?'<button class=primary>'+t('Uložit','Сохранить')+'</button>':''}</form>`
  for(const input of modal.querySelectorAll('.mediaPick input')){
   const label=input.parentElement.querySelector('small'),hint=label.textContent
   input.addEventListener('change',()=>{label.textContent=input.files[0]?.name||hint})
@@ -3581,7 +3736,7 @@ document.addEventListener('click',async e=>{
   listBoard();return rise($('main').querySelectorAll('article'))
  }
  if(['attend','withdraw','cancelActivity'].includes(op)){
-  if(op==='cancelActivity'&&!await ask(msg(34)))return
+  if(op==='cancelActivity'&&!await ask(msg(34),bare(msg(34)),im(37)))return
   if(!await refresh({op,id}))await refresh()
   return
  }
@@ -3589,7 +3744,7 @@ document.addEventListener('click',async e=>{
  if(op==='myPosts'){privatePosts=id==='private';friendsOpen=id==='friends';accountPage();return rise(document.querySelectorAll('.userTabs~*'))}
  if(['feed','campus','saved','lib','account','more','chats'].includes(op)){if(op==='lib'&&tab!=='lib'&&shelf&&!shelfBusy)shelfRequest();visit(op);if(tab==='account'||tab==='campus'||tab==='feed'||tab==='saved')refresh();if(tab==='more')loadChatReports();return}
  if(op==='im')return chatAction(id,cid)
- if(op==='close')return modal.close()
+ if(op==='close')return leaveModal()
  if(op==='prefEdit'){
   fromPrefs=true;fromAccount=false;tab='profile'
   return turn(()=>{
@@ -3604,7 +3759,7 @@ document.addEventListener('click',async e=>{
  if(op==='editself'){fromPrefs=false;if(location.hash==='#campus'||eventKey())history.pushState(null,'',location.pathname+location.search);modal.close();tab='profile';return turn(()=>{render();scrollTo(0,0)})}
  if(op==='story')return composeStory()
  if(op==='watch')return showStory(id)
- if(op==='unstory'){if(await ask(t('Opravdu smazat?','Удалить безвозвратно?'))&&await refresh({op,id}))modal.close();return}
+ if(op==='unstory'){if(await ask(t('Opravdu smazat?','Удалить безвозвратно?'),t('Smazat','Удалить'))&&await refresh({op,id}))modal.close();return}
  if(op==='begin'||op==='lock')return factor(op)
  if(op==='disable'){
   popup(w(10)+' · 2FA',codeInput(false)+`<button class=primary>${w(10)}</button>`)
@@ -3651,7 +3806,7 @@ document.addEventListener('click',async e=>{
  if(op==='share'){const x=found.rows[id];return create('study',x.title+'\n'+(x.doi?'https://doi.org/'+x.doi:base+'search?vid=420CKIS_INST:UKAZ&query=any,contains,'+encodeURIComponent(x.title)))}
  if(op==='next'||op==='prev'){if(!pending)page+=op==='next'?1:-1;scrollTo(0,0);return search()}
  if(op==='chat'){justOpened='';if(opened.has(id))opened.delete(id);else{opened.add(id);justOpened=id}render();if(justOpened)document.querySelector('article[data-post="'+CSS.escape(id)+'"] .replyForm')?.scrollIntoView?.({block:'nearest',behavior:reduce.matches?'auto':'smooth'});justOpened='';return}
- if(['remove','uncomment'].includes(op)&&!await ask(t('Opravdu smazat?','Удалить безвозвратно?')))return
+ if(['remove','uncomment'].includes(op)&&!await ask(t('Opravdu smazat?','Удалить безвозвратно?'),t('Smazat','Удалить')))return
  await refresh({op,id,cid})
 })
 // On iPhone a pressed button answers to the finger only when the page listens to touches.
