@@ -59,7 +59,7 @@ async function page(uid,t){
  const html=await (await app.fetch(new Request(origin+'/'))).text()
  const dom=new JSDOM(html,{runScripts:'dangerously',url:origin+'/api/campus',pretendToBeVisual:true,beforeParse(w){
   w.scrollTo=()=>{};w.localStorage.folioLang='en';w.confirm=()=>true;w.matchMedia=()=>({matches:false});w.Element.prototype.getAnimations=()=>[]
-  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))}
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;if(this.className==='asking')this.querySelector('.yes').click()};w.HTMLDialogElement.prototype.close=function(v){this.open=false;if(v)this.returnValue=v;this.dispatchEvent(new w.Event('close'))}
   w.fetch=async(url,o={})=>{const path=new URL(url,origin).searchParams.get('path');return path==='/feed'?call(uid,o.body&&JSON.parse(o.body)):new Response('{}',{status:404})}
  }})
  t.after(()=>dom.window.close())

@@ -50,6 +50,10 @@ Posts are deleted after 60 days, or after 180 days if someone bookmarked them. W
 
 **Profile → Settings → Delete account** permanently erases the user's content, library, 2FA data and passkey record, and ends all sessions. Only a random session marker remains.
 
+### Friends, usernames and QR codes
+
+Everybody has a unique username (`@name`): the server makes one from the name, and the person can change it. **Profile → QR** shows a personal code. A phone camera opens `/#u/username/KEY`, which leads through the sign-in to the profile with an “Add friend” button. The key means the owner showed the code, so the friendship starts at once; without it the other person has to accept. The key can be changed at any time. Friends write to each other without a request. The part after `#` never reaches the server logs. `qrCode` in `lib/app.js` draws the code; `public/jsqr.js` reads it on phones whose browser cannot.
+
 ### Chats
 
 People find each other by name. A stranger can send one message, and the chat starts once the other person accepts it. Groups are joined by accepting an invitation. Blocking closes a chat for both people. The moderator sees only reported messages.
