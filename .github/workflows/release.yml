@@ -64,6 +64,7 @@ jobs:
               success)
                 # Also confirm that the live site serves the files of this release.
                 if curl -fsS "$site/" | cmp -s - public/index.html &&
+                   curl -fsS "$site/download" | cmp -s - public/download.html &&
                    curl -fsS "$site/device.js" | cmp -s - public/device.js &&
                    curl -fsS "$site/demo.html" | cmp -s - public/demo.html; then
                   echo "Live site matches this release"; exit 0

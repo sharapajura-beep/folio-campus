@@ -1,0 +1,144 @@
+<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Folio Campus pro Mac a Windows</title><meta name="description" content="Stáhni si Folio Campus do počítače: aplikace pro Mac a Windows. Download Folio Campus for Mac and Windows.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Folio Campus"><meta property="og:title" content="Folio Campus pro Mac a Windows"><meta property="og:url" content="https://folio-campus.vercel.app/download"><meta property="og:image" content="https://folio-campus.vercel.app/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" sizes="32x32" href="/32.png?v=dialog1"><link rel="apple-touch-icon" href="/180.png?v=dialog1"><meta name="theme-color" content="#0d1a44">
+<style>
+@font-face{font-family:Manrope;src:url(/manrope-latin.woff2) format("woff2");font-weight:600 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Manrope;src:url(/manrope-latin-ext.woff2) format("woff2");font-weight:600 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+2113}
+@font-face{font-family:Manrope;src:url(/manrope-cyrillic.woff2) format("woff2");font-weight:600 800;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+:is(h1,h2,.get b,header a){font-family:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+:root{color-scheme:light;--ink:#1a1730;--grey:#5f5c75;--accent:#4433b0;--tint:#eceafd;--bg:#f5f4fb;--card:#fff;--night:#1d2450;--side:max(5vw,calc(50vw - 540px))}
+:root[data-theme=dark]{color-scheme:dark;--ink:#eeecf8;--grey:#aaa6c2;--accent:#beb4ff;--tint:#2c2752;--bg:#110f1c;--card:#1b1829}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+.sky{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:linear-gradient(#0d1a44,#2c2867 38%,#7a4287 66%,#dd6a7c 88%,#f59b78)}
+.sky>.pragueScene{position:absolute;inset:auto 0 0;width:100%;height:230px;z-index:-1}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(20px + env(safe-area-inset-top)) var(--side) 20px}
+header a{display:flex;align-items:center;gap:5px;color:#fff;text-decoration:none;font-size:18px;font-weight:800;letter-spacing:-.03em}header a span{color:#ffb3c0}
+header img{border-radius:10px;margin-right:6px}
+select{appearance:none;font:inherit;font-size:14px;font-weight:500;border:0;background:#ffffff24 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 12px center/16px no-repeat;border-radius:20px;padding:9px 36px 9px 16px;color:#fff;max-width:44vw}select option{color:#1a1730}
+.hero{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:56px;align-items:start;padding:44px 0 0 var(--side)}
+.words{position:relative;z-index:1;padding:28px 0 250px}
+h1{font-size:clamp(38px,4.6vw,58px);font-weight:800;line-height:1.06;letter-spacing:-.035em;margin:0 0 18px;text-wrap:balance}
+.words p{font-size:18px;line-height:27px;margin:0 0 30px;opacity:.92}
+.get{display:flex;align-items:center;gap:16px;text-decoration:none;border-radius:20px;padding:14px 22px;margin:0 0 12px;color:#fff;background:#0d1a4466;box-shadow:inset 0 0 0 1.5px #ffffff70;transition:background .2s,color .2s,transform .2s}
+.get svg{width:30px;height:30px;flex:none}
+.get b{display:block;font-size:18px;font-weight:700;line-height:24px;letter-spacing:-.01em}
+.get small{display:block;font-size:14px;line-height:20px;opacity:.85}
+.get.mine{background:#fff;color:#2b2168;box-shadow:0 14px 40px #0a0c3059}
+.get:hover{background:#0d1a4499}.get.mine:hover{background:#eceafd}
+.get:active{transform:scale(.98)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.sky :focus-visible{outline-color:#fff}
+/* The window takes the shape of the system whose button is chosen. */
+.window{align-self:end;position:relative;width:min(860px,58vw);margin-bottom:-60px;border-radius:14px;background:#fff;color:#1a1730;box-shadow:0 30px 90px #0a0c3099;overflow:hidden;transition:border-radius .25s}
+.window[data-os=windows]{border-radius:8px}
+.bar{position:relative;height:36px;background:#eceaf5;font-size:13px;font-weight:600}
+.bar span{position:absolute;inset:0;display:flex;align-items:center;transition:opacity .25s}
+.bar .mac{gap:8px;padding-left:14px}.bar i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.bar i+i{background:#febc2e}.bar i+i+i{background:#28c840}
+.bar .win{gap:8px;padding-left:12px}.bar img{border-radius:4px}.bar svg{margin-left:auto;width:132px;height:36px}
+.window[data-os=mac] .win,.window[data-os=windows] .mac{opacity:0}
+.shot{display:block;width:100%;height:auto;aspect-ratio:1520/953}
+main{padding:64px var(--side) 72px}
+h2{font-size:28px;font-weight:800;letter-spacing:-.025em;line-height:1.2;margin:0 0 28px}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.how section{background:var(--card);border-radius:24px;padding:28px 30px 30px;scroll-margin:24px}
+.how section:target,.how section.now{box-shadow:0 0 0 2px var(--accent)}
+.how h3{display:flex;align-items:center;gap:10px;font-size:18px;line-height:24px;margin:0 0 18px}.how h3 svg{width:22px;height:22px;color:var(--accent)}
+ol{list-style:none;counter-reset:step;margin:0;padding:0;display:grid;gap:16px}
+li{counter-increment:step;position:relative;padding-left:42px;min-height:28px;padding-top:2px}
+li::before{content:counter(step);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--accent);font-size:14px;font-weight:700;line-height:28px;text-align:center}
+.more{max-width:680px;margin-top:32px}.more p{margin:0 0 12px;color:var(--grey)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:860px){
+ header{padding:calc(14px + env(safe-area-inset-top)) 20px 10px}
+ .hero{display:block;padding:14px 20px 0}
+ .words{padding:14px 0 36px}h1{font-size:34px;margin-bottom:10px}.words p{font-size:16px;line-height:23px;margin-bottom:22px}
+ .window{width:calc(100% + 60px);margin-bottom:-40px}
+ .sky>.pragueScene{height:128px}
+ main{padding:44px 20px calc(48px + env(safe-area-inset-bottom))}h2{font-size:24px;margin-bottom:20px}
+ .how{grid-template-columns:1fr;gap:16px}.how section{padding:24px 20px;border-radius:20px}
+}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mac" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 9h6v6H9zM9 9V6.500A2.500 2.500 0 1 0 6.500 9zM15 9h2.500A2.500 2.500 0 1 0 15 6.500zM15 15v2.500a2.500 2.500 0 1 0 2.500-2.500zM9 15H6.500A2.500 2.500 0 1 0 9 17.500z"/></symbol><symbol id="windows" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h7.500v7.500H4zM12.500 4H20v7.500h-7.500zM4 12.500h7.500V20H4zM12.500 12.500H20V20h-7.500z"/></symbol></svg>
+<div class="sky">
+<header><a href="/"><img src="/192.png?v=dialog1" width="36" height="36" alt="">Folio <span>Campus</span></a><select aria-label="Language" id="lang"><option value="cs">Čeština</option><option value="ru">Русский</option><option value="uk">Українська</option><option value="en">English</option></select></header>
+<div class="hero"><div class="words"><h1 data-t="0"></h1><p data-t="1"></p>
+<div id="buttons"><a class="get" data-os="mac" href="https://github.com/sharapajura-beep/folio-campus/releases/latest/download/Folio-Campus-Mac.dmg"><svg aria-hidden="true"><use href="#mac"/></svg><span><b data-t="2"></b><small data-t="3"></small></span></a>
+<a class="get" data-os="windows" href="https://github.com/sharapajura-beep/folio-campus/releases/latest/download/Folio-Campus-Windows-Setup.exe"><svg aria-hidden="true"><use href="#windows"/></svg><span><b data-t="4"></b><small data-t="5"></small></span></a></div></div>
+<div class="window" id="window" data-os="mac" aria-hidden="true"><div class="bar"><span class="mac"><i></i><i></i><i></i></span><span class="win"><img src="/32.png?v=dialog1" width="16" height="16" alt="">Folio Campus<svg viewBox="0 0 132 36" fill="none" stroke="#1a1730" stroke-width="1.1"><path d="M17 18.500h10M61.500 13.500h9v9h-9zM105 13l10 10M115 13l-10 10"/></svg></span></div><img class="shot" src="/app-window.jpg" width="1520" height="953" alt=""></div></div>
+<svg class=pragueScene aria-hidden=true viewBox="0 0 2000 270" preserveAspectRatio="xMidYMax slice" ><circle class=sceneSun cx=1150 cy=78 r=50 fill="#ffc27d"/><g opacity=.5><path fill="#c3a9d6" d="M452 112V78H560V68H640V78H752V112ZM590.5 74V26.1L596 14L601.5 26.1V74ZM610.5 74V26.1L616 14L621.5 26.1V74ZM590 80V48H664L672 60V80ZM657 64V17.400000000000002L664 2L671 17.400000000000002V64ZM1216 176V112Q1216 92 1236 90V80L1240 68L1244 80V90Q1264 92 1264 112V176ZM1277 176V89.4L1284 74L1291 89.4V176Z"/><path fill="#dccbe8" d="M210 176Q330 100 520 92T860 112T1230 176Z"/><path fill="#b59ccc" d="M-14 176V152L9 140L32 152V176ZM40 176V138L66.5 121L93 138V176ZM94 176V147L119.5 134L145 147V176ZM148 176V133L172.5 115L197 133V176ZM202 176V142L225.5 128L249 142V176ZM256 176V151L283 132L310 151V176ZM310 176V137L336 122L362 137V176ZM364 176V146L389 126L414 146V176ZM418 176V132L442 116L466 132V176ZM472 176V141L495 129L518 141V176ZM526 176V150L552.5 133L579 150V176ZM580 176V136L605.5 123L631 136V176ZM634 176V145L658.5 127L683 145V176ZM688 176V131L711.5 117L735 131V176ZM742 176V140L769 121L796 140V176ZM796 176V149L822 134L848 149V176ZM850 176V135L875 115L900 135V176ZM904 176V144L928 128L952 144V176ZM958 176V130L981 118L1004 130V176ZM1012 176V139L1038.5 122L1065 139V176ZM1066 176V148L1091.5 135L1117 148V176ZM1120 176V134L1144.5 116L1169 134V176ZM1174 176V143L1197.5 129L1221 143V176ZM1228 176V152L1255 133L1282 152V176ZM1282 176V138L1308 123L1334 138V176ZM1336 176V147L1361 127L1386 147V176ZM1390 176V133L1414 117L1438 133V176ZM1444 176V142L1467 130L1490 142V176ZM1498 176V151L1524.5 134L1551 151V176ZM1552 176V137L1577.5 124L1603 137V176ZM1606 176V146L1630.5 128L1655 146V176ZM1660 176V132L1683.5 118L1707 132V176ZM1714 176V141L1741 122L1768 141V176ZM1768 176V150L1794 135L1820 150V176ZM1822 176V136L1847 116L1872 136V176ZM1876 176V145L1900 129L1924 145V176ZM1930 176V131L1953 119L1976 131V176ZM1984 176V140L2010.5 123L2037 140V176Z"/></g><path fill="#1d2450" d="M-90 270V214L-75 200L-61 214V270ZM46 270V214L61 200L75 214V270ZM182 270V214L197 200L211 214V270ZM318 270V214L333 200L347 214V270ZM454 270V214L469 200L483 214V270ZM590 270V214L605 200L619 214V270ZM726 270V214L741 200L755 214V270ZM862 270V214L877 200L891 214V270ZM998 270V214L1013 200L1027 214V270ZM1134 270V214L1149 200L1163 214V270ZM1270 270V214L1285 200L1299 214V270ZM1406 270V214L1421 200L1435 214V270ZM1542 270V214L1557 200L1571 214V270ZM1678 270V214L1693 200L1707 214V270ZM1814 270V214L1829 200L1843 214V270ZM1950 270V214L1965 200L1979 214V270Z"/><path fill="#2b3270" d="M984 174V90H981V83H1043V90H1040V174H1025V146Q1023 130 1012 124Q1001 130 999 146V174ZM988 83L1004.72 36.800000000000004H1019.28L1036 83ZM981.5 86V65.18L986 55.28L990.5 65.18V86ZM1033.5 86V65.18L1038 55.28L1042.5 65.18V86ZM404 174V118H401V111H447V118H444V174ZM408 111L418.8 80H429.2L440 111ZM401.5 114V103.10000000000001L406 93.2L410.5 103.10000000000001V114ZM437.5 114V103.10000000000001L442 93.2L446.5 103.10000000000001V114ZM455 174V132H452V125H488V132H485V174ZM459 125L466.1 103.5H473.9L481 125ZM452.5 128V123.30000000000001L457 113.4L461.5 123.30000000000001V128ZM478.5 128V123.30000000000001L483 113.4L487.5 123.30000000000001V128Z"/><path fill="#2b3270" fill-rule=evenodd d="M-20 172H2020V270H-20ZM-62 270V232A55 46 0 0 1 48 232V270ZM74 270V232A55 46 0 0 1 184 232V270ZM210 270V232A55 46 0 0 1 320 232V270ZM346 270V232A55 46 0 0 1 456 232V270ZM482 270V232A55 46 0 0 1 592 232V270ZM618 270V232A55 46 0 0 1 728 232V270ZM754 270V232A55 46 0 0 1 864 232V270ZM890 270V232A55 46 0 0 1 1000 232V270ZM1026 270V232A55 46 0 0 1 1136 232V270ZM1162 270V232A55 46 0 0 1 1272 232V270ZM1298 270V232A55 46 0 0 1 1408 232V270ZM1434 270V232A55 46 0 0 1 1544 232V270ZM1570 270V232A55 46 0 0 1 1680 232V270ZM1706 270V232A55 46 0 0 1 1816 232V270ZM1842 270V232A55 46 0 0 1 1952 232V270ZM1978 270V232A55 46 0 0 1 2088 232V270Z"/><g fill="#1d2450"><path transform="translate(-75 165)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(61 165) scale(-1 1)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(197 165)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(333 165) scale(-1 1)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(605 165) scale(-1 1)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(741 165)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(877 165) scale(-1 1)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(1149 165) scale(-1 1)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(1285 165)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(1421 165) scale(-1 1)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(1557 165)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(1693 165) scale(-1 1)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(1829 165)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/><path transform="translate(1965 165) scale(-1 1)" d="M-7 0V-6H7V0ZM-4-6Q-6-17-2-21A3.6 3.6 0 1 1 3-21Q5-18 9-25L11-24Q8-14 5-13L5-6Z"/></g><path fill=none stroke="#1d2450" stroke-width=2 d="M-7 166v-19m-4 0h8l-1.500-7h-5zM129 166v-19m-4 0h8l-1.500-7h-5zM265 166v-19m-4 0h8l-1.500-7h-5zM537 166v-19m-4 0h8l-1.500-7h-5zM673 166v-19m-4 0h8l-1.500-7h-5zM809 166v-19m-4 0h8l-1.500-7h-5zM1217 166v-19m-4 0h8l-1.500-7h-5zM1353 166v-19m-4 0h8l-1.500-7h-5zM1489 166v-19m-4 0h8l-1.500-7h-5zM1625 166v-19m-4 0h8l-1.500-7h-5zM1761 166v-19m-4 0h8l-1.500-7h-5zM1897 166v-19m-4 0h8l-1.500-7h-5zM2033 166v-19m-4 0h8l-1.500-7h-5z"/><path fill="#1d2450" d="M-20 165H984V172H-20ZM1040 165H2020V172H1040Z"/><path fill=none stroke="#ffc9a0" stroke-width=1.600 opacity=.85 d="M-20 178H2020M-68 232A61 52 0 0 1 54 232M68 232A61 52 0 0 1 190 232M204 232A61 52 0 0 1 326 232M340 232A61 52 0 0 1 462 232M476 232A61 52 0 0 1 598 232M612 232A61 52 0 0 1 734 232M748 232A61 52 0 0 1 870 232M884 232A61 52 0 0 1 1006 232M1020 232A61 52 0 0 1 1142 232M1156 232A61 52 0 0 1 1278 232M1292 232A61 52 0 0 1 1414 232M1428 232A61 52 0 0 1 1550 232M1564 232A61 52 0 0 1 1686 232M1700 232A61 52 0 0 1 1822 232M1836 232A61 52 0 0 1 1958 232M1972 232A61 52 0 0 1 2094 232M984 112h13m30 0h13M988 100v8m16-8v8m16-8v8m16-8v8"/><g class=sceneWater stroke="#ffc9a0" stroke-width=1.600 opacity=.7><path d="M-40 252h30m-52 10h36"/><path d="M96 252h41m-52 10h53"/><path d="M232 252h52m-52 10h40"/><path d="M368 252h37m-52 10h57"/><path d="M504 252h48m-52 10h44"/><path d="M640 252h33m-52 10h61"/><path d="M776 252h44m-52 10h48"/><path d="M912 252h55m-52 10h65"/><path d="M1048 252h40m-52 10h52"/><path d="M1184 252h51m-52 10h39"/><path d="M1320 252h36m-52 10h56"/><path d="M1456 252h47m-52 10h43"/><path d="M1592 252h32m-52 10h60"/><path d="M1728 252h43m-52 10h47"/><path d="M1864 252h54m-52 10h64"/><path d="M2000 252h39m-52 10h51"/></g></svg>
+</div>
+<main><h2 data-t="6"></h2>
+<div class="how" id="how"><section id="for-mac" data-os="mac"><h3><svg aria-hidden="true"><use href="#mac"/></svg>Mac</h3><ol><li data-t="7"></li><li data-t="8"></li><li data-t="9"></li></ol></section>
+<section id="for-windows" data-os="windows"><h3><svg aria-hidden="true"><use href="#windows"/></svg>Windows</h3><ol><li data-t="10"></li><li data-t="11"></li><li data-t="12"></li></ol></section></div>
+<div class="more"><p data-t="13"></p><p data-t="14"></p></div></main>
+<script>
+// <b> marks the words that stand on the buttons of macOS and Windows, in the language of the page.
+const phone='https://github.com/sharapajura-beep/folio-campus/releases/latest/download/Folio-Campus-Android.apk',source='https://github.com/sharapajura-beep/folio-campus/releases/latest'
+const copy={
+cs:['Folio do počítače','Nástěnka, akce a zprávy ve vlastním okně. Nemusíš je hledat mezi záložkami.','Stáhnout pro Mac','macOS 12 a novější','Stáhnout pro Windows','Windows 10 a 11','Jak aplikaci otevřít poprvé',
+'Otevři stažený soubor a přetáhni Folio Campus do složky Aplikace.',
+'Spusť Folio. Mac napíše, že aplikaci nejde ověřit. Klikni na <b>Hotovo</b>.',
+'Otevři Nastavení systému, dále <b>Soukromí a zabezpečení</b>, sjeď dolů a klikni na <b>Přesto otevřít</b>.',
+'Otevři stažený soubor. Pokud ho prohlížeč zadrží, zvol v seznamu stažených souborů <b>Zachovat</b>.',
+'Když se objeví modré okno, klikni na <b>Další informace</b> a pak na <b>Přesto spustit</b>.',
+'Klikni na <b>Nainstalovat</b>. Práva správce nepotřebuješ.',
+'Proč to varování? Folio je studentský projekt a zatím nemá placený certifikát pro vývojáře. Soubory jsou přímo z <a href="'+source+'">našeho GitHubu</a>.',
+'Do telefonu: <a href="'+phone+'">aplikace pro Android</a>. Na iPhonu otevři Folio v Safari a zvol Sdílet, potom Přidat na plochu.'],
+ru:['Folio на компьютер','Лента, события и сообщения в отдельном окне. Не нужно искать их среди вкладок.','Скачать для Mac','macOS 12 и новее','Скачать для Windows','Windows 10 и 11','Как открыть в первый раз',
+'Открой скачанный файл и перетащи Folio Campus в папку «Программы».',
+'Запусти Folio. Mac напишет, что не может проверить приложение. Нажми <b>Готово</b>.',
+'Открой Системные настройки, раздел <b>Конфиденциальность и безопасность</b>, прокрути вниз и нажми <b>Все равно открыть</b>.',
+'Открой скачанный файл. Если браузер его задержал, выбери <b>Сохранить</b> в списке загрузок.',
+'Если появится синее окно, нажми <b>Подробнее</b>, затем <b>Выполнить в любом случае</b>.',
+'Нажми <b>Установить</b>. Права администратора не нужны.',
+'Откуда предупреждение? Folio делают студенты, и платного сертификата разработчика у нас пока нет. Файлы лежат прямо на <a href="'+source+'">нашем GitHub</a>.',
+'На телефон: <a href="'+phone+'">приложение для Android</a>. На iPhone открой Folio в Safari и выбери «Поделиться», затем «На экран „Домой“».'],
+uk:['Folio на комп’ютер','Стрічка, події та повідомлення в окремому вікні. Не треба шукати їх серед вкладок.','Завантажити для Mac','macOS 12 і новіші','Завантажити для Windows','Windows 10 і 11','Як відкрити вперше',
+'Відкрий завантажений файл і перетягни Folio Campus у папку «Програми».',
+'Запусти Folio. Mac напише, що не може перевірити застосунок. Натисни <b>Готово</b>.',
+'Відкрий Системні параметри, розділ <b>Приватність і безпека</b>, прокрути вниз і натисни <b>Все одно відкрити</b>.',
+'Відкрий завантажений файл. Якщо браузер його затримав, дозволь зберегти файл у списку завантажень.',
+'Якщо з’явиться синє вікно, натисни <b>Докладніше</b> і підтвердь запуск.',
+'Натисни <b>Встановити</b>. Права адміністратора не потрібні.',
+'Чому є попередження? Folio роблять студенти, і платного сертифіката розробника в нас поки немає. Файли лежать прямо на <a href="'+source+'">нашому GitHub</a>.',
+'На телефон: <a href="'+phone+'">застосунок для Android</a>. На iPhone відкрий Folio у Safari та вибери «Поширити», потім «На початковий екран».'],
+en:['Folio on your computer','Posts, events and messages in their own window, so you don’t have to hunt for a tab.','Download for Mac','macOS 12 or later','Download for Windows','Windows 10 and 11','How to open it the first time',
+'Open the downloaded file and drag Folio Campus to the Applications folder.',
+'Open Folio. Your Mac will say it could not verify the app. Click <b>Done</b>.',
+'Open System Settings, go to <b>Privacy & Security</b>, scroll down and click <b>Open Anyway</b>.',
+'Open the downloaded file. If the browser holds it back, choose <b>Keep</b> in the list of downloads.',
+'If a blue window appears, click <b>More info</b>, then <b>Run anyway</b>.',
+'Click <b>Install</b>. You don’t need administrator rights.',
+'Why the warning? Folio is a student project and does not have a paid developer certificate yet. The files come straight from <a href="'+source+'">our GitHub</a>.',
+'On your phone: get the <a href="'+phone+'">Android app</a>. On iPhone, open Folio in Safari and choose Share, then Add to Home Screen.']
+}
+const el=id=>document.getElementById(id),lang=el('lang'),all=s=>document.querySelectorAll(s)
+let saved={};try{saved=localStorage}catch{}
+lang.value=[new URLSearchParams(location.search).get('lang'),saved.folioLang,(navigator.language||'').slice(0,2)].find(x=>Object.hasOwn(copy,x))||'en'
+const names={cs:'Folio Campus pro Mac a Windows',ru:'Folio Campus для Mac и Windows',uk:'Folio Campus для Mac і Windows',en:'Folio Campus for Mac and Windows'}
+function draw(){
+ document.documentElement.lang=lang.value;document.title=names[lang.value]
+ for(const x of all('[data-t]'))x.innerHTML=copy[lang.value][x.dataset.t]
+}
+lang.onchange=()=>{try{saved.folioLang=lang.value}catch{}draw()}
+draw()
+const dark=matchMedia('(prefers-color-scheme:dark)'),theme=()=>{document.documentElement.dataset.theme=saved.folioTheme==='dark'||saved.folioTheme!=='light'&&dark.matches?'dark':'light'}
+theme();dark.addEventListener?.('change',theme)
+// This computer's own system comes first. An iPad calls itself a Mac, so touch tells them apart.
+const agent=navigator.userAgent,own=/Windows/.test(agent)?'windows':/Macintosh/.test(agent)&&!(navigator.maxTouchPoints>1)?'mac':''
+if(own){
+ for(const box of [el('buttons'),el('how')])box.prepend(box.querySelector('[data-os='+own+']'))
+ el('buttons').firstElementChild.classList.add('mine')
+}
+const home=own||'mac',shape=os=>{el('window').dataset.os=os}
+shape(home)
+for(const a of all('.get')){
+ a.onpointerenter=a.onfocus=()=>shape(a.dataset.os)
+ a.onpointerleave=a.onblur=()=>shape(home)
+ // The file downloads in the background, so show what to do with it.
+ a.onclick=()=>setTimeout(()=>{
+  for(const s of all('.how section'))s.classList.toggle('now',s.dataset.os===a.dataset.os)
+  el('for-'+a.dataset.os).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})
+ },600)
+}
+</script></html>
