@@ -1024,8 +1024,16 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
       if (shape) undo(ctx)
     }
   }
-  /** A box's fill, its background images and its border. */
-  const paintFrame = (style: CSSStyleDeclaration, image: string, box: Box, rounded: () => Radius) => {
+  /** The background of the body covers the whole window, however short the page is (unless the root has its own). */
+  const wholePage = (box: Box): Box => {
+    const root = getComputedStyle(document.documentElement)
+    if (root.backgroundImage !== 'none' || isVisibleColor(root.backgroundColor)) return box
+    const x = Math.min(box.x, -originX)
+    const y = Math.min(box.y, -originY)
+    return { x, y, w: Math.max(box.x + box.w, innerWidth - originX) - x, h: Math.max(box.y + box.h, innerHeight - originY) - y }
+  }
+  /** A box's fill, its background images and its border. `onto` is what the first two cover, if it is more than the box. */
+  const paintFrame = (style: CSSStyleDeclaration, image: string, box: Box, rounded: () => Radius, onto = box) => {
     const fill = style.backgroundColor
     const filled = isVisibleColor(fill)
     const pictured = image !== 'none'
@@ -1033,24 +1041,24 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
     const hasBox = (filled || pictured) && style.backgroundClip !== 'text'
     if (hasBox && filled) {
       ctx.beginPath()
-      ctx.roundRect(box.x, box.y, box.w, box.h, rounded())
+      ctx.roundRect(onto.x, onto.y, onto.w, onto.h, rounded())
       ctx.fillStyle = fill
       ctx.fill()
     }
     if (hasBox && pictured) {
       // The part of the box inside the region: only the tiles that reach it are painted.
-      const bounds = { ...box }
+      const bounds = { ...onto }
       if (region) {
-        bounds.x = Math.max(box.x, region.left - originX)
-        bounds.y = Math.max(box.y, region.top - originY)
-        bounds.w = Math.min(box.x + box.w, region.right - originX) - bounds.x
-        bounds.h = Math.min(box.y + box.h, region.bottom - originY) - bounds.y
+        bounds.x = Math.max(onto.x, region.left - originX)
+        bounds.y = Math.max(onto.y, region.top - originY)
+        bounds.w = Math.min(onto.x + onto.w, region.right - originX) - bounds.x
+        bounds.h = Math.min(onto.y + onto.h, region.bottom - originY) - bounds.y
       }
       // A fixed background is laid out in the viewport, whatever the element's box.
       const area: Box = style.backgroundAttachment.includes('fixed') ? { x: -originX, y: -originY, w: innerWidth, h: innerHeight } : box
       ctx.save()
       ctx.beginPath()
-      ctx.roundRect(box.x, box.y, box.w, box.h, rounded())
+      ctx.roundRect(onto.x, onto.y, onto.w, onto.h, rounded())
       ctx.clip()
       paintBackgrounds(ctx, style, area, bounds, onStale)
       ctx.restore()
@@ -1133,7 +1141,7 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
         paintFrame(style, image, part, () => (own ??= radiusOf(style, part.w, part.h)))
         ctx.restore()
       }
-    } else paintFrame(style, image, box, rounded)
+    } else paintFrame(style, image, box, rounded, element === document.body ? wholePage(box) : box)
     if (element instanceof SVGSVGElement) {
       drawSvg(ctx, element, style.color, box, onStale, cacheKey)
       return
