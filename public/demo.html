@@ -810,6 +810,8 @@ dialog.storyModal.storyModal{width:min(420px,94vw);height:min(760px,92dvh);max-h
 .sky3{background:linear-gradient(160deg,#1a1d57,#4338b8 55%,#8f7bff)}
 .storyModal .withpic{background:#0d1014}
 .storyModal .withpic img{max-height:none;height:100%;position:absolute;inset:0}
+/* The rest of the frame around a photo is the same photo, out of focus */
+.haze.haze.haze{object-fit:cover;filter:blur(28px) brightness(.62) saturate(1.2);transform:scale(1.2)}
 .storyModal .withpic p{align-self:end;width:100%;padding:72px 24px 76px;font-size:18px;text-align:left;background:linear-gradient(transparent,#0d1014d9 60%);z-index:1}
 .storyBars{position:absolute;inset:12px 12px auto;z-index:3;display:flex;gap:4px}
 .storyBars i{flex:1;height:3px;border-radius:2px;background:#ffffff4d;overflow:hidden}
@@ -839,8 +841,15 @@ dialog.storyModal.storyModal{width:min(420px,94vw);height:min(760px,92dvh);max-h
 /* Story studio */
 dialog.studioModal{width:min(760px,94vw);max-height:94dvh}
 .storyStudio{display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr);gap:24px;align-items:stretch}
-#storyStage{border-radius:var(--rl);background:#14181d;isolation:isolate;position:relative;overflow:hidden;min-height:320px;height:min(54vh,468px);color:#fff;display:flex;align-items:center;justify-content:center}
+.studioFrame{container-type:size;height:min(68vh,600px);display:grid;place-items:center;min-width:0}
+#storyStage{border-radius:var(--rl);background:#14181d;isolation:isolate;position:relative;overflow:hidden;width:min(100cqw,56.25cqh);aspect-ratio:9/16;color:#fff;display:flex;align-items:center;justify-content:center}
 #storyStage video,#storyStage img:not(.avatar img),.studioSky{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:-1}
+#storyStage video,#storyStage .haze,.filled #storyImage{object-fit:cover!important}
+.filled #storyWords{pointer-events:none}
+#storyVideo.selfie{transform:scaleX(-1)}
+.filled #storyImage{touch-action:none;cursor:grab}
+#storyFill{position:absolute;top:26px;right:10px;z-index:1;width:40px;height:40px;padding:0;border-radius:50%;background:#10141866;color:#fff}
+.studioBy{pointer-events:none}.still .studioBy>span{margin-right:44px}
 .studioSky{background:var(--dusk);overflow:hidden}
 .studioSky .accountCover{position:absolute;bottom:0;right:0;width:135%;height:39%;background:none}
 .studioSky .accountCover svg{width:100%}
@@ -871,14 +880,18 @@ dialog.studioModal{width:min(760px,94vw);max-height:94dvh}
 #storyFlip{height:44px;width:44px}
 .touchStudio.shooting .studioAudience{display:none}
 @media(max-width:650px){
- dialog.studioModal{padding:16px;width:96vw;max-height:96dvh}
- .storyStudio{grid-template-columns:1fr;gap:12px}
- #storyStage{height:clamp(155px,32dvh,350px);min-height:0}
- .shooting #storyStage{height:clamp(240px,calc(92dvh - 185px),700px)}
+ dialog.studioModal.studioModal{width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0;padding:calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+ dialog.studioModal.studioModal:not([open]){display:none}
+ .studioModal>.row{margin-bottom:8px}
+ .studioModal #dialogform,.storyStudio{flex:1;min-height:0;display:flex;flex-direction:column}
+ .storyStudio{gap:12px;align-items:stretch}
+ .studioFrame{flex:1;height:auto;min-height:220px}
+ .studioControls{flex:none}
  #storyWriting{margin:12px 0}
  #storyWriting label{display:none}
- #storyCaption{min-height:0;height:84px}
+ #storyCaption{min-height:0;height:64px}
  .studioBy{padding:12px 12px 20px}
+ #storyFill{top:20px}
 }
 
 /* Chats */
@@ -2153,20 +2166,32 @@ function accountPage(){
  ${hidden?'<p class=onlyMe>'+icon('shield')+ac(2)+'</p>':''}
  ${pals?friendList():visible.map(card).join('')||`<div class=blankUser>${blank('study')}<h3>${ac(1)}</h3>${mine?btn('create',t('Nový příspěvek','Новая публикация'),'add','soft'):''}</div>`}`
 }
-async function compress(file,face){
+async function readPhoto(file){
  if(!file?.size||file.size>10000000||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error()
- const im=await createImageBitmap(file),size=Math.min(im.width,im.height)
- const scale=face?Math.min(1,360/size):Math.min(1,1440/Math.max(im.width,im.height))
- const c=document.createElement('canvas'),sw=face?size:im.width,sh=face?size:im.height
- c.width=Math.max(1,Math.round(sw*scale));c.height=Math.max(1,Math.round(sh*scale))
+ return createImageBitmap(file)
+}
+// Draws a part of a picture onto a new canvas, the longer side at most this long.
+function cutOut(im,[x,y,w,h],most,flip){
+ const scale=Math.min(1,most/Math.max(w,h)),c=document.createElement('canvas')
+ c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale))
  const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height)
- g.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,0,0,c.width,c.height);im.close()
- if(!face)return storyJPEG(c)
+ if(flip){g.translate(c.width,0);g.scale(-1,1)}
+ g.drawImage(im,x,y,w,h,0,0,c.width,c.height)
+ return c
+}
+async function compress(file){
+ const im=await readPhoto(file),size=Math.min(im.width,im.height)
+ const c=cutOut(im,[(im.width-size)/2,(im.height-size)/2,size,size],360);im.close()
  for(const q of [.86,.72,.56,.4,.25]){
   const data=c.toDataURL('image/jpeg',q)
-  if(data.length<(face?130000:405000))return data
+  if(data.length<130000)return data
  }
  throw Error()
+}
+// A story is a tall 9:16 frame. This is the part of a photo that fills it; x and y are percent, 50 is the middle.
+function storyCrop(w,h,x=50,y=50){
+ const sw=Math.min(w,h*9/16),sh=Math.min(h,w*16/9)
+ return [(w-sw)*x/100,(h-sh)*y/100,sw,sh]
 }
 const filebox=`<input id=portrait hidden type=file accept="image/jpeg,image/png,image/webp">`
 function profileFields(temp,faculty){
@@ -2192,7 +2217,7 @@ function portrait(f,temp){
  pick.onchange=async()=>{
   if(!pick.files.length)return
   const save=f.querySelector('.primary');save.disabled=true
-  try{f.newPhoto=await compress(pick.files[0],true);if(f.isConnected){show();$('error').textContent=''}}
+  try{f.newPhoto=await compress(pick.files[0]);if(f.isConnected){show();$('error').textContent=''}}
   catch{toast(w(19)+' · JPG, PNG, WebP')}
   finally{save.disabled=false;pick.value=''}
  }
@@ -2208,30 +2233,31 @@ function stories(list){
  return `<div class=stories><button data-a="story"><span class=newstory>${icon('add')}</span>${esc(w(5))}</button>${current.map(i=>{const a=state.authors[i.who];return `<button data-a="watch:${i.id}" title="${esc(a.name)}"><span class="ring${seen.has(i.id)?' seen':''}">${avatar(a.name,a.photo)}</span><span>${esc(a.name.trim().split(/\s+/)[0])}</span></button>`}).join('')}</div>`
 }
 const studioStrings={
- ru:'Галерея|Камера|Снять фото|Сменить камеру|Текст|Перетащи фото сюда|Выбрать фото|Добавить подпись|Открываю камеру…|Камера недоступна. Выбери фото или нажми «Камера» для системной съёмки.|Заменить фото|Предпросмотр',
- uk:'Галерея|Камера|Зняти фото|Змінити камеру|Текст|Перетягни фото сюди|Вибрати фото|Додати підпис|Відкриваю камеру…|Камера недоступна. Вибери фото або натисни «Камера».|Замінити фото|Перегляд',
- cs:'Galerie|Fotoaparát|Vyfotit|Otočit kameru|Text|Přetáhni fotku sem|Vybrat fotku|Přidat popisek|Spouštím kameru…|Kamera není dostupná. Vyber fotku nebo zkus fotoaparát telefonu.|Změnit fotku|Náhled',
- en:'Gallery|Camera|Take photo|Flip camera|Text|Drop a photo here|Choose photo|Add a caption|Starting camera…|Camera unavailable. Pick a photo or tap Camera to use your device camera.|Replace photo|Preview',
- sk:'Galéria|Fotoaparát|Odfotiť|Otočiť kameru|Text|Presuň sem fotku|Vybrať fotku|Pridať popis|Spúšťam kameru…|Vyber fotku alebo použi fotoaparát telefónu.|Zmeniť fotku|Náhľad',
- de:'Galerie|Kamera|Foto aufnehmen|Kamera wechseln|Text|Foto hier ablegen|Foto wählen|Bildunterschrift|Kamera startet…|Foto auswählen oder Gerätekamera nutzen.|Foto ersetzen|Vorschau',
- es:'Galería|Cámara|Tomar foto|Girar cámara|Texto|Arrastra una foto aquí|Elegir foto|Añadir texto|Abriendo cámara…|Elige una foto o usa la cámara del dispositivo.|Cambiar foto|Vista previa',
- fr:'Galerie|Caméra|Prendre une photo|Changer de caméra|Texte|Dépose une photo ici|Choisir une photo|Ajouter une légende|Ouverture…|Choisis une photo ou utilise la caméra du téléphone.|Remplacer|Aperçu',
- pl:'Galeria|Aparat|Zrób zdjęcie|Zmień aparat|Tekst|Przeciągnij zdjęcie tutaj|Wybierz zdjęcie|Dodaj opis|Uruchamianie…|Wybierz zdjęcie lub użyj aparatu telefonu.|Zmień zdjęcie|Podgląd',
- zh:'相册|相机|拍照|切换摄像头|文字|拖放照片|选择照片|添加说明|启动相机…|请选择照片或使用手机相机。|更换照片|预览'
+ ru:'Галерея|Камера|Снять фото|Сменить камеру|Текст|Перетащи фото сюда|Выбрать фото|Добавить подпись|Открываю камеру…|Камера недоступна. Выбери фото или нажми «Камера» для системной съёмки.|Заменить фото|Предпросмотр|Во весь кадр|Фото целиком',
+ uk:'Галерея|Камера|Зняти фото|Змінити камеру|Текст|Перетягни фото сюди|Вибрати фото|Додати підпис|Відкриваю камеру…|Камера недоступна. Вибери фото або натисни «Камера».|Замінити фото|Перегляд|На весь кадр|Фото повністю',
+ cs:'Galerie|Fotoaparát|Vyfotit|Otočit kameru|Text|Přetáhni fotku sem|Vybrat fotku|Přidat popisek|Spouštím kameru…|Kamera není dostupná. Vyber fotku nebo zkus fotoaparát telefonu.|Změnit fotku|Náhled|Vyplnit celý snímek|Celá fotka',
+ en:'Gallery|Camera|Take photo|Flip camera|Text|Drop a photo here|Choose photo|Add a caption|Starting camera…|Camera unavailable. Pick a photo or tap Camera to use your device camera.|Replace photo|Preview|Fill the frame|Whole photo',
+ sk:'Galéria|Fotoaparát|Odfotiť|Otočiť kameru|Text|Presuň sem fotku|Vybrať fotku|Pridať popis|Spúšťam kameru…|Vyber fotku alebo použi fotoaparát telefónu.|Zmeniť fotku|Náhľad|Vyplniť celý záber|Celá fotka',
+ de:'Galerie|Kamera|Foto aufnehmen|Kamera wechseln|Text|Foto hier ablegen|Foto wählen|Bildunterschrift|Kamera startet…|Foto auswählen oder Gerätekamera nutzen.|Foto ersetzen|Vorschau|Bild füllen|Ganzes Foto',
+ es:'Galería|Cámara|Tomar foto|Girar cámara|Texto|Arrastra una foto aquí|Elegir foto|Añadir texto|Abriendo cámara…|Elige una foto o usa la cámara del dispositivo.|Cambiar foto|Vista previa|Llenar el cuadro|Foto completa',
+ fr:'Galerie|Caméra|Prendre une photo|Changer de caméra|Texte|Dépose une photo ici|Choisir une photo|Ajouter une légende|Ouverture…|Choisis une photo ou utilise la caméra du téléphone.|Remplacer|Aperçu|Remplir le cadre|Photo entière',
+ pl:'Galeria|Aparat|Zrób zdjęcie|Zmień aparat|Tekst|Przeciągnij zdjęcie tutaj|Wybierz zdjęcie|Dodaj opis|Uruchamianie…|Wybierz zdjęcie lub użyj aparatu telefonu.|Zmień zdjęcie|Podgląd|Wypełnij kadr|Całe zdjęcie',
+ zh:'相册|相机|拍照|切换摄像头|文字|拖放照片|选择照片|添加说明|启动相机…|请选择照片或使用手机相机。|更换照片|预览|填满画面|完整照片'
 }
 function composeStory(){
  const s=i=>(studioStrings[lang]||studioStrings.en).split('|')[i]
  const phone=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&matchMedia('(max-width:900px)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
- let image='',stream=null,serial=0,mode='edit',front=false,native=!navigator.mediaDevices?.getUserMedia,busy=false
+ let source=null,fill=false,at={x:50,y:50},selfie=false,stream=null,serial=0,mode='edit',front=false,native=!navigator.mediaDevices?.getUserMedia,busy=false
  popup(w(6),`<input hidden type=file id=storyGallery accept="image/jpeg,image/png,image/webp"><input hidden type=file id=storyLens accept="image/*" capture="environment">
  <div class=storyStudio>
- <div id=storyStage aria-label="${s(11)}">
+ <div class=studioFrame><div id=storyStage aria-label="${s(11)}">
  <div class=studioSky>${accountArt}</div>
- <video id=storyVideo autoplay muted playsinline hidden></video><img id=storyImage alt="" hidden>
+ <video id=storyVideo autoplay muted playsinline hidden></video><img id=storyHaze class=haze alt="" hidden><img id=storyImage alt="" draggable=false hidden>
+ <button type=button id=storyFill hidden>${icon('frame')}</button>
  <div class=studioBy><div></div><span>${avatar(state.name)}${esc(state.name)}</span></div>
  <div id=storyWords></div>
  <div id=liveTools hidden><button type=button id=storyText>${s(4)}</button><button type=button id=snapStory aria-label="${s(2)}" disabled></button><button type=button id=storyFlip aria-label="${s(3)}">${icon('refresh')}</button></div>
- </div>
+ </div></div>
  <div class=studioControls>
  <div class=studioInputs>
  <button type=button id=storyPick>${icon('poster')}<span>${phone?s(0):s(6)}</span></button>
@@ -2244,7 +2270,7 @@ function composeStory(){
  <button id=sendStory class=primary disabled>${tr(15)}${icon('arrow')}</button>
  </div></div>`)
  modal.classList.add('studioModal')
- const f=$('dialogform'),stage=$('storyStage'),video=$('storyVideo'),img=$('storyImage'),caption=$('storyCaption'),send=$('sendStory'),gallery=$('storyGallery'),lens=$('storyLens'),hint=$('storyHint'),err=$('error'),snap=$('snapStory'),pick=$('storyPick'),cam=$('storyCamera')
+ const f=$('dialogform'),stage=$('storyStage'),video=$('storyVideo'),img=$('storyImage'),haze=$('storyHaze'),filler=$('storyFill'),caption=$('storyCaption'),send=$('sendStory'),gallery=$('storyGallery'),lens=$('storyLens'),hint=$('storyHint'),err=$('error'),snap=$('snapStory'),pick=$('storyPick'),cam=$('storyCamera')
  f.classList.toggle('touchStudio',phone)
  const alive=()=>f.isConnected&&modal.open&&!locked
  function stop(){
@@ -2255,24 +2281,34 @@ function composeStory(){
  function paint(){
   const live=mode==='live',waiting=mode==='loading',editing=mode==='edit'
   f.classList.toggle('shooting',live)
-  stage.classList.toggle('still',!!image&&!live)
-  video.hidden=!live;img.hidden=live||!image
+  stage.classList.toggle('still',!!source&&!live)
+  stage.classList.toggle('filled',fill)
+  video.hidden=!live;img.hidden=haze.hidden=live||!source
+  // A photo that already has the shape of the frame has nothing to choose.
+  filler.hidden=img.hidden||Math.abs(source.width/source.height*16/9-1)<.02
+  filler.title=s(fill?13:12);filler.setAttribute('aria-label',filler.title);filler.setAttribute('aria-pressed',fill)
+  img.style.objectPosition=at.x+'% '+at.y+'%'
   $('liveTools').hidden=!live
   $('storyWriting').hidden=live;send.hidden=live
-  $('storyRemove').hidden=!image||live
+  $('storyRemove').hidden=!source||live
   snap.disabled=!stream||!video.videoWidth
-  pick.querySelector('span').textContent=phone?s(0):image?s(10):s(6)
+  pick.querySelector('span').textContent=phone?s(0):source?s(10):s(6)
   cam.hidden=!phone||live
   $('storyWords').textContent=live?'':caption.value
   $('storyCount').textContent=caption.value.length+' / 240'
-  send.disabled=busy||!editing||(!image&&!caption.value.trim())
+  send.disabled=busy||!editing||(!source&&!caption.value.trim())
   pick.disabled=busy;cam.disabled=busy;$('storyRemove').disabled=busy;caption.disabled=busy
   if(waiting)hint.textContent='…'
  }
+ // A tall photo fills the frame at once, a wide one is shown whole.
+ function use(canvas){
+  source=canvas;at={x:50,y:50};fill=!!source&&source.width/source.height<=.8
+  for(const el of [img,haze])if(source)el.src=source.toDataURL('image/jpeg',.9);else el.removeAttribute('src')
+  edit()
+ }
  function edit(message=''){
   stop();mode='edit'
-  if(image)img.src=image;else img.removeAttribute('src')
-  hint.textContent=message||(!phone&&!image?s(5)+' · ':'')+w(19)
+  hint.textContent=message||(!phone&&!source?s(5)+' · ':'')+w(19)
   paint()
  }
  function fail(){native=true;edit(s(9))}
@@ -2282,11 +2318,14 @@ function composeStory(){
   const job=serial
   mode='live';hint.textContent=s(8);paint()
   try{
-   const next=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:front?'user':'environment'},width:{ideal:1920},height:{ideal:1920}},audio:false})
+   const next=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:front?'user':'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})
    if(job!==serial||!alive()||document.hidden){next.getTracks().forEach(track=>track.stop());return}
    stream=next
    const track=stream.getVideoTracks()[0]
    track.onended=()=>{if(job===serial)fail()}
+   // People know their own face from a mirror, so a selfie looks the same way, and so does the photo.
+   selfie=(track.getSettings?.().facingMode||(front?'user':''))==='user'
+   video.classList.toggle('selfie',selfie)
    video.srcObject=stream
    await video.play()
    if(job!==serial||!alive())return
@@ -2297,24 +2336,34 @@ function composeStory(){
  snap.onclick=()=>{
   if(!stream||!video.videoWidth||!video.videoHeight)return
   try{
-   const c=document.createElement('canvas'),ratio=Math.min(1,1440/Math.max(video.videoWidth,video.videoHeight))
-   c.width=Math.round(video.videoWidth*ratio);c.height=Math.round(video.videoHeight*ratio)
-   c.getContext('2d').drawImage(video,0,0,c.width,c.height)
-   image=storyJPEG(c);edit()
+   // What was seen in the frame is what is taken.
+   use(cutOut(video,storyCrop(video.videoWidth,video.videoHeight),1920,selfie))
   }catch{fail()}
  }
  $('storyFlip').onclick=()=>{front=!front;camera()}
  $('storyText').onclick=()=>{edit();caption.focus()}
- $('storyRemove').onclick=()=>{image='';err.textContent='';edit()}
+ $('storyRemove').onclick=()=>{err.textContent='';use(null)}
+ filler.onclick=()=>{fill=!fill;paint()}
+ // A photo that fills the frame can be moved to choose what is seen.
+ let drag=null
+ const move=(dx,dy)=>{
+  const box=stage.getBoundingClientRect(),k=Math.max(box.width/source.width,box.height/source.height),spare={x:source.width*k-box.width,y:source.height*k-box.height}
+  for(const [side,by] of [['x',dx],['y',dy]])if(spare[side]>1)at[side]=Math.max(0,Math.min(100,at[side]-by/spare[side]*100))
+  img.style.objectPosition=at.x+'% '+at.y+'%'
+ }
+ img.onpointerdown=e=>{if(fill){drag={id:e.pointerId,x:e.clientX,y:e.clientY};img.setPointerCapture?.(e.pointerId)}}
+ img.onpointermove=e=>{if(drag?.id===e.pointerId){move(e.clientX-drag.x,e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY}}
+ img.onlostpointercapture=img.onpointercancel=()=>{drag=null}
+ filler.onkeydown=e=>{const to={ArrowLeft:[16,0],ArrowRight:[-16,0],ArrowUp:[0,16],ArrowDown:[0,-16]}[e.key];if(fill&&to){e.preventDefault();move(...to)}}
  cam.onclick=()=>{if(native)lens.click();else camera()}
  pick.onclick=()=>{if(mode==='live')edit();gallery.click()}
  async function load(file){
   if(!file||busy)return
   stop();const job=serial;mode='loading';err.textContent='';paint()
   try{
-   const data=await compress(file,false)
-   if(job!==serial||!alive())return
-   image=data;edit()
+   const im=await readPhoto(file)
+   if(job!==serial||!alive())return im.close()
+   const whole=cutOut(im,[0,0,im.width,im.height],1920);im.close();use(whole)
   }catch{if(job===serial&&alive()){edit();err.textContent=t('Zkontroluj pole a obrázek.','Проверь поля и изображение.')+' JPG, PNG, WebP · '+w(19)}}
  }
  for(const field of [gallery,lens])field.onchange=()=>{const file=field.files[0];field.value='';load(file)}
@@ -2324,16 +2373,19 @@ function composeStory(){
  caption.oninput=paint
  f.onsubmit=async e=>{
   e.preventDefault()
-  if(busy||mode!=='edit'||(!image&&!caption.value.trim()))return
+  if(busy||mode!=='edit'||(!source&&!caption.value.trim()))return
   busy=true;err.textContent='';paint()
-  const ok=await refresh({op:'story',text:caption.value.trim(),photo:image})
+  let photo=''
+  try{if(source)photo=storyJPEG(cutOut(source,fill?storyCrop(source.width,source.height,at.x,at.y):[0,0,source.width,source.height],1600))}
+  catch{busy=false;paint();err.textContent=t('Zkontroluj pole a obrázek.','Проверь поля и изображение.');return}
+  const ok=await refresh({op:'story',text:caption.value.trim(),photo})
   if(ok&&alive())modal.close()
   else if(alive()){busy=false;paint()}
  }
  function pause(){if(mode==='live')edit()}
  function visibility(){if(document.hidden)pause()}
  function cleanup(){
-  stop();image='';document.removeEventListener('visibilitychange',visibility)
+  stop();source=null;document.removeEventListener('visibilitychange',visibility)
   window.removeEventListener('pagehide',pause);modal.classList.remove('studioModal')
  }
  document.addEventListener('visibilitychange',visibility)
@@ -2357,7 +2409,7 @@ function showStory(id){
  const a=state.authors[item.who],shade=[...a.name].reduce((n,c)=>n+c.codePointAt(0),0)%4
  popup(w(5),`<div class=storyBars aria-hidden=true>${list.map((x,n)=>`<i class="${n<i?'past':n===i?'now':''}"></i>`).join('')}</div>
  <div class="row storyBy">${author(item.who)}<small>${relative(item.at)}</small></div>
- <div class="storyview sky${shade} ${item.photo?'withpic':''}">${item.photo?pic(item.photo):''}${item.text?'<p>'+esc(item.text)+'</p>':''}</div>
+ <div class="storyview sky${shade} ${item.photo?'withpic':''}">${item.photo?pic(item.photo,'haze')+pic(item.photo):''}${item.text?'<p>'+esc(item.text)+'</p>':''}</div>
  ${i>0?btn('watch:'+list[i-1],'','arrow','storyTap prior',w(23)):''}${i<list.length-1?btn('watch:'+list[i+1],'','arrow','storyTap',w(22)):''}
  <div class="row storyTools">${reportButton('story',item,id,'','push')}${item.mine||state.admin?btn('unstory:'+id,'','trash',item.mine?'push':'',t('Smazat','Удалить')):''}</div>`)
  modal.classList.add('storyModal')
@@ -2434,6 +2486,7 @@ Object.assign(paths,{
  device:'M7 2H17Q19 2 19 4V20Q19 22 17 22H7Q5 22 5 20V4Q5 2 7 2M11 18H13',
  exit:'M10 3H4V21H10M9 12H22M17 7L22 12L17 17',
  ban:'M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M5.6 5.6L18.4 18.4',letter:'M3 5H21V19H3ZM3 6L12 13L21 6',
+ frame:'M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15',
  poster:'M3 5H21V19H3ZM3 17L9 11L14 16L17 13L21 17M15 9H16'
 })
 function preferences(){
