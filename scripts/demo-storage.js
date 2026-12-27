@@ -17,6 +17,7 @@ function demoChats(bucket){
    const old=await read('inbox/'+u),box=old?.data||{}
    if(op==='del')delete box[chat]
    else if(op==='set')box[chat]=n
+   else if(op==='ring')box[chat]=Math.max(box[chat]||0,0)+n
    else if(box[chat]>=0)box[chat]+=n
    box.v=(box.v||0)+1
    done=await save('inbox/'+u,box,old?.etag)

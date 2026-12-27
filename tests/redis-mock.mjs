@@ -26,7 +26,7 @@ const fake={
    const none=keys.flatMap((k,i)=>data.has(k)?[]:[i+1])
    if(!none.length)keys.forEach((k,i)=>{
     const h=JSON.parse(data.get(k)),[c,o,v]=args.slice(i*3)
-    if(o==='del')delete h[c];else if(o==='set')h[c]=+v;else if((h[c]??-1)>=0)h[c]+=+v
+    if(o==='del')delete h[c];else if(o==='set')h[c]=+v;else if(o==='ring')h[c]=Math.max(h[c]||0,0)+ +v;else if((h[c]??-1)>=0)h[c]+=+v
     h.v++;data.set(k,JSON.stringify(h))
    })
    return none

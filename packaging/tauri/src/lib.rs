@@ -325,6 +325,7 @@ fn local(request: &Request<Vec<u8>>) -> Response<Vec<u8>> {
     match request.uri().path() {
         "/demo.html" => file!("text/html; charset=utf-8", "demo.html"),
         "/device.js" => file!("text/javascript; charset=utf-8", "device.js"),
+        "/glass.js" => file!("text/javascript; charset=utf-8", "glass.js"),
         "/manifest.webmanifest" => file!("application/manifest+json", "manifest.webmanifest"),
         "/32.png" => file!("image/png", "32.png"),
         "/180.png" => file!("image/png", "180.png"),

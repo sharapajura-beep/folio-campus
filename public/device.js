@@ -377,8 +377,9 @@ async function feed(req,b,u,enabled,chats,tell){
     else for(const id of Object.keys(db.profiles))if(await publicRef(id)===a.ref){target=id;break}
     if(!target||target===u)return send({},404)
     if(a.op==='unban')delete list[target]
-    else{
-     const secret=a.kind==='post'?p?.hidden:a.kind==='comment'&&p?.hidden&&p.uid===target
+    // A second tap changes nothing. Otherwise it would add the name of an anonymous author.
+    else if(!Object.hasOwn(list,target)){
+     const post=a.kind==='post'||a.kind==='comment'?db.posts.find(x=>x.id===a.id):null,secret=post?.hidden&&post.uid===target
      list[target]={at:now,key:crypto.randomUUID(),...secret?{}:{name:db.names[target]||''}}
      for(const x of db.activities)if(x.uid!==target&&x.members.includes(target)){
       x.members=x.members.filter(id=>id!==target)
@@ -452,6 +453,8 @@ async function feed(req,b,u,enabled,chats,tell){
     if(!clear)p[a.op].push(u)
    }else if(["saves","flags"].includes(a.op)){
     const list=p[a.op];if(list.includes(u))list.splice(list.indexOf(u),1);else list.push(u)
+    // Pages opened before 6.4.8 report posts this way.
+    alarm=a.op==='flags'&&list.includes(u)
    }else if(a.op==="comment"&&text&&name&&p.comments.length<80){
     p.comments.push({uid:u,id:crypto.randomUUID(),text:text.slice(0,600)})
    }else if(a.op==="remove"&&(p.uid===u||admin))db.posts=db.posts.filter(x=>x!==p)
@@ -840,19 +843,18 @@ async function chatApi(req,store,b,u,tell){
  }
  const seen=async id=>(await store.inbox(u))[id]>0
  const tooFast=async(what,limit,seconds)=>await store.hit(what+':'+u,seconds)>limit
- const heard=(chat,n=1)=>chat.members.filter(id=>id!==u&&!barred.has(id)).map(id=>[id,chat.id,'add',n])
+ // Whoever left a group hears nothing more. A direct chat that was declined comes back once both write to each other.
+ const heard=(chat,n=1)=>chat.members.filter(id=>id!==u&&!barred.has(id)).map(id=>[id,chat.id,chat.kind==='direct'?'ring':'add',n])
  // Adds a message to a direct chat or a group and says who should be told.
  function say(chat){
   if(!visible(chat)||!chat.members.includes(u))return {error:404}
   if(chat.kind==='direct'&&!db.profiles[other(chat)])return {error:404}
-  let reopened=false
   if(chat.kind==='direct'&&chat.state!=='open'){
    // The asker is never told that the request was declined.
    if(chat.asker===u&&!friendly(other(chat)))return {error:409,why:'wait'}
-   chat.state='open';reopened=true
+   chat.state='open'
   }
   addMessage(chat,u,{text})
-  return {reopened}
  }
  async function sent(r){
   if(r.error)return fail(r.error,r.why)
@@ -1062,6 +1064,7 @@ function demoChats(bucket){
    const old=await read('inbox/'+u),box=old?.data||{}
    if(op==='del')delete box[chat]
    else if(op==='set')box[chat]=n
+   else if(op==='ring')box[chat]=Math.max(box[chat]||0,0)+n
    else if(box[chat]>=0)box[chat]+=n
    box.v=(box.v||0)+1
    done=await save('inbox/'+u,box,old?.etag)

@@ -117,7 +117,7 @@ public final class CampusActivity extends Activity {
                 c.setInstanceFollowRedirects(false);c.setConnectTimeout(9000);c.setReadTimeout(18000);
                 try(InputStream in=c.getInputStream()){return json(read(in));}finally{c.disconnect();}
             }
-            if(!path.matches("/(demo[.]html|device[.]js|manifest[.]webmanifest|(?:32|180|192|512)[.]png)"))return error(404);
+            if(!path.matches("/(demo[.]html|device[.]js|glass[.]js|manifest[.]webmanifest|(?:32|180|192|512)[.]png)"))return error(404);
             String type=path.endsWith("png")?"image/png":path.endsWith("html")?"text/html":path.endsWith("js")?"text/javascript":"application/manifest+json";
             Map<String,String> headers=new HashMap<>();
             headers.put("Cache-Control","no-store");
@@ -236,7 +236,7 @@ public final class CampusActivity extends Activity {
         picker.onReceiveValue(u!=null&&"content".equals(u.getScheme())?new Uri[]{u}:null);picker=null;
     }
     @Override public void onBackPressed(){
-        web.evaluateJavascript("(()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return true}return false})()",r->{
+        web.evaluateJavascript("(()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d){if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close();return true}return false})()",r->{
             if("true".equals(r))return;
             if(web.canGoBack())web.goBack();else if(web.getUrl()!=null&&Uri.parse(web.getUrl()).getFragment()!=null)web.loadUrl(web.getUrl().split("#")[0]);else finish();
         });

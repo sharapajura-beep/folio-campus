@@ -9,7 +9,7 @@ http.createServer(async(req,res)=>{
     'Cache-Control':'no-store'
   }).end()
   const file=path.slice(1)
-  if(!/^(demo\.html|manifest\.webmanifest|sw\.js|device\.js|\d+\.png|manrope-[a-z-]+\.woff2)$/.test(file)) return res.writeHead(404).end()
+  if(!/^(demo\.html|manifest\.webmanifest|sw\.js|device\.js|glass\.js|\d+\.png|manrope-[a-z-]+\.woff2)$/.test(file)) return res.writeHead(404).end()
   try {
     const data=await readFile(new URL('../public/'+file,import.meta.url))
     if(file==='demo.html'){

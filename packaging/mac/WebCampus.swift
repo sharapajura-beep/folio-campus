@@ -117,7 +117,8 @@ struct WebCampus:NSViewRepresentable {
         html=resource("desktop","html").replacingOccurrences(of:"@@LEGACY@@",with:bytes.base64EncodedString())
         theme=resource("mobile","js")
     }
-    func demo(){defaults.set(false,forKey:"folio.cloud");web?.loadHTMLString(html,baseURL:URL(string:local+"/demo.html"))}
+    // Without a connection the demo opens, but the app still remembers that the person is signed in.
+    func demo(remember:Bool=true){if remember{defaults.set(false,forKey:"folio.cloud")};web?.loadHTMLString(html,baseURL:URL(string:local+"/demo.html"))}
     func cloud(){web?.load(URLRequest(url:URL(string:server+"/api/campus")!,cachePolicy:.reloadIgnoringLocalCacheData))}
     func js(_ code:String){web?.evaluateJavaScript(code,completionHandler:nil)}
     func style(){
@@ -133,7 +134,7 @@ struct WebCampus:NSViewRepresentable {
         case "demo":demo()
         case "google":login(google:true)
         case "login":login()
-        case "refresh":if web?.url?.host=="folio-device.invalid"{demo()}else{cloud()}
+        case "refresh":if web?.url?.host=="folio-device.invalid" && !defaults.bool(forKey:"folio.cloud"){demo()}else{cloud()}
         case "new":js("document.querySelector('[data-a=feed]')?.click();document.querySelector('.writeHere')?.click()")
         case "more":js("location.hash='settings'")
         default:js("document.querySelector('#nav [data-a="+op+"]')?.click()")
@@ -148,7 +149,7 @@ struct WebCampus:NSViewRepresentable {
     }
     func webView(_ view:WKWebView,didFailProvisionalNavigation navigation:WKNavigation!,withError error:Error){
         if (error as NSError).code==NSURLErrorCancelled{return}
-        if defaults.bool(forKey:"folio.cloud"){demo()}
+        if defaults.bool(forKey:"folio.cloud"){demo(remember:false)}
         alert(tr("Could not load the page.","Stránku se nepodařilo načíst.","Не удалось загрузить страницу. "))
     }
     func webView(_ view:WKWebView,decidePolicyFor action:WKNavigationAction,decisionHandler reply:@escaping(WKNavigationActionPolicy)->Void){

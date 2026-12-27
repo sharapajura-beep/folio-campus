@@ -35,7 +35,7 @@ async function setup(){
  await run(alice,{op:'attend',id:event});await run(alice,{op:'organize',kind:'group',title:'A',place:'P',limit:5})
  await run(alice,{op:'create',name:'Folder'},'/shelf')
  await bucket.put('factor/'+digest('alice'),JSON.stringify({enabled:false}))
- await bucket.put('credentials/key',JSON.stringify({id:'1'}));await bucket.put('passkey-index/alice',JSON.stringify({key:'credentials/key'}))
+ await bucket.put('credentials/key',JSON.stringify({id:'1',uid:'alice'}));await bucket.put('passkey-index/alice',JSON.stringify({key:'credentials/key'}))
  return {alice,bob}
 }
 

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createHmac,randomUUID} from 'node:crypto'
+import {createHash,createHmac,randomUUID} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {JSDOM} from 'jsdom'
 import {run as redisRun} from './redis-mock.mjs'
@@ -30,6 +30,11 @@ const jar=r=>r.headers.getSetCookie().filter(c=>!/Max-Age=0\b/.test(c)).map(c=>c
 const jpeg='data:image/jpeg;base64,'+Buffer.from([255,216,255,...Array(120).fill(7),255,217]).toString('base64')
 for(const uid of ['boss','alice','bob'])await run(uid,join(uid))
 const plain=uid=>run(uid)
+const hash=x=>createHash('sha256').update(x).digest('hex')
+const enter=async(key,op='login',ip)=>{
+ const start=await raw('op='+op,{body:{},ip});assert.equal(start.status,200)
+ return raw('op=verify',{cookie:jar(start),ip,body:key[op==='register'?'create':'get'](await start.json())})
+}
 
 test('with a code only invited people come in, and members notice nothing',async()=>{
  assert.equal((await call('alice',{op:'invite',on:true})).status,403)
@@ -89,10 +94,6 @@ test('photos stay in the browser, and only members can load the ones in use',asy
 
 test('a second passkey opens the same account, and deletion removes both',async()=>{
  const phone=authenticator(origin),laptop=authenticator(origin)
- const enter=async(key,op='login')=>{
-  const start=await raw('op='+op,{body:{}});assert.equal(start.status,200)
-  return raw('op=verify',{cookie:jar(start),body:key[op==='register'?'create':'get'](await start.json())})
- }
  files.set('factor/'+(await import('node:crypto')).createHash('sha256').update('careful').digest('base64').replaceAll('/','_'),{etag:'"f"',json:async()=>({enabled:true,sessions:[]})})
  assert.equal((await call('careful',{op:'start'},'/keys')).status,428,'the second factor protects new keys too')
  const first=await enter(phone,'register');assert.equal(first.status,200)
@@ -115,6 +116,48 @@ test('a second passkey opens the same account, and deletion removes both',async(
  assert.equal((await enter(phone)).status,401);assert.equal((await enter(laptop)).status,200)
  assert.equal((await call('',{confirm:true},'/account',jar(await enter(laptop)))).status,200)
  assert(![...files.keys()].some(k=>k.startsWith('credentials/')||k.startsWith('passkey-index/')))
+})
+
+test('nobody can remove the passkey of somebody else through their own list',async()=>{
+ const victim=authenticator(origin);assert.equal((await enter(victim,'register')).status,200)
+ const theirs=victim.create({challenge:'x'}).id
+ const forged=async()=>{
+  const start=await call('alice',{op:'start'},'/keys'),r=authenticator(origin).create(await start.json())
+  const own=Buffer.from(r.id,'base64url'),bytes=Buffer.from(r.response.attestationObject,'base64url')
+  for(let i;(i=bytes.indexOf(own))>=0;)Buffer.from(theirs,'base64url').copy(bytes,i)
+  r.id=r.rawId=theirs;r.response.attestationObject=bytes.toString('base64url')
+  return call('alice',{op:'finish',response:r},'/keys',session('alice')+'; '+jar(start))
+ }
+ assert.equal((await forged()).status,409);assert.equal((await run('alice',{op:'list'},'/keys')).keys.length,0)
+ // Even a list that already holds a foreign key must not reach it.
+ const key='credentials/'+hash(theirs)
+ await bucket.put('passkey-index/alice',JSON.stringify({born:false,keys:[{key,id:theirs,at:1}]}),{overwrite:true})
+ assert.equal((await call('alice',{op:'drop',key:key.slice(12)},'/keys')).status,200);assert(files.has(key))
+ assert.equal((await enter(victim)).status,200)
+})
+
+test('a conflict while removing a passkey never locks anybody out',async()=>{
+ const one=authenticator(origin),two=authenticator(origin),mine=jar(await enter(one,'register')),keys=(body,cookie=mine)=>call('',body,'/keys',cookie)
+ const start=await keys({op:'start'});assert.equal((await keys({op:'finish',response:two.create(await start.json())},mine+'; '+jar(start))).status,200)
+ const {keys:[first,second]}=await (await keys({op:'list'})).json(),put=bucket.put
+ let writes=0
+ // The first write is refused: nothing may be lost.
+ bucket.put=async(k,...a)=>k.startsWith('passkey-index/')?null:put(k,...a)
+ assert.equal((await keys({op:'drop',key:first.key})).status,409);bucket.put=put
+ assert.equal((await enter(one)).status,200)
+ // The second one is refused: the key is gone, and the other one counts as the last.
+ bucket.put=async(k,...a)=>k.startsWith('passkey-index/')&&writes++?null:put(k,...a)
+ assert.equal((await keys({op:'drop',key:first.key})).status,200);bucket.put=put
+ assert.equal((await enter(one)).status,401)
+ assert.equal((await keys({op:'drop',key:second.key})).status,409);assert.equal((await enter(two)).status,200)
+ const left=await (await keys({op:'drop',key:first.key})).json();assert.equal(left.keys.length,1);assert.equal(left.last,true)
+})
+
+test('closing an account twice does not reveal who wrote anonymously',async()=>{
+ await run('zed',join('zed'))
+ const id=(await run('zed',{op:'post',name:'zed',cat:'life',text:'nobody knows me',hidden:true})).posts.find(p=>p.text==='nobody knows me').id
+ await run('boss',{op:'ban',kind:'post',id});const {banned}=await run('boss',{op:'ban',kind:'post',id})
+ assert(banned.every(b=>b.name===''));await run('boss',{op:'unban',key:banned.at(-1).key})
 })
 
 test('only the secret link shows the code of an account, and only while there is no moderator',async()=>{
@@ -147,6 +190,10 @@ test('one address cannot wear the storage out',async()=>{
  try{for(let i=0;i<125;i++)codes.push((await raw('op=android-redeem',{ip:'10.9.9.9',body:{code:word(),verifier:word()}})).status)}finally{bucket.get=reads}
  assert.equal(asked,120);assert.deepEqual([...new Set(codes)],[403,429])
  assert.equal((await raw('op=android-redeem',{ip:'10.9.9.8',body:{code:word(),verifier:word()}})).status,403,'others are not affected')
+ // A home gets a whole block of IPv6 addresses. New ones do not start the count again.
+ const redeem=ip=>raw('op=android-redeem',{ip,body:{code:word(),verifier:word()}})
+ let six;for(let i=0;i<121;i++)six=await redeem('2001:db8:1:2::'+i.toString(16))
+ assert.equal(six.status,429);assert.equal((await redeem('2001:db8:1:2:a:b:c:d')).status,429);assert.equal((await redeem('2001:db8:1:3::1')).status,403)
  let last;for(let i=0;i<121;i++)last=await papers.fetch(new Request(origin+'/api/papers?q=',{headers:{'x-forwarded-for':'10.1.1.1'}}))
  assert.equal(last.status,429)
 })
@@ -164,7 +211,7 @@ test('the health check sees a lost database and a failed copy',async t=>{
 test('the moderator gets one note without names',async()=>{
  const post=(await run('alice',{op:'post',name:'alice',cat:'life',text:'rude'})).posts[0],sent=[],real=globalThis.fetch
  process.env.FOLIO_ALERT_URL='https://alerts.invalid/x';globalThis.fetch=async(url,o)=>{sent.push([url,o.body]);return new Response()}
- try{for(const uid of ['eve','late'])await run(uid,{op:'report',kind:'post',id:post.id})}finally{globalThis.fetch=real;delete process.env.FOLIO_ALERT_URL}
+ try{await run('eve',{op:'flags',id:post.id});assert.equal(sent.length,1,'pages opened before 6.4.8 report this way');await run('late',{op:'report',kind:'post',id:post.id})}finally{globalThis.fetch=real;delete process.env.FOLIO_ALERT_URL}
  assert.equal(sent.length,1);assert.doesNotMatch(sent[0][1],/alice|eve|rude/)
 })
 
