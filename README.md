@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v6.4.2-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v6.4.3-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Lang-CS%20%7C%20EN%20%7C%20RU%20%7C%20UK-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -49,6 +49,10 @@ Reports appear as a number on the moderator’s profile button. If `FOLIO_ALERT_
 Posts are deleted after 60 days, or after 180 days if someone bookmarked them. When the shared feed is full (300 posts or 3 MB), the oldest posts go first, but never those from the last 24 hours. An author can publish 10 posts a day and keep 60. Limits are set in `POSTS` in `lib/app.js`. The demo keeps its posts.
 
 **Profile → Settings → Delete account** permanently erases the user's content, library, 2FA data and passkey record, and ends all sessions. Only a random session marker remains.
+
+### Liquid glass
+
+**Settings → Liquid glass** makes the menus of real glass that bends the page behind it. WebGL2 draws it in `public/glass.js`, which is loaded only when the setting is on; without WebGL2 a plain blurred panel stays. The engine is the MIT [liquid-glass](https://github.com/bilalgursen/liquid-glass) kit of Bilal Abdullah Gürşen, kept unchanged in `packaging/glass/kit`. After a change in `packaging/glass` run the command at the top of `packaging/glass/build.mjs`.
 
 ### Friends, usernames and QR codes
 
@@ -139,6 +143,10 @@ Počet nahlášení je vidět na tlačítku profilu moderátora. Pokud je nastav
 Příspěvky se mažou po 60 dnech, uložené po 180 dnech. Když je nástěnka plná (300 příspěvků nebo 3 MB), mažou se nejstarší, nikdy však příspěvky z posledních 24 hodin. Autor může zveřejnit 10 příspěvků denně a mít jich nejvýše 60. Limity jsou v konstantě `POSTS` v souboru `lib/app.js`. V ukázce se příspěvky nemažou.
 
 **Profil → Nastavení → Smazat účet** trvale odstraní obsah uživatele, knihovnu, údaje 2FA i záznam přístupového klíče a ukončí všechny relace. Zůstane jen náhodná značka relace.
+
+### Tekuté sklo
+
+**Nastavení → Tekuté sklo** udělá z nabídek opravdové sklo, které ohýbá stránku pod sebou. Kreslí ho WebGL2 v `public/glass.js`, soubor se načte jen se zapnutým nastavením. Bez WebGL2 zůstane obyčejný rozmazaný panel. Základem je sada [liquid-glass](https://github.com/bilalgursen/liquid-glass) (MIT, Bilal Abdullah Gürşen), beze změn uložená v `packaging/glass/kit`.
 
 ### Přátelé, uživatelská jména a QR kódy
 
