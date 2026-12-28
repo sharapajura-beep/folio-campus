@@ -188,3 +188,20 @@ test('a faculty in the search of events is a word, not letters inside another on
  assert.match(find('FF'),/Tour of the building/);assert.doesNotMatch(find('FF'),/Coffee/)
  assert.match(find('coff'),/Coffee/);assert.match(find('MFF'),/Coffee/)
 })
+
+test('a tap on the number opens what waits: a report, then feedback, then a friend request',async t=>{
+ const tap=async p=>{p.$('#profile').click();await p.wait(200)},badge=p=>p.$('#profile .badge')?.textContent
+ const {posts}=await run('bob',{op:'post',name:'bob',cat:'life',text:'something to look at'}),id=posts[0].id
+ await run('alice',{op:'report',kind:'post',id});await run('alice',{op:'feedback',text:'The search is slow',about:'test'})
+ const boss=await page('boss',t);assert.equal(badge(boss),'2');assert.match(boss.$('#profile').title,/Reports · 2$/)
+ await tap(boss);assert(boss.$('#modal').open);assert.match(boss.$('#modal').textContent,/something to look at/);assert.equal(boss.w.location.hash,'#profile')
+ await boss.click('dismiss:post:'+id);assert.match(boss.$('#modal').textContent,/No reports/);assert.equal(badge(boss),'1');assert.match(boss.$('#profile').title,/Feedback · 1$/)
+ // The profile stays reachable under the window, and its own button leads on to the settings.
+ await boss.click('close');assert(boss.$('body.userPage'));await tap(boss);assert(boss.$('#modal').open);assert.match(boss.$('#modal').textContent,/The search is slow/);assert.equal(boss.w.location.hash,'#settings')
+ await boss.click(boss.$('[data-a^="noted:"]').dataset.a);await boss.click('close');assert.equal(badge(boss),undefined);assert.doesNotMatch(boss.$('#profile').title,/·/)
+ await run('alice',{op:'befriend',ref:(await run('boss')).authors[0].ref})
+ const again=await page('boss',t);assert.equal(badge(again),'1');await tap(again)
+ assert(!again.$('#modal').open);assert(again.$('[data-a="myPosts:friends"]').classList.contains('current'));assert.match(again.$('#main').textContent,/alice/)
+ // Everybody else gets to their own profile as before.
+ const bob=await page('bob',t);await tap(bob);assert(!bob.$('#modal').open);assert.equal(bob.w.location.hash,'#profile')
+})
