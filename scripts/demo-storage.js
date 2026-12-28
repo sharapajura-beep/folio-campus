@@ -65,7 +65,20 @@ function demo(){
  delete:keys=>transact((os,done)=>{for(const k of [keys].flat())os.delete(k);done(true)})
  }
  const chats=demoChats(bucket)
+ const ready=(async()=>{
+  if(await bucket.get('pilot-v1.json'))return
+  const old={}
+  const {feed:initial,shelf}=samples(old)
+  const key='libraries/'+await digest('visitor')+'.json'
+  await bucket.put(key,JSON.stringify(shelf),{onlyIf:{etagDoesNotMatch:'*'}})
+  await bucket.put('pilot-v1.json',JSON.stringify(initial),{onlyIf:{etagDoesNotMatch:'*'}})
+ })()
  return async(path,opts)=>{
+ await ready
+ if(path==='/reset'&&opts?.method==='POST'){
+  await transact((os,done)=>{os.clear();done(true)})
+  return send({ok:true})
+ }
  const uri=new URL(path,location.origin)
  if(uri.pathname==='/shelf')return shelfApi(new Request(uri,opts),bucket,'visitor')
  if(uri.pathname==='/account'){await eraseAccount(bucket,'visitor',chats);return send({ok:true})}

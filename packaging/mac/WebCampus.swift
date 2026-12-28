@@ -205,7 +205,7 @@ struct WebCampus:NSViewRepresentable {
         done(a.runModal() == .alertFirstButtonReturn)
     }
     func webView(_ w:WKWebView,runOpenPanelWith parameters:WKOpenPanelParameters,initiatedByFrame frame:WKFrameInfo,completionHandler done:@escaping([URL]?)->Void){
-        let panel=NSOpenPanel();panel.prompt=tr("Open","Otevřít","Открыть");panel.allowedContentTypes=[.jpeg,.png,.webP]
+        let panel=NSOpenPanel();panel.prompt=tr("Open","Otevřít","Открыть");panel.allowedContentTypes=[.jpeg,.png,.webP,.pdf]
         panel.begin{result in done(result == .OK ? panel.urls:nil)}
     }
     func presentationAnchor(for session:ASWebAuthenticationSession)->ASPresentationAnchor{web!.window!}

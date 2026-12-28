@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v7.0.3%20Beta-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v7.1.0%20Beta-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Languages-10-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -21,7 +21,7 @@
 ---
 
 - **Live feed & stories** across Charles University faculties
-- **Private & group chats** — message requests, groups of up to 50 people, reports and blocking
+- **Private & group chats** — message requests, groups of up to 50 people, small files, reports and blocking
 - **Study board & polls** — organise events, study groups and faculty discussions; invite friends with a link, talk in the event’s own chat and change the plan later
 - **Canteen menus** — dishes, prices and allergens of the university canteens; events can be added to a calendar
 - **UKAŽ research & personal shelf** — search academic papers and save bookmarks
@@ -69,6 +69,14 @@ Everybody has a unique username (`@name`): the server makes one from the name, a
 People find each other by name. A stranger can send one message, and the chat starts once the other person accepts it. Groups are joined by accepting an invitation. Blocking closes a chat for both people. The moderator sees only reported messages.
 
 Chats are stored in Upstash Redis, encrypted with a server key (AES-256-GCM). This is not end-to-end encryption. A chat keeps about its last 500 messages and is deleted after 180 days without activity. Limits are set in `CHAT` in `lib/chats.js`.
+
+An open chat takes one PDF, JPEG or PNG up to 1 MB per message. A file is encrypted like the messages, is kept for 7 days and is never part of a backup. A person can send 6 files and download 60 a day. All files together stop at 12 MB a day, so they cannot fill the free 250 MB database. The apps show pictures and hand a PDF to the phone's share sheet where it exists, otherwise they ask to open the chat in a browser.
+
+Notifications about new messages are off until a person turns them on in Settings. They carry no message text and arrive only while Folio is open in a tab or window; there is no push service.
+
+### Groups, meetings and reports
+
+The owner of a study group can plan meetings inside it. Only its members see them, and every change is written to the group's chat with the old and the new value. A post can announce a meeting and carries a sign-up button. If an author edits or deletes something that was reported, the moderator keeps the reported version for up to 30 days, without the author's name if the post was hidden.
 
 ### Feed storage and recovery
 
@@ -155,6 +163,12 @@ Počet nahlášení je vidět na tlačítku profilu moderátora. Pokud je nastav
 Akce s datem zmizí z nástěnky 24 hodin po začátku. Jejich chaty pokračují jako běžné skupinové chaty. Skupiny bez data začátku zůstávají na nástěnce. Zprávy pro moderátora se mažou po vyřízení, při smazání účtu nebo po 90 dnech. Pokud seznam obsahuje 200 zpráv, nová nahradí nejstarší. Při prvním načtení nástěnky po uplynutí lhůty se změny uloží. Při výpadku Redisu se staré položky skryjí a smažou se po obnovení zápisu.
 
 Příspěvky se mažou po 60 dnech, uložené po 180 dnech. Když je nástěnka plná (300 příspěvků nebo 3 MB), mažou se nejstarší, nikdy však příspěvky z posledních 24 hodin. Autor může zveřejnit 10 příspěvků denně a mít jich nejvýše 60. Limity jsou v konstantě `POSTS` v souboru `lib/app.js`. V ukázce se příspěvky nemažou.
+
+Do otevřeného chatu lze ke každé zprávě přidat jeden soubor PDF, JPEG nebo PNG do 1 MB. Soubor je šifrovaný stejně jako zprávy, smaže se po 7 dnech a do záloh se neukládá. Jeden člověk může za den poslat 6 souborů a stáhnout 60. Všechny soubory dohromady mají limit 12 MB denně, aby nezaplnily bezplatnou databázi o velikosti 250 MB.
+
+Oznámení o nových zprávách jsou vypnutá, dokud si je člověk nezapne v nastavení. Neobsahují text zprávy a chodí jen tehdy, když je Folio otevřené v panelu nebo okně.
+
+Zakladatel studijní skupiny v ní může plánovat setkání. Vidí je jen členové a každá změna se zapíše do chatu skupiny. Když autor upraví nebo smaže nahlášený obsah, moderátor uvidí nahlášenou verzi nejvýše 30 dní. U skrytého příspěvku se jméno autora neukáže.
 
 **Profil → Nastavení → Smazat účet** trvale odstraní obsah uživatele, knihovnu, údaje 2FA i záznam přístupového klíče a ukončí všechny relace. Zůstane jen náhodná značka relace.
 
