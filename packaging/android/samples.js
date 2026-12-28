@@ -31,6 +31,10 @@ function samples(old){
   if(section==='1')event(id,author,['','study','event','group'][i],title,['','Читальный зал, стол 4','Каролинум','Университетское кафе'][i],body.split('. ').slice(1).join('. '),i)
   if(section==='2'&&old['save'+id])post(id,author,'study',title+'\n'+body)
  }
+ for(const [id,days,hour,members] of [['x1',9,9,['anna','sofia','jan']],['x2',23,13,['mark']]]){
+  if(old['join'+id])members.push(me)
+  activities.push({id,uid:members[0],kind:'exam',title:'Общая психология',place:'Аудитория 12',details:'',course:'',fac:'PedF',members,limit:500,start:new Date(now+days*day).setHours(hour,0,0,0)})
+ }
  const first=posts.find(p=>p.id==='p1')
  first.eventId='c1';posts.find(p=>p.id==='p2').eventId='c2'
  first.comments.push({uid:'sofia',id:'reply',text:'Принесу карточки по памяти и вниманию. Могу быть к четырём.'})

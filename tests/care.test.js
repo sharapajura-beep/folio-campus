@@ -133,9 +133,9 @@ test('the chat follows the part of the page that the keyboard leaves free',async
 
 test('every topic has its own picture and stays chosen after a tap',async t=>{
  const p=await page('alice',t),pictures=s=>[...p.doc.querySelectorAll(s+' button')].map(b=>b.querySelector('svg.i path')?.getAttribute('d'))
- const own=list=>{assert.equal(list.length,5);assert(list.every(d=>d&&d!=='undefined'));assert.equal(new Set(list).size,5)}
- own(pictures('.chips'));await p.click('cat:market');assert.equal(p.$('.chips .active').dataset.a,'cat:market');assert(p.$('.firstPost .tone-market'));assert.equal(p.doc.activeElement.dataset.a,'cat:market')
- await p.click('campus');own(pictures('.boardTabs'));await p.click('filterBoard:group');assert.equal(p.$('.boardTabs [aria-pressed=true]').dataset.a,'filterBoard:group');assert(p.$('#resultsBoard .tone-group'))
+ const own=(list,n)=>{assert.equal(list.length,n);assert(list.every(d=>d&&d!=='undefined'));assert.equal(new Set(list).size,n)}
+ own(pictures('.chips'),5);await p.click('cat:market');assert.equal(p.$('.chips .active').dataset.a,'cat:market');assert(p.$('.firstPost .tone-market'));assert.equal(p.doc.activeElement.dataset.a,'cat:market')
+ await p.click('campus');own(pictures('.boardTabs'),6);await p.click('filterBoard:group');assert.equal(p.$('.boardTabs [aria-pressed=true]').dataset.a,'filterBoard:group');assert(p.$('#resultsBoard .tone-group'))
 })
 
 test('a newcomer is greeted once and can write to the moderator',async t=>{

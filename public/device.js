@@ -33,6 +33,10 @@ function samples(old){
   if(section==='1')event(id,author,['','study','event','group'][i],title,['','Читальный зал, стол 4','Каролинум','Университетское кафе'][i],body.split('. ').slice(1).join('. '),i)
   if(section==='2'&&old['save'+id])post(id,author,'study',title+'\n'+body)
  }
+ for(const [id,days,hour,members] of [['x1',9,9,['anna','sofia','jan']],['x2',23,13,['mark']]]){
+  if(old['join'+id])members.push(me)
+  activities.push({id,uid:members[0],kind:'exam',title:'Общая психология',place:'Аудитория 12',details:'',course:'',fac:'PedF',members,limit:500,start:new Date(now+days*day).setHours(hour,0,0,0)})
+ }
  const first=posts.find(p=>p.id==='p1')
  first.eventId='c1';posts.find(p=>p.id==='p2').eventId='c2'
  first.comments.push({uid:'sofia',id:'reply',text:'Принесу карточки по памяти и вниманию. Могу быть к четырём.'})
@@ -180,8 +184,8 @@ async function view(db,u,enabled,look){
  const admin=false,barred=barredFor(db,u)
  const reports=(x,mine)=>({flagged:!mine&&!!x.flags?.includes(u),reports:admin?(x.flags||[]).length:0})
  const groups=new Set((db.activities||[]).filter(g=>g.kind==='group'&&g.members.includes(u)).map(g=>g.id))
- const result={enabled,closed,authors,activities:(db.activities||[]).filter(x=>!barred.has(x.uid)&&(!x.groupId||admin||groups.has(x.groupId))).map(({id,uid,fac,title,place,details,kind,limit,start,members,flags,groupId,duration,course,semester,language,updated})=>({...reports({flags},uid===u),
-  id,fac,title,place,details,kind,limit,start,groupId,duration,course,semester,language,updated,host:author(uid),mine:uid===u,joined:members.includes(u),count:members.length,people:members.includes(u)||admin?members.filter(id=>!barred.has(id)).map(author):[]
+ const result={enabled,closed,authors,activities:(db.activities||[]).filter(x=>!unseen(db,barred,x)&&(!x.groupId||admin||groups.has(x.groupId))).map(({id,uid,fac,title,place,details,kind,limit,start,members,flags,groupId,duration,course,semester,language,updated})=>({...reports({flags},uid===u),
+  id,fac,title,place,details,kind,limit,start,groupId,duration,course,semester,language,updated,host:kind==='exam'?null:author(uid),mine:uid===u,joined:members.includes(u),count:members.length,people:members.includes(u)||admin&&kind!=='exam'?members.filter(id=>!barred.has(id)).map(author):[]
  })),stories:db.stories.filter(i=>i.until>Date.now()&&!barred.has(i.uid)).map(i=>({...reports(i,i.uid===u),id:i.id,at:i.at,until:i.until,photo:i.photo,text:i.text,who:author(i.uid),mine:i.uid===u})),profile:db.profiles[u]||null,admin,name:db.names[u]||"",banner:db.banner,posts:db.posts.filter(p=>shown(db,barred,p)).map(p=>({hidden:!!p.hidden,who:p.hidden?null:author(p.uid),score:p.likes.length-(p.down||[]).length,down:(p.down||[]).includes(u),
  poll:p.poll?.map(o=>({label:o.label,count:o.ids.length,mine:o.ids.includes(u)})),fac:p.fac||'PedF',id:p.id,cat:p.cat,at:p.at,text:p.text,by:p.hidden?'':db.names[p.uid],mine:p.uid===u,likes:p.likes.length,liked:p.likes.includes(u),saved:p.saves.includes(u),reports:admin?p.flags.length:0,flagged:p.flags.includes(u),eventId:p.eventId,cancelled:p.cancelled,edited:p.edited,multiple:p.multiple,comments:p.comments.filter(c=>p.hidden&&p.uid===c.uid||!barred.has(c.uid)).map(c=>({...reports(c,c.uid===u),id:c.id,at:c.at,unread:p.uid===u&&c.uid!==u&&!!c.at&&!c.read,who:p.hidden&&p.uid===c.uid?null:author(c.uid),by:p.hidden&&p.uid===c.uid?'':db.names[c.uid],text:c.text,mine:c.uid===u}))}))}
  // Nobody else sees whose friend a person is.
@@ -200,6 +204,15 @@ async function view(db,u,enabled,look){
  result.blocked=await Promise.all((db.blocks?.[u]||[]).map(async id=>({ref:await publicRef(id),name:db.names[id]||''})))
  return result
 }
+// An exam belongs to nobody: whoever adds the same course on the same day joins the exam that is already there.
+const sameText=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
+const pragueDate=at=>new Date(at).toLocaleDateString('sv-SE',{timeZone:'Europe/Prague'})
+const sameExam=(a,b)=>pragueDate(a.start)===pragueDate(b.start)&&(sameText(a.course)&&sameText(b.course)?sameText(a.course)===sameText(b.course):a.fac===b.fac&&sameText(a.title)===sameText(b.title))
+// So a block between two people does not hide it, and it stays when the person who added it is gone.
+const unseen=(db,barred,x)=>x.kind==='exam'?!!db.banned?.[x.uid]:barred.has(x.uid)
+function passExams(db,u,except){
+ for(const x of db.activities)if(x.kind==='exam'&&x.uid===u&&x.id!==except)x.uid=x.members.find(id=>id!==u)||u
+}
 // Posts leave the feed after 60 days, or 180 days if anyone bookmarked them.
 const DAY=86400000,POSTS={life:Infinity,savedLife:Infinity,total:300,author:60,daily:10,bytes:3000000}
 // What people write to the moderator about the app.
@@ -211,7 +224,7 @@ const byteSize=s=>utf.encode(s).length
 function keepReport(db,item,kind){
  if(!item.flags?.length)return
  const content=kind==='event'?[item.title,item.place,item.details,item.course,item.semester,item.language,item.start&&new Date(item.start).toISOString()].filter(Boolean):[item.text,...(item.poll||[]).map(o=>o.label)]
- const row={key:crypto.randomUUID(),id:item.id,kind,uid:item.uid,hidden:!!item.hidden,at:item.flagAt||Date.now(),flags:item.flags,text:content.join('\n')}
+ const row={key:crypto.randomUUID(),id:item.id,kind,uid:item.uid,hidden:!!item.hidden||item.kind==='exam',at:item.flagAt||Date.now(),flags:item.flags,text:content.join('\n')}
  db.history=[row,...db.history||[]].slice(0,100)
  item.flags=[];delete item.flagAt
 }
@@ -241,8 +254,11 @@ async function eraseAccount(b,u,chats){
   db.stories=(db.stories||[]).filter(s=>s.uid!==u)
   if(db.notes)db.notes=db.notes.filter(n=>n.uid!==u)
   if(db.history)db.history=db.history.filter(r=>r.uid!==u).map(r=>({...r,flags:without(r.flags)})).filter(r=>r.flags.length)
-  db.activities=(db.activities||[]).filter(x=>x.uid!==u)
+  db.activities??=[]
+  passExams(db,u)
+  db.activities=db.activities.filter(x=>x.uid!==u)
   for(const x of db.activities)x.members=without(x.members)
+  db.activities=db.activities.filter(x=>x.kind!=='exam'||x.members.length)
   for(const x of [...db.stories,...db.activities,...db.posts.flatMap(p=>p.comments)])if(x.flags)x.flags=without(x.flags)
   db.posts=db.posts.filter(p=>p.uid!==u)
   for(const p of db.posts){
@@ -390,9 +406,9 @@ async function feed(req,b,u,enabled,chats,tell){
    }else if(a.op==='organize'||a.op==='editActivity'){
     const old=a.op==='editActivity'?db.activities.find(v=>v.id===a.id):null
     if(a.op==='editActivity'&&!old)return send({},404)
-    if(old&&old.uid!==u)return send({},403)
+    if(old&&(old.uid!==u||old.kind==='exam'&&!old.members.includes(u)))return send({},403)
     if(old?.start&&old.start<=now)return send({},409)
-    const title=cut(a.title,90),place=cut(a.place,150),details=cut(a.details,800),kind=old?old.kind:a.kind,limit=Number(a.limit)
+    const title=cut(a.title,90),place=cut(a.place,150),details=cut(a.details,800),kind=old?old.kind:a.kind,exam=kind==='exam',limit=exam?500:Number(a.limit)
     const start=kind==='group'?null:Number(a.start)
     const groupId=old?old.groupId:a.groupId
     const parent=groupId&&db.activities.find(g=>g.kind==='group'&&g.id===groupId&&g.uid===u)
@@ -402,10 +418,25 @@ async function feed(req,b,u,enabled,chats,tell){
     const extra={duration}
     for(const field of ['course','semester','language'])extra[field]=cut(a[field]??old?.[field]??parent?.[field],60)
     if(old&&old.start)old.duration??=60
-    if(!['group','study','event'].includes(kind)||!title||!place||!Number.isInteger(limit)||limit<2||limit>500||
+    if(!['group','study','event','exam'].includes(kind)||!title||!place&&!exam||!Number.isInteger(limit)||limit<2||limit>500||
       (kind!=='group'&&(!Number.isSafeInteger(start)||start<=Date.now()||start>Date.now()+63072000000)))return send({},400)
-    if(old){
+    const fac=old?.fac||parent?.fac||db.profiles[u].home
+    const twin=exam&&!(old?.members.length>1)&&db.activities.find(v=>v!==old&&v.kind==='exam'&&!unseen(db,barred,v)&&v.start>now&&sameExam(v,{title,course:extra.course,fac,start}))
+    if(twin){
+     if(old){
+      db.activities=db.activities.filter(v=>v!==old)
+      for(const p of db.posts)if(p.eventId===old.id)p.cancelled=true
+      told.push([old,u,'cancel'])
+     }
+     if(!twin.members.includes(u)){
+      if(twin.members.length>=twin.limit)return send({error:'places'},409)
+      twin.members.push(u)
+      told.push([twin,u,'come'])
+     }
+    }else if(old){
      if(limit<old.members.length)return send({},409)
+     // The others still take it on the day they signed up for.
+     if(exam&&old.members.length>1&&pragueDate(old.start)!==pragueDate(start))return send({error:'examDay'},409)
      const next={title,start,place,limit,details,...extra},changed=Object.keys(next).filter(k=>(old[k]??'')!==(next[k]??''))
      if(changed.length){
       keepReport(db,old,'event')
@@ -414,27 +445,34 @@ async function feed(req,b,u,enabled,chats,tell){
       told.push([parent||old,u,'edit',changed.join(),{changes,...parent?{session:old.id,subject:old.title}:{}}])
      }
     }else{
-     if(db.activities.length>=300||db.activities.filter(v=>v.uid===u).length>=30)return send({},409)
-     const created={id:crypto.randomUUID(),uid:u,fac:parent?.fac||db.profiles[u].home,title,place,details,kind,limit,start,members:[u],...extra,...parent?{groupId}:{}}
+     // Exams are counted apart, so an exam period leaves room for groups and events.
+     const alike=db.activities.filter(v=>(v.kind==='exam')===exam)
+     if(alike.length>=300||alike.filter(v=>v.uid===u).length>=30)return send({},409)
+     const created={id:crypto.randomUUID(),uid:u,fac,title,place,details,kind,limit,start,members:[u],...extra,...parent?{groupId}:{}}
      db.activities.unshift(created)
      if(parent)told.push([parent,u,'session','',{session:created.id,subject:title,start,place}])
     }
    }else if(['attend','withdraw','cancelActivity'].includes(a.op)){
     const item=db.activities.find(v=>v.id===a.id)
-    if(!item||barred.has(item.uid))return send({},404)
+    if(!item||unseen(db,barred,item))return send({},404)
     const parent=item.groupId&&db.activities.find(g=>g.id===item.groupId)
     if(item.groupId&&!parent?.members.includes(u)&&!(admin&&a.op==='cancelActivity'))return send({},404)
     if(a.op==='cancelActivity'){
-     if(item.uid!==u&&!admin)return send({},403)
+     if(!admin&&(item.uid!==u||item.kind==='exam'))return send({},403)
      if(item.uid===u)for(const v of db.activities)if(v===item||v.groupId===item.id)keepReport(db,v,'event')
      db.activities=db.activities.filter(v=>v!==item&&v.groupId!==item.id)
      if(item.uid===u)for(const p of db.posts)if(p.eventId===item.id)p.cancelled=true
      if(!parent)told.push([item,u,item.uid!==u?'erase':item.kind==='group'?'archive':'cancel'])
      else if(item.uid===u)told.push([parent,u,'sessionCancelled','',{subject:item.title}])
     }else if(a.op==='withdraw'){
-     if(item.uid===u)return send({},403)
+     if(item.uid===u&&item.kind!=='exam')return send({},403)
      item.members=item.members.filter(id=>id!==u)
-     if(!parent){
+     if(item.kind==='exam'&&!item.members.length){
+      keepReport(db,item,'event')
+      db.activities=db.activities.filter(v=>v!==item)
+      for(const p of db.posts)if(p.eventId===item.id)p.cancelled=true
+      told.push([item,u,'cancel'])
+     }else if(!parent){
       for(const s of db.activities)if(s.groupId===item.id)s.members=s.members.filter(m=>m!==u)
       told.push([item,u,'gone'])
      }
@@ -449,7 +487,7 @@ async function feed(req,b,u,enabled,chats,tell){
     const post=()=>db.posts.find(x=>x.id===a.id&&shown(db,barred,x))
     const item=a.kind==='post'?post():a.kind==='comment'?post()?.comments.find(c=>c.id===a.cid):a.kind==='story'?db.stories.find(x=>x.id===a.id):a.kind==='event'?db.activities.find(x=>x.id===a.id):null
     // An anonymous author's own comments stay visible after blocking, so they can be reported too.
-    if(!item||barred.has(item.uid)&&!(a.kind==='post'||a.kind==='comment'&&post().hidden&&post().uid===item.uid))return send({},404)
+    if(!item||unseen(db,barred,item)&&!(a.kind==='post'||a.kind==='comment'&&post().hidden&&post().uid===item.uid))return send({},404)
     if(a.op==='dismiss'){
      if(!admin)return send({},403)
      item.flags=[];delete item.flagAt
@@ -496,12 +534,14 @@ async function feed(req,b,u,enabled,chats,tell){
     if(a.op==='unban')delete list[target]
     // A second tap changes nothing. Otherwise it would add the name of an anonymous author.
     else if(!Object.hasOwn(list,target)){
-     const post=a.kind==='post'||a.kind==='comment'?db.posts.find(x=>x.id===a.id):null,secret=post?.hidden&&post.uid===target||a.kind==='history'&&db.history?.some(r=>r.key===a.id&&r.hidden)
+     const post=a.kind==='post'||a.kind==='comment'?db.posts.find(x=>x.id===a.id):null,secret=post?.hidden&&post.uid===target||a.kind==='event'&&db.activities.some(x=>x.id===a.id&&x.kind==='exam')||a.kind==='history'&&db.history?.some(r=>r.key===a.id&&r.hidden)
      list[target]={at:now,key:crypto.randomUUID(),...secret?{}:{name:db.names[target]||''}}
+     passExams(db,target,a.kind==='event'?a.id:'')
      for(const x of db.activities)if(x.uid!==target&&x.members.includes(target)){
       x.members=x.members.filter(id=>id!==target)
-      if(!x.groupId)told.push([x,target,'gone'])
+      if(!x.groupId)told.push([x,target,x.kind==='exam'&&!x.members.length?'cancel':'gone'])
      }
+     db.activities=db.activities.filter(x=>x.kind!=='exam'||x.members.length||x.uid===target)
     }
    }
    else if(a.op==='block'||a.op==='unblock'){
@@ -515,7 +555,7 @@ async function feed(req,b,u,enabled,chats,tell){
      db.blocks[u].push(target)
      part(db,u,target)
      // Neither side stays on the other's guest list.
-     for(const x of db.activities)if(x.uid===u||x.uid===target){
+     for(const x of db.activities)if(x.kind!=='exam'&&(x.uid===u||x.uid===target)){
       const guest=x.uid===u?target:u
       if(!x.members.includes(guest))continue
       x.members=x.members.filter(id=>id!==guest)
@@ -892,7 +932,7 @@ function removeMember(chat,u){
 // It opens when somebody needs it first. After the event it stays as an ordinary group.
 const takenPlace=chat=>!!chat.start&&chat.start<=Date.now()
 async function openEventChat(store,item,u,n=0){
- const chat={id:item.id,kind:'group',event:true,start:item.start,name:item.title,owner:item.uid,members:[...item.members],invited:[],seq:0,pages:0,at:Date.now(),messages:[]}
+ const chat={id:item.id,kind:'group',event:true,...item.kind==='exam'?{exam:true}:{},start:item.start,name:item.title,owner:item.members.includes(item.uid)?item.uid:item.members[0],members:[...item.members],invited:[],seq:0,pages:0,at:Date.now(),messages:[]}
  if(!await store.put(chatKey(chat.id),chat,'',CHAT.days))return null
  await store.mark(chat.members.map(id=>[id,chat.id,'set',id===u?0:n]))
  return chat
@@ -942,7 +982,7 @@ async function eraseChats(store,u){
  for(const id of Object.keys(inbox).filter(chatId)){
   const obj=await store.get(chatKey(id))
   if(!obj)continue
-  if(obj.data.kind==='direct'||obj.data.event&&obj.data.owner===u&&!takenPlace(obj.data)){await destroyChat(store,obj.data);continue}
+  if(obj.data.kind==='direct'||obj.data.event&&!obj.data.exam&&obj.data.owner===u&&!takenPlace(obj.data)){await destroyChat(store,obj.data);continue}
   for(const key of pageKeys(obj.data))for(let i=0;;i++){
    const page=await store.get(key)
    if(!page?.data.messages.some(m=>m.u===u))break
@@ -1000,7 +1040,7 @@ async function chatApi(req,store,b,u,tell){
  // Friends need no request to write to each other.
  const friendly=id=>!!db.friends?.[u]?.includes(id)
  // A chat with a blocked person disappears for both, until they are unblocked.
- const activity=id=>(db.activities||[]).find(x=>x.id===id),signedUp=x=>!!x&&x.members.includes(u)&&!barred.has(x.uid)
+ const activity=id=>(db.activities||[]).find(x=>x.id===id),signedUp=x=>!!x&&x.members.includes(u)&&!(x.kind==='exam'?db.banned?.[x.uid]:barred.has(x.uid))
  const tied=chat=>!!chat.event&&(!!activity(chat.id)||!takenPlace(chat))
  const visible=chat=>tied(chat)?signedUp(activity(chat.id)):chat.kind==='direct'?chat.members.includes(u)&&!barred.has(other(chat)):chat.members.includes(u)||chat.invited.includes(u)&&!barred.has(chat.owner)
  const stateOf=chat=>chat.kind==='group'?chat.members.includes(u)||tied(chat)?'open':'invite':chat.state==='open'||friendly(other(chat))?'open':chat.asker===u?'asked':'request'

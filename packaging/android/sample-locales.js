@@ -36,6 +36,11 @@ function localizeSamples(feed,shelf,lang){
    if(post.id==='market')post.text=local('Free B1 Czech textbook and workbook. Pick up by Staroměstská metro after class.','Daruji učebnici češtiny B1 a pracovní sešit. Předání po výuce u metra Staroměstská.','Отдам учебник чешского B1 и рабочую тетрадь. Можно забрать у метро Staroměstská после пар.')
   }
   for(const activity of feed.activities){
+   if(['x1','x2'].includes(activity.id)){
+    activity.title=local('General psychology','Obecná psychologie','Общая психология')
+    activity.place=local('Room 12','Učebna 12','Аудитория 12')
+    continue
+   }
    const row=byId(activity.id)
    if(!row||activity.mine)continue
    activity.title=row[3]

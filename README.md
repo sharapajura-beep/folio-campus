@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v7.1.2%20Beta-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v7.2.0%20Beta-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Languages-10-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -23,6 +23,7 @@
 - **Live feed & stories** across Charles University faculties
 - **Private & group chats** — message requests, groups of up to 50 people, small files, reports and blocking
 - **Study board & polls** — organise events, study groups and faculty discussions; invite friends with a link, talk in the event’s own chat and change the plan later
+- **Exams** — say that you take an exam, see how many others do, talk it over in its chat and count the days; the same course on the same day is always one exam
 - **Canteen menus** — dishes, prices and allergens of the university canteens; events can be added to a calendar
 - **UKAŽ research & personal shelf** — search academic papers and save bookmarks
 - **Security** — Passkeys (WebAuthn), Google Sign-In, optional 2FA (TOTP), remote session revocation
@@ -75,6 +76,8 @@ An open chat takes one PDF, JPEG or PNG up to 1 MB per message. A file is encryp
 Notifications about new messages are off until a person turns them on in Settings. They carry no message text and arrive only while Folio is open in a tab or window; there is no push service.
 
 ### Groups, meetings and reports
+
+An exam belongs to nobody. Whoever adds the same course on the same day joins the exam that is already there. Everyone sees how many people take it, but only those who take it see the names, and not even the moderator does. It stays when the person who added it leaves, and disappears with the last one.
 
 The owner of a study group can plan meetings inside it. Only its members see them, and every change is written to the group's chat with the old and the new value. A post can announce a meeting and carries a sign-up button. If an author edits or deletes something that was reported, the moderator keeps the reported version for up to 30 days, without the author's name if the post was hidden.
 

@@ -30,7 +30,7 @@ const click=a=>doc.querySelector('[data-a="'+a+'"]').click()
 doc.querySelector('dialog').showModal=function(){this.open=true}
 doc.querySelector('dialog').close=function(){this.open=false}
 click('campus');await wait()
-assert.equal(doc.querySelectorAll('.launchers button').length,3)
+assert.equal(doc.querySelectorAll('.launchers button').length,4)
 for(const kind of ['group','study','event']){
  click('plan:'+kind)
  const form=doc.querySelector('#dialogform')
