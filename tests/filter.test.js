@@ -19,12 +19,12 @@ const comment=async text=>{const id=db().posts[0].id;const r=await call({op:'com
 
 test('slurs, threats and spam are refused, also when disguised',async()=>{
  await fresh();await call(post)
- for(const text of ['you faggot','NIGGER','niggggger','n1gger','n i g g e r','nіgger','f@ggot','ty buzerante','Zabij se!','zabiju tě','Пидор','пид0р','пидооор','п.и.д.о.р','пидop','підор','убей себя','Я тебя убью','вбий себе','kill yourself','sieg heil','Hurensohn','支那人','see pornhub.com','fag\u200bgot'])assert.equal(await comment(text),422,text)
+ for(const text of ['you faggot','NIGGER','niggggger','n1gger','n i g g e r','nіgger','f@ggot','ty buzerante','Zabij se!','zabiju tě','Пидор','пид0р','пидооор','п.и.д.о.р','пидop','підор','убей себя','Я тебя убью','вбий себе','kill yourself','sieg heil','Hurensohn','支那人','see pornhub.com','fag\u200bgot','negři','ti negri','хохлов не пускать'])assert.equal(await comment(text),422,text)
 })
 
 test('ordinary words, swearing and study topics pass',async()=>{
  await fresh();await call(post)
- for(const text of ['Hraju na fagot','Žid a křesťan ve středověku','Niger, Nigeria a Montenegro','Negroni v pátek','жидкий азот','ожидание','педикюр','Хохлома','Khachik, Хачик','pedály na kolo','le train a du retard','anální fisura, sexuologie','sexual health seminar','porn and society seminar','rasismus a genocida','tento test mě zabije','kurva, to je těžké','блин, хуёвый экзамен','učebna 1488, 3. patro','https://doi.org/10.1000/xyz123','Нигер и Нигерия','A B C D E','užij si to','我想去图书馆'])assert.equal(await comment(text),200,text)
+ for(const text of ['Hraju na fagot','Žid a křesťan ve středověku','Niger, Nigeria a Montenegro','Negroni v pátek','жидкий азот','ожидание','педикюр','Хохлома','Khachik, Хачик','pedály na kolo','le train a du retard','anální fisura, sexuologie','sexual health seminar','porn and society seminar','rasismus a genocida','tento test mě zabije','kurva, to je těžké','блин, хуёвый экзамен','učebna 1488, 3. patro','https://doi.org/10.1000/xyz123','Нигер и Нигерия','A B C D E','užij si to','我想去图书馆','Hardt a Negri: Impérium','Antonio Negri, Empire','Лекция: проф. Хохлов'])assert.equal(await comment(text),200,text)
 })
 
 test('the filter covers every public text and saves nothing',async()=>{

@@ -146,3 +146,45 @@ test('a newcomer is greeted once and can write to the moderator',async t=>{
  const boss=await page('boss',t,{hash:'#settings'});assert(boss.$('#profile .badge'));await boss.click('notes');assert.match(boss.$('#modal').textContent,/I cannot find my group/)
  await boss.click(boss.$('[data-a^="noted:"]').dataset.a);assert.doesNotMatch(boss.$('#modal').textContent,/I cannot find/)
 })
+
+test('a new post is always seen by its author, whatever the feed was showing',async t=>{
+ const p=await page('alice',t);p.w.scrollY=300
+ p.$('#order').value='top';p.$('#order').dispatchEvent(new p.w.Event('change',{bubbles:true}))
+ p.$('#feedSearch').value='another';p.$('#feedSearch').dispatchEvent(new p.w.Event('input',{bubbles:true}))
+ await p.click('launchCreate');await p.click('create');p.$('#dialogform').elements.text.value='Just written'
+ p.$('#dialogform').requestSubmit();await p.wait(250)
+ assert.equal(p.$('article[data-post] .post').textContent,'Just written');assert.equal(p.$('#order').value,'new');assert.equal(p.$('#feedSearch').value,'')
+})
+
+test('a picture is asked for once, and a missing one is not asked for after every change',async t=>{
+ let asked=[],answer=()=>new Response('',{status:503})
+ const p=await page('alice',t,{before:w=>{const plain=w.fetch;w.URL.createObjectURL=()=>'blob:x';w.URL.revokeObjectURL=()=>{};w.fetch=(url,o)=>{const path=new URL(url,origin).searchParams.get('path')||'';if(!path.startsWith('/photo/'))return plain(url,o);asked.push(path.slice(7));return answer()}}})
+ const show=async id=>{const img=p.doc.createElement('img');img.dataset.photo=id;p.doc.body.append(img);await p.wait(30);return img}
+ const change=async()=>{for(let i=0;i<5;i++){p.$('#note').textContent='change '+i;await p.wait(10)}}
+ await show('broken');await change();assert.deepEqual(asked,['broken'])
+ let go;asked=[];answer=()=>new Promise(ok=>{go=()=>ok(new Response('jpeg'))})
+ const first=await show('slow');await change();const second=await show('slow');assert.deepEqual(asked,['slow'])
+ go();await p.wait(40);assert.equal(first.src,'blob:x');assert.equal(second.src,'blob:x')
+ // Back online, the missing one gets another chance at once.
+ asked=[];answer=()=>new Response('jpeg');p.w.dispatchEvent(new p.w.Event('online'));await p.wait(60);assert.deepEqual(asked,['broken'])
+})
+
+test('a link to an event survives the question for the code',async t=>{
+ const event=(await run('bob',{op:'organize',kind:'study',title:'Behind the code',place:'Library',limit:5,start:Date.now()+864e5})).activities[0].id
+ let locked=true
+ const p=await page('alice',t,{hash:'#event/'+event,before:w=>{const plain=w.fetch;w.fetch=async(url,o)=>{
+  const path=new URL(url,origin).searchParams.get('path')
+  if(path==='/factor'){locked=false;return Response.json({ticket:'t'})}
+  return locked&&path==='/feed'?Response.json({error:'locked'},{status:428}):plain(url,o)
+ }}})
+ p.$('#unlock').elements.code.value='123456';p.$('#unlock').requestSubmit();await p.wait(200)
+ assert.equal(p.w.location.hash,'#event/'+event);assert.match(p.$('#main').textContent,/Behind the code/)
+})
+
+test('a faculty in the search of events is a word, not letters inside another one',async t=>{
+ for(const title of ['Coffee with economists','Tour of the building'])await run('bob',{op:'organize',kind:'event',title,place:title[0]==='T'?'FF, Palach Square':'Karlín',limit:5,start:Date.now()+864e5})
+ const p=await page('alice',t);await p.click('campus')
+ const find=text=>{p.$('#findActivity').value=text;p.$('#findActivity').dispatchEvent(new p.w.Event('input',{bubbles:true}));return p.$('#resultsBoard').textContent}
+ assert.match(find('FF'),/Tour of the building/);assert.doesNotMatch(find('FF'),/Coffee/)
+ assert.match(find('coff'),/Coffee/);assert.match(find('MFF'),/Coffee/)
+})
