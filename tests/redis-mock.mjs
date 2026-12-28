@@ -54,7 +54,12 @@ const fake={
    keys.forEach((k,i)=>fake.SET(k,args[2*i],'NX',...(+args[2*i+1]?['PXAT',args[2*i+1]]:[])))
    return 1
   }
-  if(code===scripts.hit){data.set(keys[0],(data.get(keys[0])||0)+1);return data.get(keys[0])}
+  if(code===scripts.hit){
+  const d=+args[1],cap=args[2]!==undefined?+args[2]:undefined
+  let cur=+(data.get(keys[0])||0)
+  if(cap!==undefined&&cur+d>cap)return cap+1
+  cur+=d;data.set(keys[0],cur);return cur
+ }
   if(code===cache.settle&&read(keys[0])===args[0])fake.SET(keys[0],args[1],'EX',args[2])
   return 1
  }

@@ -118,7 +118,7 @@ test('feed links, initials, control states and expired session text',async t=>{
  assert.deepEqual([...post.querySelectorAll('a')].map(a=>a.href),['https://a.cz/x','https://b.cz/y_(z)','https://c.cz/?q=1'])
  assert.equal(post.textContent,'Viz (https://a.cz/x), https://b.cz/y_(z) a https://c.cz/?q=1.')
  assert.equal(document.querySelector('article .avatar').textContent,'ED')
- assert.equal(document.querySelector('[data-a="sort:hot"]').getAttribute('aria-pressed'),'true')
+ assert.equal(document.querySelector('#order').value,'new')
  assert.equal(document.querySelector('[data-a="cat:study"]').getAttribute('aria-pressed'),'false')
  document.querySelector('.writeHere').click()
  assert.equal(document.querySelector('#modal [data-a=close]').getAttribute('aria-label'),'Zavřít')

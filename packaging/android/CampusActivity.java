@@ -53,7 +53,6 @@ public final class CampusActivity extends Activity {
         settings.setJavaScriptEnabled(true);settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        settings.setTextZoom(100);
         // The site offers a newer app if this version is too old.
         try{settings.setUserAgentString(settings.getUserAgentString()+" FolioApp/"+getPackageManager().getPackageInfo(getPackageName(),0).versionName);}
         catch(PackageManager.NameNotFoundException ignored){}
@@ -206,9 +205,14 @@ public final class CampusActivity extends Activity {
             if(picker!=null)picker.onReceiveValue(null);
             picker=callback;
             try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                .setType("image/*").putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/jpeg","image/png","image/webp"}),41);}
+                .setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES,mimeTypes(params)),41);}
             catch(ActivityNotFoundException e){picker.onReceiveValue(null);picker=null;}
             return true;
+        }
+        // Chats also take a PDF. Everything else on the site asks for a picture.
+        String[] mimeTypes(FileChooserParams params){
+            for(String type:params.getAcceptTypes())if(type.contains("pdf"))return new String[]{"application/pdf","image/jpeg","image/png"};
+            return new String[]{"image/jpeg","image/png","image/webp"};
         }
         @Override public void onPermissionRequest(PermissionRequest r){
             if(!trusted(r.getOrigin())||!Arrays.asList(r.getResources()).contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)||camera!=null){

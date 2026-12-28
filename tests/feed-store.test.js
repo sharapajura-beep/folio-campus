@@ -114,3 +114,10 @@ test('losing just the version key preserves changes since the last snapshot',asy
  assert.deepEqual(await read(fresh),{etag,n:501,stale:false})
  assert(await put(fresh,502,etag))
 })
+
+test('a capped counter leaves room when an oversize increment is rejected',async()=>{
+ assert.equal(await chatStore.hit('quota-test',60,11500,12000),11500)
+ assert.equal(await chatStore.hit('quota-test',60,1000,12000),12001)
+ assert.equal(await chatStore.hit('quota-test',60,500,12000),12000)
+ assert.equal(await chatStore.hit('quota-test',60,1,12000),12001)
+})

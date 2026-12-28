@@ -188,7 +188,7 @@ test('one address cannot wear the storage out',async()=>{
  bucket.get=async k=>{if(k.startsWith('android/')||k.startsWith('credentials/'))asked++;return reads(k)}
  const word=()=>Buffer.from(randomUUID()+randomUUID()).toString('base64url').slice(0,43),codes=[]
  try{for(let i=0;i<125;i++)codes.push((await raw('op=android-redeem',{ip:'10.9.9.9',body:{code:word(),verifier:word()}})).status)}finally{bucket.get=reads}
- assert.equal(asked,120);assert.deepEqual([...new Set(codes)],[403,429])
+ assert.equal(asked,0,'an invented code never reaches the storage');assert.equal(codes.filter(x=>x===403).length,120);assert.deepEqual([...new Set(codes)],[403,429])
  assert.equal((await raw('op=android-redeem',{ip:'10.9.9.8',body:{code:word(),verifier:word()}})).status,403,'others are not affected')
  // A home gets a whole block of IPv6 addresses. New ones do not start the count again.
  const redeem=ip=>raw('op=android-redeem',{ip,body:{code:word(),verifier:word()}})
@@ -200,7 +200,9 @@ test('one address cannot wear the storage out',async()=>{
 
 test('the health check sees a lost database and a failed copy',async t=>{
  t.mock.method(console,'error',()=>{})
- const ask=()=>raw('op=health')
+ // The answer is kept for 20 seconds, so every question here comes half a minute after the last one.
+ const clock=Date.now;let late=0;t.mock.method(Date,'now',()=>clock()+late)
+ const ask=()=>{late+=30000;return raw('op=health')}
  let r=await ask();assert.equal(r.status,200);assert.deepEqual(await r.json(),{ok:true});assert.match(r.headers.get('cache-control'),/s-maxage=300/)
  await redisRun('SET','backup:trouble','1');r=await ask();assert.equal(r.status,503);assert.equal(r.headers.get('cache-control'),'no-store')
  await redisRun('DEL','backup:trouble')
@@ -286,4 +288,50 @@ test('a full feedback list drops the oldest note and still takes a new one',asyn
  }
  const {notes}=await run('boss',{op:'noted',id:'none'})
  assert.equal(notes.length,200);assert.equal(notes[0].text,'note 20.9');assert(!notes.some(n=>n.text==='note 0.0'))
+})
+
+test('strangers with many addresses cannot close the door for people who have an account',async()=>{
+ const old=authenticator(origin),fresh=authenticator(origin)
+ assert.equal((await enter(old,'register','10.7.0.1')).status,200)
+ assert.equal((await enter(fresh,'register','10.7.0.1')).status,200)
+ const counter='hit:'+createHash('sha256').update('key').digest('base64url')
+ await redisRun('SET',counter,'1500')
+ try{
+  const junk=await enter(authenticator(origin),'login','10.7.0.2');assert.equal(junk.status,429,'unknown keys share one limit')
+  assert.equal((await enter(old,'login','10.7.0.3')).status,200,'a key that has opened an account does not')
+  await redisRun('DEL','known:credentials/'+hash(old.get({challenge:'x'}).id))
+  assert.equal((await enter(old,'login','10.7.0.3')).status,429)
+ }finally{await redisRun('DEL',counter)}
+ assert.equal((await enter(old,'login','10.7.0.3')).status,200)
+})
+
+test('one account cannot wear the storage out by itself',async()=>{
+ await run('busy',join('busy'))
+ const spend=async(name,n)=>redisRun('SET','hit:'+createHash('sha256').update(name+':busy').digest('base64url'),String(n))
+ await spend('write',799);await run('busy',{op:'post',name:'busy',cat:'life',text:'the last one today'})
+ const r=await call('busy',{op:'post',name:'busy',cat:'life',text:'one too many'});assert.equal(r.status,429);assert.equal((await r.json()).error,'wait')
+ assert.equal((await call('busy')).status,200,'reading still works');await spend('write',0)
+ await spend('rotate',10);assert.equal((await call('busy',{},'/sessions')).status,429);await spend('rotate',0)
+ await spend('keys',60);assert.equal((await call('busy',{op:'list'},'/keys')).status,429);await spend('keys',0)
+ await spend('erase',5);assert.equal((await call('busy',{confirm:true},'/account')).status,429);await spend('erase',0)
+ assert((await plain('busy')).profile,'the account is still there')
+})
+
+test('a flood of requests stops before it reaches the storage',async()=>{
+ const real=redis.run;let asked=0
+ const statuses=[]
+ const cookie=session('flood')
+ redis.run=async(...c)=>{asked++;return real(...c)}
+ try{
+  for(let i=0;i<905;i++)statuses.push((await raw('op=status',{cookie,ip:'10.8.0.1'})).status)
+  assert.equal(statuses.filter(x=>x===200).length,900);assert.equal(statuses.at(-1),429);assert(asked<=1000)
+  asked=0;const strangers=[];for(let i=0;i<305;i++)strangers.push((await raw('op=status',{ip:'10.8.0.2'})).status)
+  assert.equal(strangers.filter(x=>x===200).length,300);assert.equal(strangers.at(-1),429);assert.equal(asked,0)
+ }finally{redis.run=real}
+ assert.equal((await raw('op=status',{ip:'10.8.0.3'})).status,200);assert.equal((await raw('op=status',{cookie:session('alice'),ip:'10.8.0.1'})).status,200)
+})
+
+test('nobody can work out a profile from the number of an account',async()=>{
+ const ref=(await plain('alice')).authors[0].ref,plainHash=createHash('sha256').update('public-profile:alice').digest('base64').replaceAll('/','_').slice(0,24)
+ assert.match(ref,/^[\w+=]{24}$/);assert.notEqual(ref,plainHash)
 })

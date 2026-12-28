@@ -95,7 +95,10 @@ test('a scanned code waits for the connection',async t=>{
 
 test('the keyboard stays on the button that was pressed',async t=>{
  const p=await page('alice',t),at=()=>p.doc.activeElement?.dataset?.a
- for(const a of ['likes:'+post,'saves:'+post,'cat:life','sort:new','chat:'+post]){await p.click(a);assert.equal(at(),a)}
+ for(const a of ['likes:'+post,'saves:'+post,'cat:life','chat:'+post]){await p.click(a);assert.equal(at(),a)}
+ const order=p.$('#order')
+ order.focus();order.value='hot';order.dispatchEvent(new p.w.Event('change',{bubbles:true}))
+ assert.equal(p.doc.activeElement,p.$('#order'));assert.equal(p.$('#order').value,'hot')
  const chat=p.$(`[data-a="chat:${post}"]`);assert(chat.isConnected)
 })
 

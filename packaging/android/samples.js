@@ -32,6 +32,7 @@ function samples(old){
   if(section==='2'&&old['save'+id])post(id,author,'study',title+'\n'+body)
  }
  const first=posts.find(p=>p.id==='p1')
+ first.eventId='c1';posts.find(p=>p.id==='p2').eventId='c2'
  first.comments.push({uid:'sofia',id:'reply',text:'Принесу карточки по памяти и вниманию. Могу быть к четырём.'})
  first.poll=[{label:'Приду в читальный зал',ids:['sofia','mark']},{label:'Подключусь онлайн',ids:['jan']}]
  if(!old.count&&!posts.some(p=>p.saves.length)){first.saves.push(me);posts.find(p=>p.id==='p2').saves.push(me)}

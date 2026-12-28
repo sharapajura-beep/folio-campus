@@ -18,14 +18,14 @@ test('the download page puts this computer first',()=>{
  assert.deepEqual(buttons(doc),[mac,windows]);assert.equal(doc.querySelector('.mine').dataset.os,'mac')
  for(const doc of [open('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',{touch:5}),open('Mozilla/5.0 (Linux; Android 15)')])assert.equal(doc.querySelector('.mine'),null)
 })
-test('every text of the download page exists in all four languages',()=>{
+test('every text of the download page exists in every language',()=>{
  const seen=new Set()
- for(const lang of ['cs','ru','uk','en']){
+ for(const lang of ['cs','ru','uk','en','de','sk','es','fr','pl','zh']){
   const doc=open('',{lang}),texts=[...doc.querySelectorAll('[data-t]')].map(x=>x.textContent)
   assert.equal(doc.documentElement.lang,lang);assert.equal(texts.length,15)
   assert.ok(texts.every(x=>x&&x!=='undefined'));seen.add(texts.join())
  }
- assert.equal(seen.size,4)
+ assert.equal(seen.size,10)
 })
 test('the sign-in page leads to the download page',()=>{
  const doc=new JSDOM(readFileSync(new URL('../public/index.html',import.meta.url),'utf8'),{url:'https://folio-campus.vercel.app/'}).window.document

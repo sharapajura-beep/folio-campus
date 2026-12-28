@@ -226,11 +226,11 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
 .quick .i{color:var(--violetf)}.quick button:nth-child(2) .i{color:var(--pinkf)}.quick button:nth-child(3) .i{color:var(--coralf)}
 .quick button:hover{color:var(--ink)}
 .feedBar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
-.sortBar,.shelfSwitch{display:flex;flex:none;background:var(--soft);border-radius:20px;padding:3px}
-.sortBar button,.shelfSwitch button{padding:5px 12px;border-radius:17px;color:var(--grey);white-space:nowrap}
-.sortBar .chosen,.shelfSwitch [aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px #0f1b2829}
-[data-theme=dark] :is(.sortBar .chosen,.shelfSwitch [aria-pressed=true]){background:var(--edge)}
-#order{display:none}
+.shelfSwitch{display:flex;flex:none;background:var(--soft);border-radius:20px;padding:3px}
+.shelfSwitch button{padding:5px 12px;border-radius:17px;color:var(--grey);white-space:nowrap}
+.shelfSwitch [aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px #0f1b2829}
+[data-theme=dark] :is(.shelfSwitch [aria-pressed=true]){background:var(--edge)}
+#order{display:block;flex:none;width:auto;max-width:42%;border:0;border-radius:20px;background-color:var(--card);box-shadow:var(--lift);font:700 var(--sub)/20px var(--title);padding-block:7px}
 .chips,.boardTabs{display:flex;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none}
 .feedBar .chips{order:-1}
 :is(.chips,.boardTabs) button{flex:none;padding:6px 12px;color:var(--grey);white-space:nowrap}
@@ -338,8 +338,7 @@ nav .on .i,#inbox[aria-current=page] .i{animation:hop .45s var(--spring);fill:co
  .feedHead .feedTools button{width:40px;height:40px;padding:0;flex:none;font-size:0;gap:0;border-radius:50%;background:#ffffff26}
  .feedBar{gap:8px}
  .feedBar .chips{flex:1;margin-left:-16px;padding:0 20px 0 16px;mask-image:linear-gradient(90deg,transparent,#000 16px calc(100% - 24px),transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 16px calc(100% - 24px),transparent)}
- .sortBar{display:none}
- #order{display:block;flex:none;width:auto;max-width:42%;border:0;border-radius:20px;background-color:var(--card);box-shadow:var(--lift);font:700 var(--sub)/20px var(--title);padding-block:7px}
+
  .box{padding:16px}
 }
 
@@ -1142,7 +1141,7 @@ details[open] #follow{animation:lift .18s var(--ease)}
  .feedBar{margin-bottom:8px}
  .feedBar .chips{padding-left:12px}
  #order#order{min-height:44px;border:4px solid transparent;border-radius:24px;background-clip:padding-box;box-shadow:none}
- .shelfSwitch button,.sortBar button{min-height:40px}
+ .shelfSwitch button{min-height:40px}
  /* Wider place for the finger */
  :is(.foot button,.who .person,.userNick,.folderTags button,.guests .person,.reply .row button,.storyBy .person,.storyTools button,dialog [data-a=close],.bubble .tool,.qrNick,.replyForm button){position:relative}
  :is(.foot button,.who .person,.userNick,.folderTags button,.guests .person,.reply .row button,.storyBy .person,.storyTools button,dialog [data-a=close],.bubble .tool,.qrNick,.replyForm button,.coverChange)::before{content:'';position:absolute;top:50%;left:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
@@ -1252,8 +1251,8 @@ details[open] #follow{animation:lift .18s var(--ease)}
 /* Tracks are pressed into the page, what slides in them is raised */
 :is(.switch,.toggleLine input){box-shadow:inset 0 2px 4px #1a173040,inset 0 0 0 1px #1a17300f}
 :is(.switch,.toggleLine input)::after{background:linear-gradient(180deg,#fff,#e9e6f3);box-shadow:inset 0 1px 0 #fff,0 1px 1px #0003,0 3px 6px #0004}
-:is(.sortBar,.shelfSwitch){box-shadow:inset 0 1px 3px #1a173026}
-:is(.sortBar .chosen,.shelfSwitch [aria-pressed=true]){background-image:var(--satin);box-shadow:inset 0 1px 0 var(--lit),0 1px 0 var(--side),0 3px 6px -1px var(--fall)}
+:is(.shelfSwitch){box-shadow:inset 0 1px 3px #1a173026}
+:is(.shelfSwitch [aria-pressed=true]){background-image:var(--satin);box-shadow:inset 0 1px 0 var(--lit),0 1px 0 var(--side),0 3px 6px -1px var(--fall)}
 @media(max-width:810px){
  .userTabs:has(button){box-shadow:inset 0 1px 3px #1a173026}
  .userTabs button.current{position:relative;isolation:isolate;background:none}
@@ -1321,6 +1320,54 @@ details[open] #follow{animation:lift .18s var(--ease)}
 /* No blur in the browser, or the person asked for less transparency: the same shapes, but solid. */
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){[data-glass]{--glass:var(--card)}[data-glass] dialog:not(.studioModal,.quickMenu,.storyModal){background:var(--card)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){[data-glass]{--glass:var(--card)}[data-glass] dialog:not(.studioModal,.quickMenu,.storyModal){background:var(--card)}}
+
+.joinExit,#demomode{display:flex;align-items:center;justify-content:center;gap:12px}
+.joinExit{grid-column:1/-1;margin-bottom:24px}.joinExit .prefLogout{margin:0}.joinExit .prefLogout button{width:auto;padding:8px 14px}
+#demomode>span{overflow:hidden;text-overflow:ellipsis}#demomode>a{font-weight:700}
+#demomode button{padding:4px;min-height:28px}.optionalProfile>summary{color:var(--accent);cursor:pointer;padding:12px 0}
+.optionalProfile[open]>.photoedit{margin:12px 0}
+
+.dayLine,.linkedMeeting,.pinRow{border:1px solid var(--rule);border-radius:18px;padding:10px 14px;margin:0 0 12px;background:var(--card);overflow-wrap:anywhere}
+.dayLine>div,.linkedMeeting,.pinRow{display:flex;align-items:center;gap:8px}
+.dayLine>div:first-child{flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:4px;margin-bottom:4px;gap:0 8px}
+.dayLine>div:first-child b{margin-right:auto}.dayLine button{padding:7px;min-height:36px;font-size:var(--sub)}
+.dayLine>div:last-child button:first-child,.linkedMeeting>button:first-child{flex:1;min-width:0;text-align:left;justify-content:flex-start;overflow-wrap:anywhere}
+.dayLine>div:last-child button:first-child span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.dayLine .marked,.foundReply,.linkedMeeting,.pinRow{background:var(--tint);color:var(--ink)}
+.feedSearch{margin-bottom:10px}#feedSearch{padding-left:40px;background-color:var(--card)}
+
+.linkedMeeting{flex-wrap:wrap;margin:12px 0 4px}
+.linkedMeeting>button:first-child{padding:4px;flex-basis:190px}
+.linkedMeeting :is(span,small){display:block;min-width:0;white-space:normal;line-height:1.45}
+.linkedMeeting small,.sessionList,.historyNote{margin-top:5px}
+.historyNote,.retentionNote,.replyList small,.pinRow small{display:block;font-size:var(--foot)}
+.retentionNote,.sessionList{margin-bottom:12px}
+.sessionList,.replyList,.replyList button{display:grid;gap:6px;min-width:0}
+.replyList button{text-align:left;justify-items:start;justify-content:stretch;overflow-wrap:anywhere;padding:12px;border-radius:14px}
+.foundReply{border-radius:14px;padding:10px;scroll-margin-block:96px}
+.reply .row{gap:4px}.reply .row>button:not(.person){flex:none;padding-inline:6px}
+.reply .row>.person{overflow:hidden;min-width:0}
+.post a,.pinRow a,.reply p a,.bubble a,.paperPreview a,.activity p a{overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:2px}
+.bubble.mine :is(a,.fileLink){color:inherit}
+.fileLink{display:flex;white-space:normal;overflow-wrap:anywhere;text-align:left;padding:6px 0;text-decoration:underline;max-width:100%}
+.talkEvent{white-space:pre-line}.talkEvent button{display:flex;margin:2px auto 0}
+.sessionList button{justify-content:flex-start;text-align:left}
+#offerPlan{margin:14px 0 4px}#offerPlan small{display:block;margin-top:8px;font-size:var(--foot);line-height:1.45}
+#dialogform [type=file]::file-selector-button{font:700 var(--sub) var(--title);color:var(--accent);background:var(--tint);border:0;border-radius:99px;padding:9px 14px;margin-right:10px}
+.filePicture{display:block;max-width:100%;max-height:70vh;margin:auto;border-radius:12px}
+.pinRow{border:0;margin:6px 10px 0;font-size:var(--sub);padding:8px 12px}
+.pinRow>div{flex:1;max-height:100px;overflow:auto;white-space:pre-wrap}
+.pinRow small{color:var(--accent);font-weight:700}
+#say:has(textarea:placeholder-shown) button.only{opacity:1;transform:none}
+#say textarea{min-width:0}.talkName{min-width:0}
+.paperPreview{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:810px){
+ .publish .quick{display:none}
+ .dayLine{padding:6px 10px}.dayLine>div:first-child{gap:0 4px}
+ .dayLine button{padding-inline:5px;min-height:40px}
+ .linkedMeeting .primary{flex:auto}
+ .bubble{max-width:92%}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.loadTrack:after{width:100%}}
 </style><body><header><div><img src="/192.png?v=dialog1" alt=""><b>Folio <span>Campus</span><small class=beta>Beta</small></b><nav id="nav"></nav><select class="push" aria-label="Language" id="lang"></select><button id="inbox" data-a="chats" hidden></button><button class="profile" id="profile"></button></div></header><style>:root{--strip:34px}</style><div id="demomode" style="text-align:center;height:34px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:7px 10px;background:var(--tint);color:var(--accent);font-size:13px"></div>
 <main><section id="main"><div id="folioLaunch" role="status"><div class="brand"><img src="/192.png?v=dialog1" alt=""><b>Folio <span>Campus</span></b><i class="loadTrack" role="progressbar" aria-label="Folio Campus"></i></div><svg class=pragueScene aria-hidden=true viewBox="0 0 2000 270" preserveAspectRatio="xMidYMax slice" >
@@ -1335,19 +1382,80 @@ details[open] #follow{animation:lift .18s var(--ease)}
 <path fill=none stroke="#ffc9a0" stroke-width=1.600 opacity=.85 d="M-20 178H2020M-68 232A61 52 0 0 1 54 232M68 232A61 52 0 0 1 190 232M204 232A61 52 0 0 1 326 232M340 232A61 52 0 0 1 462 232M476 232A61 52 0 0 1 598 232M612 232A61 52 0 0 1 734 232M748 232A61 52 0 0 1 870 232M884 232A61 52 0 0 1 1006 232M1020 232A61 52 0 0 1 1142 232M1156 232A61 52 0 0 1 1278 232M1292 232A61 52 0 0 1 1414 232M1428 232A61 52 0 0 1 1550 232M1564 232A61 52 0 0 1 1686 232M1700 232A61 52 0 0 1 1822 232M1836 232A61 52 0 0 1 1958 232M1972 232A61 52 0 0 1 2094 232M984 112h13m30 0h13M988 100v8m16-8v8m16-8v8m16-8v8"/>
 <g class=sceneWater stroke="#ffc9a0" stroke-width=1.600 opacity=.7><path d="M-40 252h30m-52 10h36"/><path d="M96 252h41m-52 10h53"/><path d="M232 252h52m-52 10h40"/><path d="M368 252h37m-52 10h57"/><path d="M504 252h48m-52 10h44"/><path d="M640 252h33m-52 10h61"/><path d="M776 252h44m-52 10h48"/><path d="M912 252h55m-52 10h65"/><path d="M1048 252h40m-52 10h52"/><path d="M1184 252h51m-52 10h39"/><path d="M1320 252h36m-52 10h56"/><path d="M1456 252h47m-52 10h43"/><path d="M1592 252h32m-52 10h60"/><path d="M1728 252h43m-52 10h47"/><path d="M1864 252h54m-52 10h64"/><path d="M2000 252h39m-52 10h51"/></g>
 </svg></div></section><aside class="right" id="right"></aside></main><dialog id="modal"></dialog><div role="status" id="note"></div>
-<script>(function client(){
+<script type="application/json" id="campusStrings">{"later":{"en":"Complete later","cs":"Doplnit později","ru":"Заполнить позже","uk":"Заповнити пізніше","sk":"Doplniť neskôr","de":"Später ergänzen","es":"Completar después","fr":"Compléter plus tard","pl":"Uzupełnij później","zh":"稍后填写"},"demo":{"en":"Try the demo","cs":"Vyzkoušet ukázku","ru":"Открыть демо","uk":"Відкрити демо","sk":"Vyskúšať ukážku","de":"Demo öffnen","es":"Probar demo","fr":"Essayer la démo","pl":"Otwórz demo","zh":"打开演示"},"qrConsent":{"en":"Anyone with this QR can add you without approval. Share the profile link to require a request.","cs":"S tímto QR si tě kdokoli přidá bez schválení. Odkaz na profil vyžaduje žádost.","ru":"По этому QR тебя можно добавить без подтверждения. Ссылка на профиль требует заявки.","uk":"За цим QR тебе можна додати без згоди. Посилання на профіль вимагає запиту.","sk":"S týmto QR si ťa pridajú bez súhlasu. Odkaz na profil vyžaduje žiadosť.","de":"Mit diesem QR kann dich jeder direkt hinzufügen. Beim Profillink ist eine Anfrage nötig.","es":"Con este QR cualquiera puede añadirte sin aprobación. El enlace al perfil requiere una solicitud.","fr":"Ce QR permet de t’ajouter sans accord. Le lien du profil exige une demande.","pl":"Ten QR pozwala dodać Cię bez zgody. Link do profilu wymaga prośby.","zh":"凭此二维码可直接添加你。分享个人主页链接则需申请。"},"shareProfile":{"en":"Share profile link","cs":"Sdílet odkaz na profil","ru":"Поделиться профилем","uk":"Поділитися профілем","sk":"Zdieľať profil","de":"Profillink teilen","es":"Compartir perfil","fr":"Partager le profil","pl":"Udostępnij profil","zh":"分享主页"},"life":{"en":"Campus life","cs":"Život na kampusu","ru":"Жизнь кампуса","uk":"Життя кампусу","sk":"Život na kampuse","de":"Campusleben","es":"Vida universitaria","fr":"Vie du campus","pl":"Życie kampusu","zh":"校园生活"},"resetDemo":{"en":"Reset demo","cs":"Obnovit ukázku","ru":"Сбросить демо","uk":"Скинути демо","sk":"Obnoviť ukážku","de":"Demo zurücksetzen","es":"Reiniciar demo","fr":"Réinitialiser","pl":"Resetuj demo","zh":"重置演示"},"resetCheck":{"en":"Reset all local demo data?","cs":"Smazat všechna místní data ukázky?","ru":"Удалить все данные демо в этом браузере?","uk":"Стерти локальні дані демо?","sk":"Vymazať miestne údaje ukážky?","de":"Lokale Demodaten löschen?","es":"¿Borrar los datos locales de la demo?","fr":"Effacer les données locales de la démo ?","pl":"Usunąć lokalne dane demo?","zh":"删除所有本地演示数据吗？"},"signIn":{"en":"Sign in","cs":"Přihlásit se","ru":"Войти","uk":"Увійти","sk":"Prihlásiť sa","de":"Anmelden","es":"Iniciar sesión","fr":"Connexion","pl":"Zaloguj się","zh":"登录"},"local":{"en":"Only stored in this browser","cs":"Pouze v tomto prohlížeči","ru":"Сохранится только в этом браузере","uk":"Лише в цьому браузері","sk":"Len v tomto prehliadači","de":"Nur in diesem Browser","es":"Solo en este navegador","fr":"Dans ce navigateur uniquement","pl":"Tylko w tej przeglądarce","zh":"仅保存在本浏览器"},"duration":{"en":"Duration (min)","cs":"Délka (min)","ru":"Длительность (мин)","uk":"Тривалість (хв)","sk":"Trvanie (min)","de":"Dauer (Min.)","es":"Duración (min)","fr":"Durée (min)","pl":"Czas (min)","zh":"时长（分钟）"},"course":{"en":"Course or code","cs":"Předmět nebo kód","ru":"Предмет или код","uk":"Предмет або код","sk":"Predmet alebo kód","de":"Fach oder Code","es":"Asignatura o código","fr":"Matière ou code","pl":"Przedmiot lub kod","zh":"课程或代码"},"semester":{"en":"Semester","cs":"Semestr","ru":"Семестр","uk":"Семестр","sk":"Semester","de":"Semester","es":"Semestre","fr":"Semestre","pl":"Semestr","zh":"学期"},"language":{"en":"Meeting language","cs":"Jazyk setkání","ru":"Язык встречи","uk":"Мова зустрічі","sk":"Jazyk stretnutia","de":"Sprache des Treffens","es":"Idioma del encuentro","fr":"Langue de la rencontre","pl":"Język spotkania","zh":"活动语言"},"nextSession":{"en":"Schedule next session","cs":"Naplánovat další setkání","ru":"Назначить встречу","uk":"Запланувати зустріч","sk":"Naplánovať stretnutie","de":"Nächstes Treffen planen","es":"Planificar otra sesión","fr":"Planifier une séance","pl":"Zaplanuj spotkanie","zh":"安排下次活动"},"membersOnly":{"en":"For members of this group","cs":"Pro členy této skupiny","ru":"Для участников этой группы","uk":"Для учасників групи","sk":"Pre členov skupiny","de":"Für Gruppenmitglieder","es":"Para miembros del grupo","fr":"Pour les membres du groupe","pl":"Dla członków grupy","zh":"仅限本组成员"},"announce":{"en":"Share in feed","cs":"Sdílet na nástěnce","ru":"Поделиться в ленте","uk":"Поширити у стрічці","sk":"Zdieľať na nástenke","de":"Im Feed teilen","es":"Compartir en el muro","fr":"Partager dans le fil","pl":"Udostępnij w aktualnościach","zh":"发布到动态"},"cancelled":{"en":"Cancelled","cs":"Zrušeno","ru":"Отменено","uk":"Скасовано","sk":"Zrušené","de":"Abgesagt","es":"Cancelado","fr":"Annulé","pl":"Odwołano","zh":"已取消"},"updated":{"en":"Updated","cs":"Aktualizováno","ru":"Обновлено","uk":"Оновлено","sk":"Aktualizované","de":"Aktualisiert","es":"Actualizado","fr":"Mis à jour","pl":"Aktualizacja","zh":"更新于"},"archive":{"en":"Archive group","cs":"Archivovat skupinu","ru":"Архивировать группу","uk":"Архівувати групу","sk":"Archivovať skupinu","de":"Gruppe archivieren","es":"Archivar grupo","fr":"Archiver le groupe","pl":"Archiwizuj grupę","zh":"归档群组"},"archiveHint":{"en":"Remove this group and its sessions from the board? The group chat stays.","cs":"Odebrat skupinu i schůzky z nástěnky? Chat zůstane.","ru":"Убрать группу и её встречи с доски? Групповой чат останется.","uk":"Прибрати групу та зустрічі з дошки? Чат залишиться.","sk":"Odobrať skupinu aj stretnutia? Chat zostane.","de":"Gruppe und Termine entfernen? Der Chat bleibt.","es":"¿Quitar grupo y sesiones? Se conserva el chat.","fr":"Retirer le groupe et ses séances ? La discussion reste.","pl":"Usunąć grupę i spotkania? Czat pozostanie.","zh":"从看板移除本组及其活动？保留群聊。"},"archived":{"en":"Group archived","cs":"Skupina archivována","ru":"Группа в архиве","uk":"Групу архівовано","sk":"Skupina archivovaná","de":"Gruppe archiviert","es":"Grupo archivado","fr":"Groupe archivé","pl":"Grupa zarchiwizowana","zh":"群组已归档"},"calHint":{"en":"After a change, update your calendar entry.","cs":"Po změně uprav záznam v kalendáři.","ru":"После переноса обнови запись в календаре.","uk":"Після змін онови подію в календарі.","sk":"Po zmene uprav záznam v kalendári.","de":"Bei Änderungen Kalender aktualisieren.","es":"Actualiza el calendario tras los cambios.","fr":"Après une modification, mets ton calendrier à jour.","pl":"Po zmianie zaktualizuj kalendarz.","zh":"如有变动，请更新日历。"},"hostVisible":{"en":"The organizer’s name is visible.","cs":"Jméno pořadatele je viditelné.","ru":"Имя организатора будет видно.","uk":"Ім’я організатора буде видно.","sk":"Meno organizátora je viditeľné.","de":"Der Name des Organisators ist sichtbar.","es":"Se verá el nombre del organizador.","fr":"Le nom de l’organisateur sera visible.","pl":"Imię organizatora będzie widoczne.","zh":"将显示组织者姓名。"},"history":{"en":"New members can read earlier messages.","cs":"Noví členové uvidí i starší zprávy.","ru":"Новые участники видят и предыдущие сообщения.","uk":"Новим учасникам видно історію чату.","sk":"Noví členovia uvidia staršie správy.","de":"Neue Mitglieder sehen frühere Nachrichten.","es":"Los nuevos miembros ven mensajes anteriores.","fr":"Les nouveaux membres voient l’historique.","pl":"Nowi członkowie widzą starsze wiadomości.","zh":"新成员可查看历史消息。"},"timePoll":{"en":"Choose all suitable times","cs":"Označ všechny vhodné termíny","ru":"Выбери все подходящие варианты","uk":"Обери всі зручні варіанти","sk":"Označ všetky vhodné termíny","de":"Alle passenden Zeiten wählen","es":"Elige todos los horarios posibles","fr":"Choisis tous les créneaux possibles","pl":"Wybierz wszystkie pasujące terminy","zh":"选择所有合适的时间"},"multiple":{"en":"Allow multiple answers","cs":"Povolit více odpovědí","ru":"Разрешить несколько ответов","uk":"Дозволити кілька варіантів","sk":"Povoliť viac odpovedí","de":"Mehrfachauswahl","es":"Permitir varias respuestas","fr":"Autoriser plusieurs réponses","pl":"Zezwól na wiele odpowiedzi","zh":"允许多选"},"prior":{"en":"Earlier version","cs":"Předchozí verze","ru":"Предыдущая версия","uk":"Попередня версія","sk":"Predošlá verzia","de":"Frühere Version","es":"Versión anterior","fr":"Version précédente","pl":"Poprzednia wersja","zh":"先前版本"},"feedFull":{"en":"Campus storage is full. Try again later.","cs":"V kampusu došlo místo. Zkus to později.","ru":"В кампусе закончилось место. Попробуй позже.","uk":"У кампусі закінчилося місце. Спробуй пізніше.","sk":"V kampuse došlo miesto. Skús neskôr.","de":"Speicher voll. Versuche es später.","es":"Espacio agotado. Inténtalo más tarde.","fr":"Espace épuisé. Réessaie plus tard.","pl":"Brak miejsca. Spróbuj później.","zh":"空间不足，请稍后重试。"},"authorFull":{"en":"Your posting limit has been reached.","cs":"Dosáhl/a jsi limitu příspěvků.","ru":"Достигнут лимит публикаций.","uk":"Досягнуто ліміту публікацій.","sk":"Limit príspevkov bol dosiahnutý.","de":"Beitragslimit erreicht.","es":"Has llegado al límite de publicaciones.","fr":"Limite de publications atteinte.","pl":"Osiągnięto limit wpisów.","zh":"已达发帖上限。"},"changed":{"en":"This post changed. Reopen it before editing.","cs":"Příspěvek se změnil. Otevři ho znovu.","ru":"Пост изменился. Открой его заново перед правкой.","uk":"Допис змінився. Відкрий його знову.","sk":"Príspevok sa zmenil. Otvor ho znova.","de":"Beitrag geändert. Öffne ihn erneut.","es":"La publicación cambió. Vuelve a abrirla.","fr":"La publication a changé. Rouvre-la.","pl":"Wpis się zmienił. Otwórz ponownie.","zh":"帖子已更改，请重新打开。"},"announced":{"en":"Already in the feed","cs":"Už je v příspěvcích","ru":"Уже в ленте","uk":"Уже у стрічці","sk":"Už je vo feede","de":"Schon im Feed","es":"Ya está publicado","fr":"Déjà publié","pl":"Już opublikowano","zh":"已经发布"},"joinUs":{"en":"Join us","cs":"Přidej se k nám","ru":"Присоединяйся","uk":"Приєднуйся","sk":"Pridaj sa k nám","de":"Mach mit","es":"Únete","fr":"Rejoins-nous","pl":"Dołącz do nas","zh":"欢迎加入"},"withSignup":{"en":"Create an event with sign-up","cs":"Vytvořit akci s přihlášením","ru":"Создать встречу с записью","uk":"Створити зустріч із записом","sk":"Vytvoriť akciu s prihlásením","de":"Treffen mit Anmeldung erstellen","es":"Crear un evento con inscripción","fr":"Créer une rencontre avec inscription","pl":"Utwórz spotkanie z zapisami","zh":"创建可报名的活动"},"copyLink":{"en":"Copy link","cs":"Kopírovat odkaz","ru":"Скопировать ссылку","uk":"Копіювати посилання","sk":"Kopírovať odkaz","de":"Link kopieren","es":"Copiar enlace","fr":"Copier le lien","pl":"Kopiuj link","zh":"复制链接"},"editPost":{"en":"Edit post","cs":"Upravit příspěvek","ru":"Изменить пост","uk":"Редагувати допис","sk":"Upraviť príspevok","de":"Beitrag bearbeiten","es":"Editar publicación","fr":"Modifier la publication","pl":"Edytuj wpis","zh":"编辑帖子"},"unavailable":{"en":"This item is no longer available","cs":"Tato položka není dostupná","ru":"Запись недоступна","uk":"Запис недоступний","sk":"Položka nie je dostupná","de":"Eintrag nicht verfügbar","es":"Contenido no disponible","fr":"Contenu indisponible","pl":"Treść niedostępna","zh":"内容不可用"},"searchFeed":{"en":"Posts, comments or faculty","cs":"Příspěvky, komentáře nebo fakulta","ru":"Посты, комментарии или факультет","uk":"Дописи, коментарі або факультет","sk":"Príspevky, komentáre alebo fakulta","de":"Beiträge, Kommentare oder Fakultät","es":"Publicaciones, comentarios o facultad","fr":"Publications, commentaires ou faculté","pl":"Wpisy, komentarze lub wydział","zh":"帖子、评论或院系"},"replies":{"en":"Replies to my posts","cs":"Odpovědi na mé příspěvky","ru":"Ответы на мои посты","uk":"Відповіді на мої дописи","sk":"Odpovede na moje príspevky","de":"Antworten auf meine Beiträge","es":"Respuestas a mis publicaciones","fr":"Réponses à mes publications","pl":"Odpowiedzi na moje wpisy","zh":"我的帖子回复"},"repliesShort":{"en":"Replies","cs":"Odpovědi","ru":"Ответы","uk":"Відповіді","sk":"Odpovede","de":"Antworten","es":"Respuestas","fr":"Réponses","pl":"Odpowiedzi","zh":"回复"},"planned":{"en":"planned:","cs":"plánuje:","ru":"назначает:","uk":"призначає:","sk":"plánuje:","de":"plant:","es":"planifica:","fr":"planifie :","pl":"planuje:","zh":"安排了："},"noReplies":{"en":"No replies yet","cs":"Zatím žádné odpovědi","ru":"Ответов пока нет","uk":"Відповідей ще немає","sk":"Zatiaľ bez odpovedí","de":"Noch keine Antworten","es":"Sin respuestas","fr":"Pas encore de réponse","pl":"Brak odpowiedzi","zh":"暂无回复"},"today":{"en":"Today","cs":"Dnes","ru":"Сегодня","uk":"Сьогодні","sk":"Dnes","de":"Heute","es":"Hoy","fr":"Aujourd’hui","pl":"Dzisiaj","zh":"今天"},"savedPosts":{"en":"Saved posts","cs":"Uložené příspěvky","ru":"Сохранённые посты","uk":"Збережені дописи","sk":"Uložené príspevky","de":"Gespeicherte Beiträge","es":"Publicaciones guardadas","fr":"Publications enregistrées","pl":"Zapisane wpisy","zh":"收藏的帖子"},"papers":{"en":"Research articles","cs":"Odborné články","ru":"Научные статьи","uk":"Наукові статті","sk":"Odborné články","de":"Fachartikel","es":"Artículos científicos","fr":"Articles scientifiques","pl":"Artykuły naukowe","zh":"学术论文"},"retention":{"en":"Posts last up to 60 days, saved posts up to 180. Older posts may go sooner if space runs out.","cs":"Příspěvky zůstávají až 60 dní, uložené až 180. Při nedostatku místa mohou starší zmizet dřív.","ru":"Посты хранятся до 60 дней, сохранённые до 180. При нехватке места старые посты могут исчезнуть раньше.","uk":"Дописи зберігаються до 60 днів, збережені до 180. Якщо місця бракує, старі дописи можуть зникнути раніше.","sk":"Príspevky ostávajú do 60 dní, uložené do 180. Pri nedostatku miesta môžu staršie zmiznúť skôr.","de":"Beiträge bleiben bis zu 60 Tage, gespeicherte bis zu 180. Bei Platzmangel können ältere früher verschwinden.","es":"Las publicaciones duran hasta 60 días, las guardadas hasta 180. Si falta espacio, las más antiguas pueden desaparecer antes.","fr":"Les publications restent au maximum 60 jours, 180 si enregistrées. Les plus anciennes peuvent disparaître plus tôt si la place manque.","pl":"Wpisy pozostają do 60 dni, zapisane do 180. Starsze mogą zniknąć wcześniej, jeśli zabraknie miejsca.","zh":"帖子最多保留60天，收藏的帖子最多保留180天。空间不足时旧帖子可能提前删除。"},"sendChat":{"en":"Send to chat","cs":"Poslat do chatu","ru":"Отправить в чат","uk":"Надіслати в чат","sk":"Poslať do chatu","de":"An Chat senden","es":"Enviar al chat","fr":"Envoyer dans une discussion","pl":"Wyślij na czat","zh":"发送到聊天"},"pinMessage":{"en":"Pin message","cs":"Připnout zprávu","ru":"Закрепить сообщение","uk":"Закріпити повідомлення","sk":"Pripnúť správu","de":"Nachricht anheften","es":"Fijar mensaje","fr":"Épingler le message","pl":"Przypnij wiadomość","zh":"置顶消息"},"unpin":{"en":"Unpin","cs":"Odepnout","ru":"Открепить","uk":"Відкріпити","sk":"Odopnúť","de":"Lösen","es":"Desfijar","fr":"Désépingler","pl":"Odepnij","zh":"取消置顶"},"pinned":{"en":"Pinned","cs":"Připnuto","ru":"Закреплено","uk":"Закріплено","sk":"Pripnuté","de":"Angeheftet","es":"Fijado","fr":"Épinglé","pl":"Przypięte","zh":"已置顶"},"to":{"en":"Recipient","cs":"Příjemce","ru":"Получатель","uk":"Отримувач","sk":"Príjemca","de":"Empfänger","es":"Destinatario","fr":"Destinataire","pl":"Odbiorca","zh":"收件人"},"noChats":{"en":"Join a group or start a chat first.","cs":"Nejdřív se přidej do skupiny nebo otevři chat.","ru":"Сначала вступи в группу или начни переписку.","uk":"Спочатку приєднайся до групи або відкрий чат.","sk":"Najprv sa pridaj do skupiny alebo začni chat.","de":"Tritt zuerst einer Gruppe bei oder beginne einen Chat.","es":"Únete a un grupo o inicia un chat primero.","fr":"Rejoins un groupe ou lance une discussion.","pl":"Najpierw dołącz do grupy lub rozpocznij czat.","zh":"请先加入群组或发起聊天。"},"file":{"en":"File","cs":"Soubor","ru":"Файл","uk":"Файл","sk":"Súbor","de":"Datei","es":"Archivo","fr":"Fichier","pl":"Plik","zh":"文件"},"fileLimit":{"en":"One PDF, JPEG or PNG up to 1 MB. Available to chat members for 7 days or until the message is deleted.","cs":"Jeden soubor PDF, JPEG nebo PNG do 1 MB. Pro členy chatu na 7 dní nebo do smazání zprávy.","ru":"Один PDF, JPEG или PNG до 1 МБ. Участники чата могут скачать его в течение 7 дней или до удаления сообщения.","uk":"Один PDF, JPEG або PNG до 1 МБ. Учасники чату можуть завантажити його протягом 7 днів або до видалення повідомлення.","sk":"Jeden PDF, JPEG alebo PNG do 1 MB. Pre členov chatu na 7 dní alebo do zmazania správy.","de":"Eine PDF-, JPEG- oder PNG-Datei bis 1 MB. Für Chatmitglieder 7 Tage oder bis zum Löschen der Nachricht verfügbar.","es":"Un PDF, JPEG o PNG de hasta 1 MB. Disponible para miembros del chat 7 días o hasta borrar el mensaje.","fr":"Un PDF, JPEG ou PNG de 1 Mo maximum. Accessible aux membres pendant 7 jours ou jusqu’à la suppression du message.","pl":"Jeden PDF, JPEG lub PNG do 1 MB. Dostęp dla członków czatu przez 7 dni lub do usunięcia wiadomości.","zh":"限一个不超过1 MB的 PDF、JPEG 或 PNG 文件。聊天成员可在7天内或消息删除前下载。"},"fileDaily":{"en":"The file limit for today is used up. Try again tomorrow.","cs":"Dnešní limit souborů je vyčerpaný. Zkus to zítra.","ru":"Лимит файлов на сегодня закончился. Попробуй завтра.","uk":"Ліміт файлів на сьогодні вичерпано. Спробуй завтра.","sk":"Dnešný limit súborov je vyčerpaný. Skús to zajtra.","de":"Das Dateilimit für heute ist erreicht. Versuche es morgen.","es":"Se agotó el límite de archivos de hoy. Prueba mañana.","fr":"La limite de fichiers du jour est atteinte. Réessaie demain.","pl":"Dzisiejszy limit plików został wykorzystany. Spróbuj jutro.","zh":"今日文件额度已用完，请明天再试。"},"fileBrowser":{"en":"The app cannot save this file. Open Folio in your browser to download it.","cs":"Aplikace tento soubor neuloží. Otevři Folio v prohlížeči a stáhni ho tam.","ru":"Приложение не может сохранить этот файл. Открой Folio в браузере и скачай его там.","uk":"Застосунок не може зберегти цей файл. Відкрий Folio у браузері й завантаж його там.","sk":"Aplikácia tento súbor neuloží. Otvor Folio v prehliadači a stiahni ho tam.","de":"Die App kann diese Datei nicht speichern. Öffne Folio im Browser, um sie herunterzuladen.","es":"La app no puede guardar este archivo. Abre Folio en el navegador para descargarlo.","fr":"L’app ne peut pas enregistrer ce fichier. Ouvre Folio dans le navigateur pour le télécharger.","pl":"Aplikacja nie może zapisać tego pliku. Otwórz Folio w przeglądarce i pobierz go tam.","zh":"应用无法保存此文件，请在浏览器中打开 Folio 下载。"},"alerts":{"en":"Chat notifications","cs":"Oznámení z chatu","ru":"Уведомления чатов","uk":"Сповіщення чатів","sk":"Oznámenia z chatu","de":"Chat-Benachrichtigungen","es":"Avisos de chat","fr":"Notifications des discussions","pl":"Powiadomienia z czatów","zh":"聊天通知"},"alertHint":{"en":"Messages and meeting changes while Folio is open. Background delivery depends on the browser.","cs":"Zprávy a změny akcí při otevřeném Foliu. Na pozadí záleží na prohlížeči.","ru":"Сообщения и изменения встреч, пока Folio открыт. В фоне доставка зависит от браузера.","uk":"Повідомлення та зміни зустрічей, поки Folio відкрито. У фоні доставка залежить від браузера.","sk":"Správy a zmeny akcií pri otvorenom Foliu. Na pozadí záleží na prehliadači.","de":"Nachrichten und Terminänderungen bei geöffnetem Folio. Hintergrundbetrieb hängt vom Browser ab.","es":"Mensajes y cambios de eventos con Folio abierto. En segundo plano depende del navegador.","fr":"Messages et changements de rencontres quand Folio est ouvert. En arrière-plan, cela dépend du navigateur.","pl":"Wiadomości i zmiany spotkań przy otwartym Folio. W tle zależy od przeglądarki.","zh":"Folio 打开时接收新消息和活动更新。后台提醒取决于浏览器。"},"newMessage":{"en":"New message","cs":"Nová zpráva","ru":"Новое сообщение","uk":"Нове повідомлення","sk":"Nová správa","de":"Neue Nachricht","es":"Mensaje nuevo","fr":"Nouveau message","pl":"Nowa wiadomość","zh":"新消息"},"eventChange":{"en":"Meeting update","cs":"Změna akce","ru":"Изменение встречи","uk":"Зміна зустрічі","sk":"Zmena akcie","de":"Terminänderung","es":"Cambio de evento","fr":"Rencontre modifiée","pl":"Zmiana spotkania","zh":"活动更新"},"mute":{"en":"Mute this chat","cs":"Ztišit tento chat","ru":"Отключить уведомления чата","uk":"Вимкнути сповіщення чату","sk":"Stíšiť chat","de":"Chat stummschalten","es":"Silenciar chat","fr":"Mettre en sourdine","pl":"Wycisz ten czat","zh":"静音此聊天"},"unmute":{"en":"Unmute this chat","cs":"Zapnout oznámení chatu","ru":"Включить уведомления чата","uk":"Увімкнути сповіщення чату","sk":"Zapnúť oznámenia chatu","de":"Chat wieder aktivieren","es":"Activar avisos del chat","fr":"Réactiver les notifications","pl":"Włącz powiadomienia","zh":"开启聊天通知"},"alertDenied":{"en":"Allow notifications in your browser settings.","cs":"Povol oznámení v nastavení prohlížeče.","ru":"Разреши уведомления в настройках браузера.","uk":"Дозволь сповіщення в налаштуваннях браузера.","sk":"Povoľ oznámenia v nastaveniach prehliadača.","de":"Erlaube Benachrichtigungen im Browser.","es":"Permite notificaciones en el navegador.","fr":"Autorise les notifications dans le navigateur.","pl":"Zezwól na powiadomienia w przeglądarce.","zh":"请在浏览器设置中允许通知。"}}</script><script>(function client(){
+const sampleCatalogs=[[["0","p1","Anna Nováková · PedF","Getting ready for the psychology exam?","We’re meeting in the reading room. I’ll bring flashcards. Bring your questions!"],["0","p2","Marek Svoboda · FF","A photo walk through Prague","Join us this weekend. A phone camera is fine. Meet outside the Carolinum."],["0","p3","Sofie Horáková · FSV","Where can I study between classes?","Any quiet spots near campus where I can plug in my laptop?"],["1","c1","Study session · PedF","Psychology revision","Wednesday, 16:00 · Reading room, table 4. We’ll go over past exam questions."],["1","c2","Event · FF","Old Town photo walk","Saturday, 11:00 · Carolinum. Meet at the main entrance."],["1","c3","Group · All faculties","Czech over coffee","Thursday, 17:30 · University café. Conversation practice for beginners."],["2","b1","Psychology · Notes","Remember more for longer","Close your notes and write down three key ideas from memory. Check your answers and review the hardest questions tomorrow, in three days and in a week."],["2","b2","Research · Guide","How to read a research paper","Identify the research question. Compare the conclusions with the data, check the sample size and note the limitations."],["2","b3","Languages · Glossary","Czech on campus","Rozvrh — timetable. Zápočet — course credit. Zkouška — exam. Konzultační hodiny — office hours. Studijní oddělení — student affairs office."]],[["0","p1","Anna Nováková · PedF","Kdo se připravuje na zkoušku z psychologie?","Sejdeme se ve studovně. Přinesu kartičky s pojmy, vy si připravte otázky!"],["0","p2","Marek Svoboda · FF","Prahou s foťákem","Hledáme parťáky na víkend. Stačí i mobil. Sraz před Karolinem."],["0","p3","Sofie Horáková · FSV","Kde se dá mezi přednáškami v klidu pracovat?","Poradíte klidné místo poblíž školy, kde si můžu zapojit notebook?"],["1","c1","Společné studium · PedF","Příprava na psychologii","Středa, 16:00 · Studovna, stůl 4. Projdeme si zkouškové otázky."],["1","c2","Akce · FF","Fotoprocházka po Starém Městě","Sobota, 11:00 · Karolinum. Sejdeme se u hlavního vchodu."],["1","c3","Skupina · Všechny fakulty","Čeština u kávy","Čtvrtek, 17:30 · Univerzitní kavárna. Konverzace pro začátečníky."],["2","b1","Psychologie · Poznámky","Jak si látku zapamatovat na delší dobu","Zavři poznámky a napiš zpaměti tři hlavní myšlenky. Zkontroluj odpovědi a nejtěžší otázky zopakuj zítra, za tři dny a za týden."],["2","b2","Výzkum · Návod","Jak číst odborný článek","Najdi výzkumnou otázku. Porovnej závěry s daty, ověř velikost vzorku a vypiš omezení použité metody."],["2","b3","Jazyky · Slovníček","Čeština na univerzitě","Rozvrh určuje časy výuky. Zápočet potvrzuje splnění požadavků. Zkouška ověřuje znalosti. V konzultačních hodinách se můžeš poradit s vyučujícím. Studijní oddělení řeší administrativu."]],[["0","p1","Анна Новак · PedF","Кто готовится к экзамену по психологии?","Собираемся в читальном зале. Возьму карточки с терминами, а вы приносите вопросы."],["0","p2","Марк Свобода · FF","Прогулка по Праге с фотоаппаратом","Ищем компанию на выходные. Можно снимать на телефон. Место встречи — у Каролинума."],["0","p3","София Горак · FSV","Где спокойно поработать между парами?","Посоветуйте тихое место рядом с университетом, где можно подключить ноутбук."],["1","c1","Совместная учёба · PedF","Подготовка по психологии","Среда, 16:00 · Читальный зал, стол 4. Разбираем вопросы к экзамену."],["1","c2","Событие · FF","Фотопрогулка по Старому городу","Суббота, 11:00 · Встречаемся у главного входа в Каролинум."],["1","c3","Группа · Все факультеты","Чешский за кофе","Четверг, 17:30 · Университетское кафе. Разговорная практика для начинающих."],["2","b1","Психология · Конспект","Как запоминать надолго","Закрой конспект и запиши три главные мысли по памяти. Сверь ответ с текстом и повтори самые сложные вопросы завтра, через три дня и через неделю."],["2","b2","Исследования · Памятка","Как читать научную статью","Сначала найди исследовательский вопрос. Затем сравни выводы с данными, проверь размер выборки и выпиши ограничения метода."],["2","b3","Языки · Мини-словарь","Чешский в университете","Rozvrh — расписание. Zápočet — зачёт. Zkouška — экзамен. Konzultační hodiny — часы консультаций. Studijní oddělení — учебный отдел."]]];
+// Only translate the original demo records. Do not edit the IndexedDB copy.
+function localizeSamples(feed,shelf,lang){
+ const index=lang==='cs'?1:lang==='ru'?2:0
+ const local=(en,cs,ru)=>[en,cs,ru][index]
+ const catalog=sampleCatalogs[index]
+ const byId=id=>catalog.find(row=>row[1]===id)
+ const names=[
+  ['Анна Новак','Anna Nováková','Когнитивная психология · 2 курс','Cognitive psychology · Year 2','Kognitivní psychologie · 2. ročník'],
+  ['Марк Свобода','Marek Svoboda','Уличная фотография и история Праги','Street photography and the history of Prague','Pouliční fotografie a historie Prahy'],
+  ['София Горак','Sofie Horáková','Медиа и коммуникации','Media and communication','Média a komunikace'],
+  ['Ян Веселы','Jan Veselý','Чешский язык и литература','Czech language and literature','Český jazyk a literatura']
+ ]
+ if(feed){
+  if(feed.name==='Я'||feed.sampleName===feed.name)feed.sampleName=feed.name=local('Me','Já','Я')
+  for(const person of feed.authors){
+   if(person.mine){person.name=feed.name;continue}
+   const row=names.find(([ru,latin])=>[ru,latin].includes(person.name))
+   if(row){
+    person.name=index===2?row[0]:row[1]
+    person.bio=local(row[3],row[4],row[2])
+   }
+  }
+  for(const post of feed.posts){
+   if(!post.hidden)post.by=feed.authors[post.who]?.name||post.by
+   for(const c of post.comments){
+    if(c.who!=null)c.by=feed.authors[c.who]?.name||c.by
+    if(post.id==='p1'&&c.id==='reply')c.text=local('I’ll bring flashcards on memory and attention. I can be there at four.','Přinesu kartičky o paměti a pozornosti. Můžu dorazit ve čtyři.','Принесу карточки по памяти и вниманию. Могу быть к четырём.')
+   }
+   if(post.mine)continue
+   const row=byId(post.id)
+   if(row)post.text=row[3]+'\n'+row[4]
+   if(post.id==='p1'&&post.poll?.length===2){
+    post.poll[0].label=local('In the reading room','Ve studovně','Приду в читальный зал')
+    post.poll[1].label=local('Online','Online','Подключусь онлайн')
+   }
+   if(post.id==='market')post.text=local('Free B1 Czech textbook and workbook. Pick up by Staroměstská metro after class.','Daruji učebnici češtiny B1 a pracovní sešit. Předání po výuce u metra Staroměstská.','Отдам учебник чешского B1 и рабочую тетрадь. Можно забрать у метро Staroměstská после пар.')
+  }
+  for(const activity of feed.activities){
+   const row=byId(activity.id)
+   if(!row||activity.mine)continue
+   activity.title=row[3]
+   activity.place=local(['Reading room, table 4','Carolinum','University café'],['Studovna, stůl 4','Karolinum','Univerzitní kavárna'],['Читальный зал, стол 4','Каролинум','Университетское кафе'])[Number(row[1][1])-1]
+   activity.details=row[4].split('. ').slice(1).join('. ')
+  }
+  for(const story of feed.stories){
+   if(story.id==='anna')story.text=local('Flashcards ready! See you in the reading room.','Kartičky jsou připravené! Uvidíme se ve studovně.','Карточки готовы! Встречаемся в читальном зале.')
+   if(story.id==='mark')story.text=local('Photo walk theme — reflections in Prague shop windows.','Téma fotoprocházky — odrazy v pražských výlohách.','Тема фотопрогулки — отражения в витринах Праги.')
+  }
+ }
+ for(const folder of shelf?.folders||[]){
+  const titles={memory:['Psychology','Psychologie','Психология'],media:['Media','Média','Медиа']}[folder.id]
+  if(titles?.includes(folder.name))folder.name=titles[index]
+ }
+}
+
 const faculties={"PedF": "Pedagogická fakulta", "FF": "Filozofická fakulta", "FSV": "Fakulta sociálních věd", "PF": "Právnická fakulta", "MFF": "Matematicko-fyzikální fakulta", "PřF": "Přírodovědecká fakulta", "FHS": "Fakulta humanitních studií", "FTVS": "Fakulta tělesné výchovy a sportu", "1LF": "1. lékařská fakulta", "2LF": "2. lékařská fakulta", "3LF": "3. lékařská fakulta", "LFP": "Lékařská fakulta v Plzni", "LFHK": "Lékařská fakulta v Hradci Králové", "FaF": "Farmaceutická fakulta v Hradci Králové", "KTF": "Katolická teologická fakulta", "ETF": "Evangelická teologická fakulta", "HTF": "Husitská teologická fakulta"}
 
 const $=s=>document.getElementById(s),esc=x=>String(x??'').replace(/[<>"'&]/g,c=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[c]))
 // The sign-in page keeps the event from an invitation link here.
+const sharedPost=sessionStorage.getItem('folioPost')
+if(sharedPost&&!$('demomode')){
+ sessionStorage.removeItem('folioPost')
+ if(!location.hash&&/^[a-f0-9-]{36}(?:\/[a-f0-9-]{36})?$/.test(sharedPost))history.replaceState(null,'',location.pathname+location.search+'#post/'+sharedPost)
+}
 const invitation=sessionStorage.getItem('folioEvent')
-if(invitation){
+if(invitation&&!$('demomode')){
  sessionStorage.removeItem('folioEvent')
  if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#event/'+invitation)
 }
 // So does the person from a QR code.
 const stranger=sessionStorage.getItem('folioFriend')
-if(stranger){
+if(stranger&&!$('demomode')){
  sessionStorage.removeItem('folioFriend')
  if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#u/'+stranger)
 }
@@ -1360,6 +1468,8 @@ let lang=localStorage.folioLang||navigator.language.split('-')[0],scope=localSto
 const languages={cs:"Čeština",ru:"Русский",en:"English",uk:"Українська",sk:"Slovenčina",de:"Deutsch",es:"Español",fr:"Français",pl:"Polski",zh:"中文"}
 const dict={"keys": ["Vše", "Studium", "Akce", "Bazar", "Na kampusu", "Studentský pilot", "Co se děje na fakultě?", "Najdi spolužáky, sdílej poznámky a plánuj společné akce.", "Více", "Po ruce", "Folio v mobilu", "Jak přidat aplikaci", "Neoficiální prototyp. Přístup je omezený. Nezveřejňuj citlivé údaje ani cizí práce bez souhlasu.", "Můj profil", "Nástěnka", "Knihovna", "Uložené", "Menu", "Napsat", "Nastavení", "Upravit profil", "Správa banneru", "Instalace", "Co chceš sdílet?", "Banner", "Obnovit", "Příspěvky uložíš ikonou záložky.", "Začni první diskuzi", "Zatím tu nikdo nepsal. Vyber námět a uprav ho podle sebe.", "Studijní skupina", "Pozvánka na akci", "Líbí se mi", "Komentáře", "Uložit", "Nahlásit", "Smazat", "Přidat komentář", "Téma, autor nebo DOI", "Hledat", "Všechna pole", "Název", "Autor", "Hledat na UKAŽ", "Zdroj není dostupný. Vyzkoušej druhý katalog.", "Výsledky", "Sdílet", "Vyhledej článek a sdílej odkaz s ostatními. Přístup k plným textům může vyžadovat přihlášení UK.", "Přihlášení vypršelo. Přihlas se znovu.", "Limit pilotu nebo souběžná změna.", "Nepodařilo se spojit se serverem. Zkus to znovu.", "Potvrdit", "Zkontroluj pole a obrázek.", "Přezdívka v komunitě", "Nový příspěvek", "Text příspěvku", "Uvidí ho všichni s přístupem k pilotu.", "Banner na nástěnce", "Nadpis", "Popis", "Obrázek do 10 MB", "Bez obrázku", "Obnovit původní", "Jméno se změní i u starších příspěvků.", "Přidat na plochu", "Sdílet → Přidat na plochu", "Menu → Přidat na plochu", "Aplikace → Nainstalovat tento web jako aplikaci", "Hledám parťáky na přípravu k zápočtu z ", "Zveme vás na ", "Komentář", "Opravdu smazat?", "Moje fakulty", "Vytvořit profil", "Domovská fakulta", "Vyber fakultu", "Příspěvky budou označeny tvou fakultou. Výběr není ověřen univerzitou.", "Sledovat další fakulty", "Uložit profil", "Zrušit", "Fakulty", "Moje odběry"], "en": ["All", "Study", "Events", "Marketplace", "Campus", "Student pilot", "What’s happening on campus?", "Find classmates, share notes and plan events.", "More", "Quick links", "Folio on mobile", "How to install", "Private, unofficial pilot. Do not share sensitive data or other people’s work without permission.", "My profile", "Feed", "Library", "Saved", "Menu", "Post", "Settings", "Edit profile", "Manage banner", "Install", "What’s on your mind?", "Banner", "Refresh", "Use the bookmark icon to save posts.", "Start a discussion", "No posts yet. Choose a prompt and make it your own.", "Study group", "Event invitation", "Like", "Comments", "Save", "Report", "Delete", "Add comment", "Topic, author or DOI", "Search", "All fields", "Title", "Author", "Search UKAŽ", "Source unavailable. Try the other catalogue.", "Results", "Share", "Find a paper and post its link. Full text may require a UK login.", "Your session has expired. Sign in again.", "Pilot limit or concurrent update.", "Unable to connect. Please try again.", "Confirm", "Check the fields and image.", "Display name", "New post", "Post text", "Everyone in the pilot can see this.", "Feed banner", "Headline", "Description", "Image up to 10 MB", "Remove image", "Restore default", "Names also change on earlier posts.", "Add to Home Screen", "Share → Add to Home Screen", "Menu → Add to Home Screen", "Apps → Install this site as an app", "Looking for study partners for ", "Join us for ", "Comment", "Delete permanently?", "My faculties", "Create profile", "Home faculty", "Choose a faculty", "Posts show your faculty. The university does not verify this choice.", "Follow other faculties", "Save profile", "Cancel", "Faculties", "Following"], "uk": ["Усі", "Навчання", "Події", "Барахолка", "Кампус", "Студентський пілот", "Що нового на факультеті?", "Знаходь одногрупників, ділися конспектами й плануй зустрічі.", "Докладніше", "Швидкі посилання", "Folio на телефоні", "Як встановити", "Закритий неофіційний прототип. Не публікуй особисті дані та чужі роботи без згоди.", "Мій профіль", "Стрічка", "Бібліотека", "Збережене", "Меню", "Допис", "Налаштування", "Редагувати профіль", "Керування банером", "Встановлення", "Чим хочеш поділитися?", "Банер", "Оновити", "Зберігай дописи за допомогою закладки.", "Почни обговорення", "Дописів ще немає. Обери шаблон і доповни його.", "Навчальна група", "Запрошення на подію", "Подобається", "Коментарі", "Зберегти", "Поскаржитися", "Видалити", "Додати коментар", "Тема, автор або DOI", "Пошук", "Усі поля", "Назва", "Автор", "Шукати в UKAŽ", "Джерело недоступне. Спробуй інший каталог.", "Результати", "Поділитися", "Знайди статтю і поділися посиланням. Для повного тексту може знадобитися вхід через UK.", "Сеанс завершився. Увійди знову.", "Ліміт пілота або одночасна зміна.", "Немає зв’язку. Спробуй ще раз.", "Підтвердити", "Перевір поля та зображення.", "Ім’я в спільноті", "Новий допис", "Текст допису", "Побачать усі учасники пілота.", "Банер у стрічці", "Заголовок", "Опис", "Зображення до 10 МБ", "Прибрати зображення", "Повернути стандартний", "Ім’я зміниться й у старих дописах.", "Додати на головний екран", "Поділитися → На початковий екран", "Меню → Додати на головний екран", "Програми → Встановити сайт як програму", "Шукаю компанію для підготовки до заліку з ", "Запрошуємо на ", "Коментар", "Видалити назавжди?", "Мої факультети", "Створити профіль", "Мій факультет", "Обери факультет", "У дописах буде вказано факультет. Університет не перевіряє вибір.", "Підписки на інші факультети", "Зберегти профіль", "Скасувати", "Факультети", "Мої підписки"], "sk": ["Všetko", "Štúdium", "Podujatia", "Bazár", "Kampus", "Študentský pilot", "Čo sa deje na fakulte?", "Nájdi spolužiakov, zdieľaj poznámky a plánuj podujatia.", "Viac", "Rýchle odkazy", "Folio v mobile", "Ako nainštalovať", "Neverejný neoficiálny prototyp. Nezverejňuj citlivé údaje ani cudzie práce bez súhlasu.", "Môj profil", "Nástenka", "Knižnica", "Uložené", "Menu", "Napísať", "Nastavenia", "Upraviť profil", "Správa bannera", "Inštalácia", "Čo chceš zdieľať?", "Banner", "Obnoviť", "Príspevky uložíš ikonou záložky.", "Začni diskusiu", "Zatiaľ tu nikto nepísal. Vyber a uprav si námet.", "Študijná skupina", "Pozvánka", "Páči sa mi", "Komentáre", "Uložiť", "Nahlásiť", "Vymazať", "Pridať komentár", "Téma, autor alebo DOI", "Hľadať", "Všetky polia", "Názov", "Autor", "Hľadať v UKAŽ", "Zdroj nie je dostupný. Skús druhý katalóg.", "Výsledky", "Zdieľať", "Vyhľadaj článok a zdieľaj odkaz. Celý text môže vyžadovať prihlásenie UK.", "Prihlásenie vypršalo. Prihlás sa znova.", "Limit pilotu alebo súbežná zmena.", "Spojenie zlyhalo. Skús to znova.", "Potvrdiť", "Skontroluj polia a obrázok.", "Prezývka", "Nový príspevok", "Text príspevku", "Uvidia ho všetci účastníci pilotu.", "Banner na nástenke", "Nadpis", "Popis", "Obrázok do 10 MB", "Odstrániť obrázok", "Obnoviť pôvodný", "Meno sa zmení aj pri starších príspevkoch.", "Pridať na plochu", "Zdieľať → Pridať na plochu", "Menu → Pridať na plochu", "Aplikácie → Nainštalovať ako aplikáciu", "Hľadám spolužiakov na prípravu na zápočet z ", "Pozývame vás na ", "Komentár", "Naozaj vymazať?", "Moje fakulty", "Vytvoriť profil", "Domovská fakulta", "Vyber fakultu", "Príspevky zobrazia tvoju fakultu. Univerzita výber neoveruje.", "Sledovať ďalšie fakulty", "Uložiť profil", "Zrušiť", "Fakulty", "Moje odbery"], "de": ["Alle", "Studium", "Veranstaltungen", "Marktplatz", "Campus", "Studentisches Pilotprojekt", "Was gibt’s Neues?", "Finde Mitstudierende, teile Notizen und plane Treffen.", "Mehr", "Direktlinks", "Folio mobil", "Installation", "Privater, inoffizieller Prototyp. Keine sensiblen Daten oder fremden Arbeiten ohne Erlaubnis teilen.", "Mein Profil", "Beiträge", "Bibliothek", "Gemerkt", "Menü", "Schreiben", "Einstellungen", "Profil bearbeiten", "Banner verwalten", "Installation", "Was möchtest du teilen?", "Banner", "Aktualisieren", "Speichere Beiträge mit dem Lesezeichen.", "Diskussion starten", "Noch keine Beiträge. Wähle eine Vorlage aus.", "Lerngruppe", "Einladung", "Gefällt mir", "Kommentare", "Speichern", "Melden", "Löschen", "Kommentieren", "Thema, Autor oder DOI", "Suchen", "Alle Felder", "Titel", "Autor", "In UKAŽ suchen", "Quelle nicht verfügbar. Probiere den anderen Katalog.", "Ergebnisse", "Teilen", "Suche Artikel und teile Links. Volltexte können eine UK-Anmeldung erfordern.", "Sitzung abgelaufen. Melde dich erneut an.", "Limit oder gleichzeitige Änderung.", "Keine Verbindung. Versuche es erneut.", "Bestätigen", "Prüfe Felder und Bild.", "Anzeigename", "Neuer Beitrag", "Nachricht", "Für alle Teilnehmenden sichtbar.", "Banner", "Titel", "Beschreibung", "Bild bis 10 MB", "Bild entfernen", "Standard wiederherstellen", "Auch ältere Beiträge zeigen den neuen Namen.", "Zum Startbildschirm", "Teilen → Zum Home-Bildschirm", "Menü → Zum Startbildschirm", "Apps → Diese Website als App installieren", "Suche Lernpartner für ", "Einladung zu ", "Kommentar", "Endgültig löschen?", "Meine Fakultäten", "Profil erstellen", "Heimatfakultät", "Fakultät auswählen", "Beiträge zeigen deine Fakultät. Die Universität prüft diese Angabe nicht.", "Weitere Fakultäten abonnieren", "Profil speichern", "Abbrechen", "Fakultäten", "Abonniert"], "es": ["Todo", "Estudios", "Eventos", "Mercado", "Campus", "Piloto estudiantil", "¿Qué pasa en la facultad?", "Conoce a tus compañeros, comparte apuntes y organiza actividades.", "Más", "Enlaces rápidos", "Folio móvil", "Cómo instalar", "Prototipo privado no oficial. No publiques datos sensibles ni trabajos ajenos sin permiso.", "Mi perfil", "Muro", "Biblioteca", "Guardados", "Menú", "Publicar", "Ajustes", "Editar perfil", "Gestionar banner", "Instalación", "¿Qué quieres compartir?", "Banner", "Actualizar", "Usa el marcador para guardar publicaciones.", "Inicia una conversación", "No hay publicaciones todavía. Elige una plantilla y edítala.", "Grupo de estudio", "Invitación", "Me gusta", "Comentarios", "Guardar", "Denunciar", "Eliminar", "Añadir comentario", "Tema, autor o DOI", "Buscar", "Todos los campos", "Título", "Autor", "Buscar en UKAŽ", "Fuente no disponible. Prueba el otro catálogo.", "Resultados", "Compartir", "Busca un artículo y comparte su enlace. El texto completo puede requerir acceso UK.", "La sesión ha caducado. Inicia sesión de nuevo.", "Límite del piloto o cambio simultáneo.", "Sin conexión. Inténtalo otra vez.", "Confirmar", "Revisa los campos y la imagen.", "Nombre visible", "Nueva publicación", "Texto", "Visible para todos los participantes.", "Banner del muro", "Título", "Descripción", "Imagen hasta 10 MB", "Quitar imagen", "Restaurar original", "El nombre cambiará en publicaciones anteriores.", "Añadir a inicio", "Compartir → Añadir a inicio", "Menú → Añadir a inicio", "Aplicaciones → Instalar este sitio como aplicación", "Busco compañeros para estudiar ", "Te invitamos a ", "Comentario", "¿Eliminar definitivamente?", "Mis facultades", "Crear perfil", "Mi facultad", "Elige una facultad", "Tus publicaciones mostrarán tu facultad. La universidad no verifica esta elección.", "Seguir otras facultades", "Guardar perfil", "Cancelar", "Facultades", "Siguiendo"], "fr": ["Tout", "Études", "Événements", "Marché", "Campus", "Projet étudiant", "Quoi de neuf à la fac ?", "Rencontre tes camarades, partage tes notes et organise des activités.", "Plus", "Liens utiles", "Folio mobile", "Installation", "Prototype privé non officiel. Ne publie pas de données sensibles ni de travaux sans autorisation.", "Mon profil", "Fil", "Bibliothèque", "Favoris", "Menu", "Publier", "Paramètres", "Modifier le profil", "Gérer la bannière", "Installation", "Que souhaites-tu partager ?", "Bannière", "Actualiser", "Utilise le marque-page pour enregistrer un message.", "Lance la discussion", "Aucune publication. Choisis un modèle et adapte-le.", "Groupe de travail", "Invitation", "J’aime", "Commentaires", "Enregistrer", "Signaler", "Supprimer", "Commenter", "Sujet, auteur ou DOI", "Chercher", "Tous les champs", "Titre", "Auteur", "Chercher sur UKAŽ", "Source indisponible. Essaie l’autre catalogue.", "Résultats", "Partager", "Recherche un article et partage son lien. Le texte intégral peut nécessiter un compte UK.", "Session expirée. Reconnecte-toi.", "Limite du pilote ou modification simultanée.", "Connexion impossible. Réessaie.", "Confirmer", "Vérifie les champs et l’image.", "Pseudo", "Nouvelle publication", "Texte", "Visible par les participants au projet.", "Bannière du fil", "Titre", "Description", "Image de 10 Mo maximum", "Retirer l’image", "Rétablir l’original", "Le nom changera aussi sur les anciens messages.", "Ajouter à l’accueil", "Partager → Sur l’écran d’accueil", "Menu → Ajouter à l’accueil", "Applications → Installer ce site comme application", "Je cherche des personnes pour réviser ", "Invitation à ", "Commentaire", "Supprimer définitivement ?", "Mes facultés", "Créer un profil", "Ma faculté", "Choisis une faculté", "Ta faculté figure sur tes messages. L’université ne vérifie pas ce choix.", "Suivre d’autres facultés", "Enregistrer", "Annuler", "Facultés", "Abonnements"], "pl": ["Wszystko", "Studia", "Wydarzenia", "Giełda", "Kampus", "Pilotaż studencki", "Co nowego na wydziale?", "Poznaj innych studentów, udostępniaj notatki i planuj spotkania.", "Więcej", "Przydatne linki", "Folio na telefonie", "Jak zainstalować", "Prywatny prototyp nieoficjalny. Nie publikuj danych wrażliwych ani cudzych prac bez zgody.", "Mój profil", "Tablica", "Biblioteka", "Zapisane", "Menu", "Napisz", "Ustawienia", "Edytuj profil", "Zarządzaj banerem", "Instalacja", "Co chcesz udostępnić?", "Baner", "Odśwież", "Zapisz post za pomocą zakładki.", "Rozpocznij dyskusję", "Brak postów. Wybierz szablon i uzupełnij go.", "Grupa naukowa", "Zaproszenie", "Lubię to", "Komentarze", "Zapisz", "Zgłoś", "Usuń", "Dodaj komentarz", "Temat, autor lub DOI", "Szukaj", "Wszystkie pola", "Tytuł", "Autor", "Szukaj w UKAŽ", "Źródło niedostępne. Spróbuj drugiego katalogu.", "Wyniki", "Udostępnij", "Znajdź artykuł i udostępnij link. Pełny tekst może wymagać logowania UK.", "Sesja wygasła. Zaloguj się ponownie.", "Limit pilotażu lub równoczesna zmiana.", "Brak połączenia. Spróbuj ponownie.", "Potwierdź", "Sprawdź pola i obraz.", "Pseudonim", "Nowy post", "Treść posta", "Widzą go wszyscy uczestnicy pilotażu.", "Baner tablicy", "Nagłówek", "Opis", "Obraz do 10 MB", "Usuń obraz", "Przywróć domyślny", "Nazwa zmieni się też przy starszych postach.", "Dodaj do ekranu głównego", "Udostępnij → Do ekranu głównego", "Menu → Dodaj do ekranu głównego", "Aplikacje → Zainstaluj jako aplikację", "Szukam osób do nauki do zaliczenia z ", "Zapraszamy na ", "Komentarz", "Usunąć na stałe?", "Moje wydziały", "Utwórz profil", "Mój wydział", "Wybierz wydział", "Posty zawierają nazwę wydziału. Uczelnia nie weryfikuje wyboru.", "Obserwuj inne wydziały", "Zapisz profil", "Anuluj", "Wydziały", "Obserwowane"], "zh": ["全部", "学习", "活动", "二手市场", "校园", "学生试点", "学院有什么新鲜事？", "认识同学、分享笔记、组织活动。", "更多", "常用链接", "手机版 Folio", "安装指南", "非官方内部试用版。请勿未经许可发布敏感信息或他人作品。", "我的资料", "动态", "图书馆", "收藏", "菜单", "发布", "设置", "编辑资料", "管理横幅", "安装", "想分享什么？", "横幅", "刷新", "点击书签图标收藏帖子。", "发起讨论", "还没有帖子。请选择模板并编辑。", "学习小组", "活动邀请", "喜欢", "评论", "收藏", "举报", "删除", "发表评论", "主题、作者或 DOI", "搜索", "所有字段", "标题", "作者", "在 UKAŽ 搜索", "该来源暂不可用，请尝试另一个目录。", "结果", "分享", "搜索论文并分享链接。阅读全文可能需要登录大学账号。", "登录已过期，请重新登录。", "试点容量已满或存在并发更改。", "连接失败，请重试。", "确认", "请检查输入内容和图片。", "昵称", "新帖子", "帖子内容", "所有试点参与者均可见。", "动态横幅", "标题", "描述", "图片不超过 10 MB", "删除图片", "恢复默认", "历史帖子的昵称也会更新。", "添加到主屏幕", "分享 → 添加到主屏幕", "菜单 → 添加到主屏幕", "应用 → 将此网站安装为应用", "寻找复习伙伴，科目为 ", "邀请你参加 ", "评论", "确认永久删除？", "我的学院", "创建资料", "所属学院", "请选择学院", "帖子会显示你的学院。大学不验证此选项。", "关注其他学院", "保存资料", "取消", "学院", "我的关注"]}
 if(!Object.hasOwn(languages,lang))lang="en"
+const strings=JSON.parse($('campusStrings').textContent)
+const word=key=>strings[key][lang]||strings[key].en
 const t=(cz,r)=>lang==='cs'?cz:lang==='ru'?r:dict[lang][dict.keys.indexOf(cz)]||cz
 function languageNames(){
  const names={...languages}
@@ -1369,7 +1479,7 @@ function languageNames(){
 $('lang').value=lang
 }
 languageNames()
-const paths={send:'M12 15V3M7 8L12 3L17 8M5 12V19A2 2 0 0 0 7 21H17A2 2 0 0 0 19 19V12',menza:'M7 11V21M4 3V8A3 3 0 0 0 10 8V3M7 3V8M17 21V3Q13 6 13 14H17',folder:'M3 6A2 2 0 0 1 5 4H9L12 7H19A2 2 0 0 1 21 9V18A2 2 0 0 1 19 20H5A2 2 0 0 1 3 18Z',bubble:'M4 4H20A2 2 0 0 1 22 6V15A2 2 0 0 1 20 17H11L6 21V17H4A2 2 0 0 1 2 15V6A2 2 0 0 1 4 4Z',all:'M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z',life:'M5 9H17V15A5 5 0 0 1 12 20H10A5 5 0 0 1 5 15ZM17 10H18.5A2.5 2.5 0 0 1 18.5 15H17M9 3V6M13 3V6',mine:'M14 8A4 4 0 1 1 6 8A4 4 0 1 1 14 8M2 21V19Q2 14 10 14Q12 14 13 14.5M14 19L17 22L22 16',x:'M6 6L18 18M18 6L6 18',search:'M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10M16 16L22 22',marketBag:'M5 8H19L21 21H3ZM9 10V6A3 3 0 0 1 15 6V10',camera:'M3 7H7L9 4H15L17 7H21V20H3ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13',account:'M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4 21V19Q4 14 12 14T20 19V21Z',up:'M5 15L12 8L19 15',down:'M5 9L12 16L19 9',poll:'M4 20V12M12 20V4M20 20V9',pen:'M4 16L16 4L20 8L8 20H4ZM13 7L17 11',campus:'M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21M8 15H11M14 15H16',event:'M2 6H22V10A2 2 0 0 0 22 14V18H2V14A2 2 0 0 0 2 10ZM15 6V18',study:'M2 5Q8 3 12 7Q16 3 22 5V20Q16 18 12 21Q8 18 2 20ZM12 7V21',group:'M3 21V18Q3 14 9 14T15 18V21M13 8A4 4 0 1 1 5 8A4 4 0 1 1 13 8M16 5Q22 8 16 11M18 15Q22 16 21 21',feed:"M3 10 12 3 21 10V21H15V14H9V21H3Z",saved:"M6 3H18V21L12 17 6 21Z",lib:"M3 4H9Q12 4 12 7Q12 4 15 4H21V19H15Q12 19 12 21Q12 19 9 19H3Z M12 7V21",add:"M4 12H20M12 4V20",heart:"M12 21 4 13C-3 5 7 0 12 7C17 0 27 5 20 13Z",chat:"M4 4H20V17H11L5 21V17H4Z",more:"M4 6H20M4 12H20M4 18H20",trash:"M4 6H20M9 6V3H15V6M6 6L7 21H17L18 6",flag:"M5 22V3H19L16 8 19 13H5",refresh:"M20 5V11H14M20 11A8 8 0 1 0 19 17"}
+const paths={bell:'M18 9a6 6 0 0 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8M10 20a2 2 0 0 0 4 0',silent:'M3 3l18 18M6 9c0 6-3 6-3 8h14M9 4a6 6 0 0 1 9 5l1 5M10 20a2 2 0 0 0 4 0',attach:'M20 11 11 20a6 6 0 0 1-8-8L13 2a4 4 0 0 1 6 6L9 18a2 2 0 0 1-3-3L16 5',tack:'M9 3h10v2h-1l-1 6 3 3v1H8v-1l3-3-1-6H9zM14 15v7',send:'M12 15V3M7 8L12 3L17 8M5 12V19A2 2 0 0 0 7 21H17A2 2 0 0 0 19 19V12',menza:'M7 11V21M4 3V8A3 3 0 0 0 10 8V3M7 3V8M17 21V3Q13 6 13 14H17',folder:'M3 6A2 2 0 0 1 5 4H9L12 7H19A2 2 0 0 1 21 9V18A2 2 0 0 1 19 20H5A2 2 0 0 1 3 18Z',bubble:'M4 4H20A2 2 0 0 1 22 6V15A2 2 0 0 1 20 17H11L6 21V17H4A2 2 0 0 1 2 15V6A2 2 0 0 1 4 4Z',all:'M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z',life:'M5 9H17V15A5 5 0 0 1 12 20H10A5 5 0 0 1 5 15ZM17 10H18.5A2.5 2.5 0 0 1 18.5 15H17M9 3V6M13 3V6',mine:'M14 8A4 4 0 1 1 6 8A4 4 0 1 1 14 8M2 21V19Q2 14 10 14Q12 14 13 14.5M14 19L17 22L22 16',x:'M6 6L18 18M18 6L6 18',search:'M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10M16 16L22 22',marketBag:'M5 8H19L21 21H3ZM9 10V6A3 3 0 0 1 15 6V10',camera:'M3 7H7L9 4H15L17 7H21V20H3ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13',account:'M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4 21V19Q4 14 12 14T20 19V21Z',up:'M5 15L12 8L19 15',down:'M5 9L12 16L19 9',poll:'M4 20V12M12 20V4M20 20V9',pen:'M4 16L16 4L20 8L8 20H4ZM13 7L17 11',campus:'M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21M8 15H11M14 15H16',event:'M2 6H22V10A2 2 0 0 0 22 14V18H2V14A2 2 0 0 0 2 10ZM15 6V18',study:'M2 5Q8 3 12 7Q16 3 22 5V20Q16 18 12 21Q8 18 2 20ZM12 7V21',group:'M3 21V18Q3 14 9 14T15 18V21M13 8A4 4 0 1 1 5 8A4 4 0 1 1 13 8M16 5Q22 8 16 11M18 15Q22 16 21 21',feed:"M3 10 12 3 21 10V21H15V14H9V21H3Z",saved:"M6 3H18V21L12 17 6 21Z",lib:"M3 4H9Q12 4 12 7Q12 4 15 4H21V19H15Q12 19 12 21Q12 19 9 19H3Z M12 7V21",add:"M4 12H20M12 4V20",heart:"M12 21 4 13C-3 5 7 0 12 7C17 0 27 5 20 13Z",chat:"M4 4H20V17H11L5 21V17H4Z",more:"M4 6H20M4 12H20M4 18H20",trash:"M4 6H20M9 6V3H15V6M6 6L7 21H17L18 6",flag:"M5 22V3H19L16 8 19 13H5",refresh:"M20 5V11H14M20 11A8 8 0 1 0 19 17"}
 const icon=k=>`<svg class=i viewBox="0 0 24 24" aria-hidden=true><path d="${paths[k]}"/></svg>`
 const star=(x,y,k=1)=>`<path class=twinkle d="M${x} ${y-8*k}l${2.4*k} ${5.6*k} ${5.6*k} ${2.4*k}-${5.6*k} ${2.4*k}-${2.4*k} ${5.6*k}-${2.4*k}-${5.6*k}-${5.6*k}-${2.4*k} ${5.6*k}-${2.4*k}z"/>`
 const drawings={
@@ -1388,7 +1498,7 @@ const blank=k=>`<span class="blank tone-${k}">${draw(k)}</span>`
 const btn=(a,label,k='',cls='',hint='')=>`<button type=button data-a="${a}" class="${cls}" title="${esc(hint||label)}" aria-label="${esc(hint&&label&&!hint.includes(label)?hint+': '+label:hint||label)}">${k?icon(k):''}${esc(label)}</button>`
 const toggle=(on,html)=>html.replace('<button ','<button aria-pressed="'+!!on+'" ')
 const link=(url,txt)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(txt)}</a>`
-const labels=()=>({all:t('Vše','Все'),study:t('Studium','Учёба'),events:t('Akce','События'),market:t('Bazar','Барахолка'),life:t('Na kampusu','Кампус')})
+const labels=()=>({all:t('Vše','Все'),study:t('Studium','Учёба'),events:t('Akce','События'),market:t('Bazar','Барахолка'),life:word('life')})
 
 // Every topic has its own picture, in the filters and where nothing was found.
 const topicIcons={all:'all',study:'study',events:'event',event:'event',market:'marketBag',life:'life',group:'group',mine:'mine'}
@@ -1418,13 +1528,18 @@ const networks={instagram:['Instagram','https://www.instagram.com/'],tiktok:['Ti
 let locked=false,expiry,storyTimer
 const blobs=new Map()
 function clearMedia(){for(const url of blobs.values())URL.revokeObjectURL(url);blobs.clear()}
+function rememberDestination(){
+ if(eventKey())sessionStorage.setItem('folioEvent',eventKey())
+ if(personLink())sessionStorage.setItem('folioFriend',location.hash.slice(3))
+ if(location.hash.startsWith('#post/'))sessionStorage.setItem('folioPost',location.hash.slice(6))
+}
 async function api(url,opts={}){
  const res=await localApi(url,opts)
  if(url==='/feed'||url.startsWith('/changes'))noteChats({url:'feed',headers:res.headers})
  return res
 }
 async function localApi(url,opts){
- return (await import('/device.js?v=eb72445b3ccc')).run(url,opts)
+ return (await import('/device.js?v=e81f8a4fb83e')).run(url,opts)
 }
 async function loadPhotos(){
  const ids=new Set([...document.querySelectorAll('img[data-photo]')].map(img=>img.dataset.photo))
@@ -1465,14 +1580,15 @@ const acctText={
 }
 const ac=i=>acctText[lang].split('|')[i]
 let privatePosts=false,fromAccount=false
+function postKey(){return location.hash.startsWith('#post/')?location.hash.slice(6):''}
 function eventKey(){return location.hash.startsWith('#event/')?location.hash.slice(7):''}
 function route(){
  return location.hash==='#library'?'lib':location.hash==='#saved'?'saved':location.hash==='#campus'||eventKey()?'campus':location.hash==='#settings'?'more':location.hash==='#chats'||location.hash.startsWith('#chat/')?'chats':location.hash==='#profile'||/^#(student|u)[/]/.test(location.hash)?'account':'feed'
 }
 function visit(next,person='',topic='all'){
  // The tab that is already open leads back to the top of its page.
- if(next===tab&&!person&&topic===cat&&['feed','campus','lib','saved'].includes(next)&&!eventKey()&&scrollY>40)return scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'})
- const hash=next==='lib'?'#library':next==='saved'?'#saved':next==='account'?person?'#student/'+person:'#profile':next==='more'?'#settings':next==='campus'?person?'#event/'+person:'#campus':next==='chats'?person?'#chat/'+person:'#chats':''
+ if(next===tab&&!person&&topic===cat&&['feed','campus','lib','saved'].includes(next)&&!eventKey()&&!postKey()&&scrollY>40)return scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'})
+ const hash=next==='lib'?'#library':next==='saved'?'#saved':next==='account'?person?'#student/'+person:'#profile':next==='more'?'#settings':next==='campus'?person?'#event/'+person:'#campus':next==='chats'?person?'#chat/'+person:'#chats':next==='feed'&&person?'#post/'+person:''
  if(location.hash!==hash){spots.set(location.hash,scrollY);history.pushState(null,'',location.pathname+location.search+hash)}
  privatePosts=friendsOpen=false;tab=next;cat=topic
  turn(()=>{render();scrollTo(0,0)})
@@ -1482,7 +1598,7 @@ function visit(next,person='',topic='all'){
 const rooms=['feed','campus','lib','saved','account','chats'],spots=new Map()
 let stand=null,turned=0,quiet=false,ownMove=false
 function place(){
- const deep=tab==='profile'?fromPrefs?2:1:tab==='more'?1:tab==='campus'&&eventKey()||tab==='chats'&&chatKey()||tab==='account'&&/^#(student|u)[/]/.test(location.hash)?3:0
+ const deep=tab==='profile'?fromPrefs?2:1:tab==='more'?1:tab==='feed'&&postKey()||tab==='campus'&&eventKey()||tab==='chats'&&chatKey()||tab==='account'&&/^#(student|u)[/]/.test(location.hash)?3:0
  return {deep,n:rooms.indexOf(tab),key:tab+(deep===3?location.hash:'')}
 }
 function turn(draw,back=false){
@@ -1636,6 +1752,7 @@ const reportButton=(kind,x,id,cid,cls='',text=true)=>{
 const judgeWords={ru:'Жалобы|Пост|Комментарий|История|Событие|Отклонить|Жалоб нет',cs:'Nahlášení|Příspěvek|Komentář|Příběh|Akce|Zamítnout|Žádná nahlášení',uk:'Скарги|Допис|Коментар|Історія|Подія|Відхилити|Скарг немає',en:'Reports|Post|Comment|Story|Event|Dismiss|No reports',sk:'Nahlásenia|Príspevok|Komentár|Príbeh|Akcia|Zamietnuť|Žiadne nahlásenia',de:'Meldungen|Beitrag|Kommentar|Story|Event|Ablehnen|Keine Meldungen',es:'Denuncias|Publicación|Comentario|Historia|Evento|Descartar|Sin denuncias',fr:'Signalements|Publication|Commentaire|Story|Événement|Rejeter|Aucun signalement',pl:'Zgłoszenia|Post|Komentarz|Relacja|Wydarzenie|Odrzuć|Brak zgłoszeń',zh:'举报|帖子|评论|动态|活动|驳回|暂无举报'}
 const jw=i=>(judgeWords[lang]||judgeWords.en).split('|')[i]
 const reported=()=>[
+ ...(state.history||[]).map(r=>({kind:'history',n:r.kind==='post'?1:4,id:r.key,text:r.text,at:r.at,x:{who:r.who,reports:r.count}})),
  ...state.posts.flatMap(p=>[{kind:'post',n:1,op:'remove',x:p,id:p.id,text:p.text},...p.comments.map(c=>({kind:'comment',n:2,op:'uncomment',x:c,id:p.id,cid:c.id,text:c.text}))]),
  ...state.stories.map(x=>({kind:'story',n:3,op:'unstory',x,id:x.id,text:x.text,photo:x.photo})),
  ...state.activities.map(x=>({kind:'event',n:4,op:'cancelActivity',x,id:x.id,text:[x.title,x.place,x.details].filter(Boolean).join('\n')}))
@@ -1680,13 +1797,13 @@ function noteList(){
 }
 // Once, for people who have just come.
 function hello(){
- if(!shares()||localStorage.folioHello)return ''
+ if(!shares()||localStorage.folioHello||!localStorage.folioParticipated&&!state.activities.some(x=>x.joined)&&!state.posts.some(x=>x.mine||x.saved||x.comments.some(c=>c.mine)))return ''
  return `<div class="box helloCard">${draw('chat')}<div><h3>${nw(5)}</h3><p>${nw(6)}</p></div>${btn('hello','','x','helloAway',nw(11))}<div class=row>${btn('feedback',nw(7),'','primary')}${/iPhone|Android/.test(navigator.userAgent)&&!inApp()?btn('install',t('Přidat na plochu','Добавить на экран'),'','soft'):''}</div></div>`
 }
 function reportList(){
  popup(jw(0),reported().map(r=>{
   const who=r.kind==='event'?r.x.host:r.x.who,key=r.kind+':'+r.id+(r.cid?'/'+r.cid:'')
-  return `<div class=reply><div class=row><b>${jw(r.n)} · ${r.x.reports}</b><small>${who===null?masked():esc(state.authors[who].name)}</small></div>${r.photo?pic(r.photo):''}<p>${esc(r.text)}</p><div class="row tools">${btn('dismiss:'+key,jw(5),'','soft')}${btn('punish:'+key,t('Smazat','Удалить'),'trash','danger')}${r.x.mine?'':btn('ban:'+key,gw(5),'ban','danger')}</div></div>`
+  return `<div class=reply><div class=row><b>${jw(r.n)} · ${r.x.reports}</b><small>${who===null?masked():esc(state.authors[who].name)}</small></div>${r.photo?pic(r.photo):''}${r.at?`<small>${word('prior')} · ${eventDate(r.at)}</small>`:''}<p>${esc(r.text)}</p><div class="row tools">${btn('dismiss:'+key,jw(5),'','soft')}${r.kind==='history'?'':btn('punish:'+key,t('Smazat','Удалить'),'trash','danger')}${r.x.mine?'':btn('ban:'+key,gw(5),'ban','danger')}</div></div>`
  }).join('')+chatReports.map(r=>`<div class=reply><div class=row><b>${im(40)} · ${r.count}</b><small>${esc(named(r.who))}</small></div><p>${esc(r.text)}</p><div class="row tools">${btn('dismiss:im:'+r.id+'/'+r.n,jw(5),'','soft')}${btn('punish:im:'+r.id+'/'+r.n,t('Smazat','Удалить'),'trash','danger')}${r.who?.ref&&!r.who.mine?btn('ban:ref:'+r.who.ref,gw(5),'ban','danger'):''}</div></div>`).join('')||`<p>${jw(6)}</p>`)
 }
 // The moderator's tools: closing the pilot with a code and closing accounts.
@@ -1846,6 +1963,7 @@ const uw=i=>(updateWords[lang]||updateWords.en).split('|')[i]
 const appFile=()=>/Android/.test(navigator.userAgent)?'Android.apk':/Windows/.test(navigator.userAgent)?'Windows-Setup.exe':/Macintosh/.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1)?'Mac.dmg':''
 const updateRow=()=>outdatedShell()&&appFile()?`<div class="prefCard updateCard"><a class=prefRow href="${downloads}${appFile()}" target=_blank rel="noopener noreferrer"><span class=prefIcon>${icon('device')}</span><span class=prefText>${uw(0)}<small>${uw(1)}</small></span>${icon('arrow')}</a></div>`:''
 async function judge(op,kind,key){
+ if(kind==='history'){if(await refresh({op:'resolveCase',key}))reportList();return}
  if(kind==='im'){
   const [id,n]=key.split('/')
   if(op==='punish'&&!await ask(t('Opravdu smazat?','Удалить безвозвратно?'),t('Smazat','Удалить')))return
@@ -1894,7 +2012,64 @@ const known=new Map(),drafts=new Map()
 const chatKey=()=>location.hash.startsWith('#chat/')?location.hash.slice(6):''
 const chatLive=()=>chatsOn&&!locked&&!!state?.profile&&tab==='chats'&&!document.hidden&&navigator.onLine!==false
 const named=a=>a?.name||im(33)
+// Notifications are opt-in per account and browser. No message content goes on the lock screen.
+const supportsAlerts=()=>shares()&&chatsOn&&!!state?.profile&&!locked&&typeof window.Notification?.requestPermission==='function'
+const alertKey=()=> 'folioAlerts.'+state.authors[0].ref
+const alertsOn=()=>supportsAlerts()&&Notification.permission==='granted'&&localStorage.getItem(alertKey())==='1'
+const muted=id=>localStorage.getItem(alertKey()+'.'+id)==='1'
+let alertTimer,alertVersion='',checkingAlerts=false,hiddenAt=0
+const alertTimes=new Map()
+const fromAlert=id=>{if(typeof id==='string'&&supportsAlerts()&&!modal.open&&!edited())openTalk(id)}
+async function showAlert(c){
+ const options={tag:'folio-'+c.id,body:word(c.last?.event?'eventChange':'newMessage'),icon:'/192.png',data:{chat:c.id}}
+ try{
+  const worker=await navigator.serviceWorker?.getRegistration?.()
+  if(!alertsOn()||muted(c.id))return
+  if(worker?.showNotification)return await worker.showNotification('Folio Campus',options)
+  const n=new Notification('Folio Campus',options)
+  n.onclick=()=>{n.close();window.focus();fromAlert(c.id)}
+ }catch{}
+}
+async function checkAlerts(version){
+ if(checkingAlerts||!alertsOn()||version&&version===alertVersion)return
+ checkingAlerts=true
+ try{
+  if(!version&&alertVersion){
+   const r=await api('/chats?quick=1&since='+encodeURIComponent(alertVersion),{signal:AbortSignal.timeout(20000)})
+   if(r.status!==200)return
+  }
+  const v=await chatCall({op:'list'},true)
+  if(!ok(v)||!alertsOn())return
+  for(const c of v.chats){
+   if(alertVersion&&c.unread&&c.last&&!c.last.mine&&!muted(c.id)&&c.at>(alertTimes.get(c.id)||0)&&(document.hidden||chatKey()!==c.id))showAlert(c)
+   alertTimes.set(c.id,c.at)
+  }
+  alertVersion=chatVersion
+ }catch{}finally{checkingAlerts=false}
+}
+function planAlerts(){
+ clearTimeout(alertTimer)
+ if(!alertsOn())return
+ if(!alertVersion)checkAlerts()
+ alertTimer=setTimeout(()=>{
+  if(navigator.onLine!==false&&!livePage()&&!chatLive())checkAlerts()
+  planAlerts()
+ // The free database counts requests, so a window left in the background asks less often after ten minutes.
+ },document.hidden&&Date.now()-hiddenAt>600000?300000:60000)
+}
+async function switchAlerts(e){
+ const input=e.target,on=input.checked
+ input.disabled=true
+ try{
+  if(on&&await Notification.requestPermission()!=='granted'){input.checked=false;toast(word('alertDenied'));return}
+  if(!supportsAlerts())return
+  if(on)localStorage.setItem(alertKey(),'1')
+  else localStorage.removeItem(alertKey())
+  alertVersion='';alertTimes.clear();planAlerts()
+ }catch{input.checked=false;toast(word('alertDenied'))}finally{input.disabled=false}
+}
 function clearChats(){
+ clearTimeout(alertTimer);alertVersion='';alertTimes.clear()
  chatWait?.abort();clearTimeout(chatTimer);chatDue=0;chatTurn++
  chatVersion='';unread=0;chatPeople=[];chatList=talk=talkKey=null;chatReports=[];known.clear();drafts.clear();paintInbox()
 }
@@ -1903,6 +2078,7 @@ function noteChats(res){
  if(!header||locked)return
  const [version,count]=header.split(':')
  chatsOn=true;unread=+count
+ if(alertsOn()&&version!==alertVersion)queueMicrotask(()=>checkAlerts(version))
  // Our own change makes the running wait out of date, so it starts again at once.
  if(res.url!=='feed'&&version!==chatVersion){chatVersion=version;chatWait?.abort()}
  paintInbox()
@@ -1925,10 +2101,14 @@ async function chatCall(data,quiet){
   const v=await res.json().catch(()=>({}))
   if(turn!==chatTurn)return null
   if(!res.ok){
-   if(!quiet)say(v.error==='words'?wordsRefused[lang]||wordsRefused.en:v.error==='wait'?im(12):v.error==='full'&&data.op!=='write'?im(42):v.error==='people'?im(39):res.status===429?im(32):res.status===404?im(31):t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.'))
+   if(!quiet)say(v.error==='upload'?word('fileLimit'):v.error==='files'?word('fileDaily'):v.error==='words'?wordsRefused[lang]||wordsRefused.en:v.error==='wait'?im(12):v.error==='full'&&data.op!=='write'?im(42):v.error==='people'?im(39):res.status===429?im(32):res.status===404?im(31):t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.'))
    return {failed:res.status}
   }
   noteChats(res)
+  for(const chat of v.chat?[v.chat]:v.chats||[]){
+   const sample=sampleCatalogs[lang==='cs'?1:lang==='ru'?2:0].find(row=>row[0]==='1'&&row[1]===chat.id)
+   if(sample)chat.name=sample[3]
+  }
   for(const p of v.people||[])if(p.ref&&p.name)known.set(p.ref,p)
   return v
  }catch{
@@ -1941,7 +2121,27 @@ const ok=v=>v&&v.failed===undefined
 const chatTime=at=>new Date(at).toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'})
 const sameDay=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString()
 const chatDay=at=>sameDay(at,Date.now())?im(34):sameDay(at,Date.now()-86400000)?im(35):new Date(at).toLocaleDateString(lang,{day:'numeric',month:'long'})
-const eventText=(e,text)=>({made:im(17),join:im(18),left:im(19),name:im(20)+' '+text,come:ew(9),gone:ew(10),cancel:ew(12),edit:ew(11)+' '+text.split(',').map(k=>msg({title:16,place:17,start:18,limit:19,details:20}[k])).join(', ')})[e]
+const eventDate=at=>new Date(at).toLocaleString(lang,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',...new Date(at).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'}})
+const nearDate=at=>{
+ const day=new Date();day.setDate(day.getDate()+1)
+ return sameDay(at,Date.now())||sameDay(at,day)?(sameDay(at,day)?ew(7):im(34))+', '+chatTime(at):eventDate(at)
+}
+const minutes=n=>new Intl.NumberFormat(lang,{style:'unit',unit:'minute',unitDisplay:'short'}).format(n)
+function eventText(e,text,update){
+ const subject=update?.subject||''
+ if(e==='session')return [word('planned')+' '+subject,eventDate(update.start)+' · '+update.place].join('\n')
+ if(e==='sessionCancelled')return subject+' · '+word('cancelled')
+ if(e==='archive')return word('archived')
+ if(e!=='edit')return ({made:im(17),join:im(18),left:im(19),name:im(20)+' '+text,come:ew(9),gone:ew(10),cancel:ew(12)})[e]||text
+ const show=(k,v)=>!v?'—':k==='start'?eventDate(v):k==='duration'?minutes(v):v
+ const labels={title:msg(16),place:msg(17),start:msg(18),limit:msg(19),details:msg(20),course:word('course'),language:word('language'),semester:word('semester'),duration:word('duration')}
+ const lines=text.split(',').map(k=>{
+  // A long description only says that it changed; the new text is on the page of the event.
+  const values=k==='details'?null:update?.changes?.[k]
+  return (labels[k]||k)+(values?': '+values.map(v=>show(k,v)).join(' → '):'')
+ })
+ return ew(11)+' '+(update?[subject,...lines].filter(Boolean).join('\n'):lines.join(', '))
+}
 const groupFace=c=>`<span class="avatar groupFace">${icon(c.event?'event':'group')}</span>`
 function chatsPage(){
  const key=chatKey()
@@ -1983,7 +2183,7 @@ function showTalk(v,paint=true){
   // After a long sleep there may be messages between the old and the new part, so load earlier ones again.
   if(old?.messages.length&&v.chat.messages[0]?.n>old.messages.at(-1).n+1)old=null
   const plain=m=>({...m,who:person(v.people,m.who)})
-  const next={...v.chat,who:person(v.people,v.chat.who),messages:v.chat.messages.map(plain),members:v.chat.members.map(i=>v.people[i]),invited:v.chat.invited.map(i=>v.people[i]),early:old?.early||[]}
+  const next={...v.chat,pinned:v.chat.pinned&&plain(v.chat.pinned),who:person(v.people,v.chat.who),messages:v.chat.messages.map(plain),members:v.chat.members.map(i=>v.people[i]),invited:v.chat.invited.map(i=>v.people[i]),early:old?.early||[]}
   if(old?.early.length){
    // Messages that moved to a page since the last look would otherwise disappear.
    const first=next.messages[0]?.n??Infinity,seen=new Set(old.early.map(m=>m.n))
@@ -1999,7 +2199,7 @@ function paintChats(){
  const rows=chatList||[],asks=rows.filter(c=>c.state==='request'||c.state==='invite'),open=rows.filter(c=>!asks.includes(c))
  const row=c=>{
   const p=chatPeople[c.who],group=c.kind==='group',last=c.last
-  const text=c.state==='invite'?named(p)+' · '+im(9):last?(last.mine?im(44)+': ':group?named(chatPeople[last.who])+(last.event?' ':': '):'')+(last.event?eventText(last.event,last.text):last.text):''
+  const text=c.state==='invite'?named(p)+' · '+im(9):last?(last.mine?im(44)+': ':group?named(chatPeople[last.who])+(last.event?' ':': '):'')+(last.event?eventText(last.event,last.text,last.update):last.text):''
   return `<button type=button class="talkRow${c.unread?' fresh':''}" data-a="im:go:${esc(c.id)}">${group?groupFace(c):avatar(named(p),p.photo)}<span class=talkText><b>${esc(group?c.name:named(p))}</b><small>${esc(text)}</small></span><span class=talkSide><small>${sameDay(c.at,Date.now())?chatTime(c.at):new Date(c.at).toLocaleDateString(lang,{day:'numeric',month:'numeric'})}</small>${c.unread?'<span class=badge>'+c.unread+'</span>':''}</span></button>`
  }
  $('main').innerHTML=`<div class="row chatsTop"><h2>${im(0)}</h2>${btn('im:group','','group','soft push',im(2))}${btn('im:find','','pen','primary',im(1))}</div>
@@ -2007,21 +2207,83 @@ function paintChats(){
  ${open.length?`${asks.length?'<h3>'+im(0)+'</h3>':''}<div class=talkList>${open.map(row).join('')}</div>`:chatList&&!asks.length?`<div class=blankUser>${blank('chat')}<h3>${im(6)}</h3><p>${im(7)}</p>${btn('im:find',im(1),'pen','primary')}</div>`:chatList?'':`<div class="talkList ghosts" role=progressbar>${'<div class=talkRow><i></i><span><i></i><i></i></span></div>'.repeat(4)}</div>`}
  <small class=chatNote>${im(43)}</small>`
 }
+function attachmentLink(m){
+ if(!m.file)return ''
+ if(m.file.until<=Date.now())return `<small>${word('unavailable')}</small>`
+ return btn('im:file:'+m.n,m.file.name+' · '+Math.ceil(m.file.size/1000)+' KB','attach','fileLink')
+}
+function pinnedRow(){
+ const m=talk.pinned
+ return m?`<div class=pinRow><div><small>${word('pinned')} · ${esc(named(m.who))}</small>${rich(m.text)}${attachmentLink(m)}</div>${talk.mine?btn('im:pin:0','','x','only',word('unpin')):''}</div>`:''
+}
+async function downloadFile(id,n){
+ const result=await chatCall({op:'file',id,n})
+ if(!ok(result)||talkKey!==id)return
+ const data=Uint8Array.from(atob(result.data),c=>c.charCodeAt(0)),{name}=result
+ if(savesFiles()){
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}))
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  return
+ }
+ // The apps cannot save a file themselves: a picture opens here, anything else goes through the system's own menu.
+ const type={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg'}[name.split('.').pop()]
+ const file=new File([data],name,{type})
+ if(type!=='application/pdf'){
+  const url=URL.createObjectURL(file)
+  popup(esc(name),`<img class=filePicture src="${url}" alt="${esc(name)}">`)
+  modal.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true})
+  return
+ }
+ if(navigator.canShare?.({files:[file]}))try{return await navigator.share({files:[file]})}catch(e){if(e.name==='AbortError')return}
+ say(word('fileBrowser'))
+}
+function attachFile(){
+ const id=talk.id
+ popup(word('file'),`<p>${word('to')} · <b>${esc(talk.kind==='group'?talk.name:named(talk.who))}</b></p>
+ <small>${word('fileLimit')} ${talk.kind==='group'?word('history'):''}</small>
+ <label>${word('file')}<input type=file name=file required accept=".png,.jpg,.jpeg,.pdf"></label><small id=fileSize></small>
+ <textarea name=text rows=2 maxlength=1000 placeholder="${im(14)}" aria-label="${im(14)}"></textarea><button class=primary>${im(15)}</button>`)
+ const f=$('dialogform'),pick=f.elements.file,send=f.querySelector('.primary')
+ send.disabled=true
+ pick.onchange=()=>{
+  const size=pick.files[0]?.size||0
+  send.disabled=!size||size>1000000
+  $('fileSize').textContent=Math.ceil(size/1000)+' KB / 1000 KB'
+ }
+ f.onsubmit=async e=>{
+  e.preventDefault()
+  const file=pick.files[0]
+  if(!file||send.disabled||talkKey!==id)return
+  send.disabled=true
+  try{
+   const data=await new Promise((resolve,reject)=>{
+    const reader=new FileReader()
+    reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file)
+   })
+   if(!f.isConnected||!modal.open||id!==talkKey)return
+   const v=await chatCall({op:'send',id,text:f.elements.text.value,upload:{name:file.name,data}})
+   if(ok(v)&&talkKey===id){if(f.isConnected)modal.close();showTalk(v)}
+  }catch{say(word('fileLimit'))}finally{send.disabled=false}
+ }
+}
 function talkMessages(){
  let day='',who=null
  return [...talk.early,...talk.messages].map(m=>{
   const date=sameDay(m.at,day||0)?'':`<div class=talkDay>${chatDay(m.at)}</div>`,same=!date&&who===m.who.ref
   day=m.at;who=m.event?null:m.who.ref
-  if(m.event)return date+`<div class=talkEvent>${esc(named(m.who))} ${esc(eventText(m.event,m.text))}</div>`
+  if(m.event)return date+`<div class=talkEvent>${esc(named(m.who))} ${esc(eventText(m.event,m.text,m.update))}${talk.event&&['edit','session'].includes(m.event)?btn('event:'+(m.update?.session||talk.id),ew(8),'campus'):''}</div>`
+  const pinned=talk.pinned?.n===m.n
+  const pin=talk.kind==='group'&&talk.mine?btn('im:pin:'+(pinned?0:m.n),'','tack','tool',word(pinned?'unpin':'pinMessage')):''
   const tool=m.mine?btn('im:unsend:'+m.n,'','trash','tool',t('Smazat','Удалить')):talk.state==='new'?'':btn('im:report:'+m.n,'','flag','tool'+(m.flagged?' danger':''),m.flagged?reportSent[lang]||reportSent.en:t('Nahlásit','Пожаловаться'))
-  return date+`<div class="bubble${m.mine?' mine':''}${same?' same':''}">${talk.kind==='group'&&!m.mine&&!same?`<button type=button class=from data-a="im:person:${esc(m.who.ref)}">${esc(named(m.who))}</button>`:''}<div class=line><p>${esc(m.text)}<small>${chatTime(m.at)}</small></p>${tool}</div></div>`
+  return date+`<div class="bubble${m.mine?' mine':''}${same?' same':''}">${talk.kind==='group'&&!m.mine&&!same?`<button type=button class=from data-a="im:person:${esc(m.who.ref)}">${esc(named(m.who))}</button>`:''}<div class=line><p>${m.text===m.file?.name?'':rich(m.text)}${attachmentLink(m)}<small>${chatTime(m.at)}</small></p>${pin}${tool}</div></div>`
  }).join('')
 }
 function talkFoot(){
  const c=talk
  if(c.state==='request'||c.state==='invite')return `<div class=askBox><p>${c.state==='invite'?esc(named(c.who))+' · '+im(9):im(13)}</p><div class=row>${btn('im:decline',im(11),'','soft')}${btn('im:accept',im(10),'','primary')}</div></div>`
  if(c.state==='asked')return `<p class=askBox>${im(12)}</p>`
- return `<form id=say>${c.state==='new'&&!isFriend(c.who?.ref)?'<small>'+im(36)+'</small>':''}<div class=row><textarea name=text rows=1 maxlength=1000 placeholder="${im(14)}" aria-label="${im(14)}" enterkeyhint=send></textarea>${btn('im:send','','plane','primary',im(15))}</div></form>`
+ return `<form id=say>${c.state==='new'&&!isFriend(c.who?.ref)?'<small>'+im(36)+'</small>':''}<div class=row>${c.state==='open'&&shares()?btn('im:attach','','attach','only',word('file')):''}<textarea name=text rows=1 maxlength=1000 placeholder="${im(14)}" aria-label="${im(14)}" enterkeyhint=send></textarea>${btn('im:send','','plane','primary',im(15))}</div></form>`
 }
 function paintTalk(whole){
  if(talkError){
@@ -2030,11 +2292,12 @@ function paintTalk(whole){
  if(!talk){$('main').innerHTML=`<div class=talk><div class="row talkTop">${btn('im:list','','arrow','back',im(37))}</div><div class=chatWait><i class=loadTrack role=progressbar></i></div></div>`;return}
  const group=talk.kind==='group',title=group?talk.name:named(talk.who),box=$('talkLog')
  const top=`${btn('im:list','','arrow','back',im(37))}<button type=button class=talkName data-a="${talk.event?'event:'+esc(talk.id):group?talk.state==='open'?'im:about':'im:none':'im:person:'+esc(talk.who.ref)}"${group?' title="'+(talk.event?ew(8):im(38))+'"':''}>${group?groupFace(talk):avatar(title,talk.who.photo)}<span><b>${esc(title)}</b>${group?'<small>'+im(22)+': '+talk.count+'</small>':talk.who.home?'<small>'+esc(faculties[talk.who.home])+'</small>':''}</span></button>`
+ const alertButton=alertsOn()&&talk.id?btn('im:mute','',muted(talk.id)?'silent':'bell','only',word(muted(talk.id)?'unmute':'mute')):''
  const list=(talk.older>=0?`<div class=chatWait>${btn('im:older',im(16),'','soft')}</div>`:'')+talkMessages()
  const mode=talk.id+talk.state+lang
  if(whole||!box||box.dataset.mode!==mode&&box.dataset.mode){
   const field=$('say')?.elements.text,focus=field&&field===document.activeElement
-  $('main').innerHTML=`<div class=talk><div class="row talkTop">${top}</div><div id=talkLog role=log aria-live=polite>${list}</div><div id=talkFoot>${talkFoot()}</div></div>`
+  $('main').innerHTML=`<div class=talk><div class="row talkTop">${top}${alertButton}</div><div id=pinBox>${pinnedRow()}</div><div id=talkLog role=log aria-live=polite>${list}</div><div id=talkFoot>${talkFoot()}</div></div>`
   $('talkLog').dataset.mode=mode
   setupSay(focus)
   $('talkLog').scrollTop=$('talkLog').scrollHeight
@@ -2042,7 +2305,8 @@ function paintTalk(whole){
  }
  // Only the messages change, so the text being typed and the keyboard stay as they are.
  const low=box.scrollHeight-box.scrollTop-box.clientHeight<90
- document.querySelector('.talkTop').innerHTML=top
+ document.querySelector('.talkTop').innerHTML=top+alertButton
+ $('pinBox').innerHTML=pinnedRow()
  if(box.innerHTML!==list){
   const before=box.querySelectorAll('.bubble').length
   box.innerHTML=list;if(low)box.scrollTop=box.scrollHeight
@@ -2108,6 +2372,7 @@ async function watchChats(){
 }
 function resumeChats(){if(chatLive()){chatWait?.abort();loadChats()}else planChats()}
 document.addEventListener('visibilitychange',resumeChats)
+document.addEventListener('visibilitychange',()=>{hiddenAt=document.hidden?Date.now():0;planAlerts()})
 window.addEventListener('online',resumeChats)
 window.addEventListener('offline',()=>planChats())
 window.addEventListener('pagehide',()=>{clearTimeout(chatTimer);chatDue=0;chatWait?.abort()})
@@ -2195,6 +2460,18 @@ async function chatAction(sub,arg){
   return showPerson(i)
  }
  if(!talk)return
+ if(sub==='mute'&&alertsOn()){
+  if(muted(id))localStorage.removeItem(alertKey()+'.'+id)
+  else localStorage.setItem(alertKey()+'.'+id,'1')
+  return paintTalk()
+ }
+ if(sub==='attach')return attachFile()
+ if(sub==='file')return downloadFile(id,+arg)
+ if(sub==='pin'){
+  const v=await chatCall({op:'pin',id,n:+arg||null})
+  if(ok(v)&&talk?.id===id)showTalk(v)
+  return
+ }
  if(sub==='about')return aboutGroup()
  if(sub==='invite')return pickPeople(im(24),true,async refs=>{
   const v=await chatCall({op:'invite',id,refs})
@@ -2227,7 +2504,10 @@ async function chatAction(sub,arg){
   if(!m||m.flagged||!await ask(im(sub==='unsend'?29:30),sub==='unsend'?t('Smazat','Удалить'):t('Nahlásit','Пожаловаться')))return
   if(!ok(await chatCall({op:sub,id,n}))||talk?.id!==id)return
   if(sub==='report'){m.flagged=true;toast(reportSent[lang]||reportSent.en)}
-  else for(const k of ['early','messages'])talk[k]=talk[k].filter(m=>m.n!==n)
+  else{
+   if(talk.pinned?.n===n)delete talk.pinned
+   for(const k of ['early','messages'])talk[k]=talk[k].filter(m=>m.n!==n)
+  }
   return paintTalk()
  }
  if(sub==='accept'){const v=await chatCall({op:'accept',id});if(ok(v))showTalk(v);return}
@@ -2409,14 +2689,14 @@ function qrSvg(text){
 const codeLink=()=>shares()?location.origin+'/#u/'+state.profile.nick+'/'+state.profile.key:'https://folio-campus.vercel.app/demo.html'
 async function myCode(sub){
  if(sub==='share'){
-  const url=codeLink()
+  const url=shares()?location.origin+'/#u/'+state.profile.nick:codeLink()
   if(navigator.share&&matchMedia('(hover: none)').matches)try{return await navigator.share({title:'Folio Campus · @'+state.profile.nick,url})}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(url);toast(fw(24))}catch{offerCopy(fw(6),esc(fw(7)),url)}
   return
  }
  if(sub==='new'&&!await ask(fw(10),fw(9),'',false))return
  if((sub==='new'||!state.profile.key||!state.profile.nick)&&!await refresh({op:'card',fresh:sub==='new'}))return
- popup(fw(6),`<div class=qrCard><div class=qrPaper>${qrSvg(codeLink())}<img src="/192.png?v=dialog1" alt=""></div><b>${esc(state.name)}</b>${btn('nick','@'+state.profile.nick,'pen','qrNick',fw(12))}</div><p class=qrHelp>${fw(7)}</p><div class="row qrTools">${btn('myCode:share',fw(8),'send','primary')}${canScan()?btn('scan',fw(11),'scan','soft'):''}</div>${btn('myCode:new',fw(9),'','quiet')}`)
+ popup(fw(6),`<div class=qrCard><div class=qrPaper>${qrSvg(codeLink())}<img src="/192.png?v=dialog1" alt=""></div><b>${esc(state.name)}</b>${btn('nick','@'+state.profile.nick,'pen','qrNick',fw(12))}</div><p class=qrHelp>${word('qrConsent')}</p><div class="row qrTools">${btn('myCode:share',word('shareProfile'),'send','primary')}${canScan()?btn('scan',fw(11),'scan','soft'):''}</div>${btn('myCode:new',fw(9),'','quiet')}`)
  modal.classList.add('qrModal')
  planWatch()
 }
@@ -2497,7 +2777,7 @@ function accountPage(){
  ${mine?'':bond(i,a)}
  ${state.admin&&!mine?btn('banUser:'+i,gw(5),'ban','danger closeUser'):''}
  </div></div>
- <div class=userTabs>${mine?btn('myPosts:public',ac(0)+' · '+posts.length,'',hidden||pals?'':'current')+btn('myPosts:friends',fw(4)+' · '+state.friends.length,'',pals?'current':'')+btn('myPosts:private',tr(7)+' · '+anonymous.length,'',hidden?'current':'')+btn('create','','pen','primary push',t('Nový příspěvek','Новая публикация')):'<h3>'+ac(0)+' · '+posts.length+'</h3>'}</div>
+ <div class=userTabs>${mine?btn('myPosts:public',ac(0)+' · '+posts.length,'',hidden||pals?'':'current')+btn('myPosts:friends',fw(4)+' · '+state.friends.length+(state.asks.length?' · '+fw(16)+' '+state.asks.length:''),'',pals?'current':'')+btn('myPosts:private',tr(7)+' · '+anonymous.length,'',hidden?'current':'')+btn('create','','pen','primary push',t('Nový příspěvek','Новая публикация')):'<h3>'+ac(0)+' · '+posts.length+'</h3>'}</div>
  ${hidden?'<p class=onlyMe>'+icon('shield')+ac(2)+'</p>':''}
  ${pals?friendList():visible.map(card).join('')||`<div class=blankUser>${blank('study')}<h3>${ac(1)}</h3>${mine?btn('create',t('Nový příspěvek','Новая публикация'),'add','soft'):''}</div>`}`
 }
@@ -2561,11 +2841,12 @@ function portrait(f,temp){
 let seen=new Set();try{seen=new Set(JSON.parse(localStorage.folioSeen||'[]'))}catch{}
 function markSeen(id){
  seen.add(id);localStorage.folioSeen=JSON.stringify([...seen].slice(-100))
- document.querySelector('.stories [data-a="watch:'+CSS.escape(id)+'"] .ring')?.classList.add('seen')
+ const who=state.stories.find(i=>i.id===id)?.who
+ if(!state.stories.some(i=>i.who===who&&i.until>Date.now()&&!seen.has(i.id)))document.querySelector('.stories [data-who="'+who+'"] .ring')?.classList.add('seen')
 }
 function stories(list){
  const current=state.stories.filter(i=>i.until>Date.now()&&(i.mine||list.includes(state.authors[i.who].home)))
- return `<div class=stories><button data-a="story"><span class=newstory>${icon('add')}</span>${esc(w(5))}</button>${current.map(i=>{const a=state.authors[i.who];return `<button data-a="watch:${i.id}" title="${esc(a.name)}"><span class="ring${seen.has(i.id)?' seen':''}">${avatar(a.name,a.photo)}</span><span>${esc(a.name.trim().split(/\s+/)[0])}</span></button>`}).join('')}</div>`
+ return `<div class=stories><button data-a="story"><span class=newstory>${icon('add')}</span>${esc(w(5))}</button>${current.filter((i,n)=>current.findIndex(j=>j.who===i.who)===n).map(first=>{const group=current.filter(i=>i.who===first.who),i=group.find(j=>!seen.has(j.id))||first,a=state.authors[i.who];return `<button data-who="${i.who}" data-a="watch:${i.id}" title="${esc(a.name)}"><span class="ring${seen.has(i.id)?' seen':''}">${avatar(a.name,a.photo)}</span><span>${esc(a.name.trim().split(/\s+/)[0])}</span></button>`}).join('')}</div>`
 }
 const studioStrings={
  ru:'Галерея|Камера|Снять фото|Сменить камеру|Текст|Перетащи фото сюда|Выбрать фото|Добавить подпись|Открываю камеру…|Камера недоступна. Выбери фото или нажми «Камера» для системной съёмки.|Заменить фото|Предпросмотр|Во весь кадр|Фото целиком',
@@ -2737,7 +3018,7 @@ function storyJPEG(c){
  throw Error()
 }
 function showStory(id){
- const row=Array.from(document.querySelectorAll('.stories button[data-a^="watch:"]')).map(b=>b.dataset.a.slice(6)),list=row.includes(id)?row:[id],i=list.indexOf(id)
+ const row=Array.from(document.querySelectorAll('.stories button[data-a^="watch:"]')).flatMap(b=>state.stories.filter(i=>i.who===Number(b.dataset.who)&&i.until>Date.now()).map(i=>i.id)),list=row.includes(id)?row:[id],i=list.indexOf(id)
  const item=state.stories.find(s=>s.id===id&&s.until>Date.now())
  if(!item){modal.close();render();return}
  clearTimeout(storyTimer)
@@ -2848,6 +3129,7 @@ function preferences(){
  <h3>${pref(6)}</h3><div class=prefCard>
  <label class=prefRow><span class=prefIcon>${icon('globe')}</span><span class=prefText>${pref(1)}</span><select id=prefLang>${$('lang').innerHTML}</select></label>
  <label class="prefRow themeRow"><span class=prefIcon>${icon('campusLight')}</span><span class=prefText>${themeLabels[lang].split('|')[0]}</span><select id=prefTheme>${['','light','dark'].map((v,i)=>`<option value="${v}">${themeLabels[lang].split('|')[i+1]}</option>`).join('')}</select></label>
+ ${supportsAlerts()?`<label class="prefRow glassRow"><span class=prefIcon>${icon('bell')}</span><span class=prefText>${word('alerts')}<small>${word('alertHint')}</small></span><input type=checkbox role=switch class=switch id=prefAlerts ${alertsOn()?'checked':''}></label>`:''}
  <label class="prefRow glassRow"><span class=prefIcon>${icon('drop')}</span><span class=prefText>${glassLabels[lang].split('|')[0]}<small>${glassLabels[lang].split('|')[1]}</small></span><input type=checkbox role=switch class=switch id=prefGlass></label>
  ${row('install','device',t('Jak přidat aplikaci','Как установить'))}
  ${state.admin?row('notes','bubble',nw(8),String(state.notes?.length||0)):''}
@@ -2982,8 +3264,16 @@ function links(){
 
 function settings(temp){
  const home=temp?temp.home:state.profile?.home||'',follow=temp?.follow||state.profile?.follow||[]
- $('main').innerHTML=`${state.profile?'':`<div class=welcome><div class=caps>Univerzita Karlova</div><h1>${t('Co se děje na fakultě?','Что нового на факультете?')}</h1><p>${t('Najdi spolužáky, sdílej poznámky a plánuj společné akce.','Ищи одногруппников, делись конспектами и планируй встречи.')}</p>${sceneArt}</div>`}<form id=settings class=box><h2>${state.profile?t('Můj profil','Мой профиль'):t('Vytvořit profil','Создать профиль')}</h2>${state.closed?`<label>${gw(14)}<input name=invite required maxlength=40 autocomplete=off autocapitalize=characters spellcheck=false value="${esc(temp?.invite??sessionStorage.getItem('folioJoin'))}"></label><small class=inviteHint>${gw(15)}</small>`:''}${profileFields(temp,`<label>${t('Domovská fakulta','Мой факультет')}<select name=home required><option value="">${t('Vyber fakultu','Выбери факультет')}</option>${Object.entries(faculties).map(([k,v])=>`<option value="${k}" ${home===k?'selected':''}>${k} · ${v}</option>`).join('')}</select></label><p class=muted>${t('Příspěvky budou označeny tvou fakultou. Výběr není ověřen univerzitou.','У поста будет метка твоего факультета. Университет не проверяет этот выбор.')}</p>`)}<details id=options><summary>${t('Sledovat další fakulty','Подписки на другие факультеты')}<span id=count></span></summary><div id=follow>${Object.entries(faculties).map(([k,v])=>`<label class=school><input type=checkbox name=follow value="${k}" ${follow.includes(k)?'checked':''}><b>${k}</b> ${v}</label>`).join('')}</div></details><div class="row stick"><button class=primary>${t('Uložit profil','Сохранить профиль')}</button>${state.profile?btn(fromPrefs?'more':fromAccount?'account':'feed',t('Zrušit','Отмена')):''}</div><div id=error></div></form>`
+ $('main').innerHTML=`${state.profile?'':`<div class=welcome><div class=caps>Univerzita Karlova</div><h1>${t('Co se děje na fakultě?','Что нового на факультете?')}</h1><p>${t('Najdi spolužáky, sdílej poznámky a plánuj společné akce.','Ищи одногруппников, делись конспектами и планируй встречи.')}</p>${sceneArt}</div>`}<form id=settings class=box><h2>${state.profile?t('Můj profil','Мой профиль'):t('Vytvořit profil','Создать профиль')}</h2>${state.closed?`<label>${gw(14)}<input name=invite required maxlength=40 autocomplete=off autocapitalize=characters spellcheck=false value="${esc(temp?.invite??sessionStorage.getItem('folioJoin'))}"></label><small class=inviteHint>${gw(15)}</small>`:''}${profileFields(temp,`<label>${t('Domovská fakulta','Мой факультет')}<select name=home required><option value="">${t('Vyber fakultu','Выбери факультет')}</option>${Object.entries(faculties).map(([k,v])=>`<option value="${k}" ${home===k?'selected':''}>${k} · ${v}</option>`).join('')}</select></label><p class=muted>${t('Příspěvky budou označeny tvou fakultou. Výběr není ověřen univerzitou.','У поста будет метка твоего факультета. Университет не проверяет этот выбор.')}</p>`)}<details id=options><summary>${t('Sledovat další fakulty','Подписки на другие факультеты')}<span id=count></span></summary><div id=follow>${Object.entries(faculties).map(([k,v])=>`<label class=school><input type=checkbox name=follow value="${k}" ${follow.includes(k)?'checked':''}><b>${k}</b> ${v}</label>`).join('')}</div></details><div class="row stick"><button class=primary>${t('Uložit profil','Сохранить профиль')}</button>${state.profile?btn(fromPrefs?'more':fromAccount?'account':'feed',t('Zrušit','Отмена')):''}</div><div id=error role=alert></div></form>${!state.profile&&shares()?`<div class=joinExit><a href="/demo.html">${word('demo')}</a>${exitForm()}</div>`:''}`
  const f=$('settings')
+ if(!state.profile){
+  const fold=document.createElement('details')
+  fold.className='optionalProfile';fold.innerHTML='<summary>'+word('later')+'</summary>'
+  const photo=f.querySelector('.photoedit'),bio=f.elements.bio.closest('label')
+  f.querySelector('.stick').before(fold)
+  fold.append(photo,bio,bio.nextElementSibling,$('socials'),$('options'))
+  fold.open=!!(temp?.expanded||temp?.showLinks||temp?.bio||temp?.photo)
+ }
  if(state.profile&&fromPrefs)f.insertAdjacentHTML('beforebegin',btn('more',pref(8),'arrow','backPrefs'))
  if(temp)f.elements.namedItem("name").value=temp.name
  portrait(f,temp)
@@ -2992,10 +3282,10 @@ function settings(temp){
  f.elements.namedItem("home").onchange();updateCount();f.onchange=updateCount
  if(temp?.expanded)$('options').open=true
  f.onsubmit=async e=>{e.preventDefault();const d=new FormData(f);const social=socials(f)
- for(const [k,v] of Object.entries(social))if(v&&(!handles[k].test(v)||/^\.+$/.test(v))){$('socials').open=true;f.elements.namedItem(k).focus();$('error').textContent=w(21);return}
- if(await refresh({op:'profile',photo:f.newPhoto,bio:d.get('bio'),social,name:d.get('name'),home:d.get('home'),follow:d.getAll('follow'),...state.closed?{invite:d.get('invite')}:{}})){sessionStorage.removeItem('folioJoin');personLink()?(tab='account',render(),meet()):eventKey()?visit('campus',eventKey()):visit(fromPrefs?'more':fromAccount?'account':'feed')}}
+ for(const [k,v] of Object.entries(social))if(v&&(!handles[k].test(v)||/^\.+$/.test(v))){const opt=f.querySelector('.optionalProfile');if(opt)opt.open=true;$('socials').open=true;f.elements.namedItem(k).focus();$('error').textContent=w(21);return}
+ if(await refresh({op:'profile',photo:f.newPhoto,bio:d.get('bio'),social,name:d.get('name'),home:d.get('home'),follow:d.getAll('follow'),...state.closed?{invite:d.get('invite')}:{}})){sessionStorage.removeItem('folioJoin');personLink()?(tab='account',render(),meet()):eventKey()?visit('campus',eventKey()):postKey()?visit('feed',postKey()):visit(fromPrefs?'more':fromAccount?'account':'feed')}}
 }
-let ranking='hot'
+let ranking='new',feedQuery=''
 const feedWords={
  ru:'В тренде|Новые|Топ|Опрос|Пост|Скрыть имя|Профиль скроется в этом посте и твоих ответах под ним. Факультет останется виден. Сервер хранит автора.|Без имени|Поддержать|Против|Голосов|Вариант|Добавь минимум два разных варианта.|Здесь пока тихо|Начни обсуждение или задай вопрос студентам.|Опубликовать|Спросить у студентов|Скоро на кампусе|Все группы и события|Мои факультеты|Сейчас|Весь университет|Моя история',
  cs:'Trendy|Nové|Top|Anketa|Příspěvek|Skrýt jméno|Profil skryjeme u příspěvku a tvých odpovědí pod ním. Fakulta zůstane viditelná. Server ukládá autora.|Bez jména|Pro|Proti|Hlasů|Možnost|Zadej alespoň dvě různé možnosti.|Zatím je tu ticho|Začni diskuzi nebo se zeptej ostatních.|Zveřejnit|Zeptat se studentů|Brzy na kampusu|Všechny skupiny a akce|Moje fakulty|Teď|Celá univerzita|Můj příběh',
@@ -3035,14 +3325,14 @@ function sortFeed(rows){
 }
 function masked(){return `<span class="person mask">${avatar('?', '')}<b>${tr(7)}</b></span>`}
 function pollFields(on){
- return `<label class=toggleLine><input id=usePoll type=checkbox ${on?'checked':''}>${tr(3)}</label><div id=optionsBlock ${on?'':'hidden'}>${[0,1,2,3].map(i=>`<input maxlength=80 name=answer${i} placeholder="${tr(11)} ${i+1}" aria-label="${tr(11)} ${i+1}">`).join('')}</div><label class=toggleLine><input type=checkbox name=mask>${tr(5)}</label><small class=privacyNote>${tr(6)}</small>`
+ return `<label class=toggleLine><input id=usePoll type=checkbox ${on?'checked':''}>${tr(3)}</label><div id=optionsBlock ${on?'':'hidden'}><label class=toggleLine><input type=checkbox name=multiple>${word('multiple')}</label>${[0,1,2,3].map(i=>`<input maxlength=80 name=answer${i} placeholder="${tr(11)} ${i+1}" aria-label="${tr(11)} ${i+1}">`).join('')}</div><label class=toggleLine><input type=checkbox name=mask>${tr(5)}</label><small class=privacyNote>${shares()?tr(6):word('local')}</small>`
 }
 function pollView(p){
  if(!p.poll)return ''
  const n=p.poll.reduce((sum,o)=>sum+o.count,0),show=p.mine||p.poll.some(o=>o.mine)
- return `<div class=pollView>${p.poll.map((o,i)=>{
+ return `<div class=pollView>${p.multiple?'<small>'+word('timePoll')+'</small>':''}${p.poll.map((o,i)=>{
  const pct=show&&n?Math.round(o.count*100/n):0
- return `<button data-a="ballot:${p.id}:${i}" aria-pressed="${o.mine}" style="--pct:${pct}%"><span>${o.mine?'✓ ':''}${esc(o.label)}</span>${show?'<b>'+pct+'%</b>':''}</button>`
+ return `<button data-a="ballot:${p.id}:${i}" aria-pressed="${o.mine}" style="--pct:${pct}%"><span>${o.mine?'✓ ':''}${esc(o.label)}</span>${show?'<b>'+(p.multiple?o.count:pct+'%')+'</b>':''}</button>`
  }).join('')}<small>${tr(10)} · ${n}</small></div>`
 }
 function votes(p){
@@ -3057,12 +3347,58 @@ function sky(){
  const h=new Date().getHours()
  document.documentElement.dataset.sky=h<6||h>20?'night':h<10?'dawn':h<16?'day':'dusk'
 }
+function repliesToMe(){
+ return state.posts.filter(p=>p.mine).flatMap(p=>p.comments.filter(c=>!c.mine).map(c=>({p,c})))
+}
+function repliesPanel(){
+ const rows=repliesToMe().sort((a,b)=>Number(b.c.unread)-Number(a.c.unread)||(b.c.at||0)-(a.c.at||0))
+ popup(word('replies'),rows.length?`<div class=replyList>${rows.map(({p,c})=>`<button type=button data-a="readReply:${p.id}:${c.id}" class="${c.unread?'foundReply':''}"><small>${c.unread?'● ':''}${esc(p.text.slice(0,84))}</small><b>${esc(c.text)}</b>${c.at?'<small>'+relative(c.at)+'</small>':''}</button>`).join('')}</div>`:`<p>${word('noReplies')}</p>`)
+}
+function readReplies(p){
+ if(!p?.mine)return
+ const ids=p.comments.filter(c=>c.unread).map(c=>c.id)
+ if(ids.length)refresh({op:'seenReplies',id:p.id,ids})
+}
+function today(){
+ const next=state.activities.filter(x=>x.joined&&x.start>Date.now()).sort((a,b)=>a.start-b.start)[0]
+ const n=repliesToMe().filter(r=>r.c.unread).length
+ const place=menus?.find(c=>c.id===Number(localStorage.folioMenza))
+ return `<section class=dayLine><div><b>${word('today')}</b>${btn('menza',place?.name||mz(0),'menza')}${btn('replies',word('repliesShort')+(n?' · '+n:''),'bubble',n?'marked':'',word('replies'))}</div>
+ <div>${next?`<button type=button data-a="event:${next.id}">${icon('campus')}<span>${esc(nearDate(next.start))} · ${esc(next.title)}</span></button>${chatsOn?btn('im:go:'+(next.groupId||next.id),'','bubble','soft only',im(40)):''}`:btn('myFaculty',msg(1)+' · '+state.profile.home,'group')}</div></section>`
+}
+function matchesPost(p,term){
+ if(!term)return true
+ const x=p.eventId&&state.activities.find(a=>a.id===p.eventId)
+ return normal([p.text,p.fac,faculties[p.fac],x?.title,x?.course,x?.place,x?.semester,...p.comments.map(c=>c.text),...(p.poll||[]).map(o=>o.label)].join(' ')).includes(term)
+}
+let feedRows=[]
+function resultsFeed(){
+ const term=normal(feedQuery.trim())
+ return feedRows.filter(p=>matchesPost(p,term)).map(p=>card(p,term)).join('')||(term?`<div class=firstPost><h3>${savedLabel(5)}</h3>${btn('clearFeed',savedLabel(6),'refresh','soft')}${scope!=='uk'?btn('everywhere',tr(21),'','soft'):''}</div>`:emptyFeed())
+}
+function discussion(tabs){
+ const [id,cid]=postKey().split('/'),p=state.posts.find(x=>x.id===id)
+ const back=btn('feed',tabs.feed,'arrow','back')
+ if(!p)return back+`<div class=quietBoard>${blank('chat')}<h3>${word('unavailable')}</h3></div>`
+ const missing=cid&&!p.comments.some(c=>c.id===cid)
+ const key=postKey()
+ queueMicrotask(()=>{
+  if(tab!=='feed'||key!==postKey())return
+  const el=document.querySelector('[data-reply].foundReply')
+  if(el&&location.hash!==focusedPost){el.scrollIntoView?.({block:'center'});focusedPost=location.hash}
+  readReplies(p)
+ })
+ return back+(missing?`<p role=status>${word('unavailable')}</p>`:'')+card(p)
+}
+let focusedPost=''
 function front(list){
  const current=scope==='uk'?Object.keys(faculties):scope?[scope]:list
  return `<div class=feedHead>${bridgeArt}<div class=feedTools><h2>${t('Nástěnka','Лента')}</h2>${switcher()}${state.admin?btn('banner',t('Banner','Баннер')):''}${btn('reload','','refresh','',t('Obnovit','Обновить'))}</div></div>
  <div class=publish><div class=row>${avatar(state.name)}${btn('create',t('Co chceš sdílet?','Чем хочешь поделиться?'),'pen','writeHere')}</div><div class=quick>${btn('poll',tr(3),'poll')}${btn('story',w(5),'add')}${btn('campus',msg(1),'campus')}</div></div>
+ ${today()}
  ${hello()}${banner()}${state.stories.some(x=>x.until>Date.now()&&(x.mine||current.includes(state.authors[x.who].home)))?stories(current):''}
- <div class=feedBar><select id=order aria-label="${[0,1,2].map(tr).join(' / ')}">${['hot','new','top'].map((k,i)=>`<option value=${k} ${ranking===k?'selected':''}>${tr(i)}</option>`).join('')}</select><div class=sortBar>${['hot','new','top'].map((k,i)=>toggle(ranking===k,btn('sort:'+k,tr(i),'',ranking===k?'chosen':''))).join('')}</div>
+ <div class="boardSearch feedSearch">${icon('search')}<input type=search id=feedSearch enterkeyhint=search value="${esc(feedQuery)}" placeholder="${word('searchFeed')}" aria-label="${word('searchFeed')}"></div>
+ <div class=feedBar><select id=order aria-label="${[0,1,2].map(tr).join(' / ')}">${['hot','new','top'].map((k,i)=>`<option value=${k} ${ranking===k?'selected':''}>${tr(i)}</option>`).join('')}</select>
  <div class=chips>${Object.entries(labels()).map(([k,v])=>toggle(cat===k,btn('cat:'+k,v,topicIcons[k],cat===k?'active':''))).join('')}</div></div>`
 }
 function emptyFeed(){
@@ -3083,7 +3419,7 @@ async function tap(a){
  if(!p)return refresh(a)
  const before=JSON.stringify(state),score=String(p.score)
  if(a.op==='saves')p.saved=!p.saved
- else if(a.op==='ballot')p.poll.forEach((o,i)=>{const mine=i===a.option;o.count+=mine-o.mine;o.mine=mine})
+ else if(a.op==='ballot')p.poll.forEach((o,i)=>{const mine=p.multiple?i===a.option?!o.mine:o.mine:i===a.option;o.count+=mine-o.mine;o.mine=mine})
  else{
   const up=a.op==='likes'&&!p.liked,down=a.op==='down'&&!p.down
   p.likes+=up-p.liked;p.score+=up-p.liked-(down-p.down);p.liked=up;p.down=down
@@ -3137,14 +3473,15 @@ const menzaWords={
  zh:'食堂|今日大学食堂菜单|选择食堂|学生|其他人|过敏原|暂无菜单|食堂尚未公布菜单，或因假期等原因关闭。|无法加载菜单。|重试|添加到日历|Google 日历|Apple、Outlook 等（.ics 文件）|日历中的活动时长为一小时，可在日历中修改。|来源：Koleje a menzy UK'
 }
 const mz=i=>(menzaWords[lang]||menzaWords.en).split('|')[i]
-let menus=null,menzaDay=''
+let menus=null,menzaDay='',menuUpdated=0
+const pragueDay=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Prague'})
 async function openMenza(){
  popup(mz(0),`<div id=menzaBody>${catalogWait(mz(1))}</div>`)
  const body=$('menzaBody')
  try{
   const res=await api('/papers?src=menza'),data=res.ok?await res.json():null
   if(!Array.isArray(data?.canteens)||!data.canteens.length)throw Error()
-  menus=data.canteens;menzaDay=''
+  menus=data.canteens;menuUpdated=data.updated;menzaDay=pragueDay()
  }catch{
   if(body.isConnected)body.innerHTML=`<p>${mz(8)}</p>${btn('menza',mz(9),'refresh','soft')}`
   return
@@ -3154,14 +3491,16 @@ async function openMenza(){
 function paintMenza(){
  const saved=Number(localStorage.folioMenza),place=menus.find(c=>c.id===saved)||menus.find(c=>c.menu.length)||menus[0]
  const days=[...new Set(place.menu.map(m=>m.day))]
- if(!days.includes(menzaDay))menzaDay=days[0]||''
+ const available=days.includes(menzaDay)
+ const shownDays=[...new Set([pragueDay(),menzaDay,...days.filter(d=>d>=pragueDay())])].sort()
+ const date=d=>new Date(d+'T12:00Z').toLocaleDateString(lang,{weekday:'short',day:'numeric',month:'numeric',timeZone:'UTC'})
  const money=n=>n.toLocaleString(lang,{style:'currency',currency:'CZK',currencyDisplay:'narrowSymbol',minimumFractionDigits:0,maximumFractionDigits:2})
  const cost=(n,label)=>n===null?'':`<span><small>${label}</small> ${money(n)}</span>`
  $('menzaBody').innerHTML=`<label>${mz(2)}<select id=menzaPlace>${menus.map(c=>`<option value=${c.id} ${c===place?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
- ${days.length?`<div class=boardTabs>${days.map(d=>`<button type=button data-a="menzaDay:${d}" aria-pressed="${d===menzaDay}">${new Date(d+'T12:00Z').toLocaleDateString(lang,{weekday:'short',day:'numeric',month:'numeric',timeZone:'UTC'})}</button>`).join('')}</div>
- <ul class=dishes>${place.menu.filter(m=>m.day===menzaDay).map(m=>`<li><div><small lang=cs>${esc(m.kind)}</small><b lang=cs>${esc(m.dish)}</b><small>${[m.kcal===null?'':Math.round(m.kcal)+' kcal',m.allergens.length?`${mz(5)}: `+m.allergens.map(([n,name])=>`<abbr title="${esc(name)}">${esc(n)}</abbr>`).join(', '):''].filter(Boolean).join(' · ')}</small></div><div class=cost>${m.student===m.price?cost(m.price,''):cost(m.student,mz(3))+cost(m.price,mz(4))}</div></li>`).join('')}</ul>`
+ ${days.length?`<div class=boardTabs>${shownDays.map(d=>`<button type=button data-a="menzaDay:${d}" aria-pressed="${d===menzaDay}">${d===pragueDay()?im(34):date(d)}</button>`).join('')}</div>
+ ${available?'':`<div class=noMenu><h3>${date(menzaDay)} · ${mz(6)}</h3><p>${mz(7)}</p></div>`}<ul class=dishes>${place.menu.filter(m=>m.day===menzaDay).map(m=>`<li><div><small lang=cs>${esc(m.kind)}</small><b lang=cs>${esc(m.dish)}</b><small>${[m.kcal===null?'':Math.round(m.kcal)+' kcal',m.allergens.length?`${mz(5)}: `+m.allergens.map(([n,name])=>`<abbr title="${esc(name)}">${esc(n)}</abbr>`).join(', '):''].filter(Boolean).join(' · ')}</small></div><div class=cost>${m.student===m.price?cost(m.price,''):cost(m.student,mz(3))+cost(m.price,mz(4))}</div></li>`).join('')}</ul>`
  :`<div class=noMenu><h3>${mz(6)}</h3><p>${mz(7)}</p></div>`}
- <small>${link('https://kam-septim-fe.is.cuni.cz/menu?view=day&canteen='+place.id,mz(14))}</small>`
+ <small>${menuUpdated?word('updated')+' · '+new Date(menuUpdated).toLocaleString(lang,{timeZone:'Europe/Prague',dateStyle:'short',timeStyle:'short'})+' · ':''}${link('https://kam-septim-fe.is.cuni.cz/menu?view=day&canteen='+place.id,mz(14))}</small>`
  $('menzaPlace').onchange=e=>{localStorage.folioMenza=e.target.value;paintMenza();$('menzaPlace').focus()}
 }
 // The .ics format allows 75 bytes in a line; longer lines go on after a space.
@@ -3177,17 +3516,18 @@ function calendarFile(x,from,to){
   return out
  }
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Folio Campus//EN','BEGIN:VEVENT','UID:'+x.id+'@folio-campus.vercel.app','DTSTAMP:'+calendarTime(Date.now()),
-  'DTSTART:'+from,'DTEND:'+to,'SUMMARY:'+text(x.title),'LOCATION:'+text(x.place),'DESCRIPTION:'+text(x.details),'END:VEVENT','END:VCALENDAR'].map(fold).join('\r\n')+'\r\n'
+  'DTSTART:'+from,'DTEND:'+to,'SUMMARY:'+text(x.title),'LOCATION:'+text(x.place),'DESCRIPTION:'+text(x.details),...eventAddress(x)?['URL:'+eventAddress(x)]:[],'END:VEVENT','END:VCALENDAR'].map(fold).join('\r\n')+'\r\n'
 }
+const eventAddress=x=>shares()?location.origin+'/#event/'+x.id:''
 const calendarTime=at=>new Date(at).toISOString().replace(/[-:]|\.\d+/g,'')
 // The apps and pages opened from the Home Screen cannot save files, only full browsers can.
 const savesFiles=()=>!window.__TAURI_INTERNALS__&&!/; wv\)/.test(navigator.userAgent)&&/Safari|Firefox/.test(navigator.userAgent)&&!navigator.standalone
 function addToCalendar(x){
- if(!x?.start)return
- const from=calendarTime(x.start),to=calendarTime(x.start+3600000)
- const google='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:x.title,dates:from+'/'+to,location:x.place,details:x.details||''})
+ if(!x?.start||x.start<=Date.now())return render()
+ const from=calendarTime(x.start),to=calendarTime(x.start+(x.duration||60)*60000)
+ const google='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:x.title,dates:from+'/'+to,location:x.place,details:[x.details,eventAddress(x)].filter(Boolean).join('\n')})
  const file=savesFiles()?URL.createObjectURL(new Blob([calendarFile(x,from,to)],{type:'text/calendar;charset=utf-8'})):''
- popup(mz(10),`<p><b>${esc(x.title)}</b><br><small>${new Date(x.start).toLocaleString(lang,{dateStyle:'full',timeStyle:'short'})}</small></p><div class=calendarLinks>${link(google,mz(11))}${file?`<a href="${file}" download="folio.ics">${esc(mz(12))}</a>`:''}</div><small>${mz(13)}</small>`)
+ popup(mz(10),`<p><b>${esc(x.title)}</b><br><small>${new Date(x.start).toLocaleString(lang,{dateStyle:'full',timeStyle:'short'})}</small></p><div class=calendarLinks>${link(google,mz(11))}${file?`<a href="${file}" download="folio.ics">${esc(mz(12))}</a>`:''}</div><small>${minutes(x.duration||60)} · ${word('calHint')}</small>`)
  if(file)modal.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(file),60000),{once:true})
 }
 const eventWords={
@@ -3207,7 +3547,7 @@ const kinds=['group','study','event'],filters=['all',...kinds,'mine']
 // Events of the demo live only in this browser, so a link to them would lead nowhere.
 const shares=()=>!$('demomode')
 async function shareEvent(x){
- const url=location.origin+'/#event/'+x.id
+ const url=eventAddress(x)
  if(navigator.share&&matchMedia('(hover: none)').matches){
   try{await navigator.share({title:x.title,text:x.title+(x.start?' · '+new Date(x.start).toLocaleString(lang,{dateStyle:'medium',timeStyle:'short'}):''),url});return}
   catch(e){if(e.name==='AbortError')return}
@@ -3226,16 +3566,22 @@ function activityCard(x,whole){
  const place=/^https:\/\/[^\s]+$/i.test(x.place)?`<a target="_blank" rel="noopener noreferrer" href="${esc(x.place)}">${esc(x.place)}</a>`:esc(x.place)
  const stamp=!d?icon('group'):whole||started?`<strong>${d.getDate()}</strong>${d.toLocaleString(lang,{month:'short'})}`:`<strong class=hour>${d.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}</strong>`
  const when=d&&started?' · '+d.toLocaleString(lang,{dateStyle:'medium',timeStyle:'short'}):''
- const talkTo=chatsOn&&x.joined?btn('im:go:'+x.id,whole?im(40):'','bubble',whole?'soft':'soft only',ew(15)):'',share=shares()?btn('shareEvent:'+x.id,whole?ew(0):'','send',whole?'soft':'soft only',ew(0)):''
+ const talkTo=chatsOn&&x.joined?btn('im:go:'+(x.groupId||x.id),whole?im(40):'','bubble',whole?'soft':'soft only',ew(15)):'',share=shares()?btn('shareEvent:'+x.id,whole?ew(0):'','send',whole?'soft':'soft only',ew(0)):''
  const crowd=`${x.joined&&!whole?'✓ ':''}${msg(29)} · ${x.count} / ${x.limit}`
  const faces=x.people.length?x.people:[x.host],stack=`<span class=stack aria-hidden=true>${faces.slice(0,4).map(i=>avatar(state.authors[i].name,state.authors[i].photo)).join('')}</span>`
  const people=whole&&x.people.length?`<div class=guests><small>${crowd}</small><div class=row>${x.people.map(i=>author(i)).join('')}</div></div>`:`<span class=crowd>${stack}<small>${crowd}</small></span>`
  const host=esc(state.authors[x.host].name),fact=(k,body)=>`<div>${icon(k)}<span>${body}</span></div>`
- const kind=msg(3+kinds.indexOf(x.kind))
- if(whole)return `<article class="activity whole"><div class="eventCover ${x.kind}">${draw(x.kind)}<div class="stamp ${x.kind}">${stamp}</div></div><div class=eventBody><small>${x.fac} · ${kind}</small><h3>${esc(x.title)}</h3>
- <div class=facts>${d?fact('campus',esc(d.toLocaleString(lang,{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',...d.getFullYear()===new Date().getFullYear()?{}:{year:'numeric'}}))):''}${fact('pin',place)}${fact('account',msg(36)+' · '+host)}</div>
- <p>${esc(x.details)}</p></div>${people}<div class=manage>${control||'<span></span>'}${talkTo}${share}${d&&!started?btn('calendar:'+x.id,mz(10),'campus'):''}${x.mine&&!started?btn('editEvent:'+x.id,ew(3),'pen'):''}${reportButton('event',x,x.id)}${x.mine||state.admin?btn('cancelActivity:'+x.id,msg(26),'trash'):''}</div></article>`
- return `<article class=activity><div class="stamp ${x.kind}">${stamp}</div><div><small>${x.fac} · ${kind}${when}</small><h3><button type=button data-a="event:${x.id}">${esc(x.title)}</button></h3><div class=facts>${fact('pin',place)}${fact('account',host)}</div><p>${esc(x.details)}</p></div><div class=manage>${people}${talkTo}${share}${control}</div></article>`
+ const kind=[msg(3+kinds.indexOf(x.kind)),x.course,x.semester,x.language].filter(Boolean).join(' · ')
+ const sessions=whole&&group&&x.joined?state.activities.filter(s=>s.groupId===x.id).sort((a,b)=>a.start-b.start):[]
+ const related=sessions.map(s=>btn('event:'+s.id,eventDate(s.start)+' · '+s.title,'campus','soft')).join('')
+ if(whole)return `<article class="activity whole"><div class="eventCover ${x.kind}">${draw(x.kind)}<div class="stamp ${x.kind}">${stamp}</div></div><div class=eventBody><small>${x.fac} · ${esc(kind)}</small><h3>${esc(x.title)}</h3>
+ <div class=facts>${d?fact('campus',esc(d.toLocaleString(lang,{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',...d.getFullYear()===new Date().getFullYear()?{}:{year:'numeric'}})+' · '+minutes(x.duration||60))):''}${fact('pin',place)}${fact('account',msg(36)+' · '+host)}</div>
+ <p>${rich(x.details)}</p>
+ ${x.updated?`<small>${word('updated')} · ${eventDate(x.updated)}</small>`:''}
+ ${x.groupId?btn('event:'+x.groupId,msg(3),'group','soft'):''}
+ ${related?`<div class=sessionList>${related}</div>`:''}
+ ${chatsOn?`<small class=historyNote>${word('history')}</small>`:''}</div>${people}<div class=manage>${control||'<span></span>'}${talkTo}${share}${d&&!started?btn('calendar:'+x.id,mz(10),'campus'):''}${x.mine&&!started?btn('editEvent:'+x.id,ew(3),'pen'):''}${x.mine&&group?btn('schedule:'+x.id,word('nextSession'),'add','primary'):''}${x.mine&&!started&&!x.groupId?btn('announce:'+x.id,state.posts.some(p=>p.eventId===x.id)?word('announced'):word('announce'),'feed'):''}${reportButton('event',x,x.id)}${x.mine||state.admin?btn('cancelActivity:'+x.id,group&&x.mine?word('archive'):msg(26),'trash'):''}</div></article>`
+ return `<article class=activity><div class="stamp ${x.kind}">${stamp}</div><div><small>${x.fac} · ${esc(kind)}${when}</small><h3><button type=button data-a="event:${x.id}">${esc(x.title)}</button></h3><div class=facts>${fact('pin',place)}${fact('account',host)}</div><p>${esc(x.details)}</p></div><div class=manage>${people}${talkTo}${share}${control}</div></article>`
 }
 function eventPage(){
  const x=state.activities.find(x=>x.id===eventKey())
@@ -3253,7 +3599,7 @@ function board(){
  listBoard()
 }
 function listBoard(){
- const items=state.activities.filter(x=>(choice==='all'||(choice==='mine'?x.joined:x.kind===choice))&&normal([x.title,x.place,x.details,x.fac,faculties[x.fac],state.authors[x.host].name].join(' ')).includes(normal(needle.trim()))).sort((a,b)=>(a.start||Infinity)-(b.start||Infinity))
+ const items=state.activities.filter(x=>(choice==='all'||(choice==='mine'?x.joined:x.kind===choice))&&normal([x.title,x.place,x.details,x.course,x.language,x.semester,x.fac,faculties[x.fac],state.authors[x.host].name].join(' ')).includes(normal(needle.trim()))).sort((a,b)=>(a.start||Infinity)-(b.start||Infinity))
  // Coming events by day, then regular groups, then what has begun.
  const days=new Map(),now=Date.now()
  for(const past of [false,true])for(const x of items)if((!!x.start&&x.start<=now)===past){
@@ -3262,12 +3608,15 @@ function listBoard(){
  }
  $('resultsBoard').innerHTML=[...days].map(([title,list])=>`<h3 class=dayTitle>${esc(title)}</h3>`+list.map(x=>activityCard(x)).join('')).join('')||`<div class=quietBoard>${blank(needle.trim()?'search':kinds.includes(choice)?choice:'event')}${needle.trim()||choice!=='all'?`<h3>${msg(31)}</h3>${btn('resetBoard',savedLabel(6),'refresh','soft')}`:`<h3>${msg(1)}</h3><p>${msg(30)}</p>`}</div>`
 }
-function plan(kind,x){
+function plan(kind,x,group=null,prefill=''){
+ const sample=x||group
+ const metadata=['course','semester','language'].map(k=>`<label>${word(k)}<input name=${k} maxlength=60 value="${esc(sample?.[k])}"></label>`).join('')
+ const restricted=group||x?.groupId
  const local=x?.start?new Date(x.start-new Date(x.start).getTimezoneOffset()*60000).toISOString().slice(0,16):''
- popup(x?ew(3):msg(3+kinds.indexOf(kind)),`<small class=planHint>${x?ew(14):msg(33)}</small><label>${msg(16)}<input name=title required maxlength=90 value="${esc(x?.title)}"></label>${kind==='group'?'':`<label>${msg(18)}<input type=datetime-local required name=start value="${local}"></label>`}<label>${msg(17)}<input required name=place maxlength=150 value="${esc(x?.place)}"></label><label>${msg(19)}<input type=number inputmode=numeric name=limit required min=${Math.max(2,x?.count||0)} max=500 value="${x?.limit||(kind==='event'?50:8)}"></label><label>${msg(20)}<textarea maxlength=800 name=details>${esc(x?.details)}</textarea></label>`,v=>{
+ popup(x?ew(3):msg(3+kinds.indexOf(kind)),`<small class=planHint>${restricted?word('membersOnly'):x?ew(14):msg(33)}</small><label>${msg(16)}<input name=title required maxlength=90 value="${esc(sample?.title||prefill.slice(0,90))}"></label>${kind==='group'?'':`<label>${msg(18)}<input type=datetime-local required name=start value="${local}"></label><label>${word('duration')}<input type=number min=5 max=1440 name=duration required value="${x?.duration||60}"></label>`}<label>${msg(17)}<input required name=place maxlength=150 value="${esc(sample?.place)}"></label><label>${msg(19)}<input type=number inputmode=numeric name=limit required min=${Math.max(2,x?.count||0)} max=500 value="${sample?.limit||(kind==='event'?50:8)}"></label><label>${msg(20)}<textarea maxlength=800 name=details>${esc(x?.details||prefill)}</textarea></label><details class=optionalProfile${sample?.course||sample?.language||sample?.semester?' open':''}><summary>${word('course')} · ${word('semester')} · ${word('language')}</summary>${metadata}</details>`,v=>{
  const start=kind==='group'?null:x&&v.start===local?x.start:new Date(v.start).getTime()
  if(kind!=='group'&&!(start>Date.now())){$('error').textContent=msg(32);return}
- return x?{...v,op:'editActivity',id:x.id,start}:{...v,op:'organize',kind,start}
+ return x?{...v,op:'editActivity',id:x.id,start}:{...v,op:'organize',kind,start,groupId:group?.id}
  })
  if(!x)$('dialogform').querySelector('.primary').textContent=msg(21)
 }
@@ -3310,19 +3659,38 @@ function steady(draw){
  if(n<0||at.isConnected||document.activeElement&&document.activeElement!==document.body)return
  (same()[n]||bonded&&document.querySelector('.bond button'))?.focus?.({preventScroll:true})
 }
+let boundaryTimer,boundary=0
+function refreshTime(){
+ if(!state?.profile||locked||!boundary||Date.now()<boundary)return
+ if(modal.open||document.hidden||document.activeElement?.matches('input,textarea,select')){
+  clearTimeout(boundaryTimer);boundaryTimer=setTimeout(refreshTime,1500);return
+ }
+ render()
+}
+function scheduleBoundary(){
+ clearTimeout(boundaryTimer)
+ const next=new Date()
+ next.setHours(24,0,0,0)
+ const now=Date.now()
+ boundary=Math.min(+next,...state.activities.map(x=>x.start).filter(at=>at>now))
+ boundaryTimer=setTimeout(refreshTime,Math.max(1,boundary-now+10))
+}
+document.addEventListener('visibilitychange',refreshTime)
 function render(){steady(drawPage)}
 function drawPage(){
- planWatch();planChats();paintInbox()
+ planWatch();planChats();paintInbox();planAlerts()
  if(locked)return
  closeHints();closeHints=()=>{}
  const oldSearch=$('search'),draft=oldSearch&&!oldSearch.elements.q.disabled&&!pending&&tab==='lib'?new FormData(oldSearch):null
  const chips=document.querySelector('.chips'),scroll=chips?.scrollLeft||0
 
  document.documentElement.lang=lang
- $('demomode').textContent=({cs:"Ukázka · Data jen v tomto prohlížeči",ru:"Демо · Данные только в этом браузере",uk:"Демо · Дані лише в цьому браузері",sk:"Ukážka · Údaje iba v tomto prehliadači",de:"Demo · Daten nur in diesem Browser",es:"Demo · Datos solo en este navegador",fr:"Démo · Données dans ce navigateur uniquement",pl:"Demo · Dane tylko w tej przeglądarce",zh:"演示 · 数据仅保存在此浏览器中"})[lang]||"Demo · Data stays in this browser"
+ $('demomode').innerHTML='<span title="'+word('local')+'">Demo · '+word('local')+'</span><a href="/">'+word('signIn')+'</a>'+btn('resetDemo','','refresh','',word('resetDemo'))
  $('lang').value=lang
  if(!state)return
+ localizeSamples(state,shelf,lang)
  sky()
+ if(state.profile)scheduleBoundary()
  $('profile').title=t('Můj profil','Мой профиль');$('profile').setAttribute('aria-label',$('profile').title+(state.name?': '+state.name:''))
  let face='<span style="display:contents" aria-hidden=true>'+avatar(state.name)+'</span>'+'<span class=name>'+esc(state.name||t('Můj profil','Мой профиль'))+'</span>'
  const tabs={feed:t('Nástěnka','Лента'),campus:msg(0),lib:t('Knihovna','Библиотека'),saved:t('Uložené','Закладки'),account:w(20)}
@@ -3361,12 +3729,15 @@ function drawPage(){
  enter()
  $('right').innerHTML=tab==='chats'&&location.hash.length>7?'':(tab==='feed'&&state.profile?sideFeed():'')+links()
  if(!state.profile||tab==='profile'){settings();return}
+ if(tab==='feed'&&postKey()){$('main').innerHTML=discussion(tabs);return}
+ focusedPost=''
  if(tab==='account')return accountPage()
  if(tab==='more'){
   clearTimeout(expiry);$('main').innerHTML=btn('account',t('Můj profil','Мой профиль'),'arrow','returnAccount')+preferences()
   $('prefLang').value=lang
   $('prefTheme').value=['light','dark'].includes(localStorage.folioTheme)?localStorage.folioTheme:''
   $('prefTheme').onchange=e=>{localStorage.folioTheme=e.target.value;spreadTheme(e.target)}
+  if($('prefAlerts'))$('prefAlerts').onchange=switchAlerts
   $('prefGlass').checked=document.documentElement.hasAttribute('data-glass')
   $('prefGlass').onchange=e=>{localStorage.folioGlass=e.target.checked?'1':'';window.folioGlass()}
   $('prefLang').onchange=e=>{$('lang').value=e.target.value;$('lang').onchange();$('prefLang')?.focus()}
@@ -3382,8 +3753,9 @@ function drawPage(){
   sortFeed(post)
   if(held?.view===lastView)post.sort((a,b)=>held.ids.indexOf(a.id)-held.ids.indexOf(b.id))
   else held=null
+  feedRows=post
  }
- $('main').innerHTML=tab==='lib'?library(): tab==='saved'?bookmarks(post,tabs):front(list)+(post.map(card).join('')||emptyFeed())
+ $('main').innerHTML=tab==='lib'?library(): tab==='saved'?bookmarks(post,tabs):front(list)+'<div id=feedResults>'+resultsFeed()+'</div>'
  clearTimeout(expiry)
  if(tab==='feed'&&state.stories.length)expiry=setTimeout(()=>{if(!locked&&state&&tab==='feed')render()},Math.max(1,Math.min(...state.stories.filter(i=>i.until>Date.now()).map(i=>i.until-Date.now()),86400000)+20))
  const next=document.querySelector('.chips')
@@ -3411,7 +3783,7 @@ const savedWords={
 const savedLabel=i=>(savedWords[lang]||savedWords.en).split('|')[i]
 let savedQuery='',savedTopic='all'
 function bookmarks(rows,tabs){
- const head=`<div class=bookmarkHead><h2>${tabs.saved}</h2>${rows.length?`<b>${rows.length}</b>`:''}</div><small class=bookmarkPrivate><svg class=i viewBox="0 0 24 24" aria-hidden=true><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>${savedLabel(0)}</small>`
+ const head=`<div class=bookmarkHead><h2>${tabs.saved}</h2>${rows.length?`<b>${rows.length}</b>`:''}</div><small class=bookmarkPrivate><svg class=i viewBox="0 0 24 24" aria-hidden=true><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>${word('savedPosts')} · ${savedLabel(0)}</small>${shares()?'<small class=retentionNote>'+word('retention')+'</small>':''}`
  if(!rows.length){
   savedQuery='';savedTopic='all'
   return head+`<section class=bookmarkIntro>${blank('saved')}<h3>${savedLabel(1)}</h3><p>${savedLabel(2)}</p>${btn('feed',tabs.feed,'feed','soft')}</section>
@@ -3424,23 +3796,41 @@ function bookmarks(rows,tabs){
 }
 function bookmarkResults(rows){
  const term=normal(savedQuery.trim())
- return rows.filter(p=>(savedTopic==='all'||p.cat===savedTopic)&&normal(p.text+' '+p.fac+' '+(faculties[p.fac]||'')).includes(term)).map(card).join('')||
+ return rows.filter(p=>(savedTopic==='all'||p.cat===savedTopic)&&matchesPost(p,term)).map(p=>card(p,term)).join('')||
  `<div class=firstPost><h3>${savedLabel(5)}</h3>${btn('clearSaved',savedLabel(6),'refresh','soft')}</div>`
 }
 document.addEventListener('input',e=>{
+ if(e.target.id==='feedSearch'){
+  feedQuery=e.target.value
+  $('feedResults').innerHTML=resultsFeed()
+  loadPhotos()
+  return
+ }
  if(e.target.id!=='bookmarkSearch')return
  savedQuery=e.target.value
  $('bookmarkList').innerHTML=bookmarkResults(state.posts.filter(p=>p.saved))
  loadPhotos()
 })
+function rich(text){
+ return String(text||'').split(/(https?:\/\/[^\s]+)/gi).map(v=>/^https?:\/\//i.test(v)?webLink(v):esc(v)).join('')
+}
 function webLink(v){
  let url=v.replace(/[.,;:!?'"»”“]+$/,'')
  if(!url.includes('('))url=url.replace(/[)\].,;:!?'"»”“]+$/,'')
  return link(url,url)+esc(v.slice(url.length))
 }
-function card(p){
- const id=p.id,show=opened.has(id)
- return `<article class=box data-post="${esc(id)}"><div class=who><div>${p.hidden?masked():author(p.who)}<small class=meta>${p.fac} · ${relative(p.at)}</small></div><span class="tag push ${p.cat}">${labels()[p.cat]}</span>${btn('postMenu:'+id,p.reports||'','dots',p.flagged?'dots danger':'dots',t('Více','Подробнее'))}</div><div class=post>${p.text.split(/(https?:\/\/[^\s]+)/gi).map(v=>/^https?:\/\//i.test(v)?webLink(v):esc(v)).join('')}</div>${pollView(p)}<div class="row foot">${votes(p)+btn('chat:'+id,p.comments.length||'','chat',show?'marked':'',t('Komentáře','Комментарии'))+btn('saves:'+id,'','saved',p.saved?'push marked':'push',p.saved?savedLabel(7):t('Uložit','Сохранить'))}</div>${show?`<div class="replies${justOpened===id?' unfold':''}">`+p.comments.map(c=>`<div class=reply><div class=row>${c.who===null?masked():author(c.who)}${reportButton('comment',c,id,c.id,'push',false)}${state.admin||c.mine?btn('uncomment:'+id+':'+c.id,'','trash',c.mine?'push':'',t('Smazat','Удалить')):''}</div><p>${esc(c.text)}</p></div>`).join('')+`<form class="row replyForm" data-id="${esc(id)}">${avatar(state.name)}<textarea name=text rows=1 required maxlength=600 placeholder="${t('Přidat komentář','Комментировать')}" aria-label="${t('Přidat komentář','Комментировать')}">${esc(replies.get(id)||'')}</textarea>${btn('sendReply','','plane','primary',t('Přidat komentář','Комментировать')).replace('type=button','type=submit')}</form></div>`:''}</article>`
+function linkedEvent(p){
+ if(!p.eventId)return ''
+ const x=state.activities.find(x=>x.id===p.eventId)
+ if(!x)return `<small class=linkedMeeting>${word(p.cancelled?'cancelled':'unavailable')}</small>`
+ const started=x.start&&x.start<=Date.now(),full=x.count>=x.limit
+ return `<div class=linkedMeeting><button type=button data-a="event:${x.id}">${icon('campus')}<span><b>${esc(x.title)}</b><small>${x.start?eventDate(x.start)+' · ':''}${esc(x.place)} · ${x.count}/${x.limit}${x.updated?' · '+word('updated'):''}</small></span></button>
+ ${started||full&&!x.joined?'<small>'+msg(started?28:27)+'</small>':x.joined?chatsOn?btn('im:go:'+x.id,im(40),'bubble','soft'):'✓':btn('attend:'+x.id,msg(x.kind==='group'?22:23),'','primary')}</div>`
+}
+function card(p,term=''){
+ const id=p.id,target=postKey().split('/')[1],match=c=>typeof term==='string'&&term&&normal(c.text).includes(term)
+ const show=opened.has(id)||postKey().split('/')[0]===id||p.comments.some(match)
+ return `<article class=box data-post="${esc(id)}"><div class=who><div>${p.hidden?masked():author(p.who)}<small class=meta>${p.fac} · ${relative(p.at)}${p.edited?' · '+word('updated'):''}</small></div><span class="tag push ${p.cat}">${labels()[p.cat]}</span>${btn('postMenu:'+id,p.reports||'','dots',p.flagged?'dots danger':'dots',t('Více','Подробнее'))}</div><div class=post>${rich(p.text)}</div>${linkedEvent(p)}${pollView(p)}<div class="row foot">${votes(p)+btn('chat:'+id,p.comments.length||'','chat',show?'marked':'',t('Komentáře','Комментарии'))+btn('saves:'+id,'','saved',p.saved?'push marked':'push',p.saved?savedLabel(7):t('Uložit','Сохранить'))}</div>${show?`<div class="replies${justOpened===id?' unfold':''}">`+p.comments.map(c=>`<div data-reply="${esc(c.id)}" class="reply${c.id===target||match(c)?' foundReply':''}"><div class=row>${c.who===null?masked():author(c.who)}${shares()?btn('copyPost:'+id+':'+c.id,'','send','push',word('copyLink')):''}${reportButton('comment',c,id,c.id,'',false)}${state.admin||c.mine?btn('uncomment:'+id+':'+c.id,'','trash',c.mine&&!shares()?'push':'',t('Smazat','Удалить')):''}</div><p>${rich(c.text)}</p></div>`).join('')+`<form class="row replyForm" data-id="${esc(id)}">${avatar(state.name)}<textarea name=text rows=1 required maxlength=600 placeholder="${t('Přidat komentář','Комментировать')}" aria-label="${t('Přidat komentář','Комментировать')}">${esc(replies.get(id)||'')}</textarea>${btn('sendReply','','plane','primary',t('Přidat komentář','Комментировать')).replace('type=button','type=submit')}</form></div>`:''}</article>`
 }
 let justOpened=''
 const replies=new Map()
@@ -3459,7 +3849,7 @@ async function reply(f){
 // What can be done with a post besides voting lives behind the three dots.
 function postMenu(p){
  const a=p.hidden?null:state.authors[p.who]
- popup(esc(a?.name||tr(7)),`<div class=createMenu>${!p.mine?btn('report:post:'+p.id,p.flagged?reportSent[lang]||reportSent.en:t('Nahlásit','Пожаловаться'),'flag',p.flagged?'danger':''):''}${a&&!p.mine?btn('block:'+p.who,bw(0),'ban'):''}${state.admin||p.mine?btn('remove:'+p.id,t('Smazat','Удалить'),'trash','danger'):''}</div>`)
+ popup(esc(a?.name||tr(7)),`<div class=createMenu>${p.mine?btn('editPost:'+p.id,word('editPost'),'pen'):''}${shares()?btn('copyPost:'+p.id,word('copyLink'),'send'):''}${!p.mine?btn('report:post:'+p.id,p.flagged?reportSent[lang]||reportSent.en:t('Nahlásit','Пожаловаться'),'flag',p.flagged?'danger':''):''}${a&&!p.mine?btn('block:'+p.who,bw(0),'ban'):''}${state.admin||p.mine?btn('remove:'+p.id,t('Smazat','Удалить'),'trash','danger'):''}</div>`)
 }
 const base='https://cuni.primo.exlibrisgroup.com/discovery/'
 const lookupLabels={
@@ -3592,7 +3982,7 @@ async function shelfRequest(data){
   const result=await response.json()
   if(session!==shelfSession||locked)return false
   if(!response.ok||!Array.isArray(result.papers)||!Array.isArray(result.folders))throw Error(result.error==='duplicate'?13:response.status===413?20:14)
-  shelf=result
+  shelf=result;localizeSamples(null,shelf,lang)
   return true
  }catch(e){
   if(session!==shelfSession||locked)return false
@@ -3641,12 +4031,53 @@ function saveControl(x,i){
  const saved=savedItem(x)
  return btn('filePaper:'+i,sw(saved?6:5),'saved',saved?'marked':'soft')
 }
+function paperUrl(x){
+ return x.id?base+'fulldisplay?'+new URLSearchParams({vid:'420CKIS_INST:UKAZ',docid:x.id,context:x.id.startsWith('cdi_')?'PC':'L',tab:'Everything',search_scope:'MyInst_and_CI'}):base+'search?vid=420CKIS_INST:UKAZ&query=any,contains,'+encodeURIComponent(x.doi||x.title)
+}
+// Only the public citation leaves the private shelf.
+function sharePaper(x){
+ if(!x)return
+ const url=x.doi?'https://doi.org/'+encodeURI(x.doi):paperUrl(x)
+ const text=x.title.slice(0,Math.max(0,999-url.length))+'\n'+url
+ popup(t('Sdílet','Поделиться'),`<p>${esc(x.title)}</p><div class=createMenu>${btn('paperCopy',word('copyLink'),'send')}${chatsOn?btn('paperChat',word('sendChat'),'bubble'):''}${btn('paperPost',word('announce'),'feed')}</div>`)
+ const f=$('dialogform')
+ f.onclick=e=>{
+  const action=e.target.closest('button')?.dataset.a
+  if(!action)return
+  e.stopPropagation()
+  if(action==='paperCopy')offerCopy(word('copyLink'),esc(x.title),url)
+  if(action==='paperPost')create('study',text)
+  if(action==='paperChat')chooseChat(text)
+ }
+}
+async function chooseChat(text){
+ const f=$('dialogform'),v=await chatCall({op:'list'})
+ if(!ok(v)||!modal.open||!f.isConnected)return
+ const rows=v.chats.filter(c=>c.state==='open').map(c=>({id:c.id,name:c.kind==='group'?c.name+' · '+c.count:named(v.people[c.who]),group:c.kind==='group'}))
+ for(const x of state.activities)if(x.joined&&!x.groupId&&!rows.some(r=>r.id===x.id))rows.push({id:x.id,name:x.title+' · '+x.count,group:true,lazy:true})
+ if(!rows.length)return popup(word('sendChat'),`<p>${word('noChats')}</p>`)
+ popup(word('sendChat'),`<label>${word('to')}<select name=recipient required><option value="">—</option>${rows.map((r,i)=>`<option value="${i}">${esc(r.name)}</option>`).join('')}</select></label><small id=chatAudience hidden>${word('history')}</small><p class=paperPreview>${rich(text)}</p><button class=primary>${im(15)}</button>`)
+ const box=$('dialogform'),pick=box.elements.recipient,button=box.querySelector('.primary')
+ pick.onchange=()=>{$('chatAudience').hidden=!rows[pick.value]?.group}
+ box.onsubmit=async e=>{
+  e.preventDefault()
+  const r=rows[pick.value]
+  if(!r||button.disabled)return
+  button.disabled=pick.disabled=true
+  try{
+   if(r.lazy&&!ok(await chatCall({op:'open',id:r.id})))return
+   if(!box.isConnected||!modal.open)return
+   const sent=await chatCall({op:'send',id:r.id,text})
+   if(ok(sent)&&box.isConnected&&modal.open)openTalk(r.id)
+  }finally{button.disabled=pick.disabled=false}
+ }
+}
 function paperCard(x,i,stored=false){
- const href=x.id?base+'fulldisplay?'+new URLSearchParams({vid:'420CKIS_INST:UKAZ',docid:x.id,context:x.id.startsWith('cdi_')?'PC':'L',tab:'Everything',search_scope:'MyInst_and_CI'}):base+'search?vid=420CKIS_INST:UKAZ&query=any,contains,'+encodeURIComponent(x.doi)
+ const href=paperUrl(x)
  return `<div class=paperCard><h3>${esc(x.title)}</h3><p class=muted>${esc([x.author,x.year].filter(Boolean).join(' · '))}</p>${x.summary?'<details><summary>Abstract</summary>'+esc(x.summary)+'</details>':''}
  ${stored?'<div class=folderTags>'+shelf.folders.filter(f=>x.folders.includes(f.id)).map(f=>btn('openFolder:'+f.id,f.name)).join('')+'</div>':''}
  <div class="row wrap">${link(href,'UKAŽ')} ${x.doi?link('https://doi.org/'+encodeURI(x.doi),'DOI'):''}
- ${stored?btn('editPaper:'+i,sw(23),'saved','push soft')+btn('forgetPaper:'+i,'','trash','danger',sw(11)):`<span class=push data-save="${i}">${saveControl(x,i)}</span>${btn('share:'+i,'','add','',t('Sdílet','Поделиться'))}`}</div></div>`
+ ${stored?btn('editPaper:'+i,sw(23),'saved','push soft')+btn('forgetPaper:'+i,'','trash','danger',sw(11)):`<span class=push data-save="${i}">${saveControl(x,i)}</span>`}${btn((stored?'shareSaved:':'share:')+i,'','send','',t('Sdílet','Поделиться'))}</div></div>`
 }
 function shelfDialog(x,folder){
  const old=x&&savedItem(x)
@@ -3677,7 +4108,7 @@ async function shelfAction(op,id){
 
 function library(){
  const uk=base+'search?'+new URLSearchParams({vid:'420CKIS_INST:UKAZ',tab:'Everything',search_scope:'MyInst_and_CI',query:['any','title','creator'][field]+',contains,'+query,facet:'rtype,include,articles,1'})
- return `<div class=bookmarkHead><h2>${t('Knihovna','Библиотека')}</h2><b id=paperCount hidden></b></div><small class=bookmarkPrivate>${icon('lib')} UKAŽ · Crossref</small><form id=search class=box><div class="row queryRow"><input role=combobox enterkeyhint=search autocomplete=off aria-label="${t('Téma, autor nebo DOI','Тема, автор или DOI')}" aria-autocomplete=list aria-controls=catalogItems aria-expanded=false required ${pending?"disabled":""} name=q maxlength=160 value="${esc(query)}" placeholder="${t('Téma, autor nebo DOI','Тема, автор или DOI')}"><button class=primary aria-label="${t('Hledat','Искать')}" ${pending?'disabled':''}>${icon('search')}<span>${t('Hledat','Искать')}</span></button><div id=catalogMenu hidden><div id=catalogItems role=listbox aria-label="${hintLabel(5)}"></div><div id=catalogStatus role=status></div></div></div><div class=row><select ${pending?"disabled":""} name=field aria-label="${t('Všechna pole','Все поля')}">${[t('Všechna pole','Все поля'),t('Název','Название'),t('Autor','Автор')].map((x,i)=>'<option value='+i+(i===field?' selected':'')+'>'+x+'</option>').join('')}</select><select ${pending?"disabled":""} name=src aria-label="UKAŽ / Crossref"><option value=uk>UKAŽ</option><option value=cross ${src==='cross'?'selected':''}>Crossref</option></select></div></form><div id=shelf></div><div id=paperResults>${query?link(uk,t('Hledat na UKAŽ','Искать в UKAŽ')):''}${pending?catalogWait(hintLabel(2)):found?.error?`<p>${t('Zdroj není dostupný. Vyzkoušej druhý katalog.','Источник не ответил. Выбери другой каталог.')}</p>`:found?(found.instead?`<p class=instead><span>${ew(13)}</span>${btn('askAgain',mz(9),'refresh','soft')}</p>`:'')+(found.single?btn('allPapers',hintLabel(6),'','soft'):`<div class=row>${t('Výsledky','Результаты')} · ${found.total}<span class=push></span>${page?btn('prev','←'):''} ${page+1} ${(page+1)*15<found.total&&page<99?btn('next','→'):''}</div>`)+found.rows.map((x,i)=>paperCard(x,i)).join(''):''}</div>`
+ return `<div class=bookmarkHead><h2>${t('Knihovna','Библиотека')}</h2><b id=paperCount hidden></b></div><small class=bookmarkPrivate>${icon('lib')} ${word('papers')} · UKAŽ · Crossref</small><form id=search class=box><div class="row queryRow"><input role=combobox enterkeyhint=search autocomplete=off aria-label="${t('Téma, autor nebo DOI','Тема, автор или DOI')}" aria-autocomplete=list aria-controls=catalogItems aria-expanded=false required ${pending?"disabled":""} name=q maxlength=160 value="${esc(query)}" placeholder="${t('Téma, autor nebo DOI','Тема, автор или DOI')}"><button class=primary aria-label="${t('Hledat','Искать')}" ${pending?'disabled':''}>${icon('search')}<span>${t('Hledat','Искать')}</span></button><div id=catalogMenu hidden><div id=catalogItems role=listbox aria-label="${hintLabel(5)}"></div><div id=catalogStatus role=status></div></div></div><div class=row><select ${pending?"disabled":""} name=field aria-label="${t('Všechna pole','Все поля')}">${[t('Všechna pole','Все поля'),t('Název','Название'),t('Autor','Автор')].map((x,i)=>'<option value='+i+(i===field?' selected':'')+'>'+x+'</option>').join('')}</select><select ${pending?"disabled":""} name=src aria-label="UKAŽ / Crossref"><option value=uk>UKAŽ</option><option value=cross ${src==='cross'?'selected':''}>Crossref</option></select></div></form><div id=shelf></div><div id=paperResults>${query?link(uk,t('Hledat na UKAŽ','Искать в UKAŽ')):''}${pending?catalogWait(hintLabel(2)):found?.error?`<p>${t('Zdroj není dostupný. Vyzkoušej druhý katalog.','Источник не ответил. Выбери другой каталог.')}</p>`:found?(found.instead?`<p class=instead><span>${ew(13)}</span>${btn('askAgain',mz(9),'refresh','soft')}</p>`:'')+(found.single?btn('allPapers',hintLabel(6),'','soft'):`<div class=row>${t('Výsledky','Результаты')} · ${found.total}<span class=push></span>${page?btn('prev','←'):''} ${page+1} ${(page+1)*15<found.total&&page<99?btn('next','→'):''}</div>`)+found.rows.map((x,i)=>paperCard(x,i)).join(''):''}</div>`
 }
 async function search(){
  if(pending)return
@@ -3690,7 +4121,7 @@ async function search(){
 }
 let feedVersion='',watchController,watchTimer,watchDelay=1000,needsSync=false
 function livePage(){
- return !locked&&state?.profile&&['feed','campus','account','saved'].includes(tab)&&!document.hidden&&navigator.onLine!==false
+ return !locked&&state?.profile&&['feed','campus','account','saved','lib'].includes(tab)&&!document.hidden&&navigator.onLine!==false
 }
 function canPaint(){
  return livePage()&&(!modal.open||modal.classList.contains('qrModal'))&&!$('settings')&&!document.activeElement?.matches('input,textarea,select,[contenteditable=true]')&&!window.getSelection()?.toString()
@@ -3712,7 +4143,7 @@ async function watchChanges(){
  try{
   if(!needsSync){
    const res=await api('/changes?quick=1&since='+encodeURIComponent(since),{signal:ctrl.signal})
-   if(res.status===401){location.replace('/');return}
+   if(res.status===401){rememberDestination();location.replace('/');return}
    if(res.status===428)return
    if(!res.ok)throw Error('watch')
    if(res.status===200&&since===feedVersion)needsSync=true
@@ -3777,6 +4208,7 @@ async function refresh(a,background=false,soft=false){
  const anchor=background&&scrollY>100&&[...document.querySelectorAll('article[data-post]')].find(el=>el.getBoundingClientRect().bottom>90)
  const top=anchor&&anchor.getBoundingClientRect().top
  const old=state
+ if(['post','comment','organize','attend','befriend'].includes(a?.op))localStorage.folioParticipated='1'
  state=fresh;render();if(!soft)celebrate(a);newFriend(old,a);if(!a&&personLink())meet();watchReports();takeSeat()
  if(anchor){
   const next=document.querySelector('article[data-post="'+CSS.escape(anchor.dataset.post)+'"]')
@@ -3787,10 +4219,11 @@ async function refresh(a,background=false,soft=false){
  trouble=e.why||e.message
  // The page of a scanned code says itself what went wrong.
  if(background||a?.op==='look')return false
- const s={code:gw(16),wait:gw(17),photos:gw(18),nick:fw(13),nickBad:fw(15),taken:fw(14),person:ac(3)}[e.why]||(e.message==='422'?wordsRefused[lang]||wordsRefused.en:e.message==='429'&&a?.op==='post'?retention(1):e.message==='409'&&['attend','organize','editActivity'].includes(a?.op)?msg(35):e.message==='429'&&a?.op==='comment'?( {cs:'Limit komentářů',ru:'Достигнут лимит комментариев',uk:'Досягнуто ліміту коментарів',de:'Kommentarlimit erreicht',fr:'Limite de commentaires atteinte',es:'Límite de comentarios alcanzado',pl:'Limit komentarzy',sk:'Limit komentárov',zh:'已达到评论上限'}[lang]||'Comment limit reached')+' (80)': ['400' ,'403','404','413'].includes(e.message)?t('Zkontroluj pole a obrázek.','Проверь поля и изображение.'):e.message==='401'?t('Přihlášení vypršelo. Přihlas se znovu.','Сеанс истёк. Войди снова.'):e.message==='409'?t('Limit pilotu nebo souběžná změna.','Лимит пилота или одновременное изменение.'):t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.'))
+ const s={authorFull:word('authorFull'),feedFull:word('feedFull'),changed:word('changed'),announced:word('announced'),started:msg(28),places:msg(27),code:gw(16),wait:gw(17),photos:gw(18),nick:fw(13),nickBad:fw(15),taken:fw(14),person:ac(3)}[e.why]||(e.message==='422'?wordsRefused[lang]||wordsRefused.en:e.message==='429'&&a?.op==='post'?retention(1):e.message==='409'&&['attend','organize','editActivity'].includes(a?.op)?msg(35):e.message==='429'&&a?.op==='comment'?( {cs:'Limit komentářů',ru:'Достигнут лимит комментариев',uk:'Досягнуто ліміту коментарів',de:'Kommentarlimit erreicht',fr:'Limite de commentaires atteinte',es:'Límite de comentarios alcanzado',pl:'Limit komentarzy',sk:'Limit komentárov',zh:'已达到评论上限'}[lang]||'Comment limit reached')+' (80)': ['400' ,'403','404','413'].includes(e.message)?t('Zkontroluj pole a obrázek.','Проверь поля и изображение.'):e.message==='401'?t('Přihlášení vypršelo. Přihlas se znovu.','Сеанс истёк. Войди снова.'):e.message==='409'?t('Limit pilotu nebo souběžná změna.','Лимит пилота или одновременное изменение.'):t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.'))
  if(!state)$('main').innerHTML=`<div class=box>${s} ${btn('reload',t('Obnovit','Обновить'))}</div>`
  const place=$('error')
  if(place&&(modal.open||!modal.contains(place)))place.textContent=s;else toast(s)
+ if(e.why==='code')$('settings')?.elements.invite?.focus()
  return false
  }finally{busy=false;release();planWatch()}
 }
@@ -3901,19 +4334,30 @@ function popup(title,body,save){
  for(const field of f.querySelectorAll('textarea[required],input[required]')){if(!field.value.trim()){field.value='';field.reportValidity();return}}
  button.disabled=true
  try{const values=Object.fromEntries(new FormData(f))
- const a=await save(values);if(a&&await refresh(a)){modal.close();if(a.op==='organize'){choice='mine';needle='';board();$('findActivity').scrollIntoView?.({block:'center'})}if(a.op==='post'){ranking='new';if(scope&&scope!==state.profile.home)scope='uk';if(tab==='account'){privatePosts=!!a.hidden;render();scrollTo(0,0)}else visit('feed')}}}
+ const a=await save(values);if(a&&await refresh(a)){modal.close();if(a.op==='organize'){
+  choice='mine';needle=''
+  if(eventKey()||tab!=='campus')visit('campus',state.activities.find(x=>x.mine)?.id)
+  else{board();$('findActivity')?.scrollIntoView?.({block:'center'})}
+ }if(a.op==='post'){feedQuery='';ranking='new';if(scope&&scope!==state.profile.home)scope='uk';if(tab==='account'){friendsOpen=false;privatePosts=!!a.hidden;render();scrollTo(0,0)}else visit('feed')}}}
  catch{$('error').textContent=t('Zkontroluj pole a obrázek.','Проверь поля и изображение.')}
  finally{button.disabled=false}
  }
 }
 function nickname(){return `<label>${t('Přezdívka v komunitě','Имя в сообществе')}<input name=name maxlength=36 required pattern=".*\\S.*" value="${esc(state.name)}"></label>`}
-function create(category,text='',poll=false){
- popup(t('Nový příspěvek','Новая публикация'),`<p><b>${state.profile.home} · ${faculties[state.profile.home]}</b></p><div class=topics role=radiogroup>${Object.entries(labels()).slice(1).map(([k,v],i)=>`<label class="topic tone-${k}"><input type=radio name=cat value=${k} ${category===k||!i?'checked':''}>${v}</label>`).join('')}</div><label>${t('Text příspěvku','Текст поста')}<textarea required name=text maxlength=2400>${esc(text)}</textarea></label>${pollFields(poll)}<small>${t('Uvidí ho všichni s přístupem k pilotu.','Увидят все участники пилота.')}</small>`,v=>{
+function create(category,text='',poll=false,meeting=null){
+ popup(t('Nový příspěvek','Новая публикация'),`<p><b>${state.profile.home} · ${faculties[state.profile.home]}</b></p>${meeting?`<input type=hidden name=cat value=events><strong>${esc(meeting.title)}</strong><small>${meeting.start?eventDate(meeting.start)+' · ':''}${esc(meeting.place)} · ${word('hostVisible')}</small>`:`<div class=topics role=radiogroup>${Object.entries(labels()).slice(1).map(([k,v],i)=>`<label class="topic tone-${k}"><input type=radio name=cat value=${k} ${category===k||!i?'checked':''}>${v}</label>`).join('')}</div><div id=offerPlan hidden>${btn('convertEvent',word('withSignup'),'campus','soft')}<small>${word('hostVisible')}</small></div>`}<label>${t('Text příspěvku','Текст поста')}<textarea required name=text maxlength=2400>${esc(text)}</textarea></label>${meeting?'':pollFields(poll)}<small>${shares()?t('Uvidí ho všichni s přístupem k pilotu.','Увидят все участники пилота.')+' '+word('retention'):word('local')}</small>`,v=>{
  const options=[v.answer0,v.answer1,v.answer2,v.answer3].map(x=>(x||'').trim()).filter(Boolean)
- if($('usePoll').checked&&(options.length<2||new Set(options.map(x=>x.toLowerCase())).size!==options.length)){$('error').textContent=tr(12);return}
- return {name:state.name,op:'post',text:v.text,cat:v.cat,hidden:v.mask==='on',options:$('usePoll').checked?options:undefined}
+ if($('usePoll')?.checked&&(options.length<2||new Set(options.map(x=>x.toLowerCase())).size!==options.length)){$('error').textContent=tr(12);return}
+ return {name:state.name,op:'post',text:v.text,cat:v.cat,hidden:v.mask==='on',eventId:meeting?.id,multiple:v.multiple==='on',options:$('usePoll')?.checked?options:undefined}
  })
- $('usePoll').onchange=()=>{$('optionsBlock').hidden=!$('usePoll').checked}
+ if(!meeting){
+  const form=$('dialogform')
+  form.onchange=form.oninput=()=>{
+   $('optionsBlock').hidden=!$('usePoll').checked
+   $('offerPlan').hidden=form.elements.cat.value!=='events'||$('usePoll').checked||form.elements.text.value.length>800||form.elements.mask.checked
+  }
+  form.onchange()
+ }
  $('dialogform').querySelector('.primary').textContent=tr(15)
 }
 async function image(file){
@@ -3939,6 +4383,7 @@ document.addEventListener('submit',async e=>{
   e.preventDefault()
   const {action}=e.target
   if(state&&!await ask(exitWords[lang],pref(5)))return
+  if(!state?.profile)rememberDestination()
   const label=({cs:'Odhlašování z účtu…',ru:'Выход из аккаунта…',uk:'Вихід з акаунта…',en:'Signing out…',sk:'Odhlasovanie z účtu…',de:'Abmeldung läuft…',es:'Cerrando sesión…',fr:'Déconnexion…',pl:'Wylogowywanie…',zh:'正在退出登录…'})[lang]
   watchController?.abort()
   sessionStorage.removeItem('folioProof')
@@ -3956,6 +4401,10 @@ document.addEventListener('click',async e=>{
  if(op==='reload'){held=null;if(state?.profile&&tab==='feed')render();return refresh()}
  if(op==='close')return leaveModal()
  if(!state)return
+ if(op==='resetDemo'&&!shares()){
+  if(await ask(word('resetCheck'),word('resetDemo'))){const res=await api('/reset',{method:'POST'});if(res.ok)leaveAccount()}
+  return
+ }
  if(!state.profile&&op!=='install')return
  if(leaving.includes(op)&&edited()&&!await dropEdits())return
  if(['openFolder','newFolder','renameFolder','dropFolder','editPaper','forgetPaper','filePaper','retryShelf'].includes(op))return shelfAction(op,id)
@@ -3963,9 +4412,12 @@ document.addEventListener('click',async e=>{
  if(op==='everywhere'){scope=localStorage.folioScope='uk';render();return}
  if(op==='focusCatalog'){$('search').elements.q.focus();$('search').elements.q.select();return}
  if(op==='clearBookFilter'){const field=$('bookFilter');field.value='';field.dispatchEvent(new Event('input'));field.focus();return}
+ if(op==='myFaculty'){choice='all';needle=state.profile.home;return visit('campus')}
+ if(op==='replies')return repliesPanel()
+ if(op==='readReply'){modal.close();return visit('feed',id+'/'+cid)}
+ if(op==='clearFeed'){feedQuery='';cat='all';render();$('feedSearch')?.focus();return}
  if(op==='clearSaved'){savedQuery='';savedTopic='all';render();$('bookmarkSearch')?.focus();return}
  if(op==='savedTopic')return glide('.chips',()=>{savedTopic=id;render()},'#bookmarkList>*')
- if(op==='sort'){ranking=id;render();return}
  if(op==='launchCreate'){
   popup(t('Nový příspěvek','Новая публикация'),`<div class=createMenu>${btn('create',t('Text příspěvku','Текст поста'),'pen')}${btn('poll',tr(3),'poll')}${btn('story',w(5),'camera')}${btn('campus',msg(1),'campus')}</div>`)
   modal.classList.add('quickMenu')
@@ -3979,9 +4431,24 @@ document.addEventListener('click',async e=>{
  if(op==='ballot')return tap({op,id,option:Number(cid)})
  if(['likes','down','saves'].includes(op))return tap({op,id})
  if(op==='sendReply')return
+ if(op==='announce'){
+  const prior=state.posts.find(p=>p.eventId===id)
+  if(prior)return visit('feed',prior.id)
+  const x=state.activities.find(x=>x.id===id)
+  if(x)return create('events',word('joinUs'),false,x)
+  return
+ }
+ if(op==='convertEvent')return plan('event',null,null,$('dialogform').elements.text.value)
+ if(op==='editPost'){
+  const p=state.posts.find(p=>p.id===id&&p.mine)
+  if(p)popup(word('editPost'),`<label>${t('Text příspěvku','Текст поста')}<textarea name=text maxlength=2400 required>${esc(p.text)}</textarea></label>`,v=>({op:'editPost',id,text:v.text,revision:p.edited||p.at}))
+  return
+ }
+ if(op==='copyPost')return offerCopy(word('copyLink'),t('Uvidí ho všichni s přístupem k pilotu.','Увидят все участники пилота.'),location.origin+'/#post/'+id+(cid?'/'+cid:''))
  if(op==='postMenu')return postMenu(state.posts.find(p=>p.id===id))
  if(op==='remove')modal.close()
  if(op==='plan')return plan(id)
+ if(op==='schedule')return plan('study',null,state.activities.find(x=>x.id===id))
  if(op==='event'){if(modal.open)modal.close();visit('campus',id);refresh();return}
  if(['befriend','unfriend','refuse','unask'].includes(op))return friendAction(op,+id)
  if(op==='meet')return meet()
@@ -4003,8 +4470,13 @@ document.addEventListener('click',async e=>{
   },'#resultsBoard>*')
  }
  if(['attend','withdraw','cancelActivity'].includes(op)){
-  if(op==='cancelActivity'&&!await ask(msg(34),bare(msg(34)),im(37)))return
-  if(!await refresh({op,id}))await refresh()
+  const meeting=state.activities.find(x=>x.id===id)
+  if(op==='cancelActivity'){
+   const archive=meeting?.kind==='group'&&meeting.mine
+   if(!await ask(archive?word('archiveHint'):msg(34),archive?word('archive'):bare(msg(34)),im(37)))return
+  }
+  if(op==='attend'&&meeting?.start&&meeting.start<=Date.now()){render();toast(msg(28));return}
+  if(!await refresh({op,id})){await refresh();render()}
   return
  }
  if(op==='changeCover'&&tab==='account'&&state.authors[accountIndex()]?.mine)return changeCover()
@@ -4074,9 +4546,9 @@ document.addEventListener('click',async e=>{
  if(op==='idea')return create(id,id==='study'?t('Hledám parťáky na přípravu k zápočtu z ','Ищу компанию для подготовки к зачёту по '):t('Zveme vás na ','Приглашаем на '))
  if(op==='askAgain'){src='uk';page=0;return search()}
  if(op==='allPapers'){page=0;return search()}
- if(op==='share'){const x=found.rows[id];return create('study',x.title+'\n'+(x.doi?'https://doi.org/'+x.doi:base+'search?vid=420CKIS_INST:UKAZ&query=any,contains,'+encodeURIComponent(x.title)))}
+ if(op==='share'||op==='shareSaved')return sharePaper(op==='share'?found.rows[id]:shelf.papers.find(x=>x.key===id))
  if(op==='next'||op==='prev'){if(!pending)page+=op==='next'?1:-1;scrollTo(0,0);return search()}
- if(op==='chat'){justOpened='';if(opened.has(id))opened.delete(id);else{opened.add(id);justOpened=id}render();if(justOpened)document.querySelector('article[data-post="'+CSS.escape(id)+'"] .replyForm')?.scrollIntoView?.({block:'nearest',behavior:reduce.matches?'auto':'smooth'});justOpened='';return}
+ if(op==='chat'){if(postKey())return document.querySelector('.replyForm textarea')?.focus();justOpened='';if(opened.has(id))opened.delete(id);else{opened.add(id);justOpened=id;readReplies(state.posts.find(p=>p.id===id))}render();if(justOpened)document.querySelector('article[data-post="'+CSS.escape(id)+'"] .replyForm')?.scrollIntoView?.({block:'nearest',behavior:reduce.matches?'auto':'smooth'});justOpened='';return}
  if(['remove','uncomment'].includes(op)&&!await ask(t('Opravdu smazat?','Удалить безвозвратно?'),t('Smazat','Удалить')))return
  await refresh({op,id,cid})
 })
@@ -4104,6 +4576,8 @@ window.addEventListener('hashchange',async e=>{
  ownMove?draw():turn(draw,true)
  ownMove=false
 })
+navigator.serviceWorker?.addEventListener?.('message',e=>fromAlert(e.data?.chat))
+// The app bundles remove the next line, so it stays a single line.
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})
 refresh()
 setInterval(()=>{if(canPaint()&&!busy)refresh(null,true)},180000)

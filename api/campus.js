@@ -13,6 +13,8 @@ import {available,connect} from '../lib/providers.js'
 import {cuniEnabled,cuniLogin,cuniIdentity} from '../lib/cuni.js'
 import app,{inviteCode} from '../lib/app.js'
 import {keyCopy} from '../lib/key-copy.js'
+import {policy} from '../lib/csp.js'
+import {often,caller} from '../lib/limit.js'
 const origin='https://folio-campus.vercel.app',rpID=new URL(origin).hostname
 const hash=x=>createHash('sha256').update(x).digest('hex')
 const mac=x=>createHmac('sha256',process.env.FOLIO_SESSION_KEY).update(x).digest()
@@ -57,16 +59,22 @@ async function tooMany(...rules){
  return false
 }
 const HOUR=3600,DAY=86400
-// The limits for everybody together protect the storage. One address may use only a part of them,
-// so that a single person cannot close the door for all the others.
-const signIns=ip=>[['key:'+ip,120,HOUR],['key-day:'+ip,500,DAY],['key',1500,DAY]]
-const newcomers=ip=>[['new:'+ip,30,HOUR],['new-day:'+ip,75,DAY],['new',150,DAY]]
-// One home or server gets a whole block of IPv6 addresses, and it counts as one.
-function network(address){
- if(!address.includes(':')||address.includes('.'))return address
- const [start,rest='']=address.split('::'),head=start.split(':'),tail=rest?rest.split(':'):[]
- return [...head,...Array(Math.max(0,8-head.length-tail.length)).fill('0'),...tail].slice(0,4).join(':')
-}
+const signIns=ip=>[['key:'+ip,120,HOUR],['key-day:'+ip,500,DAY]]
+const codes=ip=>[['app:'+ip,120,HOUR],['app-day:'+ip,500,DAY]]
+const newcomers=ip=>[['new:'+ip,30,HOUR],['new-day:'+ip,75,DAY]]
+// These limits for everybody together protect the storage. Only what nobody has proved counts here:
+// strangers with many addresses must not close the door for people who already have an account.
+const UNKNOWN=['key',1500,DAY],NEWCOMERS=['new',150,DAY]
+// A passkey that has opened an account is remembered longer than a sign-in lasts.
+const recall=async key=>redis.enabled()&&!!await redis.run('GET','known:'+key).catch(()=>null)
+const remember=async key=>{if(redis.enabled())await redis.run('SET','known:'+key,'1','EX',100*DAY).catch(e=>console.error('known',e.name))}
+const forget=async keys=>{if(keys.length&&redis.enabled())await redis.run('DEL',...keys.map(k=>'known:'+k)).catch(e=>console.error('known',e.name))}
+// These limits cost nothing and come first. They are far above what open pages ask for, also in a dormitory
+// with one address, and too low for a script that wants to use up the free plans.
+const strangers=often(300,60),arrivals=[often(400,HOUR),often(3000,DAY)]
+const members=[often(900,60),often(6000,HOUR),often(40000,DAY)]
+const doors=['register','verify','google','google-app','android-redeem']
+let health={until:0}
 // The moderator's account is named by its code in FOLIO_ADMIN_ID. Until then the owner's secret link shows the code;
 // here is only the SHA-256 of that secret, and the code by itself gives no rights.
 const SEAT='0576686ce0e50540846f9642ac93568fa1f790fbf5ec8aaf8c32e85cbea4b8e2'
@@ -95,11 +103,15 @@ export default {async fetch(req){
  if(!post&&req.method!=='GET')return reply({},405)
  const presented=read(req,'folio'),flow=read(req,'challenge')
  // The network address is kept only as a keyed hash, and only while a limit counts.
- const ip=mac('ip'+network((req.headers.get('x-forwarded-for')||'').split(',')[0].trim())).toString('base64url')
+ const ip=mac('ip'+caller(req.headers)).toString('base64url')
+ if(presented?.uid?members.some(full=>full(presented.uid)):strangers(ip))return reply({error:'wait'},429)
+ if(post&&doors.includes(op)&&arrivals.some(full=>full(ip)))return reply({error:'wait'},429)
  try{
- // GitHub asks every few hours and writes a letter if something is wrong. The answer is kept so that nobody can wear Redis out.
+ // GitHub asks every few hours and writes a letter if something is wrong. The answer is kept so that nobody can wear Redis out,
+ // here too, because an address with something added to it does not come from Vercel's cache.
  if(op==='health'&&!post){
-  const ok=!redis.enabled()||await bucket.healthy().catch(()=>false)
+  if(health.until<Date.now())health={until:Date.now()+20000,ok:!redis.enabled()||await bucket.healthy().catch(()=>false)}
+  const {ok}=health
   return Response.json({ok},{status:ok?200:503,headers:{'cache-control':ok?'public,max-age=0,s-maxage=300':'no-store'}})
  }
  // If Redis fails, these frequent questions must not use up the few reads Blob allows. Pages ask again later.
@@ -109,8 +121,8 @@ export default {async fetch(req){
  const record=presented?.uid?await versionFor(store,presented.uid):null
  const session=record&&(presented.version??'')===record.version?presented:null
  const pending=read(req,'android')
- if(post&&op==='android-redeem'&&await tooMany(...signIns(ip)))return reply({error:'wait'},429)
- if(post&&op?.startsWith('android-'))return await android(req,op,{session,pending,cookie,reply,login,bucket})
+ if(post&&op==='android-redeem'&&await tooMany(...codes(ip)))return reply({error:'wait'},429)
+ if(post&&op?.startsWith('android-'))return await android(req,op,{session,pending,cookie,reply,login,bucket,mac,tooMany})
  if(!op&&!post&&session&&pending?.state&&!pending.nonce&&!q.has('path')&&!q.has('code')&&!q.has('provider')&&!q.has('error'))
   return reply({},303,{location:'/android.html#confirm'})
  if(op==='status'){
@@ -134,7 +146,7 @@ export default {async fetch(req){
  const payload=ticket.getPayload()
  if(!payload?.sub||payload.nonce!==pending.nonce)return reply({},401)
  const uid=hash('https://accounts.google.com\n'+payload.sub)
- return await grantAppCode({session:{uid,exp:pending.exp,version:(await versionFor(bucket,uid)).version},pending,cookie,reply,bucket})
+ return await grantAppCode({session:{uid,exp:pending.exp,version:(await versionFor(bucket,uid)).version},pending,cookie,reply,bucket,mac,tooMany})
  }
  if(op==='google'&&post){
  const attempt=read(req,'google'),audience=process.env.GOOGLE_CLIENT_ID
@@ -154,7 +166,7 @@ export default {async fetch(req){
   const clear=cookie('folio',{},0),wipe={'clear-site-data':'"cache"'}
   if((req.headers.get('accept')||'').includes('text/html')){
    const page=`<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=/"><title>Folio Campus</title><style>*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 50% 40%,#fff 24%,#eef3f7 85%);color:#1b222a}.brand{text-align:center}img{display:block;width:78px;height:78px;border-radius:23px;margin:0 auto 17px;box-shadow:0 10px 24px #00365724}b{font-size:32px;letter-spacing:-1.7px;color:#003657}b span{color:#bd1030}p{margin:12px 0 0;color:#003657;font-weight:600}.t{display:block;width:112px;height:4px;overflow:hidden;border-radius:9px;background:#d7e1e8;margin:24px auto 0}.t:after{content:'';display:block;width:44%;height:100%;border-radius:inherit;background:#003657;animation:w 1s ease-in-out infinite alternate}@keyframes w{to{transform:translateX(128%)}}@media(prefers-color-scheme:dark){body{background:#12171c;color:#edf1f5}b,p{color:#9ccbee}b span{color:#ff8b9f}.t{background:#343d47}.t:after{background:#9ccbee}}</style><div class="brand" role="status"><img src="/192.png?v=dialog1" alt=""><b>Folio <span>Campus</span></b><p id="m">Odhlašování z účtu…</p><i class="t" role="progressbar"></i></div><script>const l=localStorage.folioLang||(navigator.language||'').split('-')[0];const t={cs:'Odhlašování z účtu…',ru:'Выход из аккаунта…',uk:'Вихід з акаунта…',en:'Signing out…'};document.getElementById('m').textContent=t[l]||t.en;location.replace('/');</script></html>`
-   return new Response(page,{status:200,headers:{'content-type':'text/html;charset=utf-8','cache-control':'private,no-store','referrer-policy':'no-referrer','set-cookie':clear,...wipe}})
+   return new Response(page,{status:200,headers:{'content-type':'text/html;charset=utf-8','cache-control':'private,no-store','referrer-policy':'no-referrer','content-security-policy':policy(page),'set-cookie':clear,...wipe}})
   }
   return reply({},303,{location:'/','set-cookie':clear,...wipe})
  }
@@ -200,11 +212,14 @@ export default {async fetch(req){
  if(flow.op==='register'){
  const fresh=await provenKey(response,flow.challenge)
  if(!fresh)return reply({},403)
+ if(await tooMany(NEWCOMERS))return reply({error:'wait'},429)
  if(!await bucket.put(key,JSON.stringify(fresh)))return reply({},409)
  const uid=hash('passkey:'+fresh.id)
  await linkPasskey(uid,key,fresh.id)
+ await remember(key)
  return login(uid)
  }
+ if(await tooMany(await recall(key)?['known:'+key,100,DAY]:UNKNOWN))return reply({error:'wait'},429)
  const obj=await bucket.get(key)
  if(!obj)return reply({},401)
  const c=await obj.json()
@@ -215,6 +230,7 @@ export default {async fetch(req){
  // A key added later opens the account it was added to.
  const uid=c.uid||hash('passkey:'+c.id)
  if(!c.uid)await linkPasskey(uid,key,c.id)
+ await remember(key)
  return login(uid)
  }
  if(!session)return reply({},!op&&!post?303:401,!op&&!post?{location:'/'}:{})
@@ -229,6 +245,8 @@ export default {async fetch(req){
    if(!post||op!=='app')return reply({},403)
    const {uid}=session,ttl=Math.floor((session.exp-Date.now())/1000)
    if(ttl<1)return reply({},401)
+   // Every change below is a write to Blob, and the free plan has few of them.
+   if(await tooMany(['erase:'+uid,5,DAY]))return reply({error:'wait'},429)
    // Rotate first so no other device can write while data is being erased.
    const version=await rotate(bucket,record)
    if(!version)return reply({},409)
@@ -238,6 +256,7 @@ export default {async fetch(req){
     const own=[]
     for(const k of keys)if(await opens(k.key,uid))own.push(k.key)
     if(keys.length)await bucket.delete([...own,'passkey-index/'+uid])
+    await forget(own)
     await bucket.forgetCopies()
    }catch(e){
     console.error('delete',e.name)
@@ -249,7 +268,9 @@ export default {async fetch(req){
   async keys(a){
    if(!post||op!=='app')return reply({},403)
    if(a.op==='copy')return process.env.FOLIO_ADMIN_ID===session.uid?reply({copy:keyCopy()}):reply({},403)
-   const {uid}=session,index='passkey-index/'+uid,mine=await linkedKeys(uid)
+   const {uid}=session,index='passkey-index/'+uid
+   if(await tooMany(['keys:'+uid,60,DAY]))return reply({error:'wait'},429)
+   const mine=await linkedKeys(uid)
    let etag=mine.etag
    const write=async keys=>{
     const stored=await bucket.put(index,JSON.stringify({born:mine.born,keys}),{onlyIf:etag?{etagMatches:etag}:{etagDoesNotMatch:'*'}})
@@ -269,7 +290,7 @@ export default {async fetch(req){
     // The list learns first that the key is leaving: if two keys go at once, one of the requests stops here.
     // The key itself goes second, because a key that still works must never be missing from the list.
     if(!await write(mine.keys.map(k=>k===gone?{...k,gone:true}:k)))return reply({},409)
-    if(await opens(gone.key,uid))await bucket.delete(gone.key)
+    if(await opens(gone.key,uid)){await bucket.delete(gone.key);await forget([gone.key])}
     await write(rest)
     return reply(list(rest))
    }
@@ -287,12 +308,14 @@ export default {async fetch(req){
    // The list comes first, so account deletion always finds the key.
    if(!await write(keys))return reply({},409)
    if(!await bucket.put(key,JSON.stringify({...fresh,uid}))){await write(mine.keys);return reply({},409)}
+   await remember(key)
    return reply(list(keys),200,{'set-cookie':cookie('challenge',{},0)})
   },
   async revokeOthers(){
    if(!post||op!=='app'||req.headers.get('x-folio')!=='1')return reply({},403)
    const ttl=Math.floor((session.exp-Date.now())/1000)
    if(ttl<1)return reply({},401)
+   if(await tooMany(['rotate:'+session.uid,10,DAY]))return reply({error:'wait'},429)
    const version=await rotate(bucket,record)
    if(!version)return reply({},409)
    return reply({ok:true},200,{'set-cookie':cookie('folio',{uid:session.uid,version},ttl)})

@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v7.0.3%20Beta-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v7.1.0%20Beta-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Languages-10-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -21,7 +21,7 @@
 ---
 
 - **Live feed & stories** across Charles University faculties
-- **Private & group chats** — message requests, groups of up to 50 people, reports and blocking
+- **Private & group chats** — message requests, groups of up to 50 people, small files, reports and blocking
 - **Study board & polls** — organise events, study groups and faculty discussions; invite friends with a link, talk in the event’s own chat and change the plan later
 - **Canteen menus** — dishes, prices and allergens of the university canteens; events can be added to a calendar
 - **UKAŽ research & personal shelf** — search academic papers and save bookmarks
@@ -70,6 +70,14 @@ People find each other by name. A stranger can send one message, and the chat st
 
 Chats are stored in Upstash Redis, encrypted with a server key (AES-256-GCM). This is not end-to-end encryption. A chat keeps about its last 500 messages and is deleted after 180 days without activity. Limits are set in `CHAT` in `lib/chats.js`.
 
+An open chat takes one PDF, JPEG or PNG up to 1 MB per message. A file is encrypted like the messages, is kept for 7 days and is never part of a backup. A person can send 6 files and download 60 a day. All files together stop at 12 MB a day, so they cannot fill the free 250 MB database. The apps show pictures and hand a PDF to the phone's share sheet where it exists, otherwise they ask to open the chat in a browser.
+
+Notifications about new messages are off until a person turns them on in Settings. They carry no message text and arrive only while Folio is open in a tab or window; there is no push service.
+
+### Groups, meetings and reports
+
+The owner of a study group can plan meetings inside it. Only its members see them, and every change is written to the group's chat with the old and the new value. A post can announce a meeting and carries a sign-up button. If an author edits or deletes something that was reported, the moderator keeps the reported version for up to 30 days, without the author's name if the post was hidden.
+
 ### Feed storage and recovery
 
 When Redis is configured, the first feed read imports the private Blob file `pilot-v1.json`. Redis then holds the encrypted feed without an expiry. Session markers and 2FA records stay in Blob with short-lived encrypted copies in Redis.
@@ -82,9 +90,17 @@ Snapshots record the absolute expiry of each chat record. Recovery skips expired
 
 The workflow [Site health](.github/workflows/health.yml) asks the live site every three hours. If the site, Redis or a backup fails, GitHub emails the owner.
 
+### Protection against attacks
+
+- Every page has a Content Security Policy. The browser runs only the scripts written in the page itself, which are listed by their SHA-256, and files of our own site. `node scripts/build-demo.mjs` writes the policies of the static pages into `vercel.json`. The app page and the sign-out page get theirs from `lib/csp.js`.
+- Limits come in two layers. `lib/limit.js` counts in the memory of the server and stops floods before they cost anything. The daily limits per person and per address are in Redis.
+- The common sign-in limit counts only passkeys that have never opened an account. Strangers therefore cannot use it up for people who come back.
+- One-time codes for the apps carry a signature, so invented codes never reach the storage.
+- Public profile references depend on `FOLIO_SESSION_KEY`. Nobody can work out a profile from a Google or university number.
+
 ### Free plan limits
 
-Vercel Blob on the free plan allows 10,000 reads and 2,000 writes a month and then stops for 30 days. Photos are therefore cached by the browser and by Vercel. Photo uploads, sign-ins, new passkeys and library changes have limits, set in `api/campus.js` and `lib/app.js`. Functions run in Frankfurt, next to Redis and Blob.
+Vercel Blob on the free plan allows 10,000 reads and 2,000 writes a month and then stops for 30 days. Photos are therefore cached by the browser and by Vercel. Photo uploads, sign-ins, new passkeys and library changes have limits, as do changes to the board, set in `api/campus.js` and `lib/app.js`. Functions run in Frankfurt, next to Redis and Blob.
 
 If Redis is unreachable, the last snapshot is available for reading. Feed changes, chats, changes to 2FA, remote sign-out and deletion are unavailable. If Redis data is lost, changes since the last snapshot can be lost too. Before disconnecting Redis or rolling back to a Blob-only version, pause writes and verify that `feed:kept` matches `feed:tag` and that the Blob snapshot is current. Keep the same `FOLIO_TOTP_KEY` to read existing encrypted records. Versions before 6.3.1 do not read libraries from Redis, so after a rollback people would see their libraries as they were before this version.
 
@@ -156,6 +172,12 @@ Akce s datem zmizí z nástěnky 24 hodin po začátku. Jejich chaty pokračují
 
 Příspěvky se mažou po 60 dnech, uložené po 180 dnech. Když je nástěnka plná (300 příspěvků nebo 3 MB), mažou se nejstarší, nikdy však příspěvky z posledních 24 hodin. Autor může zveřejnit 10 příspěvků denně a mít jich nejvýše 60. Limity jsou v konstantě `POSTS` v souboru `lib/app.js`. V ukázce se příspěvky nemažou.
 
+Do otevřeného chatu lze ke každé zprávě přidat jeden soubor PDF, JPEG nebo PNG do 1 MB. Soubor je šifrovaný stejně jako zprávy, smaže se po 7 dnech a do záloh se neukládá. Jeden člověk může za den poslat 6 souborů a stáhnout 60. Všechny soubory dohromady mají limit 12 MB denně, aby nezaplnily bezplatnou databázi o velikosti 250 MB.
+
+Oznámení o nových zprávách jsou vypnutá, dokud si je člověk nezapne v nastavení. Neobsahují text zprávy a chodí jen tehdy, když je Folio otevřené v panelu nebo okně.
+
+Zakladatel studijní skupiny v ní může plánovat setkání. Vidí je jen členové a každá změna se zapíše do chatu skupiny. Když autor upraví nebo smaže nahlášený obsah, moderátor uvidí nahlášenou verzi nejvýše 30 dní. U skrytého příspěvku se jméno autora neukáže.
+
 **Profil → Nastavení → Smazat účet** trvale odstraní obsah uživatele, knihovnu, údaje 2FA i záznam přístupového klíče a ukončí všechny relace. Zůstane jen náhodná značka relace.
 
 ### Tekuté sklo
@@ -176,9 +198,17 @@ Záloha uchovává čas smazání každého záznamu chatu. Obnova přeskočí p
 
 Workflow [Site health](.github/workflows/health.yml) se ostré verze ptá každé tři hodiny. Když selže web, Redis nebo záloha, GitHub pošle majiteli e-mail.
 
+### Ochrana před útoky
+
+- Každá stránka má Content Security Policy. Prohlížeč spustí jen skripty napsané přímo ve stránce, uvedené svým SHA-256, a soubory z našeho webu. Příkaz `node scripts/build-demo.mjs` zapíše pravidla statických stránek do `vercel.json`. Stránka aplikace a stránka odhlášení je dostávají z `lib/csp.js`.
+- Limity mají dvě vrstvy. `lib/limit.js` počítá v paměti serveru a zastaví záplavu požadavků dřív, než něco stojí. Denní limity na člověka a na adresu jsou v Redisu.
+- Společný limit přihlášení počítá jen klíče, které ještě nikdy neotevřely účet. Cizí lidé ho proto nemohou vyčerpat těm, kdo se vracejí.
+- Jednorázové kódy pro aplikace nesou podpis, takže vymyšlené kódy se do úložiště vůbec nedostanou.
+- Veřejné odkazy na profily závisejí na `FOLIO_SESSION_KEY`. Z čísla účtu Google nebo univerzity nejde zjistit, čí je profil.
+
 ### Limity bezplatného tarifu
 
-Vercel Blob v bezplatném tarifu dovolí 10 000 čtení a 2 000 zápisů za měsíc, pak se na 30 dní zastaví. Fotky proto ukládá do mezipaměti prohlížeč i Vercel. Nahrávání fotek, přihlášení, nové klíče a změny knihovny mají limity v souborech `api/campus.js` a `lib/app.js`. Funkce běží ve Frankfurtu, vedle Redisu a Blobu.
+Vercel Blob v bezplatném tarifu dovolí 10 000 čtení a 2 000 zápisů za měsíc, pak se na 30 dní zastaví. Fotky proto ukládá do mezipaměti prohlížeč i Vercel. Nahrávání fotek, přihlášení, nové klíče, změny nástěnky a změny knihovny mají limity v souborech `api/campus.js` a `lib/app.js`. Funkce běží ve Frankfurtu, vedle Redisu a Blobu.
 
 Při výpadku Redisu lze číst poslední zálohu. Změny nástěnky, chaty, úpravy dvoufázového ověření, vzdálené odhlášení a mazání účtu nejsou dostupné. Při ztrátě dat v Redisu mohou zmizet změny od poslední zálohy. Před odpojením Redisu nebo návratem ke starší verzi pozastavte zápis, ověřte shodu `feed:kept` a `feed:tag` a zkontrolujte aktuálnost zálohy v úložišti Blob.
 
