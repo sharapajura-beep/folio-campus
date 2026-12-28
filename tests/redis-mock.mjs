@@ -22,7 +22,10 @@ const fake={
   else expires.delete(k)
   data.set(k,String(v));return 'OK'
  },
- DEL:(...k)=>k.filter(x=>{expires.delete(x);return data.delete(x)}).length,
+ DEL(...k){
+  if(!k.length)throw Error('ERR wrong number of arguments for \'del\' command')
+  return k.filter(x=>{expires.delete(x);return data.delete(x)}).length
+ },
  INCR:k=>(data.set(k,String(+(data.get(k)||0)+1)),+data.get(k)),
  SCAN:()=>['0',[...data.keys()]],
  HSET:(k,...v)=>{for(let i=0;i<v.length;i+=2)hash(k)[v[i]]=v[i+1];return v.length/2},

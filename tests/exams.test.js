@@ -29,7 +29,12 @@ const stored=async()=>(await cached(bucket).get('pilot-v1.json')).json()
 const at=(days,hour=9)=>new Date(Date.now()+days*DAY).setUTCHours(hour,0,0,0)
 const exams=data=>data.activities.filter(x=>x.kind==='exam')
 async function cast(names,home='FF'){
- files.clear();await redis.run('DEL',...(await redis.run('SCAN','0'))[1])
+ files.clear()
+ for(let at='0';;){
+  const [next,keys]=await redis.run('SCAN',at,'COUNT',1000)
+  if(keys.length)await redis.run('DEL',...keys)
+  if((at=next)==='0')break
+ }
  for(const n of names)await feed(n,{op:'profile',name:n[0].toUpperCase()+n.slice(1),home,follow:[]})
 }
 const add=(uid,more={})=>feed(uid,{op:'organize',kind:'exam',title:'Logic',start:at(10),...more})
