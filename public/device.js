@@ -1126,7 +1126,7 @@ async function chatApi(req,store,b,u,tell){
   const chat=await load()
   if(!chat||!chat.members.includes(u)||stateOf(chat)!=='open')return fail(404)
   // Encrypted files take 1.8 times their size and stay for 7 days, so 12 MB a day keep the free 250 MB safe.
-  if(await tooFast('files',6,86400)||await store.hit('files:campus',86400,Math.ceil(attachment.size/1000))>12000)return fail(429,'files')
+  if(await tooFast('files',6,86400)||await store.hit('files:campus',86400,Math.ceil(attachment.size/1000),12000)>12000)return fail(429,'files')
   if(!await store.put(attachment.key,{data:a.upload.data},'',7))return fail(409)
   const r=await editChat(store,a.id,say)
   if(r.error)await store.delete([attachment.key])
