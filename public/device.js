@@ -159,6 +159,7 @@ const shown=(db,barred,p)=>!db.banned?.[p.uid]&&(p.hidden||!barred.has(p.uid))
 const inviteCode=v=>cut(v,40).toUpperCase().replace(/[^A-Z0-9]/g,'')
 // No letters and digits that look alike.
 const newCode=()=>Array.from(rand(8),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('')
+// With the server's key inside, nobody can work out whose profile this is from a Google or university number.
 const publicRef=async id=>(await digest('public-profile:'+id)).slice(0,24)
 async function view(db,u,enabled,look){
  // While the pilot is closed, people without an invitation see only the form for their profile.
@@ -277,6 +278,8 @@ async function feed(req,b,u,enabled,chats,tell){
  if(write&&(req.headers.get("x-folio")!=="1"||!req.headers.get("content-type")?.startsWith("application/json")||req.headers.get("origin")&&req.headers.get("origin")!==new URL(req.url).origin))return send({},403)
  let a={}
  if(write){let raw=await req.text();if(raw.length>430000)return send({},413);try{a=JSON.parse(raw)||{}}catch{return send({},400)}}
+ // Every change saves the whole board again, so a script must not send them without end.
+ if(write&&await chats?.hit('write:'+u,86400)>800)return send({error:'wait'},429)
  // Many guests may follow the same invitation at once. Stagger retries so they
  // do not all read and compete for the same version again.
  for(let i=0;i<14;i++){

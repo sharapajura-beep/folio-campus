@@ -1539,7 +1539,7 @@ async function api(url,opts={}){
  return res
 }
 async function localApi(url,opts){
- return (await import('/device.js?v=fe32d3b38bef')).run(url,opts)
+ return (await import('/device.js?v=e81f8a4fb83e')).run(url,opts)
 }
 async function loadPhotos(){
  const ids=new Set([...document.querySelectorAll('img[data-photo]')].map(img=>img.dataset.photo))

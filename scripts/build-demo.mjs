@@ -1,6 +1,7 @@
 import app from '../lib/app.js'
 import {readFile,writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
+import {update} from './headers.mjs'
 const root=new URL('../',import.meta.url)
 const read=file=>readFile(new URL(file,root),'utf8')
 const source=await read('lib/app.js')
@@ -15,7 +16,7 @@ const utf=new TextEncoder()
 const as64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)))
 const rand=n=>crypto.getRandomValues(new Uint8Array(n))
 async function digest(s){return as64(await crypto.subtle.digest('SHA-256',utf.encode(s))).replaceAll('/','_')}
-`+core.concat((await read('lib/chats.js')).replace(/^(?:import|export) .*$/gm,'')).replaceAll('process.env.FOLIO_ADMIN_ID===u','false').replace('life:60,savedLife:180','life:Infinity,savedLife:Infinity').replace('const chatId=v=>',"const chatId=v=>typeof v==='string'&&/^(?:c[1-3]|local[0-9]+)$/.test(v)||").replace('Buffer.byteLength(raw)','utf.encode(raw).length')+await read('scripts/demo-storage.js')
+`+core.concat((await read('lib/chats.js')).replace(/^(?:import|export) .*$/gm,'')).replaceAll('process.env.FOLIO_ADMIN_ID===u','false').replace("(process.env.FOLIO_SESSION_KEY||'')+",'').replace('life:60,savedLife:180','life:Infinity,savedLife:Infinity').replace('const chatId=v=>',"const chatId=v=>typeof v==='string'&&/^(?:c[1-3]|local[0-9]+)$/.test(v)||").replace('Buffer.byteLength(raw)','utf.encode(raw).length')+await read('scripts/demo-storage.js')
 if(!device.includes('life:Infinity')||!device.includes('async function feed(')||/process\.env|Buffer\.|FOLIO_TOTP_KEY/.test(device))throw Error('Check demo adapter')
 const version=createHash('sha256').update(device).digest('hex').slice(0,12)
 let page=await (await app.fetch(new Request('https://localhost/'))).text()
@@ -55,3 +56,4 @@ if(page.includes('/api/campus')||!page.includes('launchCreate'))throw Error('Che
 const output=process.env.FOLIO_DEMO_OUT
 await writeFile(output?output+'/device.js':new URL('public/device.js',root),device)
 await writeFile(output?output+'/demo.html':new URL('public/demo.html',root),page)
+if(!output)await update()
