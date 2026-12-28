@@ -16,14 +16,25 @@ private var folioLanguage:String{
     let code=defaults.string(forKey:"folio.language") ?? Locale.preferredLanguages.first?.components(separatedBy:"-").first ?? "en"
     return supportedLocales.contains(code) ? code : "en"
 }
-private func tr(_ en:String,_ cs:String,_ ru:String)->String{
-    folioLanguage=="cs" ? cs : folioLanguage=="ru" ? ru : en
+// words.txt: the English text and its translations. Czech and Russian stand next to the English text in the code.
+private let words:[String:[String]]={
+    let file=Bundle.main.url(forResource:"words",withExtension:"txt")!
+    let rows=(try! String(contentsOf:file,encoding:.utf8)).split(separator:"\n").map{$0.components(separatedBy:"|")}
+    return Dictionary(uniqueKeysWithValues:rows.map{($0[0],$0)})
+}()
+private func text(_ language:String,_ en:String,_ cs:String,_ ru:String)->String{
+    if language=="cs"{return cs}
+    if language=="ru"{return ru}
+    // The first row names the languages.
+    guard let column=words["en"]?.firstIndex(of:language),let row=words[en] else {return en}
+    return row[column]
 }
+private func tr(_ en:String,_ cs:String,_ ru:String)->String{text(folioLanguage,en,cs,ru)}
 
 struct CampusCommands:Commands {
     @AppStorage("folio.language") var language=folioLanguage
     private func label(_ en:String,_ cs:String,_ ru:String)->String{
-        language=="cs" ? cs : language=="ru" ? ru : en
+        text(language,en,cs,ru)
     }
     @AppStorage("folio.mode") var mode=0
     @AppStorage("folio.tone") var tone=0

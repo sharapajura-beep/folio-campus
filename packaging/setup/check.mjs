@@ -45,6 +45,7 @@ let w=await launch('--lang=ru')
 assert.equal(await w.run('document.body.dataset.page'),'fresh')
 assert.deepEqual(await w.run('[innerWidth,innerHeight]'),[800,520])
 screen('1-start')
+for(const code of ['de','fr','zh']){await w.click(`[data-lang=${code}]`);await sleep(500);screen('1-start-'+code)}
 await w.click('#desktop');await w.click('[data-lang=cs]');await sleep(700);screen('1-start-cs')
 assert.equal(await w.run("document.querySelector('.go').textContent"),'Nainstalovat')
 assert.equal(await w.run("document.querySelector('#desktop').checked"),false,'The choice has to survive a change of the language')

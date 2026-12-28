@@ -1,0 +1,9 @@
+0|p1|Anna Nováková · PedF|Kto przygotowuje się do egzaminu z psychologii?|Spotykamy się w czytelni. Przyniosę fiszki z pojęciami, a wy przynieście pytania!
+0|p2|Marek Svoboda · FF|Z aparatem po Pradze|Szukamy towarzystwa na weekend. Wystarczy telefon. Spotykamy się przed Karolinum.
+0|p3|Sofie Horáková · FSV|Gdzie można spokojnie popracować między zajęciami?|Polecicie ciche miejsce blisko uczelni, gdzie podłączę laptopa?
+1|c1|Wspólna nauka · PedF|Przygotowanie do psychologii|Środa, 16:00 · Czytelnia, stolik 4. Przejdziemy przez pytania egzaminacyjne.
+1|c2|Wydarzenie · FF|Fotospacer po Starym Mieście|Sobota, 11:00 · Karolinum. Spotykamy się przy głównym wejściu.
+1|c3|Grupa · Wszystkie wydziały|Czeski przy kawie|Czwartek, 17:30 · Kawiarnia uniwersytecka. Konwersacje dla początkujących.
+2|b1|Psychologia · Notatki|Jak zapamiętać na dłużej|Zamknij notatki i zapisz z pamięci trzy główne myśli. Sprawdź odpowiedzi i powtórz najtrudniejsze pytania jutro, za trzy dni i za tydzień.
+2|b2|Badania · Poradnik|Jak czytać artykuł naukowy|Znajdź pytanie badawcze. Porównaj wnioski z danymi, sprawdź wielkość próby i zapisz ograniczenia metody.
+2|b3|Języki · Słowniczek|Czeski na uczelni|Rozvrh — plan zajęć. Zápočet — zaliczenie. Zkouška — egzamin. Konzultační hodiny — godziny konsultacji. Studijní oddělení — dziekanat.

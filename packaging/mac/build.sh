@@ -16,7 +16,7 @@ for size in 16 32 128 256 512; do
     sips -Z $((size*scale)) packaging/dialog.png --out "$work/Icon.iconset/icon_${size}x${size}${suffix}.png" >/dev/null
   done
 done
-cp "$work/assets/desktop.html" packaging/android/mobile.js packaging/catalog.txt packaging/dialog.png "$app/Contents/Resources/"
+cp "$work/assets/desktop.html" packaging/android/mobile.js packaging/catalog.txt packaging/words.txt packaging/dialog.png "$app/Contents/Resources/"
 iconutil -c icns "$work/Icon.iconset" -o "$app/Contents/Resources/Icon.icns"
 version=$(node -p "require('./package.json').version")
 code=$(node -p "const [a,b,c]='$version'.split('.').map(Number);a*10000+b*100+c")
@@ -38,7 +38,7 @@ for arch in arm64 x86_64; do
  xcrun swiftc -parse-as-library -O -target "$arch-apple-macosx12.0" packaging/mac/main.swift packaging/mac/WebCampus.swift -o "$work/$arch"
 done
 lipo -create "$work/arm64" "$work/x86_64" -output "$app/Contents/MacOS/Folio"
-for lang in en cs ru; do
+for lang in en cs ru uk sk de es fr pl zh; do
  mkdir -p "$app/Contents/Resources/$lang.lproj"
  cp "packaging/mac/$lang.lproj/InfoPlist.strings" "$app/Contents/Resources/$lang.lproj/"
 done

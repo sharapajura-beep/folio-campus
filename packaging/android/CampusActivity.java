@@ -33,6 +33,7 @@ public final class CampusActivity extends Activity {
     static boolean trusted(Uri u){return origin(u,LOCAL)||origin(u,SITE);}
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
+        FolioLanguage.load(this);
         login=new SignIn(this);
         prefs=getSharedPreferences("presentation",MODE_PRIVATE);
         root=new FrameLayout(this);

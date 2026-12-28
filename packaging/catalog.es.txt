@@ -1,0 +1,9 @@
+0|p1|Anna Nováková · PedF|¿Quién prepara el examen de psicología?|Quedamos en la sala de lectura. Yo llevo tarjetas con los conceptos, ¡traed vuestras preguntas!
+0|p2|Marek Svoboda · FF|Un paseo por Praga con la cámara|Buscamos gente para el fin de semana. Basta con el móvil. Quedamos delante del Carolinum.
+0|p3|Sofie Horáková · FSV|¿Dónde se puede trabajar con calma entre clases?|¿Conocéis un sitio tranquilo cerca de la universidad donde enchufar el portátil?
+1|c1|Estudiar juntos · PedF|Repaso de psicología|Miércoles, 16:00 · Sala de lectura, mesa 4. Repasamos preguntas de examen.
+1|c2|Evento · FF|Paseo fotográfico por la Ciudad Vieja|Sábado, 11:00 · Carolinum. Quedamos en la entrada principal.
+1|c3|Grupo · Todas las facultades|Checo con café|Jueves, 17:30 · Cafetería de la universidad. Conversación para principiantes.
+2|b1|Psicología · Apuntes|Cómo recordar durante más tiempo|Cierra los apuntes y escribe de memoria tres ideas clave. Comprueba las respuestas y repasa las preguntas más difíciles mañana, dentro de tres días y dentro de una semana.
+2|b2|Investigación · Guía|Cómo leer un artículo científico|Encuentra la pregunta de investigación. Compara las conclusiones con los datos, comprueba el tamaño de la muestra y anota las limitaciones del método.
+2|b3|Idiomas · Glosario|Checo en la universidad|Rozvrh — horario. Zápočet — aprobado de la asignatura. Zkouška — examen. Konzultační hodiny — tutorías. Studijní oddělení — secretaría de estudiantes.

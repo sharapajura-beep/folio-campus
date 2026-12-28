@@ -42,7 +42,7 @@ function mobile(dark,accent,preferred){
   link.id='androidLook';link.className='prefRow';link.href='/appearance'
   const svg=d=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'
   link.innerHTML='<span class=prefIcon>'+svg('M12 3A9 9 0 1 0 12 21ZM12 3A9 9 0 0 1 12 21')+'</span><span class=prefText>'+
-   ({ru:'Оформление',cs:'Vzhled',uk:'Оформлення'}[root.lang]||'Appearance')+'</span>'+svg('M9 5L16 12L9 19')
+   ({cs:'Vzhled',en:'Appearance',ru:'Оформление',uk:'Оформлення',sk:'Vzhľad',de:'Darstellung',es:'Aspecto',fr:'Apparence',pl:'Wygląd',zh:'外观'}[root.lang]||'Appearance')+'</span>'+svg('M9 5L16 12L9 19')
   group.prepend(link)
  }
  if(!window.folioMobile){

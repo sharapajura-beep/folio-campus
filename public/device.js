@@ -1308,7 +1308,13 @@ const demoWords={
  ru:['Привет! Это пример чата. Прими запрос и напиши что-нибудь.','Сообщение дошло. В настоящем Folio здесь ответит твой однокурсник.'],
  cs:['Ahoj! Tohle je ukázka chatu. Přijmi žádost a něco napiš.','Zpráva dorazila. Ve skutečném Foliu ti tu odpoví spolužák.'],
  uk:['Привіт! Це приклад чату. Прийми запит і напиши щось.','Повідомлення дійшло. У справжньому Folio тут відповість однокурсник.'],
- en:['Hi! This is a sample chat. Accept the request and write something.','Your message arrived. In the real Folio a classmate will answer here.']
+ en:['Hi! This is a sample chat. Accept the request and write something.','Your message arrived. In the real Folio a classmate will answer here.'],
+ sk:['Ahoj! Toto je ukážka četu. Prijmi žiadosť a niečo napíš.','Správa dorazila. V skutočnom Foliu ti tu odpovie spolužiak.'],
+ de:['Hi! Das ist ein Beispielchat. Nimm die Anfrage an und schreib etwas.','Deine Nachricht ist da. Im echten Folio antwortet hier jemand aus deinem Studium.'],
+ es:['¡Hola! Este es un chat de ejemplo. Acepta la solicitud y escribe algo.','Tu mensaje ha llegado. En el Folio de verdad te responderá alguien de clase.'],
+ fr:['Salut ! Ceci est un exemple de discussion. Accepte la demande et écris quelque chose.','Ton message est arrivé. Dans le vrai Folio, quelqu’un de ta promo te répondra ici.'],
+ pl:['Cześć! To przykładowy czat. Przyjmij prośbę i napisz coś.','Wiadomość dotarła. W prawdziwym Folio odpowie ci tu ktoś ze studiów.'],
+ zh:['你好！这是一个示例聊天。请接受请求，然后写点什么。','消息已送达。在正式的 Folio 中，这里会有同学回复你。']
 }
 function demoChats(bucket){
  const read=async k=>{const obj=await bucket.get('im:'+k);return obj?{etag:obj.etag,data:await obj.json()}:null}
