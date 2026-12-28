@@ -1,0 +1,9 @@
+0|p1|Anna Nováková · PedF|Kto sa pripravuje na skúšku z psychológie?|Stretneme sa v študovni. Prinesiem kartičky s pojmami, vy si pripravte otázky!
+0|p2|Marek Svoboda · FF|Prahou s foťákom|Hľadáme parťákov na víkend. Stačí aj mobil. Stretneme sa pred Karolinom.
+0|p3|Sofie Horáková · FSV|Kde sa dá medzi prednáškami v pokoji pracovať?|Poradíte tiché miesto blízko školy, kde si môžem zapojiť notebook?
+1|c1|Spoločné učenie · PedF|Príprava na psychológiu|Streda, 16:00 · Študovňa, stôl 4. Prejdeme si skúškové otázky.
+1|c2|Akcia · FF|Fotoprechádzka po Starom Meste|Sobota, 11:00 · Karolinum. Stretneme sa pri hlavnom vchode.
+1|c3|Skupina · Všetky fakulty|Čeština pri káve|Štvrtok, 17:30 · Univerzitná kaviareň. Konverzácia pre začiatočníkov.
+2|b1|Psychológia · Poznámky|Ako si učivo zapamätať na dlhšie|Zavri poznámky a napíš spamäti tri hlavné myšlienky. Skontroluj odpovede a najťažšie otázky si zopakuj zajtra, o tri dni a o týždeň.
+2|b2|Výskum · Návod|Ako čítať odborný článok|Nájdi výskumnú otázku. Porovnaj závery s dátami, over veľkosť vzorky a vypíš obmedzenia použitej metódy.
+2|b3|Jazyky · Slovníček|Čeština na univerzite|Rozvrh — rozvrh hodín. Zápočet — zápočet. Zkouška — skúška. Konzultační hodiny — konzultačné hodiny. Studijní oddělení — študijné oddelenie.

@@ -15,7 +15,7 @@ main{max-width:760px;margin:auto;padding:22px 20px 60px}h1{font-size:24px;line-h
 a{color:var(--accent)}li{margin:6px 0}.date{color:var(--grey);font-size:14px}[hidden]{display:none}
 </style>
 <header><div><a href="/api/campus"><img src="/192.png" width="34" height="34" alt=""><span>Folio <b>Campus</b></span></a>
-<select id="lang" aria-label="Language"><option value="cs">Čeština</option><option value="en">English</option><option value="ru">Русский</option><option value="uk">Українська</option></select></div></header>
+<select id="lang" aria-label="Language"><option value="cs">Čeština</option><option value="en">English</option><option value="ru">Русский</option><option value="uk">Українська</option><option value="sk">Slovenčina</option><option value="de">Deutsch</option><option value="es">Español</option><option value="fr">Français</option><option value="pl">Polski</option><option value="zh">中文</option></select></div></header>
 <main>
 <article lang="cs">
 <h1>Ochrana osobních údajů a pravidla</h1><p class="date">Platí od 28. prosince 2026</p>
@@ -145,9 +145,207 @@ a{color:var(--accent)}li{margin:6px 0}.date{color:var(--grey);font-size:14px}[hi
 <h2>Правила спільноти</h2>
 <p>Ми не терпимо цькування, погроз, ненависті, сексуального контенту, спаму, шахрайства, публікації чужих особистих даних і всього незаконного. Перед публікацією наш сервер автоматично перевіряє тексти й не пропускає образи, погрози та сексуальний спам. Поскаржитися на допис, коментар, історію, подію або повідомлення в чаті можна кнопкою з прапорцем. Заблокувати користувача можна в його профілі. Про інше пиши на пошту. Контент, що порушує правила, ми можемо видалити, а акаунт закрити. Заперечити можна листом на пошту.</p>
 </article>
+
+<article lang="sk" hidden>
+<h1>Zásady ochrany osobných údajov a pravidlá</h1><p class="date">Platí od 28. decembra 2026. Toto je preklad, rozhodujúca je <a href="/privacy.html?lang=cs">česká verzia</a>.</p>
+<p>Folio Campus je nezávislý študentský projekt, nie je to oficiálna služba Univerzity Karlovej. Prevádzkovateľom osobných údajov je Yurii Shepeliak (projekt Folio Campus). Kontakt: <a href="mailto:sharapajura@icloud.com">sharapajura@icloud.com</a>. Služba je určená študentom, nie deťom do 15 rokov.</p>
+<h2>Čo ukladáme</h2><ul>
+<li><b>Prihlásenie.</b> Od Googlu dostaneme len technické číslo účtu a uložíme jeho odtlačok (hash). O e-mail ani meno Google nežiadame. Pri prístupovom kľúči ukladáme jeho verejnú časť. Odtlačok prsta ani tvár zariadenie nikdy neodosiela.</li>
+<li><b>Profil.</b> Meno, ktoré si zvolíš, fakultu a podľa tvojej voľby fotku, text o sebe a odkazy na sociálne siete.</li>
+<li><b>Obsah.</b> Príspevky, komentáre, hlasy, príbehy, akcie, záložky, nahlásenia, knižnicu, priateľov, žiadosti o priateľstvo, zoznam zablokovaných a správy, ktoré napíšeš moderátorovi, spolu s typom zariadenia, prehliadačom a veľkosťou okna.</li>
+<li><b>Správy.</b> Súkromné a skupinové čety, ich členov a nahlásené správy. Text ukladáme zašifrovaný kľúčom na našom serveri. Nie je to koncové šifrovanie: kto spravuje server, mohol by ho technicky prečítať. Rovnako ukladáme aj súbory, ktoré do četu pošleš.</li>
+<li><b>Dvojfaktorové overenie.</b> Ak ho zapneš, uložíme jeho tajný kľúč zašifrovaný.</li>
+<li><b>Ochrana pred zneužitím.</b> Počítame pokusy o prihlásenie a nahrané fotky. Z IP adresy pritom uložíme len odtlačok, najdlhšie na deň.</li></ul>
+<p>Nemáme reklamu, sledovacie nástroje ani analytiku a údaje nepredávame. Cookies slúžia len na prihlásenie. V prehliadači sa ukladá aj jazyk, vzhľad, nastavenie oznámení a na niekoľko dní zobrazené fotky.</p>
+<h2>Kto čo vidí</h2>
+<p>Profil a obsah vidia všetci prihlásení používatelia. Prihlásení používatelia ťa môžu nájsť podľa mena alebo @používateľského mena a poslať ti žiadosť o správu alebo o priateľstvo. Zoznam tvojich priateľov nikto iný nevidí. Pri skúške vidia všetci počet ľudí, ale mená len tí, ktorí na ňu idú tiež. Kto naskenuje tvoj osobný QR kód, môže sa stať tvojím priateľom hneď. Kód sa dá kedykoľvek zmeniť. Správy a súbory vidia len účastníci četu. Keď sa prihlásiš na akciu alebo do skupiny, vidíš aj jej čet vrátane starších správ a súborov. Keď niekto správu nahlási, moderátor uvidí iba ju. Záložky, knižnicu a zoznam zablokovaných vidíš len ty. <b>Anonymný príspevok skryje tvoje meno pred ostatnými, ale na serveri zostáva spojený s tvojím účtom</b>, aby sa dal zmazať a aby sme mohli riešiť zneužitie.</p>
+<h2>Kto údaje spracúva</h2><ul>
+<li><b>Vercel</b> (USA) prevádzkuje web a úložisko. Spracúva aj technické údaje, napríklad IP adresu. Údaje sa môžu spracúvať mimo EÚ.</li>
+<li><b>Upstash</b> (USA) ukladá zašifrované čety, knižnice, nástenku s profilmi a kópie údajov o prihlásení.</li>
+<li><b>Google</b>, ak sa cezeň prihlásiš.</li>
+<li><b>UKAŽ a Crossref</b> dostanú text tvojho hľadania v knižnici, nie však tvoj účet.</li></ul>
+<h2>Ako dlho</h2><ul>
+<li>Príspevky mažeme po 60 dňoch, uložené v niečích záložkách po 180 dňoch. Ak je nástenka plná, aj skôr.</li>
+<li>Príbehy zmiznú po 24 hodinách, akcie s dátumom deň po začiatku. Ich čety pokračujú ako skupinové čety.</li>
+<li>Správy pre moderátora mažeme po vybavení alebo pri zmazaní účtu. Po 90 dňoch sa prestanú zobrazovať a pri ďalšom načítaní nástenky ich zmažeme. Keď je zoznam plný, nová správa nahradí najstaršiu.</li>
+<li>Správy mažeme najneskôr po 180 dňoch bez aktivity v čete. V dlhom čete zostáva len približne 500 posledných. Vlastnú správu môžeš zmazať všetkým.</li>
+<li>Súbor v čete zmažeme po 7 dňoch alebo hneď, keď zmažeš správu. Do záloh ho nedávame.</li>
+<li>Keď autor upraví alebo zmaže nahlásený príspevok či akciu, moderátor uvidí nahlásenú verziu, kým ju nevybaví, najdlhšie 30 dní.</li>
+<li>Pre prípad poruchy robíme zálohu nástenky a zašifrovanú zálohu četov a knižníc. Zmazané veci z nej zmiznú s ďalšou zálohou, zvyčajne do jedného dňa. Po zmazaní účtu odstránime starú zálohu hneď.</li>
+<li>Profil, knižnica a ostatné údaje zostávajú do zmazania účtu. Prihlásenie trvá najviac 30 dní.</li></ul>
+<h2>Zmazanie a tvoje práva</h2>
+<p>Účet zmažeš v časti <b>Profil → Nastavenia → Zmazať účet</b>. Zostane len odtlačok čísla účtu a náhodná značka, aby sa nedali použiť staré prihlásenia. Ak moderátor účet uzavrel, zostane pri odtlačku aj táto informácia. Súkromné čety zmiznú aj druhej strane a zo skupín zmiznú tvoje správy. Údaje spracúvame, aby sme mohli poskytovať službu, ktorú používaš, a kvôli jej zabezpečeniu. Môžeš nás požiadať o prístup k údajom, ich kópiu, opravu, vymazanie alebo obmedzenie, prípadne namietať proti spracúvaniu. Sťažnosť môžeš podať na <a href="https://uoou.gov.cz/">českom Úrade na ochranu osobných údajov</a>.</p>
+<h2>Pravidlá komunity</h2>
+<p>Netolerujeme šikanu, vyhrážky, nenávisť, sexuálny obsah, spam, podvody, zverejňovanie cudzích osobných údajov ani nič nezákonné. Texty pred zverejnením automaticky kontroluje náš server. Urážky, vyhrážky a sexuálny spam odmietne. Príspevok, komentár, príbeh, akciu aj správu v čete nahlásiš vlajočkou. Používateľa zablokuješ v jeho profile. O ostatných problémoch nám napíš na e-mail. Obsah, ktorý porušuje pravidlá, môžeme odstrániť a účet uzavrieť. Proti uzavretiu môžeš namietať e-mailom.</p>
+</article>
+
+<article lang="de" hidden>
+<h1>Datenschutzerklärung und Regeln</h1><p class="date">Gültig ab 28. Dezember 2026. Dies ist eine Übersetzung, maßgeblich ist die <a href="/privacy.html?lang=cs">tschechische Fassung</a>.</p>
+<p>Folio Campus ist ein unabhängiges Studierendenprojekt und kein offizieller Dienst der Karls-Universität. Verantwortlich für deine Daten ist Yurii Shepeliak (Projekt Folio Campus). Kontakt: <a href="mailto:sharapajura@icloud.com">sharapajura@icloud.com</a>. Der Dienst ist für Studierende gedacht, nicht für Kinder unter 15 Jahren.</p>
+<h2>Was wir speichern</h2><ul>
+<li><b>Anmeldung.</b> Von Google bekommen wir nur eine technische Kontonummer und speichern ihren Hashwert. E-Mail und Namen fragen wir bei Google nicht ab. Von einem Passkey speichern wir den öffentlichen Teil. Dein Fingerabdruck und dein Gesicht verlassen dein Gerät nie.</li>
+<li><b>Profil.</b> Den Namen, den du wählst, deine Fakultät und, wenn du magst, ein Foto, einen Text über dich und Links zu sozialen Medien.</li>
+<li><b>Inhalte.</b> Beiträge, Kommentare, Stimmen, Storys, Events, Lesezeichen, Meldungen, deine Bibliothek, Freunde, Freundschaftsanfragen, die Liste der blockierten Nutzer und das Feedback, das du uns schreibst, zusammen mit Gerätetyp, Browser und Fenstergröße.</li>
+<li><b>Nachrichten.</b> Private Chats und Gruppenchats, ihre Mitglieder und gemeldete Nachrichten. Den Text speichern wir verschlüsselt mit einem Schlüssel auf unserem Server. Das ist keine Ende-zu-Ende-Verschlüsselung: Wer den Server betreibt, könnte ihn technisch lesen. Genauso speichern wir Dateien, die du in einen Chat schickst.</li>
+<li><b>Zwei-Faktor-Authentifizierung.</b> Wenn du sie aktivierst, speichern wir ihren geheimen Schlüssel verschlüsselt.</li>
+<li><b>Schutz vor Missbrauch.</b> Wir zählen Anmeldeversuche und hochgeladene Fotos. Von der IP-Adresse speichern wir dabei nur einen Hashwert, höchstens einen Tag lang.</li></ul>
+<p>Bei uns gibt es keine Werbung, kein Tracking und keine Analysewerkzeuge, und wir verkaufen keine Daten. Cookies dienen nur der Anmeldung. Dein Browser speichert außerdem Sprache, Design, Einstellungen für Benachrichtigungen und einige Tage lang die angesehenen Fotos.</p>
+<h2>Wer was sieht</h2>
+<p>Dein Profil und deine Inhalte sehen alle, die angemeldet sind. Sie können dich über deinen Namen oder @Nutzernamen finden und dir eine Nachrichten- oder Freundschaftsanfrage schicken. Die Liste deiner Freunde sieht sonst niemand. Bei einer Prüfung sehen alle, wie viele Leute sie haben, die Namen aber nur diejenigen, die sie auch haben. Wer deinen persönlichen QR-Code scannt, kann sofort mit dir befreundet sein. Den Code kannst du jederzeit ändern. Nachrichten und Dateien sehen nur die Mitglieder des Chats. Wenn du dich zu einem Event anmeldest oder einer Gruppe beitrittst, siehst du auch ihren Chat samt älteren Nachrichten und Dateien. Wird eine Nachricht gemeldet, sieht die Moderation nur diese eine. Lesezeichen, Bibliothek und die Liste der Blockierten siehst nur du. <b>Ein anonymer Beitrag verbirgt deinen Namen vor anderen, bleibt auf dem Server aber mit deinem Konto verbunden</b>, damit er gelöscht werden kann und wir gegen Missbrauch vorgehen können.</p>
+<h2>Wer Daten verarbeitet</h2><ul>
+<li><b>Vercel</b> (USA) betreibt Website und Speicher. Dabei werden auch technische Daten wie die IP-Adresse verarbeitet. Daten können außerhalb der EU verarbeitet werden.</li>
+<li><b>Upstash</b> (USA) speichert verschlüsselt Chats, Bibliotheken, den Feed mit Profilen und Kopien der Anmeldedaten.</li>
+<li><b>Google</b>, wenn du dich darüber anmeldest.</li>
+<li><b>UKAŽ und Crossref</b> erhalten den Text deiner Suche in der Bibliothek, aber nicht dein Konto.</li></ul>
+<h2>Wie lange</h2><ul>
+<li>Beiträge löschen wir nach 60 Tagen, von jemandem gespeicherte nach 180 Tagen. Ist der Feed voll, auch früher.</li>
+<li>Storys verschwinden nach 24 Stunden, Events mit Datum einen Tag nach Beginn. Ihre Chats bleiben als Gruppenchats bestehen.</li>
+<li>Feedback löschen wir, wenn es erledigt ist oder du dein Konto löschst. Nach 90 Tagen wird es nicht mehr angezeigt und beim nächsten Laden des Feeds gelöscht. Ist die Liste voll, ersetzt neues Feedback das älteste.</li>
+<li>Nachrichten löschen wir spätestens nach 180 Tagen ohne Aktivität im Chat. In einem langen Chat bleiben nur etwa die letzten 500. Deine eigene Nachricht kannst du für alle löschen.</li>
+<li>Eine Datei im Chat löschen wir nach 7 Tagen oder sofort, wenn du die Nachricht löschst. In Sicherungskopien kommt sie nicht.</li>
+<li>Wird ein gemeldeter Beitrag oder ein gemeldetes Event geändert oder gelöscht, sieht die Moderation die gemeldete Fassung, bis die Meldung erledigt ist, höchstens 30 Tage.</li>
+<li>Für den Fall einer Störung sichern wir den Feed und verschlüsselt auch Chats und Bibliotheken. Gelöschtes verschwindet mit der nächsten Sicherung daraus, meist innerhalb eines Tages. Wenn du dein Konto löschst, entfernen wir die alte Sicherung sofort.</li>
+<li>Profil, Bibliothek und übrige Daten bleiben, bis du dein Konto löschst. Eine Anmeldung gilt höchstens 30 Tage.</li></ul>
+<h2>Löschung und deine Rechte</h2>
+<p>Dein Konto löschst du unter <b>Profil → Einstellungen → Konto löschen</b>. Es bleiben nur der Hashwert der Kontonummer und eine zufällige Markierung, damit alte Anmeldungen nicht mehr funktionieren. Hat die Moderation das Konto geschlossen, bleibt auch dieser Vermerk beim Hashwert. Private Chats verschwinden auch bei der anderen Person, und aus Gruppen verschwinden deine Nachrichten. Wir verarbeiten Daten, um den Dienst bereitzustellen, den du nutzt, und um ihn zu schützen. Du kannst von uns Auskunft über deine Daten, eine Kopie, Berichtigung, Löschung oder Einschränkung verlangen oder der Verarbeitung widersprechen. Beschweren kannst du dich bei der <a href="https://uoou.gov.cz/">tschechischen Datenschutzbehörde</a>.</p>
+<h2>Regeln der Community</h2>
+<p>Wir dulden kein Mobbing, keine Drohungen, keinen Hass, keine sexuellen Inhalte, keinen Spam, keinen Betrug, keine Veröffentlichung fremder persönlicher Daten und nichts Illegales. Unser Server prüft Texte automatisch, bevor sie erscheinen, und lehnt Beleidigungen, Drohungen und sexuellen Spam ab. Beiträge, Kommentare, Storys, Events und Chatnachrichten meldest du mit dem Fähnchen. Blockieren kannst du jemanden in seinem Profil. Bei allem anderen schreib uns eine E-Mail. Inhalte, die gegen die Regeln verstoßen, können wir entfernen und das Konto schließen. Dagegen kannst du per E-Mail Einspruch erheben.</p>
+</article>
+
+<article lang="es" hidden>
+<h1>Política de privacidad y normas</h1><p class="date">En vigor desde el 28 de diciembre de 2026. Esto es una traducción; prevalece la <a href="/privacy.html?lang=cs">versión checa</a>.</p>
+<p>Folio Campus es un proyecto estudiantil independiente, no un servicio oficial de la Universidad Carolina. De tus datos responde Yurii Shepeliak (proyecto Folio Campus). Contacto: <a href="mailto:sharapajura@icloud.com">sharapajura@icloud.com</a>. El servicio es para estudiantes, no para menores de 15 años.</p>
+<h2>Qué guardamos</h2><ul>
+<li><b>Inicio de sesión.</b> Google solo nos da un número técnico de cuenta y guardamos su resumen criptográfico (hash). No pedimos a Google tu correo ni tu nombre. De una llave de acceso guardamos la parte pública. Tu huella dactilar y tu cara nunca salen del dispositivo.</li>
+<li><b>Perfil.</b> El nombre que eliges, tu facultad y, si quieres, una foto, un texto sobre ti y enlaces a redes sociales.</li>
+<li><b>Contenido.</b> Publicaciones, comentarios, votos, historias, eventos, guardados, denuncias, tu biblioteca, amigos, solicitudes de amistad, la lista de usuarios bloqueados y las sugerencias que nos escribes, junto con el tipo de dispositivo, el navegador y el tamaño de la ventana.</li>
+<li><b>Mensajes.</b> Chats privados y de grupo, sus miembros y los mensajes denunciados. Guardamos el texto cifrado con una clave que está en nuestro servidor. No es cifrado de extremo a extremo: quien administra el servidor podría leerlo técnicamente. Guardamos igual los archivos que envías a un chat.</li>
+<li><b>Autenticación en dos pasos.</b> Si la activas, guardamos cifrada su clave secreta.</li>
+<li><b>Protección contra abusos.</b> Contamos los intentos de inicio de sesión y las fotos subidas. De la dirección IP solo guardamos un hash, como máximo un día.</li></ul>
+<p>No tenemos publicidad, rastreo ni analítica, y no vendemos datos. Las cookies solo sirven para iniciar sesión. El navegador también guarda el idioma, el tema, los ajustes de notificaciones y, durante unos días, las fotos que has visto.</p>
+<h2>Quién ve qué</h2>
+<p>Tu perfil y tu contenido los ven todos los usuarios que han iniciado sesión. Pueden encontrarte por tu nombre o @usuario y enviarte una solicitud de mensaje o de amistad. Nadie más ve la lista de tus amigos. En un examen todos ven cuántas personas se presentan, pero los nombres solo los ven quienes también se presentan. Quien escanee tu código QR personal puede hacerse amigo tuyo al instante. Puedes cambiar el código cuando quieras. Los mensajes y archivos solo los ven los participantes del chat. Cuando te apuntas a un evento o a un grupo, ves también su chat, con los mensajes y archivos anteriores. Si alguien denuncia un mensaje, el equipo de moderación solo ve ese. Tus guardados, tu biblioteca y tu lista de bloqueados solo los ves tú. <b>Una publicación anónima oculta tu nombre a los demás, pero en el servidor sigue vinculada a tu cuenta</b>, para que se pueda eliminar y podamos actuar contra los abusos.</p>
+<h2>Quién trata los datos</h2><ul>
+<li><b>Vercel</b> (EE. UU.) aloja la web y el almacenamiento. También trata datos técnicos, como la dirección IP. Los datos pueden tratarse fuera de la UE.</li>
+<li><b>Upstash</b> (EE. UU.) guarda cifrados los chats, las bibliotecas, el muro con los perfiles y copias de los datos de inicio de sesión.</li>
+<li><b>Google</b>, si entras con tu cuenta de Google.</li>
+<li><b>UKAŽ y Crossref</b> reciben el texto de tus búsquedas en la biblioteca, pero no tu cuenta.</li></ul>
+<h2>Cuánto tiempo</h2><ul>
+<li>Eliminamos las publicaciones a los 60 días, y a los 180 días si alguien las ha guardado. Si el muro está lleno, puede ser antes.</li>
+<li>Las historias desaparecen a las 24 horas y los eventos con fecha, un día después de empezar. Sus chats continúan como chats de grupo.</li>
+<li>Eliminamos las sugerencias cuando las resolvemos o cuando eliminas tu cuenta. A los 90 días dejan de mostrarse y las borramos la siguiente vez que se carga el muro. Si la lista está llena, la nueva sustituye a la más antigua.</li>
+<li>Eliminamos los mensajes como máximo tras 180 días sin actividad en el chat. En un chat largo solo quedan aproximadamente los últimos 500. Puedes eliminar tu propio mensaje para todos.</li>
+<li>Un archivo del chat se elimina a los 7 días, o al momento si eliminas el mensaje. No lo incluimos en las copias de seguridad.</li>
+<li>Si se cambia o elimina una publicación o un evento denunciados, el equipo de moderación ve la versión denunciada hasta resolver la denuncia, como máximo 30 días.</li>
+<li>Por si hay una avería, hacemos una copia del muro y una copia cifrada de los chats y las bibliotecas. Lo eliminado desaparece de ella con la siguiente copia, normalmente en un día. Si eliminas tu cuenta, borramos la copia antigua al momento.</li>
+<li>El perfil, la biblioteca y los demás datos se conservan hasta que eliminas la cuenta. Una sesión dura como máximo 30 días.</li></ul>
+<h2>Eliminación y tus derechos</h2>
+<p>Puedes eliminar tu cuenta en <b>Perfil → Ajustes → Eliminar la cuenta</b>. Solo quedan el hash del número de cuenta y una marca aleatoria, para que no se puedan usar sesiones antiguas. Si el equipo de moderación cerró la cuenta, junto al hash queda también esa nota. Los chats privados desaparecen también para la otra persona, y de los grupos desaparecen tus mensajes. Tratamos los datos para ofrecer el servicio que usas y para protegerlo. Puedes pedirnos acceso a tus datos, una copia, su corrección, eliminación o limitación, u oponerte a su tratamiento. Puedes reclamar ante la <a href="https://uoou.gov.cz/">autoridad checa de protección de datos</a>.</p>
+<h2>Normas de la comunidad</h2>
+<p>No toleramos el acoso, las amenazas, el odio, el contenido sexual, el spam, los fraudes, la publicación de datos personales ajenos ni nada ilegal. Nuestro servidor revisa los textos automáticamente antes de publicarlos y rechaza insultos, amenazas y spam sexual. Denuncia una publicación, un comentario, una historia, un evento o un mensaje de chat con el botón de la bandera. Puedes bloquear a alguien en su perfil. Para todo lo demás, escríbenos por correo. Podemos retirar el contenido que incumpla las normas y cerrar la cuenta. Puedes recurrirlo por correo.</p>
+</article>
+
+<article lang="fr" hidden>
+<h1>Politique de confidentialité et règles</h1><p class="date">En vigueur depuis le 28 décembre 2026. Ceci est une traduction ; la <a href="/privacy.html?lang=cs">version tchèque</a> fait foi.</p>
+<p>Folio Campus est un projet étudiant indépendant, et non un service officiel de l’Université Charles. Yurii Shepeliak (projet Folio Campus) est responsable de tes données. Contact : <a href="mailto:sharapajura@icloud.com">sharapajura@icloud.com</a>. Le service s’adresse aux étudiants, pas aux enfants de moins de 15 ans.</p>
+<h2>Ce que nous conservons</h2><ul>
+<li><b>Connexion.</b> Google nous donne seulement un numéro de compte technique, dont nous conservons l’empreinte (hash). Nous ne demandons à Google ni ton e-mail ni ton nom. D’une clé d’accès, nous conservons la partie publique. Ton empreinte digitale et ton visage ne quittent jamais ton appareil.</li>
+<li><b>Profil.</b> Le nom que tu choisis, ta faculté et, si tu le souhaites, une photo, un texte sur toi et des liens vers tes réseaux sociaux.</li>
+<li><b>Contenu.</b> Publications, commentaires, votes, stories, événements, favoris, signalements, ta bibliothèque, tes amis, les demandes d’ami, la liste des utilisateurs bloqués et les avis que tu nous écris, avec le type d’appareil, le navigateur et la taille de la fenêtre.</li>
+<li><b>Messages.</b> Discussions privées et de groupe, leurs membres et les messages signalés. Nous conservons le texte chiffré avec une clé située sur notre serveur. Ce n’est pas un chiffrement de bout en bout : la personne qui gère le serveur pourrait techniquement le lire. Les fichiers envoyés dans une discussion sont conservés de la même façon.</li>
+<li><b>Authentification à deux facteurs.</b> Si tu l’actives, nous conservons sa clé secrète sous forme chiffrée.</li>
+<li><b>Protection contre les abus.</b> Nous comptons les tentatives de connexion et les photos envoyées. De l’adresse IP, nous ne gardons qu’une empreinte, un jour au maximum.</li></ul>
+<p>Nous n’avons ni publicité, ni pistage, ni outils d’analyse, et nous ne vendons pas de données. Les cookies servent uniquement à la connexion. Ton navigateur garde aussi la langue, le thème, les réglages des notifications et, pendant quelques jours, les photos affichées.</p>
+<h2>Qui voit quoi</h2>
+<p>Tous les utilisateurs connectés voient ton profil et ton contenu. Ils peuvent te trouver par ton nom ou ton @nom d’utilisateur et t’envoyer une demande de message ou d’ami. Personne d’autre ne voit la liste de tes amis. Pour un examen, tout le monde voit combien de personnes le passent, mais seules celles qui le passent aussi voient les noms. Toute personne qui scanne ton QR code personnel peut devenir ton ami(e) tout de suite. Tu peux changer ce code à tout moment. Seuls les participants d’une discussion voient ses messages et ses fichiers. Quand tu t’inscris à un événement ou rejoins un groupe, tu vois aussi sa discussion, y compris les anciens messages et fichiers. Si quelqu’un signale un message, la modération ne voit que celui-ci. Tes favoris, ta bibliothèque et ta liste de blocage ne sont visibles que par toi. <b>Une publication anonyme cache ton nom aux autres, mais elle reste liée à ton compte sur le serveur</b>, afin qu’elle puisse être supprimée et que nous puissions agir contre les abus.</p>
+<h2>Qui traite les données</h2><ul>
+<li><b>Vercel</b> (États-Unis) héberge le site et le stockage. Il traite aussi des données techniques, comme l’adresse IP. Les données peuvent être traitées hors de l’UE.</li>
+<li><b>Upstash</b> (États-Unis) conserve sous forme chiffrée les discussions, les bibliothèques, le fil avec les profils et des copies des données de connexion.</li>
+<li><b>Google</b>, si tu te connectes avec lui.</li>
+<li><b>UKAŽ et Crossref</b> reçoivent le texte de tes recherches dans la bibliothèque, mais pas ton compte.</li></ul>
+<h2>Combien de temps</h2><ul>
+<li>Nous supprimons les publications après 60 jours, ou après 180 jours si quelqu’un les a enregistrées. Si le fil est plein, cela peut arriver plus tôt.</li>
+<li>Les stories disparaissent après 24 heures, les événements datés un jour après leur début. Leurs discussions continuent comme discussions de groupe.</li>
+<li>Nous supprimons un avis une fois traité ou quand tu supprimes ton compte. Après 90 jours, il n’est plus affiché et nous le supprimons au prochain chargement du fil. Si la liste est pleine, un nouvel avis remplace le plus ancien.</li>
+<li>Nous supprimons les messages au plus tard après 180 jours sans activité dans la discussion. Une longue discussion ne garde qu’environ les 500 derniers. Tu peux supprimer ton propre message pour tout le monde.</li>
+<li>Un fichier est supprimé après 7 jours, ou tout de suite si tu supprimes le message. Il n’entre pas dans les sauvegardes.</li>
+<li>Si une publication ou un événement signalé est modifié ou supprimé, la modération voit la version signalée jusqu’au traitement du signalement, 30 jours au maximum.</li>
+<li>En cas de panne, nous gardons une sauvegarde du fil et une sauvegarde chiffrée des discussions et des bibliothèques. Ce qui est supprimé en disparaît à la sauvegarde suivante, en général sous un jour. Quand tu supprimes ton compte, nous effaçons l’ancienne sauvegarde tout de suite.</li>
+<li>Ton profil, ta bibliothèque et les autres données restent jusqu’à la suppression du compte. Une connexion dure 30 jours au maximum.</li></ul>
+<h2>Suppression et tes droits</h2>
+<p>Tu peux supprimer ton compte dans <b>Profil → Paramètres → Supprimer le compte</b>. Il ne reste que l’empreinte du numéro de compte et un repère aléatoire, pour que les anciennes connexions ne puissent plus servir. Si la modération a fermé le compte, cette note reste avec l’empreinte. Les discussions privées disparaissent aussi chez l’autre personne, et tes messages disparaissent des groupes. Nous traitons les données pour fournir le service que tu utilises et pour le protéger. Tu peux nous demander l’accès à tes données, une copie, leur correction, leur suppression ou leur limitation, ou t’opposer à leur traitement. Tu peux déposer une plainte auprès de l’<a href="https://uoou.gov.cz/">autorité tchèque de protection des données</a>.</p>
+<h2>Règles de la communauté</h2>
+<p>Nous ne tolérons ni harcèlement, ni menaces, ni haine, ni contenu sexuel, ni spam, ni fraude, ni publication des données personnelles d’autrui, ni rien d’illégal. Notre serveur vérifie automatiquement les textes avant leur publication et refuse les insultes, les menaces et le spam sexuel. Signale une publication, un commentaire, une story, un événement ou un message avec le petit drapeau. Tu peux bloquer quelqu’un depuis son profil. Pour le reste, écris-nous par e-mail. Nous pouvons retirer un contenu contraire aux règles et fermer le compte. Tu peux contester cette décision par e-mail.</p>
+</article>
+
+<article lang="pl" hidden>
+<h1>Polityka prywatności i zasady</h1><p class="date">Obowiązuje od 28 grudnia 2026. To jest tłumaczenie, rozstrzygająca jest <a href="/privacy.html?lang=cs">wersja czeska</a>.</p>
+<p>Folio Campus to niezależny projekt studencki, a nie oficjalna usługa Uniwersytetu Karola. Administratorem danych osobowych jest Yurii Shepeliak (projekt Folio Campus). Kontakt: <a href="mailto:sharapajura@icloud.com">sharapajura@icloud.com</a>. Usługa jest przeznaczona dla studentów, a nie dla dzieci poniżej 15 lat.</p>
+<h2>Co przechowujemy</h2><ul>
+<li><b>Logowanie.</b> Od Google dostajemy tylko techniczny numer konta i zapisujemy jego skrót (hash). Nie prosimy Google o e-mail ani o imię. Z klucza dostępu zapisujemy część publiczną. Odcisk palca ani twarz nigdy nie opuszczają twojego urządzenia.</li>
+<li><b>Profil.</b> Nazwę, którą wybierasz, wydział oraz, jeśli chcesz, zdjęcie, opis i linki do mediów społecznościowych.</li>
+<li><b>Treści.</b> Posty, komentarze, głosy, relacje, wydarzenia, zakładki, zgłoszenia, bibliotekę, znajomych, zaproszenia do znajomych, listę zablokowanych oraz opinie, które do nas piszesz, wraz z typem urządzenia, przeglądarką i rozmiarem okna.</li>
+<li><b>Wiadomości.</b> Czaty prywatne i grupowe, ich członków oraz zgłoszone wiadomości. Tekst przechowujemy zaszyfrowany kluczem na naszym serwerze. Nie jest to szyfrowanie end-to-end: osoba zarządzająca serwerem mogłaby go technicznie odczytać. Tak samo przechowujemy pliki, które wysyłasz na czacie.</li>
+<li><b>Weryfikacja dwuetapowa.</b> Jeśli ją włączysz, zapisujemy jej tajny klucz w postaci zaszyfrowanej.</li>
+<li><b>Ochrona przed nadużyciami.</b> Liczymy próby logowania i przesłane zdjęcia. Z adresu IP zapisujemy przy tym tylko skrót, najdłużej na dzień.</li></ul>
+<p>Nie mamy reklam, śledzenia ani analityki i nie sprzedajemy danych. Pliki cookie służą tylko do logowania. W przeglądarce zapisują się też język, wygląd, ustawienia powiadomień i na kilka dni obejrzane zdjęcia.</p>
+<h2>Kto co widzi</h2>
+<p>Twój profil i treści widzą wszyscy zalogowani użytkownicy. Mogą cię znaleźć po nazwie lub @nazwie użytkownika i wysłać prośbę o wiadomość albo zaproszenie do znajomych. Listy twoich znajomych nie widzi nikt inny. Przy egzaminie wszyscy widzą liczbę osób, ale imiona tylko ci, którzy też go zdają. Kto zeskanuje twój osobisty kod QR, może od razu zostać twoim znajomym. Kod można w każdej chwili zmienić. Wiadomości i pliki widzą tylko uczestnicy czatu. Gdy zapisujesz się na wydarzenie lub do grupy, widzisz też jej czat razem ze starszymi wiadomościami i plikami. Gdy ktoś zgłosi wiadomość, moderator zobaczy tylko ją. Zakładki, bibliotekę i listę zablokowanych widzisz tylko ty. <b>Anonimowy post ukrywa twoje imię przed innymi, ale na serwerze pozostaje powiązany z twoim kontem</b>, aby można go było usunąć i abyśmy mogli reagować na nadużycia.</p>
+<h2>Kto przetwarza dane</h2><ul>
+<li><b>Vercel</b> (USA) utrzymuje stronę i magazyn danych. Przetwarza też dane techniczne, na przykład adres IP. Dane mogą być przetwarzane poza UE.</li>
+<li><b>Upstash</b> (USA) przechowuje w postaci zaszyfrowanej czaty, biblioteki, tablicę z profilami i kopie danych logowania.</li>
+<li><b>Google</b>, jeśli logujesz się przez Google.</li>
+<li><b>UKAŽ i Crossref</b> otrzymują tekst twojego wyszukiwania w bibliotece, ale nie twoje konto.</li></ul>
+<h2>Jak długo</h2><ul>
+<li>Posty usuwamy po 60 dniach, a zapisane przez kogoś w zakładkach po 180 dniach. Gdy tablica jest pełna, także wcześniej.</li>
+<li>Relacje znikają po 24 godzinach, a wydarzenia z datą dzień po rozpoczęciu. Ich czaty działają dalej jako czaty grupowe.</li>
+<li>Opinie usuwamy po załatwieniu sprawy lub przy usunięciu konta. Po 90 dniach przestają się wyświetlać, a przy następnym wczytaniu tablicy je usuwamy. Gdy lista jest pełna, nowa opinia zastępuje najstarszą.</li>
+<li>Wiadomości usuwamy najpóźniej po 180 dniach bez aktywności na czacie. W długim czacie zostaje tylko około 500 ostatnich. Własną wiadomość możesz usunąć dla wszystkich.</li>
+<li>Plik na czacie usuwamy po 7 dniach albo od razu, gdy usuniesz wiadomość. Nie trafia do kopii zapasowych.</li>
+<li>Gdy zgłoszony post lub wydarzenie zostanie zmienione albo usunięte, moderator widzi zgłoszoną wersję do czasu rozpatrzenia, najdłużej 30 dni.</li>
+<li>Na wypadek awarii robimy kopię tablicy oraz zaszyfrowaną kopię czatów i bibliotek. Usunięte rzeczy znikają z niej przy następnej kopii, zwykle w ciągu jednego dnia. Po usunięciu konta starą kopię kasujemy od razu.</li>
+<li>Profil, biblioteka i pozostałe dane zostają do usunięcia konta. Logowanie jest ważne najwyżej 30 dni.</li></ul>
+<h2>Usunięcie i twoje prawa</h2>
+<p>Konto usuniesz w <b>Profil → Ustawienia → Usuń konto</b>. Zostaną tylko skrót numeru konta i losowy znacznik, aby nie dało się użyć starych logowań. Jeśli moderator zamknął konto, przy skrócie zostanie też ta informacja. Czaty prywatne znikną również u drugiej osoby, a z grup znikną twoje wiadomości. Przetwarzamy dane, aby świadczyć usługę, z której korzystasz, i aby ją zabezpieczać. Możesz poprosić nas o dostęp do danych, ich kopię, poprawienie, usunięcie lub ograniczenie albo wnieść sprzeciw. Skargę możesz złożyć w <a href="https://uoou.gov.cz/">czeskim urzędzie ochrony danych osobowych</a>.</p>
+<h2>Zasady społeczności</h2>
+<p>Nie tolerujemy nękania, gróźb, nienawiści, treści seksualnych, spamu, oszustw, publikowania cudzych danych osobowych ani niczego niezgodnego z prawem. Przed publikacją nasz serwer automatycznie sprawdza teksty i odrzuca obelgi, groźby i spam seksualny. Post, komentarz, relację, wydarzenie lub wiadomość na czacie zgłosisz przyciskiem z flagą. Użytkownika zablokujesz w jego profilu. W innych sprawach napisz do nas e-mail. Treści łamiące zasady możemy usunąć, a konto zamknąć. Od zamknięcia możesz odwołać się e-mailem.</p>
+</article>
+
+<article lang="zh" hidden>
+<h1>隐私政策与规则</h1><p class="date">自 2026 年 12 月 28 日起生效。本文为译文，以<a href="/privacy.html?lang=cs">捷克语版本</a>为准。</p>
+<p>Folio Campus 是独立的学生项目，并非查理大学的官方服务。个人数据由 Yurii Shepeliak（Folio Campus 项目）负责。联系方式：<a href="mailto:sharapajura@icloud.com">sharapajura@icloud.com</a>。本服务面向大学生，不面向 15 岁以下的儿童。</p>
+<h2>我们保存什么</h2><ul>
+<li><b>登录。</b>Google 只向我们提供一个技术性的账户编号，我们保存它的哈希值。我们不会向 Google 索取你的邮箱或姓名。对于通行密钥，我们只保存其公开部分。你的指纹和面部信息绝不会离开你的设备。</li>
+<li><b>个人资料。</b>你选择的名字、院系，以及你自愿添加的照片、个人简介和社交账号链接。</li>
+<li><b>内容。</b>帖子、评论、投票、动态故事、活动、收藏、举报、文献库、好友、好友请求、屏蔽名单，以及你写给我们的反馈，连同设备类型、浏览器和窗口大小。</li>
+<li><b>消息。</b>私聊和群聊、聊天成员以及被举报的消息。文字使用我们服务器上的密钥加密保存。这不是端到端加密：管理服务器的人在技术上可以读取。你发到聊天中的文件也以同样方式保存。</li>
+<li><b>双重验证。</b>如果你开启它，我们会加密保存其密钥。</li>
+<li><b>防止滥用。</b>我们会统计登录尝试次数和上传照片的数量。对于 IP 地址，我们只保存哈希值，最长一天。</li></ul>
+<p>我们没有广告、跟踪或分析工具，也不出售数据。Cookie 仅用于登录。浏览器还会保存语言、外观、通知设置，以及你看过的照片（保存几天）。</p>
+<h2>谁能看到什么</h2>
+<p>所有已登录的用户都能看到你的个人资料和内容。他们可以通过名字或 @用户名找到你，并向你发送消息请求或好友请求。其他人看不到你的好友列表。对于考试，所有人都能看到参加人数，但只有同样参加的人才能看到名字。扫描你个人二维码的人可以立即成为你的好友。你可以随时更换二维码。只有聊天成员能看到其中的消息和文件。当你报名活动或加入小组时，也能看到它的聊天，包括之前的消息和文件。如果有人举报某条消息，管理员只会看到这一条。收藏、文献库和屏蔽名单只有你自己能看到。<b>匿名帖子会对其他人隐藏你的名字，但在服务器上仍与你的账户关联</b>，以便可以删除帖子，也便于我们处理滥用行为。</p>
+<h2>谁处理数据</h2><ul>
+<li><b>Vercel</b>（美国）运行网站和存储，也会处理 IP 地址等技术数据。数据可能在欧盟以外处理。</li>
+<li><b>Upstash</b>（美国）以加密形式保存聊天、文献库、包含个人资料的动态，以及登录记录的副本。</li>
+<li><b>Google</b>，如果你通过它登录。</li>
+<li><b>UKAŽ 和 Crossref</b> 会收到你在图书馆中搜索的文字，但不会收到你的账户信息。</li></ul>
+<h2>保存多久</h2><ul>
+<li>帖子在 60 天后删除；如有人收藏，则在 180 天后删除。如果动态已满，可能会更早删除。</li>
+<li>动态故事在 24 小时后消失，有日期的活动在开始一天后消失。它们的聊天会作为群聊继续保留。</li>
+<li>反馈在处理完毕或你删除账号时删除。90 天后不再显示，并在下一次加载动态时删除。如果列表已满，新的反馈会替换最早的一条。</li>
+<li>消息最迟在聊天停止活动 180 天后删除。较长的聊天只保留最近约 500 条消息。你可以为所有人删除自己的消息。</li>
+<li>聊天中的文件在 7 天后删除；如果你删除消息，文件会立即删除。文件不会进入备份。</li>
+<li>如果作者修改或删除了被举报的帖子或活动，在举报处理完毕之前，管理员仍可看到被举报的版本，最长 30 天。</li>
+<li>为防故障，我们会备份动态，并加密备份聊天和文献库。已删除的内容会在下一次备份时从中消失，通常在一天之内。你删除账号后，我们会立即删除旧备份。</li>
+<li>个人资料、文献库和其他数据会保存到你删除账号为止。一次登录最长有效 30 天。</li></ul>
+<h2>删除数据与你的权利</h2>
+<p>你可以在<b>个人资料 → 设置 → 删除账号</b>中删除账号。只会留下账户编号的哈希值和一个随机标记，以防旧的登录被继续使用。如果账号是被管理员关闭的，该信息也会与哈希值一起保留。私聊也会从对方那里消失，你的消息会从群组中消失。我们处理数据是为了提供你使用的服务并保障其安全。你可以要求我们提供数据访问、副本、更正、删除或限制处理，也可以反对处理。你可以向<a href="https://uoou.gov.cz/">捷克个人数据保护局</a>投诉。</p>
+<h2>社区规则</h2>
+<p>我们不容忍欺凌、威胁、仇恨、色情内容、垃圾信息、诈骗、公开他人个人数据以及任何违法行为。文字在发布前会由我们的服务器自动检查，侮辱、威胁和色情垃圾信息会被拒绝。你可以用旗帜按钮举报帖子、评论、动态故事、活动或聊天消息，也可以在对方的个人资料中屏蔽该用户。其他问题请发邮件给我们。我们可能会删除违反规则的内容并关闭账号。如有异议，可以通过邮件提出。</p>
+</article>
 </main>
 <script>
-const select=document.getElementById('lang'),known=['cs','en','ru','uk']
+const select=document.getElementById('lang'),known=[...select.options].map(o=>o.value)
 let saved={}
 try{saved=localStorage}catch{}
 const wish=[new URLSearchParams(location.search).get('lang'),saved.folioLang,(navigator.language||'').slice(0,2)].find(x=>known.includes(x))||'en'

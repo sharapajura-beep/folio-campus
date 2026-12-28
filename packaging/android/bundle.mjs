@@ -16,7 +16,7 @@ html=patch(html,/^ <label class="prefRow themeRow">.*<\/label>$/m,'')
 html=patch(html,/^  \$\('prefTheme'\).*\n.*prefTheme.*$/m,'')
 html=patch(html,/<form class=prefLogout.*?<\/form>/,`<a class=prefLogout href="/online">\${({cs:'Další možnosti přihlášení',ru:'Другие способы входа',uk:'Інші способи входу',de:'Andere Anmeldemöglichkeiten',sk:'Ďalšie možnosti prihlásenia',es:'Otras formas de entrar',fr:'Autres modes de connexion',pl:'Inne sposoby logowania',zh:'其他登录方式'}[lang]||'Other sign-in options')}</a>`)
 html=patch(html,/^ if\(op==='install'\).*$/m," if(op==='install')return location.assign('/appearance')")
-html=patch(html,"t('Jak přidat aplikaci','Как установить')","({cs:'Vzhled',ru:'Оформление'}[lang]||'Appearance')")
+html=patch(html,"t('Jak přidat aplikaci','Как установить')","({cs:'Vzhled',en:'Appearance',ru:'Оформление',uk:'Оформлення',sk:'Vzhľad',de:'Darstellung',es:'Aspecto',fr:'Apparence',pl:'Wygląd',zh:'外观'}[lang]||'Appearance')")
 // The apps have no server for the font files, so the page carries them.
 for(const name of ['latin','latin-ext','cyrillic']){
  const font=await readFile(new URL('../../public/manrope-'+name+'.woff2',import.meta.url))

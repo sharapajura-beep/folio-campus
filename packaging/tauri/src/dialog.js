@@ -15,7 +15,7 @@ function folioDialog(title,choices){
   box.append(b)
  }
  for(const [text,link,on] of choices)row(tr(text),()=>{box.close();location.assign(link)},on)
- row(choices.length?tr({en:'Close',cs:'Zavřít',ru:'Закрыть',uk:'Закрити'}):'OK',()=>box.close())
+ row(choices.length?tr({en:'Close',cs:'Zavřít',ru:'Закрыть',uk:'Закрити',sk:'Zavrieť',de:'Schließen',es:'Cerrar',fr:'Fermer',pl:'Zamknij',zh:'关闭'}):'OK',()=>box.close())
  if(!choices.length)box.lastChild.style.cssText+=';text-align:center;background:var(--tint);font-weight:700'
  box.onclose=()=>box.remove()
  document.body.append(box)

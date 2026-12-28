@@ -1,0 +1,124 @@
+en|uk|sk|de|es|fr|pl|zh
+System theme|Системна тема|Systémový motív|Systemdesign|Tema del sistema|Thème du système|Motyw systemowy|跟随系统
+Light theme|Світла тема|Svetlý motív|Helles Design|Tema claro|Thème clair|Jasny motyw|浅色主题
+Dark theme|Темна тема|Tmavý motív|Dunkles Design|Tema oscuro|Thème sombre|Ciemny motyw|深色主题
+Indigo|Індиго|Indigová|Indigo|Índigo|Indigo|Indygo|靛蓝
+Ocean|Океан|Oceánová|Ozean|Océano|Océan|Ocean|海蓝
+Mint|М’ята|Mätová|Minze|Menta|Menthe|Mięta|薄荷绿
+Amber|Бурштин|Jantárová|Bernstein|Ámbar|Ambre|Bursztyn|琥珀色
+Carmine|Кармін|Karmínová|Karmin|Carmín|Carmin|Karmin|胭脂红
+Appearance|Оформлення|Vzhľad|Darstellung|Aspecto|Apparence|Wygląd|外观
+Close|Закрити|Zavrieť|Schließen|Cerrar|Fermer|Zamknij|关闭
+Link copied|Посилання скопійовано|Odkaz je skopírovaný|Link kopiert|Enlace copiado|Lien copié|Link skopiowany|链接已复制
+Could not open Folio|Не вдалося відкрити Folio|Folio sa nepodarilo otvoriť|Folio ließ sich nicht öffnen|No se ha podido abrir Folio|Impossible d’ouvrir Folio|Nie udało się otworzyć Folio|无法打开 Folio
+Try again|Спробувати ще раз|Skúsiť znova|Erneut versuchen|Reintentar|Réessayer|Spróbuj ponownie|重试
+Demo|Демо|Ukážka|Demo|Demo|Démo|Demo|演示
+Confirm|Підтвердити|Potvrdiť|Bestätigen|Confirmar|Confirmer|Potwierdź|确认
+Cancel|Скасувати|Zrušiť|Abbrechen|Cancelar|Annuler|Anuluj|取消
+Folder name|Назва папки|Názov priečinka|Ordnername|Nombre de la carpeta|Nom du dossier|Nazwa folderu|文件夹名称
+Create folder|Створити папку|Vytvoriť priečinok|Ordner erstellen|Crear carpeta|Créer un dossier|Utwórz folder|新建文件夹
+Rename|Перейменувати|Premenovať|Umbenennen|Cambiar el nombre|Renommer|Zmień nazwę|重命名
+Save|Зберегти|Uložiť|Speichern|Guardar|Enregistrer|Zapisz|保存
+Choose a unique name|Потрібна унікальна назва|Zvoľ jedinečný názov|Wähle einen anderen Namen|Elige un nombre distinto|Choisis un autre nom|Wybierz inną nazwę|请使用不重复的名称
+My library|Моя бібліотека|Moja knižnica|Meine Bibliothek|Mi biblioteca|Ma bibliothèque|Moja biblioteka|我的文献库
+Remove|Прибрати|Odobrať|Entfernen|Quitar|Retirer|Usuń|移除
+All fields|Усі поля|Všetky polia|Alle Felder|Todos los campos|Tous les champs|Wszystkie pola|所有字段
+Title|Назва|Názov|Titel|Título|Titre|Tytuł|标题
+Author|Автор|Autor|Autor|Autor|Auteur|Autor|作者
+Search|Шукати|Hľadať|Suchen|Buscar|Chercher|Szukaj|搜索
+My library · |Моя бібліотека · |Moja knižnica · |Meine Bibliothek · |Mi biblioteca · |Ma bibliothèque · |Moja biblioteka · |我的文献库 · 
++ Folder|+ Папка|+ Priečinok|+ Ordner|+ Carpeta|+ Dossier|+ Folder|+ 文件夹
+All items|Усі матеріали|Všetky položky|Alle Einträge|Todos los elementos|Tous les éléments|Wszystkie pozycje|全部文献
+Delete|Видалити|Zmazať|Löschen|Eliminar|Supprimer|Usuń|删除
+Delete folder?|Видалити папку?|Zmazať priečinok?|Ordner löschen?|¿Eliminar la carpeta?|Supprimer le dossier ?|Usunąć folder?|要删除文件夹吗？
+Articles will stay in your library.|Статті залишаться в бібліотеці.|Články zostanú v knižnici.|Die Artikel bleiben in der Bibliothek.|Los artículos seguirán en la biblioteca.|Les articles restent dans la bibliothèque.|Artykuły zostaną w bibliotece.|文献会保留在文献库中。
+Enter a topic, title or author|Введи тему, назву або автора|Zadaj tému, názov alebo autora|Gib Thema, Titel oder Autor ein|Escribe un tema, título o autor|Saisis un sujet, un titre ou un auteur|Wpisz temat, tytuł lub autora|请输入主题、标题或作者
+No response · retry|Немає відповіді · повторити|Bez odozvy · skúsiť znova|Keine Antwort · erneut versuchen|Sin respuesta · reintentar|Pas de réponse · réessayer|Brak odpowiedzi · spróbuj ponownie|没有响应 · 重试
+Results · |Знайдено · |Výsledky · |Ergebnisse · |Resultados · |Résultats · |Wyniki · |结果 · 
+Back|Назад|Späť|Zurück|Atrás|Retour|Wstecz|返回
+Next|Далі|Ďalej|Weiter|Siguiente|Suivant|Dalej|下一页
+Save a search result to this folder|Збережи статтю з пошуку в цю папку|Ulož do tohto priečinka článok z hľadania|Speichere ein Suchergebnis in diesem Ordner|Guarda en esta carpeta un resultado de búsqueda|Enregistre un résultat de recherche dans ce dossier|Zapisz w tym folderze artykuł z wyszukiwania|将搜索结果保存到此文件夹
+In folders|У папках|V priečinkoch|In Ordnern|En carpetas|Dans des dossiers|W folderach|已在文件夹中
+Open|Відкрити|Otvoriť|Öffnen|Abrir|Ouvrir|Otwórz|打开
+No app can open this link|Немає застосунку для цього посилання|Tento odkaz sa nedá otvoriť v žiadnej aplikácii|Keine App kann diesen Link öffnen|Ninguna aplicación puede abrir este enlace|Aucune application ne peut ouvrir ce lien|Żadna aplikacja nie otworzy tego linku|没有应用可以打开此链接
+Share to feed|Поділитися в стрічці|Zdieľať na nástenke|Als Beitrag teilen|Compartir en el muro|Partager dans le fil|Udostępnij na tablicy|分享到动态
+Me|Я|Ja|Ich|Yo|Moi|Ja|我
+Feed|Стрічка|Nástenka|Beiträge|Muro|Fil|Tablica|动态
+Campus|Кампус|Kampus|Campus|Campus|Campus|Kampus|校园
+Library|Бібліотека|Knižnica|Bibliothek|Biblioteca|Bibliothèque|Biblioteka|图书馆
+Saved|Збережене|Uložené|Gemerkt|Guardados|Favoris|Zapisane|收藏
+Profile|Профіль|Profil|Profil|Perfil|Profil|Profil|个人资料
+All|Усе|Všetko|Alle|Todo|Tout|Wszystko|全部
+Study|Навчання|Štúdium|Studium|Estudios|Études|Studia|学习
+Events|Події|Podujatia|Events|Eventos|Événements|Wydarzenia|活动
+Marketplace|Барахолка|Bazár|Marktplatz|Mercado|Marché|Giełda|二手市场
+Groups|Групи|Skupiny|Gruppen|Grupos|Groupes|Grupy|小组
+Mine|Мої|Moje|Meine|Míos|Les miens|Moje|我的
+Psychology|Психологія|Psychológia|Psychologie|Psicología|Psychologie|Psychologia|心理学
+Research|Дослідження|Výskum|Forschung|Investigación|Recherche|Badania|科研
+Languages|Мови|Jazyky|Sprachen|Idiomas|Langues|Języki|语言
+Posts|Дописи|Príspevky|Beiträge|Publicaciones|Publications|Posty|帖子
+Anonymous|Без імені|Bez mena|Ohne Namen|Sin nombre|Sans nom|Bez imienia|匿名
+Meetups|Зустрічі|Stretnutia|Treffen|Encuentros|Rencontres|Spotkania|聚会
+You|Ти|Ty|Du|Tú|Toi|Ty|你
+Settings|Налаштування|Nastavenia|Einstellungen|Ajustes|Paramètres|Ustawienia|设置
+Back to profile|До профілю|Späť na profil|Zurück zum Profil|Volver al perfil|Retour au profil|Wróć do profilu|返回个人资料
+What would you like to share?|Чим хочеш поділитися?|Čo chceš zdieľať?|Was möchtest du teilen?|¿Qué quieres compartir?|Que souhaites-tu partager ?|Co chcesz udostępnić?|想分享什么？
+Search · |Пошук · |Hľadať · |Suche · |Buscar · |Recherche · |Szukaj · |搜索 · 
+Topic, author or article title|Тема, автор або назва статті|Téma, autor alebo názov článku|Thema, Autor oder Titel|Tema, autor o título del artículo|Sujet, auteur ou titre de l’article|Temat, autor lub tytuł artykułu|主题、作者或文献标题
+New|Нові|Nové|Neu|Nuevas|Nouveau|Nowe|最新
+Top|Топ|Top|Top|Top|Top|Top|最佳
+Charles University · Demo|Карлів університет · Демо|Univerzita Karlova · Ukážka|Karls-Universität · Demo|Universidad Carolina · Demo|Université Charles · Démo|Uniwersytet Karola · Demo|查理大学 · 演示
+My posts|Мої дописи|Moje príspevky|Meine Beiträge|Mis publicaciones|Mes publications|Moje posty|我的帖子
++ Create|+ Створити|+ Vytvoriť|+ Erstellen|+ Crear|+ Créer|+ Utwórz|+ 创建
++ Post|+ Допис|+ Príspevok|+ Beitrag|+ Publicar|+ Publier|+ Post|+ 发帖
+Language|Мова|Jazyk|Sprache|Idioma|Langue|Język|语言
+Edit name · |Змінити ім’я · |Upraviť meno · |Name ändern · |Cambiar el nombre · |Modifier le nom · |Zmień imię · |修改名字 · 
+System|Системна|Systémový|System|Del sistema|Système|Systemowy|系统
+Light|Світла|Svetlý|Hell|Claro|Clair|Jasny|浅色
+Dark|Темна|Tmavý|Dunkel|Oscuro|Sombre|Ciemny|深色
+Accent colour · |Колір акценту · |Farba zvýraznenia · |Akzentfarbe · |Color de acento · |Couleur d’accent · |Kolor akcentu · |强调色 · 
+Profile name|Ім’я профілю|Meno na profile|Profilname|Nombre del perfil|Nom du profil|Nazwa profilu|个人资料名称
+Enter a name|Введи ім’я|Zadaj meno|Gib einen Namen ein|Escribe un nombre|Saisis un nom|Wpisz imię|请输入名字
+Event|Подія|Akcia|Event|Evento|Événement|Wydarzenie|活动
+Group|Група|Skupina|Gruppe|Grupo|Groupe|Grupa|小组
+Location, time and details|Місце, час і опис|Miesto, čas a popis|Ort, Zeit und Beschreibung|Lugar, hora y descripción|Lieu, heure et description|Miejsce, czas i opis|地点、时间和说明
+New meetup|Нова зустріч|Nové stretnutie|Neues Treffen|Nuevo encuentro|Nouvelle rencontre|Nowe spotkanie|新聚会
+New post|Новий допис|Nový príspevok|Neuer Beitrag|Nueva publicación|Nouvelle publication|Nowy post|新帖子
+Demo · only on this device|Демо · лише на цьому пристрої|Ukážka · len v tomto zariadení|Demo · nur auf diesem Gerät|Demo · solo en este dispositivo|Démo · uniquement sur cet appareil|Demo · tylko na tym urządzeniu|演示 · 仅保存在此设备
+Publish|Опублікувати|Zverejniť|Veröffentlichen|Publicar|Publier|Opublikuj|发布
+Enter some text|Введи текст|Zadaj text|Gib einen Text ein|Escribe un texto|Saisis un texte|Wpisz tekst|请输入文字
+Published on this device|Опубліковано на пристрої|Zverejnené v tomto zariadení|Auf diesem Gerät veröffentlicht|Publicado en este dispositivo|Publié sur cet appareil|Opublikowano na tym urządzeniu|已在此设备上发布
+Remove bookmark|Прибрати зі збереженого|Odobrať záložku|Lesezeichen entfernen|Quitar de guardados|Retirer des favoris|Usuń z zapisanych|取消收藏
+Bookmark|Зберегти|Uložiť do záložiek|Lesezeichen setzen|Guardar|Ajouter aux favoris|Zapisz|收藏
+Leave|Скасувати запис|Odhlásiť sa|Abmelden|Desapuntarse|Se désinscrire|Wypisz się|取消报名
+Join|Записатися|Prihlásiť sa|Anmelden|Apuntarse|S’inscrire|Zapisz się|报名
+Like|Подобається|Páči sa mi|Gefällt mir|Me gusta|J’aime|Lubię to|喜欢
+Unlike|Прибрати вподобання|Už sa mi nepáči|Gefällt mir nicht mehr|Ya no me gusta|Je n’aime plus|Już nie lubię|取消喜欢
+No results|Нічого не знайдено|Žiadne výsledky|Keine Treffer|Sin resultados|Aucun résultat|Brak wyników|没有结果
+No bookmarks yet|Поки нічого не збережено|Zatiaľ žiadne záložky|Noch keine Lesezeichen|Aún no hay guardados|Pas encore de favoris|Brak zapisanych|还没有收藏
+Nothing here yet|Поки тут порожньо|Zatiaľ tu nič nie je|Hier ist noch nichts|Aquí aún no hay nada|Rien ici pour l’instant|Na razie nic tu nie ma|这里还没有内容
+Your campus meetups will appear here.|Тут з’являться твої зустрічі з кампусу.|Tu sa zobrazia tvoje stretnutia z kampusu.|Hier erscheinen deine Treffen vom Campus.|Aquí aparecerán tus encuentros del campus.|Tes rencontres du campus apparaîtront ici.|Tu pojawią się twoje spotkania z kampusu.|你的校园聚会会显示在这里。
+Select Anonymous when posting.|Обери «Без імені» під час публікації.|Pri zverejnení zvoľ Bez mena.|Wähle beim Veröffentlichen „Ohne Namen“.|Elige «Sin nombre» al publicar.|Choisis « Sans nom » en publiant.|Przy publikowaniu wybierz „Bez imienia”.|发布时选择“匿名”。
+Write your first post.|Напиши перший допис.|Napíš svoj prvý príspevok.|Schreib deinen ersten Beitrag.|Escribe tu primera publicación.|Écris ta première publication.|Napisz pierwszy post.|写下你的第一个帖子。
+Try a different search or filter.|Зміни запит або фільтр.|Skús iné hľadanie alebo filter.|Versuch es mit einer anderen Suche oder einem anderen Filter.|Prueba otra búsqueda u otro filtro.|Essaie une autre recherche ou un autre filtre.|Zmień wyszukiwanie lub filtr.|请尝试其他关键词或筛选条件。
+Tap the bookmark on a card to save it here.|Натисни закладку на картці, щоб зберегти її тут.|Ťukni na záložku na karte a uložíš ju sem.|Tippe auf das Lesezeichen einer Karte, um sie hier zu speichern.|Toca el marcador de una tarjeta para guardarla aquí.|Touche le marque-page d’une carte pour l’enregistrer ici.|Stuknij zakładkę na karcie, aby zapisać ją tutaj.|点击卡片上的书签即可收藏到这里。
+Write a post or join a meetup on campus.|Напиши допис або запишися на зустріч у кампусі.|Napíš príspevok alebo sa prihlás na stretnutie v kampuse.|Schreib einen Beitrag oder melde dich zu einem Treffen auf dem Campus an.|Escribe una publicación o apúntate a un encuentro en el campus.|Écris une publication ou inscris-toi à une rencontre sur le campus.|Napisz post albo zapisz się na spotkanie na kampusie.|发个帖子，或报名参加校园聚会。
+Open campus|Відкрити кампус|Otvoriť kampus|Campus öffnen|Abrir el campus|Ouvrir le campus|Otwórz kampus|打开校园
+Write a post|Написати допис|Napísať príspevok|Beitrag schreiben|Escribir una publicación|Écrire une publication|Napisz post|写帖子
+Reset|Скинути|Obnoviť|Zurücksetzen|Restablecer|Réinitialiser|Wyczyść|重置
+Open feed|Відкрити стрічку|Otvoriť nástenku|Beiträge öffnen|Abrir el muro|Ouvrir le fil|Otwórz tablicę|打开动态
+A browser is required to sign in|Для входу потрібен браузер|Na prihlásenie je potrebný prehliadač|Zum Anmelden brauchst du einen Browser|Necesitas un navegador para iniciar sesión|Il faut un navigateur pour se connecter|Do logowania potrzebna jest przeglądarka|登录需要浏览器
+Start sign-in again in the app|Почни вхід знову із застосунку|Začni prihlásenie znova v aplikácii|Starte die Anmeldung in der App neu|Vuelve a iniciar sesión desde la aplicación|Recommence la connexion depuis l’application|Rozpocznij logowanie ponownie w aplikacji|请在应用中重新开始登录
+Sign-in failed. Try again.|Вхід не завершено. Спробуй ще раз.|Prihlásenie sa nepodarilo. Skús to znova.|Anmeldung fehlgeschlagen. Versuch es noch einmal.|No se ha podido iniciar sesión. Prueba otra vez.|La connexion a échoué. Réessaie.|Logowanie nie powiodło się. Spróbuj ponownie.|登录失败，请重试。
+Could not save your session|Не вдалося зберегти сеанс|Reláciu sa nepodarilo uložiť|Die Sitzung konnte nicht gespeichert werden|No se ha podido guardar la sesión|Impossible d’enregistrer la session|Nie udało się zapisać sesji|无法保存会话
+Refresh|Оновити|Obnoviť|Aktualisieren|Actualizar|Actualiser|Odśwież|刷新
+Sign in with Google|Увійти через Google|Prihlásiť sa cez Google|Mit Google anmelden|Entrar con Google|Se connecter avec Google|Zaloguj się przez Google|使用 Google 登录
+Other sign-in options|Інші способи входу|Ďalšie možnosti prihlásenia|Andere Anmeldemöglichkeiten|Otras formas de entrar|Autres modes de connexion|Inne sposoby logowania|其他登录方式
+Demo on this Mac|Демо на цьому Mac|Ukážka na tomto Macu|Demo auf diesem Mac|Demo en este Mac|Démo sur ce Mac|Demo na tym Macu|在此 Mac 上演示
+Theme|Тема|Motív|Design|Tema|Thème|Motyw|主题
+Accent colour|Колір акценту|Farba zvýraznenia|Akzentfarbe|Color de acento|Couleur d’accent|Kolor akcentu|强调色
+Could not load the page.|Не вдалося завантажити сторінку.|Stránku sa nepodarilo načítať.|Die Seite konnte nicht geladen werden.|No se ha podido cargar la página.|Impossible de charger la page.|Nie udało się wczytać strony.|无法加载页面。
+Apply|Застосувати|Použiť|Anwenden|Aplicar|Appliquer|Zastosuj|应用
+Start sign-in again.|Почни вхід знову.|Začni prihlásenie znova.|Starte die Anmeldung neu.|Vuelve a iniciar sesión.|Recommence la connexion.|Rozpocznij logowanie ponownie.|请重新开始登录。
+Could not open the sign-in window.|Не вдалося відкрити вікно входу.|Prihlasovacie okno sa nepodarilo otvoriť.|Das Anmeldefenster ließ sich nicht öffnen.|No se ha podido abrir la ventana de inicio de sesión.|Impossible d’ouvrir la fenêtre de connexion.|Nie udało się otworzyć okna logowania.|无法打开登录窗口。

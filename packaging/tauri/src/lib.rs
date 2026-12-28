@@ -118,8 +118,21 @@ fn dialog(app: &AppHandle, title: Value, choices: Value) {
         let _ = window.eval(format!("({script})({title},{choices})"));
     }
 }
-fn message(app: &AppHandle, en: &str, cs: &str, ru: &str, uk: &str) {
-    dialog(app, json!({"en": en, "cs": cs, "ru": ru, "uk": uk}), json!([]));
+/// One text in every language of the app: the rest of the translations is in packaging/words.txt.
+fn words(en: &str, cs: &str, ru: &str) -> Value {
+    let mut rows = include_str!("../../words.txt").lines().map(|line| line.split('|').collect::<Vec<_>>());
+    // The first row names the languages.
+    let names = rows.next().unwrap_or_default();
+    let mut all = json!({"en": en, "cs": cs, "ru": ru});
+    if let Some(row) = rows.find(|row| row[0] == en) {
+        for (name, text) in names.iter().zip(row) {
+            all[*name] = json!(text);
+        }
+    }
+    all
+}
+fn message(app: &AppHandle, en: &str, cs: &str, ru: &str) {
+    dialog(app, words(en, cs, ru), json!([]));
 }
 
 fn style(app: &AppHandle) {
@@ -176,15 +189,15 @@ fn appearance(app: &AppHandle, url: &Url) {
         return style(app);
     }
     let names = [
-        json!({"en": "System theme", "cs": "Systémový motiv", "ru": "Системная тема", "uk": "Системна тема"}),
-        json!({"en": "Light theme", "cs": "Světlý motiv", "ru": "Светлая тема", "uk": "Світла тема"}),
-        json!({"en": "Dark theme", "cs": "Tmavý motiv", "ru": "Тёмная тема", "uk": "Темна тема"}),
+        words("System theme", "Systémový motiv", "Системная тема"),
+        words("Light theme", "Světlý motiv", "Светлая тема"),
+        words("Dark theme", "Tmavý motiv", "Тёмная тема"),
         json!("Folio"),
-        json!({"en": "Indigo", "cs": "Indigová", "ru": "Индиго", "uk": "Індиго"}),
-        json!({"en": "Ocean", "cs": "Oceánská", "ru": "Океан", "uk": "Океан"}),
-        json!({"en": "Mint", "cs": "Mátová", "ru": "Мята", "uk": "М’ята"}),
-        json!({"en": "Amber", "cs": "Jantarová", "ru": "Янтарь", "uk": "Бурштин"}),
-        json!({"en": "Carmine", "cs": "Karmínová", "ru": "Кармин", "uk": "Кармін"}),
+        words("Indigo", "Indigová", "Индиго"),
+        words("Ocean", "Oceánská", "Океан"),
+        words("Mint", "Mátová", "Мята"),
+        words("Amber", "Jantarová", "Янтарь"),
+        words("Carmine", "Karmínová", "Кармин"),
     ];
     let (mode, tone) = (shell.number("mode"), shell.number("tone"));
     let choices: Vec<Value> = names
@@ -197,7 +210,7 @@ fn appearance(app: &AppHandle, url: &Url) {
         .collect();
     dialog(
         app,
-        json!({"en": "Appearance", "cs": "Vzhled", "ru": "Оформление", "uk": "Оформлення"}),
+        words("Appearance", "Vzhled", "Оформление"),
         json!(choices),
     );
 }
@@ -234,7 +247,7 @@ fn login(app: &AppHandle, google: bool) {
     }
     #[cfg(desktop)]
     if app.opener().open_url(address, None::<&str>).is_err() {
-        message(app, "A browser is required to sign in", "K přihlášení je potřeba prohlížeč", "Для входа нужен браузер", "Для входу потрібен браузер");
+        message(app, "A browser is required to sign in", "K přihlášení je potřeba prohlížeč", "Для входа нужен браузер");
     }
 }
 /// Returns the one-time code only when the link answers the current sign-in attempt.
@@ -256,7 +269,7 @@ fn receive(app: &AppHandle, address: &str) {
         code.and_then(|code| Some((code, attempt.take()?.verifier)))
     };
     let Some((code, verifier)) = ready else {
-        return message(app, "Start sign-in again in the app", "Spusťte přihlášení znovu v aplikaci", "Начни вход заново из приложения", "Почніть вхід знову із застосунку");
+        return message(app, "Start sign-in again in the app", "Spusťte přihlášení znovu v aplikaci", "Начни вход заново из приложения");
     };
     let app = app.clone();
     // Cookies must not be changed on the window thread: WebView2 would lock up.
@@ -265,7 +278,7 @@ fn receive(app: &AppHandle, address: &str) {
         if done.is_some() {
             open(&app, &format!("{SITE}/api/campus"));
         } else {
-            message(&app, "Sign-in failed. Try again.", "Přihlášení se nezdařilo. Zkuste to znovu.", "Вход не завершён. Повтори попытку.", "Вхід не завершено. Спробуйте ще раз.");
+            message(&app, "Sign-in failed. Try again.", "Přihlášení se nezdařilo. Zkuste to znovu.", "Вход не завершён. Повтори попытку.");
         }
     });
 }
@@ -539,6 +552,16 @@ mod tests {
         ] {
             assert_eq!(place(address), Page::Other, "{address}");
         }
+    }
+    #[test]
+    fn small_windows_speak_all_ten_languages() {
+        let all = words("Close", "Zavřít", "Закрыть");
+        for language in LANGUAGES {
+            assert!(all[language].as_str().is_some_and(|text| !text.is_empty()), "{language}");
+        }
+        assert_eq!((&all["en"], &all["cs"], &all["ru"]), (&json!("Close"), &json!("Zavřít"), &json!("Закрыть")));
+        assert_eq!((&all["de"], &all["zh"]), (&json!("Schließen"), &json!("关闭")));
+        assert_eq!(all.as_object().unwrap().len(), LANGUAGES.len());
     }
     #[test]
     fn code_is_accepted_only_for_the_current_attempt() {

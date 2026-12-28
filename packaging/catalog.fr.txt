@@ -1,0 +1,9 @@
+0|p1|Anna Nováková · PedF|Qui prépare l’examen de psychologie ?|On se retrouve en salle de lecture. J’apporte des fiches, apportez vos questions !
+0|p2|Marek Svoboda · FF|Prague, appareil photo en main|On cherche du monde pour ce week-end. Un téléphone suffit. Rendez-vous devant le Carolinum.
+0|p3|Sofie Horáková · FSV|Où travailler au calme entre les cours ?|Vous connaissez un endroit calme près de la fac où brancher mon ordinateur ?
+1|c1|Réviser ensemble · PedF|Révisions de psychologie|Mercredi, 16:00 · Salle de lecture, table 4. On revoit les questions d’examen.
+1|c2|Événement · FF|Balade photo dans la Vieille Ville|Samedi, 11:00 · Carolinum. Rendez-vous à l’entrée principale.
+1|c3|Groupe · Toutes les facultés|Le tchèque autour d’un café|Jeudi, 17:30 · Café de l’université. Conversation pour débutants.
+2|b1|Psychologie · Notes|Mémoriser plus longtemps|Ferme tes notes et écris trois idées clés de mémoire. Vérifie tes réponses et revois les questions les plus difficiles demain, dans trois jours et dans une semaine.
+2|b2|Recherche · Guide|Comment lire un article scientifique|Trouve la question de recherche. Compare les conclusions aux données, vérifie la taille de l’échantillon et note les limites de la méthode.
+2|b3|Langues · Lexique|Le tchèque à l’université|Rozvrh — emploi du temps. Zápočet — validation du cours. Zkouška — examen. Konzultační hodiny — heures de permanence. Studijní oddělení — service de la scolarité.

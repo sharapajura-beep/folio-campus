@@ -13,7 +13,7 @@ echo '<inset xmlns:android="http://schemas.android.com/apk/res/android" android:
 echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/crimson"/><foreground android:drawable="@drawable/mark"/></adaptive-icon>' >"$res/mipmap-anydpi-v26/folio.xml"
 cp packaging/android/icons/*.xml "$res/drawable/"
 aapt2 compile --dir "$res" -o "$work/res.zip"
-cp packaging/catalog*.txt public/{32,180,192,512}.png public/manifest.webmanifest public/glass.js packaging/android/mobile.js "$work/assets/"
+cp packaging/catalog*.txt packaging/words.txt public/{32,180,192,512}.png public/manifest.webmanifest public/glass.js packaging/android/mobile.js "$work/assets/"
 FOLIO_DEMO_OUT="$work/assets" node scripts/build-demo.mjs
 node packaging/android/bundle.mjs "$work/assets"
 version=$(node -p "require('./package.json').version")

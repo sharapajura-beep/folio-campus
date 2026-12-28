@@ -82,6 +82,7 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
         prefs=getSharedPreferences("presentation",MODE_PRIVATE);
+        FolioLanguage.load(this);
         TABS=new String[]{tr("Feed","Nástěnka","Лента"),tr("Campus","Kampus","Кампус"),tr("Library","Knihovna","Библиотека"),tr("Saved","Uložené","Закладки"),tr("Profile","Profil","Профиль")};
         FILTERS=new String[][]{{tr("All","Vše","Все"),tr("Study","Studium","Учёба"),tr("Events","Akce","События"),tr("Campus","Kampus","Кампус"),tr("Marketplace","Bazar","Барахолка")},{tr("All","Vše","Все"),tr("Study","Studium","Учёба"),tr("Events","Akce","События"),tr("Groups","Skupiny","Группы"),tr("Mine","Moje","Мои")},
         {tr("All","Vše","Все"),tr("Psychology","Psychologie","Психология"),tr("Research","Výzkum","Исследования"),tr("Languages","Jazyky","Языки")},{tr("All","Vše","Все"),tr("Feed","Nástěnka","Лента"),tr("Campus","Kampus","Кампус"),tr("Library","Knihovna","Библиотека")},{tr("Posts","Příspěvky","Посты"),tr("Anonymous","Anonymně","Без имени"),tr("Meetups","Setkání","Встречи")}};
@@ -240,8 +241,8 @@ public class MainActivity extends Activity {
     void preferences(LinearLayout body){
         TextView language=pill(tr("Language","Jazyk","Язык"),accent,tint);
         tap(language,()->dialog().setTitle(language.getText()).setItems(
-            new String[]{"English","Čeština",tr("Russian","Ruština","Русский")},(d,i)->{
-                prefs.edit().putString("folioLang",new String[]{"en","cs","ru"}[i]).apply();recreate();
+            FolioLanguage.NAMES,(d,i)->{
+                prefs.edit().putString("folioLang",FolioLanguage.CODES[i]).apply();recreate();
             }).show());
         body.addView(language);gap(body,12);
         TextView rename=pill(tr("Edit name · ","Upravit jméno · ","Изменить имя · ")+name(),accent,tint);

@@ -1,0 +1,9 @@
+0|p1|Anna Nováková · PedF|Wer lernt für die Psychologieprüfung?|Wir treffen uns im Lesesaal. Ich bringe Karteikarten mit, ihr bringt eure Fragen mit!
+0|p2|Marek Svoboda · FF|Mit der Kamera durch Prag|Wir suchen noch Leute fürs Wochenende. Ein Handy reicht. Treffpunkt vor dem Karolinum.
+0|p3|Sofie Horáková · FSV|Wo kann man zwischen den Vorlesungen in Ruhe arbeiten?|Kennt ihr einen ruhigen Platz in Uninähe mit Steckdose für den Laptop?
+1|c1|Lernen · PedF|Vorbereitung auf Psychologie|Mittwoch, 16:00 · Lesesaal, Tisch 4. Wir gehen Prüfungsfragen durch.
+1|c2|Event · FF|Fotospaziergang durch die Altstadt|Samstag, 11:00 · Karolinum. Wir treffen uns am Haupteingang.
+1|c3|Gruppe · Alle Fakultäten|Tschechisch beim Kaffee|Donnerstag, 17:30 · Unicafé. Lockere Gespräche für den Einstieg.
+2|b1|Psychologie · Notizen|Länger im Gedächtnis behalten|Schließ deine Notizen und schreib drei Kernaussagen aus dem Gedächtnis auf. Prüfe deine Antworten und wiederhole die schwersten Fragen morgen, in drei Tagen und in einer Woche.
+2|b2|Forschung · Anleitung|Wie man einen Fachartikel liest|Finde die Forschungsfrage. Vergleiche die Schlüsse mit den Daten, prüfe die Stichprobengröße und notiere die Grenzen der Methode.
+2|b3|Sprachen · Glossar|Tschechisch an der Uni|Rozvrh — Stundenplan. Zápočet — Leistungsnachweis. Zkouška — Prüfung. Konzultační hodiny — Sprechstunde. Studijní oddělení — Studierendensekretariat.
