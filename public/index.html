@@ -45,12 +45,12 @@ button:hover,.provider:hover{background:var(--soft)}
 #cuniLogin .provider{background:var(--solid);color:#fff;border:0;margin-bottom:4px}
 #cuniLogin small{margin:0 0 16px;text-align:center}
 /* Google allows three looks of its button. The dark one leads on a light page, the white one on a dark page. */
-#googleLogin{margin:0;display:none;min-height:54px;border-radius:27px;font-size:16px;background:#131314;color:#e3e3e3;border-color:#8e918f}#googleLogin:hover{background:#2a2a2c}#googleLogin.ready{display:flex}
+#googleLogin{margin:0 auto;display:none;min-height:54px;border-radius:27px;font-size:16px;background:#131314;color:#e3e3e3;border-color:#8e918f}#googleLogin:hover{background:#2a2a2c}#googleLogin.ready{display:flex}
 :root[data-theme=dark] #googleLogin{background:#fff;color:#1f1f1f;border-color:#747775}:root[data-theme=dark] #googleLogin:hover{background:#f0f0f2}
 #or{display:flex;align-items:center;gap:12px;margin:22px auto 0;font-size:14px;color:var(--grey);opacity:1}#or:before,#or:after{content:'';flex:1;height:1px;background:var(--rule)}
 .pair{display:flex;flex-wrap:wrap;gap:0 10px}.pair button{flex:1 1 140px;width:auto}
 #googleLogin svg{width:20px;height:20px;flex:none}
-#demo{background:none;color:var(--accent);border:0;border-top:1px solid var(--rule);border-radius:0;margin:20px 0 0;padding:16px 0 0;min-height:0}
+#demo{background:none;color:var(--accent);border:0;border-top:1px solid var(--rule);border-radius:0;margin:20px auto 0;padding:16px 0 0;min-height:0}
 #demo:hover{text-decoration:underline}
 @keyframes in{from{opacity:0;transform:translateY(12px)}}
 @keyframes sunrise{from{opacity:0;transform:translateY(60px)}}
@@ -63,7 +63,7 @@ button:disabled{opacity:.5;cursor:default}
 section small{font-size:12px;color:var(--grey)}footer{font-size:12px;color:#c9c6e6}footer a{color:#fff}
 section small{display:block;margin-top:8px}#hint{font-size:13px;line-height:19px}
 #msg{color:var(--red);font-size:14px}
-#invited{margin:-12px 0 20px;font-size:14px}#invited:empty{display:none}
+#invited{margin:-12px auto 20px;font-size:14px}#invited:empty{display:none}
 label{display:block;font-size:14px;font-weight:500;margin:12px 0}[hidden]{display:none!important}
 input{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;padding:11px 14px;border:1px solid var(--edge);border-radius:var(--r);background:var(--field);color:inherit}
 #escape p{max-width:none;font-size:15px;opacity:1}
@@ -84,6 +84,7 @@ footer b{white-space:nowrap;font-weight:600}
  h1{font-size:34px;margin:8px 0 10px}
  article p{font-size:16px;line-height:23px}
  section{position:relative;flex:1;width:100%;margin-top:-28px;padding:28px 20px 24px;border-radius:28px 28px 0 0;box-shadow:none}
+ /* A rule with an #id wins over this one, so its side margins must be auto too. */
  section>*{max-width:480px;margin-left:auto;margin-right:auto}
  h2{font-size:24px;margin-bottom:16px}
  footer{padding:18px 20px calc(18px + env(safe-area-inset-bottom))}
