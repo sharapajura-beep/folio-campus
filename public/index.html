@@ -103,7 +103,7 @@ sk:["Čo sa deje na fakulte?", "Sleduj spolužiakov, zdieľaj poznámky a hľada
 es:["¿Qué pasa en tu facultad?", "Sigue a tus compañeros, comparte apuntes y busca artículos en UKAŽ.", "Te damos la bienvenida a Folio", "Iniciar sesión", "Crear cuenta", "Usa tu huella, tu rostro o tu PIN.", "Probar la demo sin cuenta →", "Proyecto estudiantil independiente", "No se pudo iniciar sesión. Inténtalo en Safari o Chrome.", "Continuar con", "Abrir Folio", "Añade otra llave de acceso en ajustes. Sin una llave no podrás recuperar tu cuenta.", "o sin Google"],
 fr:["Quoi de neuf à la fac ?", "Suis tes camarades, partage tes notes et cherche des articles dans UKAŽ.", "Bienvenue sur Folio", "Se connecter", "Créer un compte", "Utilise ton empreinte, ton visage ou ton code PIN.", "Essayer la démo sans compte →", "Projet étudiant indépendant", "Échec de la connexion. Réessaie dans Safari ou Chrome.", "Continuer avec", "Ouvrir Folio", "Ajoute une clé d’accès de secours dans les réglages. Sans clé, ton compte ne peut pas être récupéré.", "ou sans Google"],
 pl:["Co słychać na wydziale?", "Obserwuj znajomych, udostępniaj notatki i szukaj artykułów w UKAŽ.", "Witaj w Folio", "Zaloguj się", "Utwórz konto", "Wystarczy odcisk palca, twarz lub PIN.", "Wypróbuj demo bez konta →", "Niezależny projekt studencki", "Logowanie nie powiodło się. Spróbuj w Safari lub Chrome.", "Kontynuuj przez", "Otwórz Folio", "Dodaj później zapasowy klucz dostępu w ustawieniach. Bez klucza nie odzyskasz konta.", "lub bez Google"],
-zh:["院系有什么新鲜事？", "关注同学、分享笔记，在 UKAŽ 查找学术论文。", "欢迎使用 Folio", "登录", "创建账号", "使用指纹、面容或 PIN 码即可登录。", "免注册试用演示版 →", "独立学生项目", "登录失败，请使用 Safari 或 Chrome 重试。", "继续使用", "打开 Folio", "请在设置中添加备用通行密钥。没有通行密钥将无法恢复账号。", "或不使用 Google"],
+zh:["院系有什么新鲜事？", "关注同学、分享笔记，在 UKAŽ 查找学术论文。", "欢迎使用 Folio", "登录", "创建账号", "使用指纹、面容或 PIN 码即可登录。", "免注册试用演示版 →", "独立学生项目", "登录失败，请使用 Safari 或 Chrome 重试。", "使用", "打开 Folio", "请在设置中添加备用通行密钥。没有通行密钥将无法恢复账号。", "或不使用 Google"],
 
 cs:['Co se děje na fakultě?','Sleduj příspěvky spolužáků, sdílej poznámky a hledej odborné články v UKAŽ.','Vítej ve Foliu','Přihlásit se','Vytvořit účet','Místo hesla stačí otisk prstu, obličej nebo PIN.','Vyzkoušet ukázku bez účtu →','Neoficiální studentský projekt','Přihlášení se nezdařilo. Zkus to znovu v Safari nebo Chrome.','Pokračovat přes','Otevřít Folio','V nastavení si pak přidej záložní klíč: bez klíče účet obnovit nejde.','nebo bez Googlu'],
 ru:['Что нового на факультете?','Читай посты однокурсников, делись конспектами и ищи научные статьи в UKAŽ.','Добро пожаловать','Войти','Создать аккаунт','Вместо пароля хватит отпечатка, лица или PIN-кода.','Открыть демо без аккаунта →','Независимый студенческий проект','Не удалось войти. Попробуй ещё раз в Safari или Chrome.','Войти через','Открыть Folio','Потом добавь в настройках запасной ключ: без ключа аккаунт не восстановить.','или без Google'],
@@ -181,6 +181,8 @@ const postText={"en": "Sign in to open the discussion.", "cs": "Přihlas se a ot
 const nativeLang=new URLSearchParams(location.search).get('nativeLang')
 const lang=el('lang'),pref=(Object.hasOwn(copy,nativeLang)&&nativeLang)||localStorage.folioLang||navigator.language.split('-')[0]
 lang.value=Object.hasOwn(copy,pref)?pref:'en'
+// Chinese puts the verb after the name.
+const through=name=>words[9]+' '+name+(lang.value==='zh'?' 登录':'')
 function draw(){
  document.documentElement.lang=lang.value
  for(const option of lang.options||[]){
@@ -203,14 +205,14 @@ function draw(){
  if(p==='cuni'){
   const a=document.createElement('a'),note=document.createElement('small')
   a.className='provider';a.href='/api/campus?provider=cuni'
-  a.textContent=words[9]+' Univerzita Karlova · CAS'
+  a.textContent=through('Univerzita Karlova · CAS')
   note.textContent=({de:"Melde dich mit deinem SIS-Konto an. Gib dein Passwort nur auf cas.cuni.cz ein.",sk:"Použi účet zo SIS. Heslo zadaj len na cas.cuni.cz.",es:"Usa tu cuenta de SIS. Introduce la contraseña solo en cas.cuni.cz.",fr:"Utilise ton compte SIS. Saisis ton mot de passe uniquement sur cas.cuni.cz.",pl:"Użyj konta SIS. Wpisz hasło tylko na cas.cuni.cz.",zh:"使用 SIS 账号，仅在 cas.cuni.cz 输入密码。",cs:'Stejný účet jako do SIS. Heslo zadáš pouze na cas.cuni.cz.',ru:'Тот же аккаунт, что и в SIS. Вводи пароль только на cas.cuni.cz.',uk:'Той самий обліковий запис, що й у SIS. Вводь пароль лише на cas.cuni.cz.',en:'Use your SIS account. Enter your password only on cas.cuni.cz.'})[lang.value]
   el('cuniLogin').append(a,note)
   continue
  }
- const a=document.createElement('a');a.className='provider';a.textContent=words[9]+' '+({google:'Google',microsoft:'Microsoft (Outlook)',yahoo:'Yahoo'})[p];a.href='/api/campus?provider='+p;el('providers').append(a)
+ const a=document.createElement('a');a.className='provider';a.textContent=through({google:'Google',microsoft:'Microsoft (Outlook)',yahoo:'Yahoo'}[p]);a.href='/api/campus?provider='+p;el('providers').append(a)
  }
- el('googleText').textContent=words[9]+' Google'
+ el('googleText').textContent=through('Google')
  el('googleLogin').className=data?.googleId?'ready':''
  el('or').textContent=words[12];el('or').hidden=!data?.googleId
  el('enter').className=data&&(data.signedIn||!data.googleId&&!data.providers?.length)?'main':''
@@ -276,12 +278,12 @@ el('googleLogin').onclick=async()=>{
   data=await call('status')
   if(data.signedIn)return location.assign('/api/campus')
   location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:data.googleId,redirect_uri:location.origin+'/',response_type:'id_token',scope:'openid',nonce:data.nonce,prompt:'select_account',hl:lang.value}))
- }catch{el('msg').textContent=words[8];busy(false)}
+ }catch(e){el('msg').textContent=e.message==='wait'?codeText[lang.value][2]:words[8];busy(false)}
 }
 async function googleReturn(credential){
  busy(true)
  try{await call('google',{credential});sessionStorage.removeItem('folioProof');location.replace('/api/campus');return true}
- catch(e){el('msg').textContent=e.message==='restart_google'?renewed[lang.value]:words[8]}
+ catch(e){el('msg').textContent=e.message==='restart_google'?renewed[lang.value]:e.message==='wait'?codeText[lang.value][2]:words[8]}
 }
 // Coming back with the browser's Back button must not leave the buttons disabled.
 window.addEventListener('pageshow',e=>{if(e.persisted)busy(false)})

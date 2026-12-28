@@ -84,6 +84,7 @@ for(const lang of ['en','cs']){
   select.value=lang
   select.onchange()
   assert.match(doc.querySelector('#googleLogin').textContent,lang==='cs'?/^Pokračovat přes Google$/:/^Continue with Google$/)
+  select.value='zh';select.onchange();assert.equal(doc.querySelector('#googleLogin').textContent,'使用 Google 登录');select.value=lang;select.onchange()
   check(doc,lang,'login')
   for(const platform of ['mac','android']){
    const native=new JSDOM(read('android.html'),{url:origin+'/android.html?lang='+lang+'#confirm',runScripts:'outside-only'})
@@ -102,3 +103,39 @@ for(const lang of ['en','cs']){
   }
  })
 }
+// The apps open this page for every sign-in, in the language chosen in the app.
+test('app sign-in page and the button to it speak all ten languages',async t=>{
+ const {mkdtemp,copyFile,readFile}=await import('node:fs/promises'),{tmpdir}=await import('node:os'),{execFileSync}=await import('node:child_process')
+ const langs=['en','cs','ru','uk','de','sk','es','fr','pl','zh'],abc='a'.repeat(43),seen={}
+ for(const lang of langs)for(const platform of ['mac','windows','ios','android']){
+  const open=async(hash,ready)=>{
+   const dom=new JSDOM(read('android.html'),{url:origin+'/android.html?lang='+lang+hash,runScripts:'outside-only'}),w=dom.window
+   t.after(()=>w.close())
+   if(ready)Object.assign(w.sessionStorage,{folioPlatform:platform,androidState:abc})
+   w.fetch=async()=>Response.json({state:abc,code:'test'})
+   w.eval(read('android.js'));await tick()
+   assert.equal(w.document.documentElement.lang,lang)
+   const say=[],get=s=>w.document.querySelector(s)
+   return {w,get,say,note:()=>say.push(get('#note').textContent),all:()=>[w.document.title.replace('Folio Campus · ',''),get('h1').textContent,...['google','approve','open','cancel'].map(id=>get('#'+id).textContent)]}
+  }
+  const google=await open('#'+abc+'.'+abc+'.'+platform+'.google'),confirm=await open('#confirm',true)
+  google.note();confirm.note()
+  await confirm.get('#approve').onclick();confirm.note()
+  confirm.w.eval('failed()');confirm.note()
+  const words=[...google.all(),...google.say,...confirm.all(),...confirm.say]
+  for(const word of words)assert.ok(word?.trim()&&!/undefined/.test(word),lang+' '+platform+': '+words.join(' | '))
+  seen[lang+platform]=words
+ }
+ // Nothing stays in English: only the names of the devices are the same everywhere.
+ for(const lang of langs.slice(1))for(const platform of ['mac','windows','ios','android'])seen[lang+platform].forEach((word,i)=>{
+  if(!/^(Mac|Windows|iPhone)$/.test(word))assert.notEqual(word,seen['en'+platform][i],lang+' '+platform)
+ })
+ const dir=await mkdtemp(tmpdir()+'/folio-bundle-')
+ for(const name of ['demo.html','device.js'])await copyFile(new URL('../public/'+name,import.meta.url),dir+'/'+name)
+ execFileSync(process.execPath,['packaging/android/bundle.mjs',dir],{cwd:new URL('..',import.meta.url)})
+ const html=await readFile(dir+'/demo.html','utf8')
+ for(const [line,english] of [[/^.*href="\/google".*$/m,'Sign in with Google'],[/^.*href="\/online".*$/m,'Other sign-in options']]){
+  const table=html.match(line)[0].match(new RegExp('\\((\\{[^{}]*\\})\\[lang\\]\\|\\|\''+english+'\'\\)'))[1]
+  assert.deepEqual(Object.keys(new Function('return '+table)()).sort(),langs.slice(1).sort(),english)
+ }
+})

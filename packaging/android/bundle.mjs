@@ -8,13 +8,13 @@ function patch(s,pattern,value){
  return out
 }
 html=patch(html,/^ \$\('demomode'\).innerHTML=.*$/m,
- " $('demomode').innerHTML='<span>'+({ru:'Демо',cs:'Ukázka'}[lang]||'Demo')+'</span><a href=\"/google\">'+({ru:'Войти через Google',cs:'Přihlásit přes Google'}[lang]||'Sign in with Google')+' →</a>'")
+ " $('demomode').innerHTML='<span>'+({ru:'Демо',cs:'Ukázka',uk:'Демо',sk:'Ukážka',fr:'Démo',zh:'演示'}[lang]||'Demo')+'</span><a href=\"/google\">'+({ru:'Войти через Google',cs:'Přihlásit přes Google',uk:'Увійти через Google',de:'Mit Google anmelden',sk:'Prihlásiť cez Google',es:'Entrar con Google',fr:'Se connecter avec Google',pl:'Zaloguj przez Google',zh:'使用 Google 登录'}[lang]||'Sign in with Google')+' →</a>'")
 html=patch(html,/^if\('serviceWorker'.*$/m,'')
 // The native shell owns the theme and passes it to mobile.js.
 html=patch(html,/<script id="theme">[\s\S]*?<\/script>\n/,'')
 html=patch(html,/^ <label class="prefRow themeRow">.*<\/label>$/m,'')
 html=patch(html,/^  \$\('prefTheme'\).*\n.*prefTheme.*$/m,'')
-html=patch(html,/<form class=prefLogout.*?<\/form>/,`<a class=prefLogout href="/online">\${({cs:'Další možnosti přihlášení',ru:'Другие способы входа'}[lang]||'Other sign-in options')}</a>`)
+html=patch(html,/<form class=prefLogout.*?<\/form>/,`<a class=prefLogout href="/online">\${({cs:'Další možnosti přihlášení',ru:'Другие способы входа',uk:'Інші способи входу',de:'Andere Anmeldemöglichkeiten',sk:'Ďalšie možnosti prihlásenia',es:'Otras formas de entrar',fr:'Autres modes de connexion',pl:'Inne sposoby logowania',zh:'其他登录方式'}[lang]||'Other sign-in options')}</a>`)
 html=patch(html,/^ if\(op==='install'\).*$/m," if(op==='install')return location.assign('/appearance')")
 html=patch(html,"t('Jak přidat aplikaci','Как установить')","({cs:'Vzhled',ru:'Оформление'}[lang]||'Appearance')")
 // The apps have no server for the font files, so the page carries them.

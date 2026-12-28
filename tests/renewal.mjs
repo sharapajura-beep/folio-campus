@@ -2,12 +2,12 @@ import vm from 'node:vm'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 const code=fs.readFileSync('public/index.html','utf8').split('<script>')[1].split('</script>')[0]
-async function open(hash,answer=()=>Response.json({ok:true}),{kept={},status={}}={}){
+async function open(hash,answer=()=>Response.json({ok:true}),{kept={},status={},limited=false}={}){
  const page={elements:{},calls:[],urls:[]}
  const context={URLSearchParams,localStorage:{},sessionStorage:{getItem:k=>kept[k]??null,setItem(k,v){kept[k]=v},removeItem(k){delete kept[k]}},navigator:{language:'ru'},
   location:{search:'',hash,origin:'https://folio-campus.vercel.app',assign:x=>page.assigned=x,replace:x=>page.replaced=x},
   history:{replaceState:(_,__,x)=>page.urls.push(x)},
-  fetch:async(url,opts)=>{page.calls.push([url,opts.body]);return opts.method?answer():Response.json({googleId:'client',nonce:'nonce'+page.calls.length,providers:[],...status})},
+  fetch:async(url,opts)=>{page.calls.push([url,opts.body]);return opts.method?answer():limited&&page.calls.length>1?Response.json({error:'wait'},{status:429}):Response.json({googleId:'client',nonce:'nonce'+page.calls.length,providers:[],...status})},
   window:{addEventListener(){}},
   document:{documentElement:{},getElementById:id=>page.elements[id]??={replaceChildren(){}},createElement:()=>({})}}
  vm.runInNewContext(code,context)
@@ -28,6 +28,11 @@ assert.equal(back.calls[0][0],'/api/campus?op=google');assert.equal(JSON.parse(b
 assert.equal(back.replaced,'/api/campus')
 const late=await open('#id_token=token',()=>Response.json({error:'restart_google'},{status:403}))
 assert.match(late.elements.msg.textContent,/истекло/);assert.equal(late.replaced,undefined);assert.equal(late.elements.googleLogin.disabled,false)
+// Too many attempts is not a reason to change the browser: the message says to come back later.
+const often=await open('#id_token=token',()=>Response.json({error:'wait'},{status:429}))
+assert.match(often.elements.msg.textContent,/Слишком много попыток/);assert.equal(often.elements.googleLogin.disabled,false)
+const pressed=await open('',undefined,{limited:true});await pressed.elements.googleLogin.onclick()
+assert.match(pressed.elements.msg.textContent,/Слишком много попыток/);assert.equal(pressed.assigned,undefined);assert.equal(pressed.elements.googleLogin.disabled,false)
 const cancelled=await open('#error=access_denied')
 assert.ok(!cancelled.elements.msg?.textContent);assert.equal(cancelled.elements.googleLogin.disabled,false)
 assert.match((await open('#error=server_error')).elements.msg.textContent,/Не удалось/)

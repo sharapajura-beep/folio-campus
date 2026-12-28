@@ -1526,8 +1526,8 @@ const marks={
 const socialMark=k=>`<span class="socialMark on-${k}"><svg viewBox="0 0 24 24" aria-hidden=true>${marks[k]}</svg></span>`
 const networks={instagram:['Instagram','https://www.instagram.com/'],tiktok:['TikTok','https://www.tiktok.com/@'],facebook:['Facebook','https://www.facebook.com/'],snapchat:['Snapchat','https://www.snapchat.com/add/']}
 let locked=false,expiry,storyTimer
-const blobs=new Map()
-function clearMedia(){for(const url of blobs.values())URL.revokeObjectURL(url);blobs.clear()}
+const blobs=new Map(),asked=new Map()
+function clearMedia(){for(const url of blobs.values())URL.revokeObjectURL(url);blobs.clear();asked.clear()}
 function rememberDestination(){
  if(eventKey())sessionStorage.setItem('folioEvent',eventKey())
  if(personLink())sessionStorage.setItem('folioFriend',location.hash.slice(3))
@@ -1539,7 +1539,7 @@ async function api(url,opts={}){
  return res
 }
 async function localApi(url,opts){
- return (await import('/device.js?v=e81f8a4fb83e')).run(url,opts)
+ return (await import('/device.js?v=de9465d38cf1')).run(url,opts)
 }
 async function loadPhotos(){
  const ids=new Set([...document.querySelectorAll('img[data-photo]')].map(img=>img.dataset.photo))
@@ -1547,15 +1547,19 @@ async function loadPhotos(){
   if(!id)continue
   let url=blobs.get(id)
   if(!url){
+   // The page changes often and every change comes here. A picture on its way is not asked for twice, a missing one waits a minute.
+   if(asked.get(id)>Date.now())continue
+   asked.set(id,Date.now()+60000)
    try{const response=await api('/photo/'+id);if(!response.ok)continue
    const blob=await response.blob();if(locked)continue
-   url=blobs.get(id)||URL.createObjectURL(blob);blobs.set(id,url)}catch{continue}
+   url=URL.createObjectURL(blob);blobs.set(id,url);asked.delete(id)}catch{continue}
   }
   for(const img of document.querySelectorAll('img[data-photo="'+id+'"]'))if(img.src!==url)img.src=url
  }
 }
 const watchPhotos=new MutationObserver(()=>{if(!locked)loadPhotos()})
 watchPhotos.observe(document.body,{childList:true,subtree:true})
+window.addEventListener('online',()=>{asked.clear();if(!locked)loadPhotos()})
 const pic=(id,cls='')=>`<img class="${cls}" alt="" ${id.startsWith('data:image/jpeg;base64,')?'src="'+esc(id)+'"':'data-photo="'+esc(id)+'"'}>`
 const initials=n=>{const parts=(n||'UK').trim().split(/\s+/);return (parts.length>1?[parts[0],parts.at(-1)].map(x=>Array.from(x)[0]).join(''):Array.from(parts[0]).slice(0,2).join('')).toUpperCase()}
 const avatar=(n,photo=state?.profile?.photo)=>`<span class="avatar shade${[...String(n||'')].reduce((a,c)=>a+c.codePointAt(0),0)%6}">${esc(initials(n))}${photo?pic(photo):''}</span>`
@@ -1867,7 +1871,7 @@ function offerCopy(title,about,value){
  popup(title,`<p>${about}</p><input readonly value="${esc(value)}" aria-label="${title}"><button class=primary>${copyText(2)}</button>`)
  $('dialogform').onsubmit=async e=>{
   e.preventDefault()
-  try{await navigator.clipboard.writeText(value);modal.close();toast(copyText(3))}catch{modal.querySelector('input').select()}
+  try{await navigator.clipboard.writeText(value);modal.close();toast(copyText(3))}catch{modal.querySelector('input')?.select()}
  }
 }
 // The copy is encrypted for the owner's computer, so the text itself may travel anywhere.
@@ -3203,7 +3207,10 @@ async function factor(op,code,proof){
   sessionStorage.setItem('proofUntil',String(until));scheduleLock()
  }else sessionStorage.removeItem('folioProof')
  const entering=op==='unlock'
- modal.close();locked=false;tab=entering?'feed':'more';history.replaceState(null,'',location.pathname+location.search+(entering?'':'#settings'));state=null
+ modal.close();locked=false
+  // A link to a post, an event or a person has to survive the question for the code.
+  const linked=entering&&(postKey()||eventKey()||personLink())
+  tab=linked?route():entering?'feed':'more';history.replaceState(null,'',location.pathname+location.search+(linked?location.hash:entering?'':'#settings'));state=null
  await refresh()
  if(v.recovered)toast(w(14)+' · 0')
  }catch{const message=t('Nepodařilo se spojit se serverem. Zkus to znovu.','Нет связи с сервером. Попробуй ещё раз.');if($('error'))$('error').textContent=message;else toast(message)}
@@ -3599,7 +3606,10 @@ function board(){
  listBoard()
 }
 function listBoard(){
- const items=state.activities.filter(x=>(choice==='all'||(choice==='mine'?x.joined:x.kind===choice))&&normal([x.title,x.place,x.details,x.course,x.language,x.semester,x.fac,faculties[x.fac],state.authors[x.host].name].join(' ')).includes(normal(needle.trim()))).sort((a,b)=>(a.start||Infinity)-(b.start||Infinity))
+ const term=needle.trim(),words=x=>[x.title,x.place,x.details,x.course,x.language,x.semester,x.fac,faculties[x.fac],state.authors[x.host].name].join(' ')
+ // "FF" is a faculty, not two letters of "coffee".
+ const fits=Object.hasOwn(faculties,term)?x=>words(x).split(/[^\p{L}\p{N}]+/u).includes(term):x=>normal(words(x)).includes(normal(term))
+ const items=state.activities.filter(x=>(choice==='all'||(choice==='mine'?x.joined:x.kind===choice))&&fits(x)).sort((a,b)=>(a.start||Infinity)-(b.start||Infinity))
  // Coming events by day, then regular groups, then what has begun.
  const days=new Map(),now=Date.now()
  for(const past of [false,true])for(const x of items)if((!!x.start&&x.start<=now)===past){
@@ -4338,7 +4348,7 @@ function popup(title,body,save){
   choice='mine';needle=''
   if(eventKey()||tab!=='campus')visit('campus',state.activities.find(x=>x.mine)?.id)
   else{board();$('findActivity')?.scrollIntoView?.({block:'center'})}
- }if(a.op==='post'){feedQuery='';ranking='new';if(scope&&scope!==state.profile.home)scope='uk';if(tab==='account'){friendsOpen=false;privatePosts=!!a.hidden;render();scrollTo(0,0)}else visit('feed')}}}
+ }if(a.op==='post'){feedQuery='';ranking='new';if(scope&&scope!==state.profile.home)scope='uk';if(tab==='account'){friendsOpen=false;privatePosts=!!a.hidden;render();scrollTo(0,0)}else{if(tab==='feed'&&!postKey()){cat='all';render()}visit('feed')}}}}
  catch{$('error').textContent=t('Zkontroluj pole a obrázek.','Проверь поля и изображение.')}
  finally{button.disabled=false}
  }

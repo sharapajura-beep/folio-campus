@@ -107,6 +107,8 @@ const BANNED_PHRASES=new RegExp(' (?:'+[
  'bring dich um','ich bringe? dich um','ich tote dich','tue toi','je vais te tuer','te voy a matar',
  'убеи себя','убеитесь','я тебя убью','убью тебя','вбии себе','я тебе вб ю','зиг хаиль','смерть (?:жидам|хохлам|москалям|кацапам)','детск\\p{L}* порн\\p{L}*','дитяч\\p{L}* порн\\p{L}*','интим услуг\\p{L}*','скинь нюдсы'
 ].join('|')+') ','u')
+// Antonio Negri and Хохлов are surnames. Written with a small letter, or as "Negři", they are not.
+const SURNAMES=/(?<![\p{L}\p{N}])(?:Negri|Хохлов)(?![\p{L}\p{N}\p{M}])/gu
 const BANNED_ZH=/支那|黑鬼|操你妈|约炮|去死吧/
 const LEET={0:'o',1:'i',3:'e',4:'a',5:'s','@':'a','$':'s','!':'i'}
 const CYRILLIC={a:'а',b:'в',c:'с',e:'е',h:'н',i:'і',k:'к',m:'м',o:'о',p:'р',t:'т',x:'х',y:'у'}
@@ -115,7 +117,7 @@ function banned(...texts){
  return texts.some(text=>{
   if(!text)return false
   if(BANNED_ZH.test(text))return true
-  const plain=text.normalize('NFKD').replace(/[\p{M}\u00ad\u200b-\u200f\u2060\ufeff]/gu,'').toLowerCase()
+  const plain=text.replace(SURNAMES,' ').normalize('NFKD').replace(/[\p{M}\u00ad\u200b-\u200f\u2060\ufeff]/gu,'').toLowerCase()
    .replace(/(?<=\p{L})[@$!](?=\p{L})/gu,c=>LEET[c])
    // "b a d" and "b.a.d" become one word.
    .replace(/(?<![\p{L}\p{N}])\p{L}(?:[\s.*_-]\p{L}){3,}(?![\p{L}\p{N}])/gu,s=>s.replace(/[^\p{L}]/gu,''))
