@@ -1,12 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHmac,createHash,randomUUID} from 'node:crypto'
+import {readFileSync} from 'node:fs'
 import {JSDOM} from 'jsdom'
 import {log} from './redis-mock.mjs'
 import api from '../api/campus.js'
 import papersApi from '../api/papers.js'
 import app from '../lib/app.js'
 import {campusStrings} from '../lib/campus-strings.js'
+import {readyPlans} from '../lib/plans.js'
 import {bucket} from '../lib/storage.js'
 
 const origin='https://folio-campus.vercel.app',files=new Map(),DAY=86400000
@@ -22,7 +24,7 @@ const session=uid=>{const raw=Buffer.from(JSON.stringify({uid,exp:Date.now()+360
 const call=(uid,body,path='/credits',more={})=>api.fetch(new Request(origin+'/api/campus?op=app&path='+encodeURIComponent(path),{method:body?'POST':'GET',headers:{cookie:uid?session(uid):'',origin,'x-folio':'1','content-type':'application/json',...more},body:body&&JSON.stringify(body)}))
 const good=async(...a)=>{const r=await call(...a);assert.equal(r.status,200,await r.clone().text());return r.json()}
 const join=name=>good(name,{op:'profile',name,home:'FSV',follow:[]},'/feed')
-const none={plan:null,goal:0,courses:[]},PPE={fac:'FSV',kind:'B',id:'J25PPE1',name:'Politics & Economics',from:2025}
+const none={plan:null,goal:0,courses:[]},PPE={fac:'FSV',kind:'B',id:'J25BPPPE1743',name:'Politics, Philosophy and Economics',from:2025}
 
 // Both table layouts of SIS, in Czech and in English. All courses are made up.
 const link=(code,text)=>`<a href="../predmety/redir.php?redir=predmet&amp;kod=${code}"  class="link2">${text}</a>`
@@ -32,66 +34,64 @@ const slim=(code,title,year,term,credits)=>`<tr class="row1"><td>${link(code,cod
 const head=cells=>'<tr class="head1">'+cells.split('|').map(c=>`<td>${c}</td>`).join('')+'</tr>'
 const wideHead='|Kód|Název|Doporučený ročník|Semestr|Rozsah, examinace|Rozsah za akademický rok|Body/E-Kredity|Katedra|Záměnnost|Jazyk výuky||Fakulta'
 const gone=hint('Předmět je zrušen.','Z'),idle=hint('Předmět je nevyučovaný.','N')
-const cs=`<select name="obor"></select><table>${head(wideHead)}<tr class="head2"><td colspan="13">povinný předmět</td></tr>
+const cs=`<div>Jana Nováková, student</div><table><tr><td><table><tr><td>Menu</td></tr></table></td></tr></table><h1>Politika &amp; ekonomie (platnost od 2025)</h1><table>${head(wideHead)}<tr class="head2"><td colspan="13">povinný předmět</td></tr>
 ${wide('JPB1','Mikroekonomie','','zimní',6)}${wide('JPB2','Filozofie &amp; logika','2.','letní',6)}${wide('JPB3','Seminář','2.–3.','oba',4)}
 ${wide('X00047067','Economics 01','','oba',6,'JPB1')}${wide('JPX1','Mikroekonomie (stará)','','zimní',6,'JPB1',gone)}${wide('JPB9','Matematika pro ekonomy','','zimní',8,'JPB1')}
 <tr class="head2"><td colspan="13">povinně volitelný předmět</td></tr>${wide('JPB4','&lt;img src=x&gt;','','zimní',5)}${wide('JPB5','Regret','','letní',5,'',idle)}
 <tr class="head2"><td colspan="13">volitelný předmět</td></tr>${wide('JTV1','Tělesná výchova','','zimní+letní',1)}
 <tr class="head1"><td colspan="13">Státní zkoušky</td></tr><tr class="row1"><td>JSZ1</td><td>Economics</td></tr></table>`
 const en=cs.replace(wideHead.split('|').map(c=>`<td>${c}</td>`).join(''),'|Code|Title|Recommended year of study|Semester|Hours per week, examination|Extent per academic year|Points/E-Credits|Department|Interchangeability|Language||Faculty'.split('|').map(c=>`<td>${c}</td>`).join(''))
- .replace('povinný předmět','obligatory course').replace('povinně volitelný předmět','obligatory with alternative course').replace('volitelný předmět','optional course').replaceAll('zimní','winter').replaceAll('letní','summer').replaceAll('oba','both').replace('je zrušen','is canceled').replace('Předmět je nevyučovaný','Course is not taught').replace('Mikroekonomie<','Microeconomics<')
+ .replace('povinný předmět','obligatory course').replace('povinně volitelný předmět','obligatory with alternative course').replace('volitelný předmět','optional course').replaceAll('zimní','winter').replaceAll('letní','summer').replaceAll('oba','both').replace('je zrušen','is canceled').replace('Předmět je nevyučovaný','Course is not taught').replace('Mikroekonomie<','Microeconomics<').replace('Politika &amp; ekonomie (platnost od','Politics &amp; Economics (valid since')
 const grouped=`<table>${head('|Kód|Název|Doporučený ročník|Semestr|Rozsah, examinace|Rozsah za akademický rok|Kredity/Body|Vyučující|Garant|Jazyk výuky||Fakulta')}<tr class="head4"><td colspan="13"><b>Povinný předmět</b></td></tr><tr class="head4"><td></td><td colspan="13"><b>AAA - Povinné předměty (Bc1 od 2016/17), 1 <img src="a.gif" onmousemove="ShowHint('hint',this.id,0,'Doporučený ročník plnění');"></b></td></tr>${slim('AAA1','Morfologie','1.','letní',5)}
 <tr class="head4"><td colspan="13"><b>Povinně volitelný předmět</b></td></tr><tr class="head4"><td></td><td colspan="13"><b>Cizí jazyk II (ANFRŠIL) (minimum pro splnění skupiny: 10 [interní body]), <img src="a.gif"></b></td></tr>${slim('ASZ1','Latina','','oba',6)}${slim('ASZ2','Zrušené cykly','','zimní+letní',3)}</table>`
-const year=new Date().getFullYear(),plan=(id,name,field,from,to)=>`<tr class="row1"><td><a href="../predmety/index.php?do=prohl&amp;oborplan=${id}&amp;graficky=0"></a></td><td>${id}</td><td>${name}</td><td>ano</td><td>bakalářské</td><td>${field}</td><td>${from}</td><td>${to}</td></tr>`
-const listing=`<select name="obor" id="obor"><option class="opt1" value="">---</option><option value="PPE">Politics &amp; Economics (PPE)</option><option value="TS">Area Studies:History (TS)</option></select><table>${head('|Kód|Název|Kreditní|Druh|Obor|od|do')}
-${plan('J25PPE1','Politics &amp; Economics','PPE',2025,9999)}${plan('J24PPE1','Politics &amp; Economics','PPE',2024,9999)}${plan('J24PPE2','Politics &amp; Economics','PPE',2024,9999)}${plan('TS'+year,'Historie',"TS",year-2,year-2)}${plan('OLD07','Historie 07','TS',2007,2007)}${plan('GONE','Bez oboru','XX','','')}${plan('BAD:1&quot;','Historie','TS',year,9999)}</table>`
-let asked=[],reply=url=>url.includes('oborplan=')?url.includes('/eng/')?en:cs:listing
+let asked=0
 const realFetch=globalThis.fetch
-globalThis.fetch=async(url,opts)=>{asked.push([String(url),opts]);const r=reply(String(url));return r instanceof Response?r:new Response(r)}
+globalThis.fetch=async()=>{asked++;return new Response('',{status:500})}
 test.after(()=>{globalThis.fetch=realFetch})
 let caller=0
-const open=(q,headers={'x-real-ip':'10.0.0.'+ ++caller})=>papersApi.fetch(new Request(origin+'/api/papers?src=plans&'+q,{headers}))
+const open=q=>papersApi.fetch(new Request(origin+'/api/papers?src=plans&'+q,{headers:{'x-real-ip':'10.0.0.'+ ++caller}}))
 const plans=async q=>{const r=await open(q);assert.equal(r.status,200,q);return r.json()}
+// The page is read in the browser, so the reader is taken out of the page.
+const source=readFileSync(new URL('../lib/app.js',import.meta.url),'utf8')
+const planOf=new Function('DOMParser',source.slice(source.indexOf('function planOf('),source.indexOf('function copiedPlan('))+'return planOf')(new JSDOM('').window.DOMParser)
+// What a browser puts on the clipboard as plain text: tabs between cells and a line for every row.
+const flat=html=>{const d=new JSDOM(html).window.document;return [...d.querySelectorAll('h1,tr')].filter(r=>!r.querySelector('tr')).map(r=>r.cells?[...r.cells].map(c=>c.textContent.replace(/\s+/g,' ')).join('\t'):r.textContent).join('\r\n')}
+const bare=html=>html.replace(/ class="[^"]*"/g,'')
 
-test('a study plan from SIS is read in both languages',async()=>{
- asked=[]
- const v=await plans('fac=FSV&id=J25PPE1&lang=cs')
+test('a copied study plan is read in both languages, from the table and from plain text',()=>{
+ const v=planOf(bare(cs),'')
+ assert.deepEqual([v.name,v.from],['Politika & ekonomie',2025])
  assert.deepEqual(v.groups.map(g=>[g.part,g.name,g.min]),[[1,'',0],[2,'',0],[3,'',0]])
  assert.deepEqual(v.groups[0].rows,[['JPB1','Mikroekonomie',6,'',1,0,''],['JPB2','Filozofie & logika',6,'2',2,0,''],['JPB3','Seminář',4,'2–3',3,0,''],['JPB9','Matematika pro ekonomy',8,'',1,0,'JPB1']],'old codes and courses from abroad give way to the course itself')
  assert.deepEqual(v.groups[1].rows,[['JPB4','<img src=x>',5,'',1,0,''],['JPB5','Regret',5,'',2,1,'']])
  assert.deepEqual(v.groups[2].rows,[['JTV1','Tělesná výchova',1,'',3,0,'']],'final exams are not courses')
- const other=await plans('fac=FSV&id=J25PPE1&lang=en')
- assert.equal(other.groups[0].rows[0][1],'Microeconomics')
+ assert(!JSON.stringify(v).includes('Nováková'),'nothing else from the page is taken')
+ const other=planOf(bare(en),'')
+ assert.deepEqual([other.name,other.from,other.groups[0].rows[0][1]],['Politics & Economics',2025,'Microeconomics'])
  const facts=v=>v.groups.map(g=>[g.part,g.rows.map(([code,,...rest])=>[code,...rest])])
  assert.deepEqual(facts(other),facts(v))
- await plans('fac=FSV&id=J25PPE1&lang=en')
- assert.equal(asked.length,2,'the same page is asked once')
- for(const [url,opts] of asked){const u=new URL(url);assert.equal(u.host,'is.cuni.cz');assert.match(u.pathname,/^\/studium\/(eng\/)?predmety\/index\.php$/);assert.equal(opts.redirect,'manual');assert.equal(opts.headers,undefined,'nothing about the student is sent')}
+ assert.deepEqual(planOf('',flat(cs)),v);assert.deepEqual(planOf('',flat(en)),other)
+ for(const nothing of [['',''],['<p>Hello</p>','Hello'],[cs.slice(0,cs.indexOf('<tr class="row1">')),''],['','Kód\tNázev']])assert.equal(planOf(...nothing),null)
 })
 
-test('groups with a minimum and tables without the first column',async()=>{
- reply=()=>grouped
- const v=await plans('fac=FF&id=AAAA12&lang=cs')
- assert.deepEqual(v.groups,[{part:1,name:'AAA - Povinné předměty (Bc1 od 2016/17)',min:0,rows:[['AAA1','Morfologie',5,'1',2,0,'']]},{part:2,name:'Cizí jazyk II (ANFRŠIL)',min:10,rows:[['ASZ1','Latina',6,'',3,0,''],['ASZ2','Zrušené cykly',3,'',3,0,'']]}])
+test('groups with a minimum and tables without the first column',()=>{
+ const groups=[{part:1,name:'AAA - Povinné předměty (Bc1 od 2016/17)',min:0,rows:[['AAA1','Morfologie',5,'1',2,0,'']]},{part:2,name:'Cizí jazyk II (ANFRŠIL)',min:10,rows:[['ASZ1','Latina',6,'',3,0,''],['ASZ2','Zrušené cykly',3,'',3,0,'']]}]
+ assert.deepEqual(planOf(bare(grouped),''),{name:'',from:0,groups});assert.deepEqual(planOf('',flat(grouped)),{name:'',from:0,groups})
 })
 
-test('the list of plans has fields and years, very old plans are left out',async()=>{
- reply=()=>listing
- const res=await open('fac=FSV&kind=B&lang=cs'),v=await res.json()
- assert.deepEqual(v.plans,[{id:'J25PPE1',name:'Politics & Economics',field:'Politics & Economics',from:2025},{id:'J24PPE1',name:'Politics & Economics',field:'Politics & Economics',from:2024},{id:'J24PPE2',name:'Politics & Economics',field:'Politics & Economics',from:2024},{id:'TS'+year,name:'Historie',field:'Area Studies: History',from:year-2},{id:'GONE',name:'Bez oboru',field:'Bez oboru',from:0}])
- assert.match(res.headers.get('cache-control'),/s-maxage=604800/)
-})
-
-test('trouble in SIS is not kept, and only study plans can be asked for',async()=>{
- for(const bad of [new Response('',{status:503}),new Response('',{status:302,headers:{location:'https://example.com/'}}),'<p>Údržba</p>']){
-  reply=()=>bad
-  const res=await open('fac=MFF&id=NEW1');assert.equal(res.status,502);assert.match(res.headers.get('cache-control'),/no-store/)
+test('plans that come with Folio are complete, and the server never asks SIS for one',async()=>{
+ const res=await open('fac=FSV&kind=B'),list=(await res.json()).plans
+ assert.match(res.headers.get('cache-control'),/s-maxage=86400/)
+ assert.deepEqual(list.map(p=>[p.id,p.from]),[['J26BPPPE1843',2026],['J25BPPPE1743',2025],['J24BPPPE1643',2024]]);assert.deepEqual(list[1],{id:PPE.id,name:PPE.name,from:2025})
+ for(const q of ['fac=FSV&kind=N','fac=MFF&kind=B','fac=constructor&kind=B',''])assert.deepEqual(await plans(q),{plans:[]})
+ for(const p of readyPlans){
+  const {groups}=await plans('id='+p.id),rows=groups.flatMap(g=>g.rows)
+  assert(rows.length>60&&groups[0].part===1&&groups[1].part===2,p.id)
+  assert(groups[0].rows.reduce((n,r)=>n+r[2],0)>100,'most of the 180 credits are compulsory')
+  await join('all');assert.equal((await good('all',{op:'plan',plan:{...PPE,id:'own'},goal:180,groups})).groups.length,groups.length,'the same shape as a copied plan')
  }
- reply=()=>{throw Error('offline')};assert.equal((await open('fac=MFF&id=NEW1')).status,502)
- reply=()=>cs;assert.equal((await open('fac=MFF&id=NEW1')).status,200,'the next question goes to SIS again')
- asked=[]
- for(const q of ['','fac=FSV','fac=FSV&kind=X','fac=FSV&kind=BN','fac=XXX&kind=B','fac=constructor&kind=B','fac=FSV&id=a%26do%3Dx','fac=FSV&id=../x%3F','fac=FSV&id='+'A'.repeat(41)])assert.equal((await open(q)).status,400,q)
- assert.equal(asked.length,0)
+ for(const q of ['id=J25','id=../x','id=constructor']){const r=await open(q);assert.equal(r.status,404);assert.match(r.headers.get('cache-control'),/no-store/)}
+ assert.equal(asked,0)
 })
 
 test('credits belong to one student and survive a change of the plan',async()=>{
@@ -107,6 +107,22 @@ test('credits belong to one student and survive a change of the plan',async()=>{
  for(const text of [JSON.stringify(log),JSON.stringify([...files]),JSON.stringify(await good('ben',null,'/feed'))])assert(!text.includes('Mikroekonomie'),'encrypted and seen by nobody else')
 })
 
+test('a copied plan stays with the student and only until another one is chosen',async()=>{
+ await join('cat')
+ const {groups}=planOf(cs,''),own={...PPE,id:'own',name:'Politika & ekonomie'}
+ assert.equal((await call('cat',{op:'plan',plan:own,goal:180})).status,400,'a copied plan needs its courses')
+ assert.deepEqual(await good('cat',{op:'plan',plan:own,goal:180,groups:[...groups.map(g=>({...g,extra:1}))]}),{plan:own,goal:180,courses:[],groups})
+ const saved=await good('cat',{op:'save',courses:[['JPB1','Mikroekonomie',6,2]]})
+ assert.equal(saved.groups,undefined,'a mark does not send the long plan back');assert.deepEqual((await good('cat')).groups,groups)
+ assert.deepEqual((await good('cat',{op:'plan',plan:own,goal:200})).groups,groups,'a new goal keeps the plan')
+ const row=groups[0].rows[0],bad=change=>[{...groups[0],...change}]
+ for(const wrong of [null,[],{},'x',[null],Array(61).fill(groups[0]),bad({part:4}),bad({min:-1}),bad({rows:[]}),bad({rows:'x'}),bad({rows:[null]}),bad({rows:Array(2001).fill(row)}),
+  ...[['a:b'],['<b>'],['JPB1',''],['JPB1','A','6'],['JPB1','A',6,'',4],['JPB1','A',6,'',1,2],['JPB1','A',6,'',1,0,null]].map(x=>bad({rows:[[...x,...row.slice(x.length)]]}))])assert.equal((await call('cat',{op:'plan',plan:own,goal:180,groups:wrong})).status,400,JSON.stringify(wrong)?.slice(0,120))
+ assert.deepEqual((await good('cat')).groups,groups)
+ assert.equal((await good('cat',{op:'plan',plan:PPE,goal:180,groups})).groups,undefined,'a plan of Folio needs no copy')
+ assert.equal((await good('cat')).groups,undefined)
+})
+
 test('two devices saving at once lose nothing',async()=>{
  await join('eva')
  await Promise.all(Array.from({length:4},(_,i)=>good('eva',{op:'save',courses:[['C'+i,'Course '+i,3,1]]})))
@@ -119,7 +135,7 @@ test('wrong data, strangers and foreign pages are refused',async()=>{
  await refused('ann',{op:'plan',plan:null,goal:180},403,{origin:'https://example.com'});await refused('ann',{op:'forget'},403,{'x-folio':''})
  for(const body of [{},{op:'x'},{op:'plan',goal:180},{op:'plan',plan:null},{op:'plan',plan:null,goal:0},{op:'plan',plan:null,goal:1.5},{op:'plan',plan:{...PPE,fac:'constructor'},goal:180},{op:'plan',plan:{...PPE,kind:''},goal:180},{op:'plan',plan:{...PPE,id:'a&b'},goal:180},{op:'plan',plan:{...PPE,name:''},goal:180},
   {op:'save'},{op:'save',courses:[['','a',1,1]]},{op:'save',courses:[['a','',1,1]]},{op:'save',courses:[['a','a',-1,1]]},{op:'save',courses:[['a','a','6',1]]},{op:'save',courses:[['a','a',1,3]]},{op:'save',courses:[null]},{op:'save',courses:Array(301).fill(['a','a',1,1])}])await refused('ann',body,400)
- await refused('ann',{op:'save',courses:[['a','x'.repeat(130000),1,1]]},413)
+ await refused('ann',{op:'save',courses:[['a','x'.repeat(400000),1,1]]},413)
  const many=n=>Array.from({length:300},(_,i)=>['M'+n+'-'+i,'Course',1,1])
  await join('max');await good('max',{op:'save',courses:many(1)});assert.equal((await refused('max',{op:'save',courses:many(2)},400)).error,'full');assert.equal((await good('max')).courses.length,300)
 })
@@ -139,10 +155,9 @@ test('every text exists in ten languages',()=>{
  }
 })
 
-test('the page: choosing the plan, marking courses, searching and starting over',async t=>{
+test('the page: copying a plan or taking a ready one, marking courses, searching and starting over',async t=>{
  const store=new Map(),observers=[],failures=[],sent=[];let slow=false,refuse=false
  const memory={get:async k=>store.get(k),put:async(k,data)=>{const f={etag:randomUUID(),json:async()=>JSON.parse(data)};store.set(k,f);return f},delete:async k=>{for(const x of [k].flat())store.delete(x)}}
- reply=url=>url.includes('oborplan=')?url.includes('/eng/')?en:cs:listing
  const page=await (await app.fetch(new Request(origin))).text()
  const ask=(path,opts={})=>app.fetch(new Request(origin+path,{...opts,headers:{...opts.headers,'oai-authenticated-user-id':'test'}}),{BUCKET:memory})
  const stamp=at=>new Date(at).toISOString().replace(/[-:]|\.\d+/g,'')
@@ -172,18 +187,21 @@ test('the page: choosing the plan, marking courses, searching and starting over'
  const form=get('#settings');form.elements.namedItem('name').value='Test';form.elements.namedItem('home').value='FSV'
  await form.onsubmit({preventDefault(){}});await tick()
  const calendar=['BEGIN:VCALENDAR','PRODID:-//Erudio//SIS//EN',lesson('JPB2',Date.now()+DAY),lesson('JPB3',Date.now()-90*DAY),lesson('JPB77',Date.now()+DAY),'END:VCALENDAR',''].join('\r\n')
- await click('campus');await click('lessons');get('#dialogform').elements.link.value='';const file=get('#dialogform [type=file]')
- Object.defineProperty(file,'files',{value:[{size:10,text:async()=>calendar}]});await file.onchange({target:file});await tick();get('dialog').close()
+ await click('campus');await click('lessons');assert.equal(all('#lessonsBody .steps li').length,3);const file=get('#dialogform [type=file]')
+ Object.defineProperty(file,'files',{value:[{size:10,text:async()=>calendar}]});await file.onchange({target:file});await tick()
+ await click('lessonForm');assert.ok(get('#dialogform [type=file]'),'a newer file can replace the timetable');get('dialog').close()
  assert.match(get('[data-a=credits]').textContent,/Credits.*study plan/s)
- slow=true;await click('credits');assert.equal(dom.window.location.hash,'#credits');assert.match(get('main').textContent,/SIS is not answering/)
- slow=false;await click('creditAgain')
- assert.equal(get('#creditFac').value,'FSV');assert.deepEqual(all('#creditFields .creditPick button').map(b=>b.textContent),['Area Studies: History','Bez oboru','Politics & Economics'])
- await type('#creditField','zzz');assert.match(get('#creditFields').textContent,/No programme found/)
- await type('#creditField','politics');assert.equal(all('#creditFields .creditPick button').length,1)
- get('#creditFields .creditPick button').click();await tick()
- assert.deepEqual(all('#creditFields .creditPick button').map(b=>b.textContent),['2025Politics & Economics','2024Politics & Economics · J24PPE1','2024Politics & Economics · J24PPE2'],'the newest year first, equal names with their codes')
- await click('creditTake:J25PPE1');await tick()
- assert.deepEqual(sent.shift(),{op:'plan',plan:PPE,goal:180})
+ const paste=async(html,text='')=>{const e=new dom.window.Event('paste',{cancelable:true});e.clipboardData={getData:k=>k==='text/html'?html:text};get('#creditPaste').dispatchEvent(e);await tick();await tick();return e}
+ slow=true;await click('credits');assert.equal(dom.window.location.hash,'#credits');assert.equal(get('#creditFac').value,'FSV')
+ // Without the plans of Folio everything else still works.
+ assert.equal(get('.creditPick'),null);assert.ok(get('#creditPaste'));slow=false
+ get('#creditFac').value='MFF';get('#creditFac').onchange({target:get('#creditFac')});await tick();assert.equal(get('.creditPick'),null)
+ const sis=new URL(get('.creditSetup .steps a').href);assert.equal(sis.origin+sis.pathname,'https://is.cuni.cz/studium/eng/predmety/index.php');assert.deepEqual(['do','fak','druh'].map(k=>sis.searchParams.get(k)),['prohl','11320','B'])
+ await click('creditKind:N');assert.equal(new URL(get('.creditSetup .steps a').href).searchParams.get('druh'),'N');await click('creditKind:B')
+ const wrong=await paste('<p>Something else</p>','Something else');assert.equal(wrong.defaultPrevented,true);assert.match(get('#creditBad').textContent,/no study plan/);assert.equal(sent.length,0)
+ await paste(bare(en))
+ const plan={fac:'MFF',kind:'B',id:'own',name:'Politics & Economics',from:2025}
+ const first=sent.shift();assert.deepEqual(first,{op:'plan',plan,goal:180,groups:planOf(en,'').groups});assert(!JSON.stringify(first).includes('Nováková'),'the rest of the page stays on the device')
  // The timetable knows what is running this semester. A course that ended long ago and one outside the plan are left alone.
  assert.deepEqual(total(),[0,6,174]);assert.match(get('.creditTotal').textContent,/0 \/ 180 cr\..*Politics & Economics · 2025/s);assert.match(get('#note').textContent,/timetable/)
  assert.equal(get('[data-part="1"] small').textContent,'0 / 16','what replaces another course is not counted twice');assert.equal(rows().length,4,'the other parts are closed')
@@ -202,11 +220,15 @@ test('the page: choosing the plan, marking courses, searching and starting over'
  assert.equal(sent.length,1);assert.equal(sent[0].courses.length,2);delete doc.hidden;sent.length=0
  refuse=true;await click('creditMark:0:'+get('[data-part=own] [data-a^="creditMark:0"]').dataset.a.split(':')[2]);assert.deepEqual(total(),[12,4,164]);await tick(1300)
  assert.deepEqual(total(),[14,4,162],'what was not saved comes back');assert.match(get('#note').textContent,/not saved/);refuse=false
- await click('creditEdit');box=get('#dialogform');box.elements.goal.value='100';box.requestSubmit();await tick();assert.deepEqual(total(),[14,4,82])
+ await click('creditEdit');box=get('#dialogform');box.elements.goal.value='100';box.requestSubmit();await tick();assert.deepEqual(total(),[14,4,82]);assert.equal(rows().length,5,'the copied plan is still here')
  // Another plan: the marks stay, courses it does not know move to the others.
- reply=url=>url.includes('oborplan=')?grouped:listing
- await click('creditEdit');await click('creditPlan');assert.ok(get('[data-a=creditBack]'));get('#creditFields .creditPick button').click();await tick();await tick()
+ await click('creditEdit');await click('creditPlan');assert.ok(get('[data-a=creditBack]'));await paste('',flat(grouped))
+ assert.match(get('.creditTotal').textContent,/MFF · Bc\./,'a plan without a heading is named after the faculty')
  assert.deepEqual(total(),[14,4,82]);assert.match(get('[data-part=own] summary').textContent,/14/);assert.equal(get('[data-part="2"] small').textContent,'0 / 10')
+ // A plan that comes with Folio needs one tap.
+ await click('creditEdit');await click('creditPlan');get('#creditFac').value='FSV';get('#creditFac').onchange({target:get('#creditFac')});await tick();await tick()
+ assert.deepEqual(all('.creditPick button').map(b=>b.textContent.slice(-4)),['2026','2025','2024']);await click('creditTake:'+PPE.id);await tick()
+ assert.match(get('.creditTotal').textContent,/Politics, Philosophy and Economics · 2025/);assert.match(get('[data-part="1"] small').textContent,/^0 \/ 1\d\d$/)
  await click('campus');assert.match(get('[data-a=credits]').textContent,/14 \/ 100 cr\./)
  await click('credits');await click('creditEdit');get('[data-a=creditDrop]').click();await tick()
  const sure=all('dialog button').find(b=>b.textContent.trim()==='Delete credits'&&b.dataset.a!=='creditDrop');assert.ok(sure,'asks first');sure.click();await tick();await tick()

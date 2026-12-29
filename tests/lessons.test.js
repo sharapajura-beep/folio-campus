@@ -116,7 +116,7 @@ test('every text exists in ten languages',()=>{
 })
 
 test('the timetable on the page: adding, days, exams and groups without typing',async t=>{
- const store=new Map(),observers=[],failures=[]
+ const store=new Map(),observers=[],failures=[];let earlier=false
  const memory={get:async k=>store.get(k),put:async(k,data)=>{const f={etag:randomUUID(),json:async()=>JSON.parse(data)};store.set(k,f);return f},delete:async k=>{for(const x of [k].flat())store.delete(x)}}
  const page=await (await app.fetch(new Request(origin))).text()
  const dom=new JSDOM(page,{url:origin+'/api/campus',runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){
@@ -126,7 +126,8 @@ test('the timetable on the page: adding, days, exams and groups without typing',
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true}
   w.HTMLDialogElement.prototype.close=function(v){this.open=false;if(v!==undefined)this.returnValue=v;this.dispatchEvent(new w.Event('close'))}
   w.addEventListener('error',e=>failures.push(e.message))
-  w.fetch=async(url,opts)=>app.fetch(new Request(origin+new URL(url,origin).searchParams.get('path'),{...opts,headers:{...opts?.headers,'oai-authenticated-user-id':'test'}}),{BUCKET:memory})
+  // Someone who added a link before this version: the same form, but the server knows a link.
+  w.fetch=async(url,opts)=>app.fetch(new Request(origin+new URL(url,origin).searchParams.get('path'),{...opts,...earlier&&opts?.body?.includes('"file"')&&{body:JSON.stringify({op:'link',link:LINK})},headers:{...opts?.headers,'oai-authenticated-user-id':'test'}}),{BUCKET:memory})
  }})
  t.after(()=>{observers.forEach(o=>o.disconnect());dom.window.close()})
  const doc=dom.window.document,get=s=>doc.querySelector(s),tick=()=>new Promise(r=>setTimeout(r,45))
@@ -137,10 +138,12 @@ test('the timetable on the page: adding, days, exams and groups without typing',
  assert.equal(get('.dayLine [data-a=lessons]'),null,'the feed does not advertise it')
  await click('campus');assert.match(get('[data-a=lessons]').textContent,/Timetable.*Your classes from SIS/s)
  await click('lessons');assert.equal(doc.querySelectorAll('.steps li').length,3)
- const box=get('#dialogform');box.elements.link.value='https://example.com/a';box.requestSubmit();await tick()
- assert.match(get('#error').textContent,/not a timetable from SIS/);assert.equal(box.elements.link.disabled,false)
- reply=()=>new Response(calendar([micro(start+14*DAY,2),micro(start,1),seminar,event('26aJPM9p1_1@1',start+DAY/24*5,['SUMMARY:<img src=x>','LOCATION:1'])]))
- box.elements.link.value=LINK;box.requestSubmit();await tick()
+ // SIS refuses our server, so the page asks for the file only and nothing is sent to SIS.
+ const pick=async text=>{const input=get('#lessonsBody [type=file]');Object.defineProperty(input,'files',{configurable:true,value:[{size:text.length,text:async()=>text}]});input.dispatchEvent(new dom.window.Event('change'));await tick()}
+ asked=[];assert.equal(get('#dialogform').elements.link,undefined);assert(get('#lessonsBody').textContent.includes(campusStrings.sisEasier.en))
+ await pick('x'.repeat(1400001));assert.match(get('#error').textContent,/not a timetable from SIS/)
+ await pick('BEGIN:VCALENDAR');assert.match(get('#error').textContent,/not a timetable from SIS/);assert.equal(get('#lessonsBody [type=file]').disabled,false)
+ await pick(calendar([micro(start+14*DAY,2),micro(start,1),seminar,event('26aJPM9p1_1@1',start+DAY/24*5,['SUMMARY:<img src=x>','LOCATION:1'])]));assert.equal(asked.length,0)
  const rows=()=>[...doc.querySelectorAll('.lessonList li')].map(x=>x.textContent)
  assert.equal(rows().length,3,get('#lessonsBody').textContent);assert.equal(get('.lessonList img'),null)
  const hour=at=>new Date(at).toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Europe/Prague'})
@@ -166,10 +169,17 @@ test('the timetable on the page: adding, days, exams and groups without typing',
  assert.match(home(),/^TimetableTomorrow, .*Mikroekonomie · 109/);assert.match(get('.lessonsSide h3').textContent,/^Timetable · Tomorrow$/)
  assert.deepEqual(side(),['Mikroekonomie109 · Lecture','Mikroekonomie212 · Seminar','<img src=x>1 · Lecture']);assert.equal(get('main img[src=x]'),null)
  // After the holidays: the next class is two weeks away and still stands on the main page, as soon as the window is closed.
- reply=()=>new Response(calendar([micro(start+14*DAY,2)]))
- await click('lessons');await click('renewLessons');get('dialog').close();await tick()
+ await click('lessons');assert.equal(get('[data-a=renewLessons]'),null);await click('lessonForm');await pick(calendar([micro(start+14*DAY,2)]))
+ assert(get('[data-a=lessonForm]').textContent.includes(campusStrings.lessonsRenew.en));get('dialog').close();await tick()
  const later=new Date(start+14*DAY).toLocaleDateString('en',{weekday:'short',day:'numeric',month:'numeric',timeZone:'Europe/Prague'})
  assert.equal(side().length,1);assert(home().includes(later)&&get('.lessonsSide h3').textContent.endsWith(later),home())
+ // A link saved earlier still works where SIS answers. When it refuses, the same window offers the file.
+ earlier=true;reply=()=>new Response(calendar([micro(start+14*DAY,2),seminar]))
+ await click('lessons');await click('lessonForm');await pick('any');earlier=false
+ reply=()=>new Response(calendar([seminar]));await click('renewLessons');assert.equal(get('[data-a=lessonForm]'),null)
+ reply=()=>new Response('',{status:302,headers:{location:'/studium/res/security/riskcheck.php'}});await click('renewLessons')
+ assert.equal(get('[data-a=renewLessons]'),null);assert(get('.lessonAlert').textContent.includes(campusStrings.lessonsBroken.en));assert(get('.lessonList li'),'the classes stay')
+ get('dialog').close();await tick()
  await click('lessons');get('[data-a=dropLessons]').click();await tick()
  const sure=[...doc.querySelectorAll('dialog')].flatMap(d=>[...d.querySelectorAll('button')]).find(b=>b.textContent.trim()==='Remove timetable'&&b.dataset.a!=='dropLessons')
  assert.ok(sure,'asks first');sure.click();await tick();await tick()
