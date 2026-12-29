@@ -8,5 +8,7 @@ export default {async fetch(request){
  const res=await app.fetch(new Request(u,{headers:{'oai-authenticated-user-id':'catalog'}}),{BUCKET:{get:async()=>null}})
  // Canteen menus are the same for everyone, so Vercel may keep them for a while.
  if(res.ok&&u.searchParams.get('src')==='menza')res.headers.set('cache-control','public, max-age=0, s-maxage=900, stale-while-revalidate=3600')
+ // Study plans change rarely, and SIS should not be asked for the same one again and again.
+ if(res.ok&&u.searchParams.get('src')==='plans')res.headers.set('cache-control','public, max-age=3600, s-maxage=604800, stale-while-revalidate=2592000')
  return res
 }}

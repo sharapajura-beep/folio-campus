@@ -271,7 +271,7 @@ async function eraseAccount(b,u,chats){
  }
  if(chats)await eraseChats(chats,u)
  const id=await digest(u)
- await b.delete([...(removed||[]).map(k=>'photos/'+k),'libraries/'+id+'.json','libraries/lessons-'+id+'.json','factor/'+id])
+ await b.delete([...(removed||[]).map(k=>'photos/'+k),'libraries/'+id+'.json','libraries/lessons-'+id+'.json','libraries/credits-'+id+'.json','factor/'+id])
 }
 async function accountApi(req,env,u){
  if(req.method!=='POST')return send({},405)
@@ -817,6 +817,45 @@ async function lessonsApi(req,b,u,chats,bells){
  return answer(next)
 }
 
+// Credits of one student: the chosen study plan, the goal and every course marked as running (1) or passed (2).
+// Titles and credits are kept with the marks, so the sum stays right also when the plan changes or SIS is down.
+const CREDITS={courses:300,bytes:120000,kinds:'BNMD'}
+const wholeCredits=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max
+function planChoice(v){
+ const id=cut(v?.id,40),name=cut(v?.name,200),from=wholeCredits(v?.from,1990,2100)?v.from:0
+ return Object.hasOwn(PLANS.schools,String(v?.fac))&&v.kind?.length===1&&CREDITS.kinds.includes(v.kind)&&PLANS.id.test(id)&&name?{fac:v.fac,kind:v.kind,id,name,from}:null
+}
+async function creditsApi(req,b,u,chats){
+ if(!u)return send({},401)
+ const key='libraries/credits-'+await digest(u)+'.json',write=req.method==='POST',none={plan:null,goal:0,courses:[]}
+ if(!write&&req.method!=='GET')return send({},405)
+ if(!write)return send(await b.get(key).then(f=>f?.json())||none)
+ if(req.headers.get('x-folio')!=='1'||!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('origin')&&req.headers.get('origin')!==new URL(req.url).origin)return send({},403)
+ const raw=await req.text()
+ if(raw.length>CREDITS.bytes)return send({},413)
+ let a
+ try{a=JSON.parse(raw)}catch{return send({},400)}
+ const plan=a?.op==='plan'?planChoice(a.plan):null
+ const list=a?.op==='save'&&Array.isArray(a.courses)&&a.courses.length<=CREDITS.courses?a.courses.map(c=>Array.isArray(c)?[cut(c[0],40),cut(c[1],200),c[2],c[3]]:[]):null
+ if(a?.op==='forget'){await b.delete(key);return send(none)}
+ if(a?.op==='plan'?a.plan!==null&&!plan||!wholeCredits(a.goal,1,999):!list||!list.every(([id,title,n,mark])=>id&&title&&wholeCredits(n,0,99)&&[0,1,2].includes(mark)))return send({},400)
+ const people=await b.get('pilot-v1.json').then(f=>f?.json())
+ if(!people?.profiles?.[u]||people.banned?.[u])return send({},403)
+ if(await chats?.hit('credits:'+u,86400)>600)return send({error:'wait'},429)
+ // A phone and a computer may save at the same moment. Each change is then added to what the other one saved.
+ for(let i=0;i<5;i++){
+  const old=await b.get(key),next=old?await old.json():{...none}
+  if(list){
+   const marks=new Map(next.courses.map(c=>[c[0],c]))
+   for(const c of list)c[3]?marks.set(c[0],c):marks.delete(c[0])
+   if(marks.size>CREDITS.courses)return send({error:'full'},400)
+   next.courses=[...marks.values()]
+  }else Object.assign(next,{plan,goal:a.goal})
+  if(await b.put(key,JSON.stringify(next),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'}}))return send(next)
+ }
+ return send({error:'busy'},409)
+}
+
 const entities={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '}
 const plain=s=>s.replace(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|(\w+));/gi,(all,dec,hex,name)=>{
  if(name)return Object.hasOwn(entities,name.toLowerCase())?entities[name.toLowerCase()]:all
@@ -857,6 +896,80 @@ async function menza(){
  }).finally(()=>{menzaBusy=null}))
  return menzaCopy.data&&Date.now()-menzaCopy.at<MENZA.stale?send(menzaCopy.data):send({error:'menza'},502)
 }
+// Study plans from the public course catalogue of SIS, which robots.txt allows. They are the same for everyone,
+// so nobody's data is sent there, and Vercel keeps every answer for a week to spare the university's server.
+const PLANS={page:'https://is.cuni.cz/studium/',bytes:9000000,wait:25000,keep:3600000,years:8,id:/^[\p{L}\p{N}_ .,/()+-]{1,40}$/u,
+ schools:{KTF:11260,ETF:11270,HTF:11280,PF:11220,'1LF':11110,'2LF':11130,'3LF':11120,LFP:11140,LFHK:11150,FaF:11160,FF:11210,'PřF':11310,MFF:11320,PedF:11410,FSV:11230,FTVS:11510,FHS:11240}},plansKept=new Map()
+const cellText=s=>plain(s.replace(/<[^>]*>/g,' ')).replace(/\s+/g,' ').trim()
+const tableRows=page=>[...page.matchAll(/<tr([^>]*)>(.*?)<\/tr>/gs)].map(([,look,row])=>({look,row,cells:[...row.matchAll(/<t[dh][^>]*>(.*?)<\/t[dh]>/gs)].map(c=>cellText(c[1]))}))
+// All plans of one faculty that somebody may still study by: code, name, field and the first year.
+function planList(page,year=new Date().getFullYear()){
+ const select=/<select[^>]*name="obor".*?<\/select>/s.exec(page)?.[0]||''
+ const fields=new Map([...select.matchAll(/<option value="([^"]+)"[^>]*>([^<]*)/g)].map(m=>[plain(m[1]).trim(),cellText(m[2])]))
+ return tableRows(page).filter(r=>r.cells.length===8&&r.row.includes('oborplan=')).map(({cells:[,id,name,,,field,from,to]})=>{
+  // "Fyzika (FP)" is Physics with its code.
+  const title=fields.get(field)||name,end=' ('+field+')'
+  return {id:cut(id,40),name:cut(name,200),field:cut((title.endsWith(end)?title.slice(0,-end.length):title).replace(/:(?=\S)/g,': '),200),from:Number(from)||0,to:Number(to)||9999}
+ }).filter(p=>PLANS.id.test(p.id)&&p.name&&(p.to>=year||p.from>=year-PLANS.years)).map(({to,...p})=>p)
+}
+// One plan: compulsory (1), elective (2) and optional (3) courses in their groups.
+// A course: code, title, credits, recommended year, semester (1 winter, 2 summer, 3 both), 1 if it is not taught now, the course it replaces.
+function planFrom(page){
+ const rows=tableRows(page),at=rows.findIndex(r=>r.look.includes('head1')&&r.cells[1]&&r.cells.length>10)
+ if(at<0)return null
+ const head=rows[at].cells,credits=head.findIndex(c=>/kredit|credit/i.test(c)),swap=head.findIndex(c=>/^(?:záměnnost|interchang)/i.test(c)),parts=[]
+ let part=0,group=null
+ for(const {look,row,cells} of rows.slice(at+1)){
+  if(look.includes('head1'))break
+  const code=/[?&;]kod=([^&"]+)"\s+class="link/.exec(row)?.[1]
+  if(!code){
+   const text=cells.filter(Boolean).join(' '),kind=/^(?:povinný|obligatory) (?:předmět|course)$/i.test(text)?1:/^(?:povinně volitelný|obligatory with alternative|elective)/i.test(text)&&cells.length===1?2:/^(?:volitelný|optional) (?:předmět|course)$/i.test(text)?3:0
+   if(kind){part=kind;group=null}
+   else if(text&&part){
+    const [,least]=/\([^()]*minimum[^()]*?: ?(\d+)/i.exec(text)||[]
+    group={part,name:cut(text.replace(/\s*\([^()]*minimum[^()]*\)/i,'').replace(/,[\s\d,]*$/,''),160),min:Number(least)||0,rows:[]}
+    parts.push(group)
+   }
+   continue
+  }
+  if(!part)continue
+  // Some tables start with an empty column, others do not, so everything is counted from the code.
+  const first=cells.findIndex(c=>c.split(' ')[0]===plain(code)),cell=n=>cells[first+n-1]||''
+  if(first<0||!cell(2))continue
+  if(!group){group={part,name:'',min:0,rows:[]};parts.push(group)}
+  const gone=/zrušen|cancel/i.test(row)&&/ShowHint/.test(row),term=(/zimn|winter/i.test(cell(4))?1:0)+(/letn|summer/i.test(cell(4))?2:0)
+  group.rows.push([plain(code),cut(cell(2),200),Math.min(99,parseInt(cell(credits))||0),(cell(3).match(/\d+/g)||[]).join('–'),term||3,gone||/nevyučov|not taught/i.test(row)?1:0,swap<0?'':cell(swap),gone])
+ }
+ // Old codes and courses recognised from abroad stand for a course that is in the plan already.
+ const known=new Set(parts.flatMap(g=>g.rows.map(r=>r[0])))
+ for(const g of parts)g.rows=g.rows.filter(r=>!(known.has(r[6])&&(r[7]||/^X\d{6,}$/.test(r[0])))).map(r=>[...r.slice(0,6),known.has(r[6])?r[6]:''])
+ return parts.some(g=>g.rows.length)?{groups:parts.filter(g=>g.rows.length)}:null
+}
+async function askPlans(path,read){
+ const kept=plansKept.get(path)
+ if(kept&&Date.now()-kept.at<PLANS.keep)return kept.data
+ const data=(async()=>{
+  const res=await fetch(PLANS.page+path,{redirect:'manual',signal:AbortSignal.timeout(PLANS.wait)})
+  if(!res.ok||Number(res.headers.get('content-length')||0)>PLANS.bytes)throw Error('SIS '+res.status)
+  const found=read(await res.text())
+  if(!found)throw Error('SIS page')
+  return found
+ })()
+ plansKept.delete(path);plansKept.set(path,{at:Date.now(),data})
+ data.catch(()=>plansKept.delete(path))
+ if(plansKept.size>40)plansKept.delete(plansKept.keys().next().value)
+ return data
+}
+async function plans(url){
+ const v=k=>url.searchParams.get(k)||'',fac=PLANS.schools[Object.hasOwn(PLANS.schools,v('fac'))?v('fac'):''],id=v('id'),kind=v('kind')
+ if(!fac||(id?!PLANS.id.test(id):kind.length!==1||!CREDITS.kinds.includes(kind)))return send({},400)
+ const page=(v('lang')==='cs'?'':'eng/')+'predmety/index.php?'
+ try{
+  const data=id?await askPlans(page+new URLSearchParams({do:'prohl',fak:fac,oborplan:id,vyuc:'',oborsims:''}),planFrom)
+   :{plans:await askPlans(page+new URLSearchParams({do:'prohl',fak:fac,druh:kind,obor_mode:'text',obor:'',platny:'0',b:'Zobrazit'}),planList)}
+  return send(data)
+ }catch(e){console.error('plans',e.name);return send({error:'sis'},502)}
+}
 // UKAŽ can be slow with a new query and sometimes never answers, so a second request
 // goes out while the first one waits. If neither helps, Crossref answers instead.
 const PAPERS={again:5000,backup:7000,ukaz:13000,end:15500,keep:600000},catalogue=new Map()
@@ -874,6 +987,7 @@ async function firstAnswer(read,backup){
 }
 async function papers(url){
  if(url.searchParams.get('src')==='menza')return menza()
+ if(url.searchParams.get('src')==='plans')return plans(url)
  const q=cut(url.searchParams.get("q"),160),src=url.searchParams.get("src")==="cross",page=Math.min(99,Math.max(0,parseInt(url.searchParams.get("page"))||0)),f=Number(url.searchParams.get("field"))||0
  if(!q||![0,1,2].includes(f))return send({},400)
  const suggest=url.searchParams.get('suggest')==='1'
@@ -1503,6 +1617,7 @@ function demo(){
   if(res.ok&&opts?.body)await bucket.put('demo-lessons','{}')
   return own||opts?.body?res:send({lessons:demoLessons(),at:Date.now(),linked:false})
  }
+ if(uri.pathname==='/credits')return creditsApi(new Request(uri,opts),bucket,'visitor')
  if(uri.pathname==='/account'){await eraseAccount(bucket,'visitor',chats);return send({ok:true})}
  if(uri.pathname==='/feed'||uri.pathname==='/changes'){
   const res=uri.pathname==='/feed'?await feed(new Request(uri,opts),bucket,'visitor',false,chats)

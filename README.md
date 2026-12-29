@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v7.3.0%20Beta-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v7.4.0%20Beta-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Languages-10-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -25,6 +25,7 @@
 - **Study board & polls** — organise events, study groups and faculty discussions; invite friends with a link, talk in the event’s own chat and change the plan later
 - **Exams** — say that you take an exam, see how many others do, talk it over in its chat and count the days; the same course on the same day is always one exam
 - **Timetable** — your classes from SIS on one screen, and from each of them a way to its exam and study group
+- **Credits** — the study plan of your field from SIS, and how many credits you have, are taking now and still need
 - **Canteen menus** — dishes, prices and allergens of the university canteens; events can be added to a calendar
 - **UKAŽ research & personal shelf** — search academic papers and save bookmarks
 - **Security** — Passkeys (WebAuthn), Google Sign-In, optional 2FA (TOTP), remote session revocation
@@ -63,6 +64,12 @@ Posts are deleted after 60 days, or after 180 days if someone bookmarked them. W
 **Campus → Timetable** reads the private calendar link from SIS (Schedule NG → My schedule → Export) or an `.ics` file from there. The server asks only `is.cuni.cz/studium/rozvrhng/roz_externi.php`, the page SIS made for calendars; every other address is refused, and nobody is asked for a SIS password. The link and the classes are kept encrypted like the library, only their owner gets them, and the link itself never goes back to the browser. A timetable older than 12 hours is read again when the app opens. If SIS is silent or empty, the saved one stays. Hours are always those of Prague.
 
 **Reminders 30 and 15 minutes before a class** are a switch in the same window. In a browser they come as web push, also when Folio is closed; on an iPhone Folio has to be on the Home Screen first. `lib/bells.js` encrypts every message for one device (RFC 8291), so Apple, Google, Mozilla or Microsoft only carry it. Redis keeps the time of everybody's next reminder. A Vercel schedule wakes `api/bells.js` every quarter of an hour, and a delayed Vercel Queues message brings the exact minute. Both fit in the free plan and need no new secret: the push key is derived from `FOLIO_TOTP_KEY`. The Android and iPhone apps get a list of the next reminders from the page and ring by themselves, even offline. The Mac and Windows apps cannot do it yet and say so.
+
+### Credits
+
+**Campus → Credits** counts a student's credits against the study plan of their field. The student picks the faculty, the degree, the field and the year; the plan comes from the public course catalogue of SIS (`is.cuni.cz/studium/predmety/`), which needs no sign-in. The server builds the address itself from a faculty on its own list and a checked plan code, so no other page can be asked. A plan is the same for everybody and is kept by the CDN for a week, because SIS sometimes needs several seconds to answer.
+
+Which courses are done or running now is marked by the student: SIS shows results only after signing in, and Folio never asks for that password. Courses found in the student's timetable are marked as running. The marks, the goal and added courses are kept encrypted like the library, only their owner gets them, and they are deleted with the account.
 
 ### Liquid glass
 
@@ -195,6 +202,12 @@ Zakladatel studijní skupiny v ní může plánovat setkání. Vidí je jen čle
 **Kampus → Rozvrh** čte soukromý odkaz na kalendář ze SISu (Rozvrh NG → Můj rozvrh → Export) nebo soubor `.ics` odtamtud. Server se ptá jen stránky `is.cuni.cz/studium/rozvrhng/roz_externi.php`, kterou SIS vytvořil pro kalendáře. Každou jinou adresu odmítne a nikoho nežádá o heslo do SISu. Odkaz i hodiny jsou uložené zašifrovaně jako knihovna, dostane je jen jejich majitel a samotný odkaz se do prohlížeče nikdy nevrací. Rozvrh starší než 12 hodin se při otevření aplikace načte znovu. Když SIS mlčí nebo nic nepošle, zůstane uložený rozvrh. Časy jsou vždy pražské.
 
 **Připomenutí 30 a 15 minut před hodinou** se zapíná ve stejném okně. V prohlížeči přijde jako web push, i když je Folio zavřené; na iPhonu musí být Folio nejdřív na ploše. `lib/bells.js` každou zprávu zašifruje pro jedno zařízení (RFC 8291), takže ji Apple, Google, Mozilla nebo Microsoft jen přenášejí. V Redisu je čas nejbližšího připomenutí každého člověka. Plán Vercelu budí `api/bells.js` každou čtvrthodinu a přesnou minutu zajistí zpožděná zpráva Vercel Queues. Obojí se vejde do bezplatného tarifu a nepotřebuje nový tajný klíč: klíč pro push se odvozuje z `FOLIO_TOTP_KEY`. Aplikace pro Android a iPhone dostanou od stránky seznam dalších připomenutí a zvoní samy, i bez připojení. Aplikace pro Mac a Windows to zatím neumí a řeknou to.
+
+### Kredity
+
+**Kampus → Kredity** počítá kredity studenta podle studijního plánu jeho oboru. Student vybere fakultu, stupeň, obor a rok; plán pochází z veřejného katalogu předmětů v SISu (`is.cuni.cz/studium/predmety/`), který nevyžaduje přihlášení. Adresu skládá server sám z fakulty na svém seznamu a ověřeného kódu plánu, takže se nelze ptát žádné jiné stránky. Plán je pro všechny stejný a CDN ho drží týden, protože SIS někdy odpovídá několik sekund.
+
+Které předměty jsou hotové nebo právě běží, označuje student: výsledky ukáže SIS až po přihlášení a o toto heslo Folio nikdy nežádá. Předměty nalezené v rozvrhu studenta se označí jako běžící. Značky, cíl i přidané předměty jsou uložené zašifrovaně jako knihovna, dostane je jen jejich majitel a smažou se s účtem.
 
 ### Tekuté sklo
 
