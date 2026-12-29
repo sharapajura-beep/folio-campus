@@ -15,6 +15,7 @@ import app,{inviteCode} from '../lib/app.js'
 import {keyCopy} from '../lib/key-copy.js'
 import {policy} from '../lib/csp.js'
 import {often,caller} from '../lib/limit.js'
+import {bells} from '../lib/bells.js'
 const origin='https://folio-campus.vercel.app',rpID=new URL(origin).hostname
 const hash=x=>createHash('sha256').update(x).digest('hex')
 const mac=x=>createHmac('sha256',process.env.FOLIO_SESSION_KEY).update(x).digest()
@@ -235,11 +236,11 @@ export default {async fetch(req){
  }
  if(!session)return reply({},!op&&!post?303:401,!op&&!post?{location:'/'}:{})
  const target=new URL(q.get('path')||'/',origin)
- if(target.origin!==origin||!/^\/(?:feed|changes|factor|sessions|account|papers|shelf|chats|keys|me|photo\/[a-f0-9-]{36})?$/.test(target.pathname))return reply({},404)
+ if(target.origin!==origin||!/^\/(?:feed|changes|factor|sessions|account|papers|shelf|lessons|chats|keys|me|photo\/[a-f0-9-]{36})?$/.test(target.pathname))return reply({},404)
  const headers=new Headers({'oai-authenticated-user-id':session.uid})
  for(const k of ['content-type','x-folio-ticket','x-folio','origin'])if(req.headers.has(k))headers.set(k,req.headers.get(k))
  return await app.fetch(new Request(target,{method:req.method,headers,body:post?await req.arrayBuffer():undefined}),{
-  tell,BUCKET:store,seat:secret=>!process.env.FOLIO_ADMIN_ID&&hash(secret)===(process.env.FOLIO_SEAT||SEAT)?session.uid:'',FOLIO_TOTP_KEY:process.env.FOLIO_TOTP_KEY,
+  tell,BUCKET:store,BELLS:bells,seat:secret=>!process.env.FOLIO_ADMIN_ID&&hash(secret)===(process.env.FOLIO_SEAT||SEAT)?session.uid:'',FOLIO_TOTP_KEY:process.env.FOLIO_TOTP_KEY,
   CHATS:redis.enabled()?seen?.box?{...chatStore,inbox:async()=>seen.box}:chatStore:null,
   async deleteAccount(erase){
    if(!post||op!=='app')return reply({},403)
@@ -252,6 +253,7 @@ export default {async fetch(req){
    if(!version)return reply({},409)
    try{
     await erase()
+    await bells.forget(uid)
     const {keys}=await linkedKeys(uid)
     const own=[]
     for(const k of keys)if(await opens(k.key,uid))own.push(k.key)
@@ -318,6 +320,7 @@ export default {async fetch(req){
    if(await tooMany(['rotate:'+session.uid,10,DAY]))return reply({error:'wait'},429)
    const version=await rotate(bucket,record)
    if(!version)return reply({},409)
+   await bells.quiet(bucket,session.uid)
    return reply({ok:true},200,{'set-cookie':cookie('folio',{uid:session.uid,version},ttl)})
   }
  })

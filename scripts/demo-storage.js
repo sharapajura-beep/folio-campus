@@ -48,6 +48,14 @@ async function demoTalk(uri,opts,bucket,store){
  }
  return res
 }
+// A made-up timetable, the same every week: three weeks back and six ahead. The page adds the names of the courses.
+function demoLessons(){
+ const monday=new Date()
+ monday.setDate(monday.getDate()-(monday.getDay()+6)%7)
+ return [[0,'p',0,9,30],[0,'x',2,14,0],[1,'x',1,11,0],[2,'p',1,12,30],[2,'x',4,9,30],[3,'p',3,15,30]].map(([n,kind,day,h,m])=>({
+  title:'DEMO10'+n,course:'DEMO10'+n,kind,teacher:'',room:String(200+n*13+day),place:'',
+  times:Array.from({length:10},(_,w)=>[new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+day+(w-3)*7,h,m).getTime(),80])}))
+}
 function demo(){
  const opened=new Promise((resolve,reject)=>{
   const req=indexedDB.open('folioLocalV1',1)
@@ -87,6 +95,11 @@ function demo(){
  }
  const uri=new URL(path,location.origin)
  if(uri.pathname==='/shelf')return shelfApi(new Request(uri,opts),bucket,'visitor')
+ if(uri.pathname==='/lessons'){
+  const res=await lessonsApi(new Request(uri,opts),bucket,'visitor'),own=await bucket.get('demo-lessons')
+  if(res.ok&&opts?.body)await bucket.put('demo-lessons','{}')
+  return own||opts?.body?res:send({lessons:demoLessons(),at:Date.now(),linked:false})
+ }
  if(uri.pathname==='/account'){await eraseAccount(bucket,'visitor',chats);return send({ok:true})}
  if(uri.pathname==='/feed'||uri.pathname==='/changes'){
   const res=uri.pathname==='/feed'?await feed(new Request(uri,opts),bucket,'visitor',false,chats)
