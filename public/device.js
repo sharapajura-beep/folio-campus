@@ -271,7 +271,7 @@ async function eraseAccount(b,u,chats){
  }
  if(chats)await eraseChats(chats,u)
  const id=await digest(u)
- await b.delete([...(removed||[]).map(k=>'photos/'+k),'libraries/'+id+'.json','factor/'+id])
+ await b.delete([...(removed||[]).map(k=>'photos/'+k),'libraries/'+id+'.json','libraries/lessons-'+id+'.json','factor/'+id])
 }
 async function accountApi(req,env,u){
  if(req.method!=='POST')return send({},405)
@@ -717,6 +717,104 @@ async function shelfApi(req,b,u,chats){
   if(await b.put(key,raw,{onlyIf:obj?{etagMatches:obj.etag}:{etagDoesNotMatch:'*'}}))return send(db)
  }
  return send({},409)
+}
+
+// The timetable comes from SIS: Rozvrh NG → Můj rozvrh → Export gives everybody a private address for calendars.
+// It holds only lessons, needs no password and is the one page of that module robots.txt allows. Others are refused.
+const SIS={host:'is.cuni.cz',page:/^\/studium\/(?:eng\/)?rozvrhng\/roz_externi\.php$/,bytes:1500000,lessons:80,times:2000,langs:'en cs ru uk sk de es fr pl zh'.split(' ')}
+function sisLink(text){
+ let url
+ try{url=new URL(cut(text,1000).replace(/^(?:webcals?|http):/i,'https:'))}catch{return ''}
+ if(url.hostname!==SIS.host||url.port||!SIS.page.test(url.pathname)||!url.searchParams.get('auth_key'))return ''
+ url.searchParams.set('format','ical')
+ return 'https://'+SIS.host+url.pathname+'?'+url.searchParams
+}
+// One entry for every group of a course, with all its times: [start, minutes]. null: this is not a calendar from SIS.
+function lessonsFrom(text){
+ if(!/^\uFEFF?\s*BEGIN:VCALENDAR/.test(text)||!/^PRODID:.*\bSIS\b/m.test(text))return null
+ const list=new Map(),time=v=>{
+  const m=/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/.exec(v)
+  return m?Date.UTC(m[1],m[2]-1,m[3],m[4],m[5],m[6]):NaN
+ }
+ let total=0
+ for(const part of text.replace(/\r?\n[ \t]/g,'').split('BEGIN:VEVENT').slice(1)){
+  const field={}
+  for(const line of part.split(/\r?\n/)){
+   const m=/^([A-Z-]+)(?:;[^:]*)?:(.*)$/.exec(line)
+   if(m)field[m[1]]??=m[2].replace(/\\([\\;,nN])/g,(_,c)=>/n/i.test(c)?'\n':c).trim()
+  }
+  const start=time(field.DTSTART),length=Math.round((time(field.DTEND)-start)/60000)
+  if(!(length>0&&length<=1440)||field.STATUS==='CANCELLED'||++total>SIS.times)continue
+  // 26aJPM123x04_2461313@…: year, semester, course, p for a lecture or x for a seminar, its number and the day.
+  const [,,course='',kind='']=/^(?:[A-Z]{3})?(\d\d[ab])([A-Z0-9_]+?)([px])\d+_\d+@/.exec(field.UID)||[]
+  // "course, teachers, room and time" stand on lines of their own or behind semicolons.
+  const about=field.DESCRIPTION||'',lines=(about.includes('\n')?about.split('\n'):about.split('; ')).map(s=>s.trim()).filter(Boolean)
+  const title=about.includes('\n')?lines[0]:field.SUMMARY||course
+  if(!title)continue
+  const [,room='',street='',house='']=/^(.*?)(?: \((.*)\)| - (.*))?$/s.exec(field.LOCATION||'')||[]
+  const x={title:cut(title,160),course:cut(course,30),kind,teacher:cut(lines.slice(1,-1).join(', '),200),room:cut(room,60),place:cut(street||house,120)}
+  const key=JSON.stringify(x)
+  if(!list.has(key)){
+   if(list.size>=SIS.lessons)continue
+   list.set(key,{...x,times:[]})
+  }
+  list.get(key).times.push([start,length])
+ }
+ for(const x of list.values())x.times.sort((a,b)=>a[0]-b[0])
+ return [...list.values()]
+}
+async function askSis(link){
+ // The address is a secret, so it never leads to another server and never gets into the logs.
+ const res=await fetch(link,{redirect:'manual',signal:AbortSignal.timeout(8000)}).catch(()=>null)
+ if(!res||res.status>=500||res.status===429)return {error:'sis'}
+ const lessons=res.ok&&Number(res.headers.get('content-length')||0)<=SIS.bytes?lessonsFrom(await res.text().catch(()=>'')):null
+ return lessons?{lessons}:{error:'sisLink'}
+}
+async function lessonsApi(req,b,u,chats,bells){
+ if(!u)return send({},401)
+ const key='libraries/lessons-'+await digest(u)+'.json',write=req.method==='POST'
+ if(!write&&req.method!=='GET')return send({},405)
+ // The addresses of the phones stay here too. Every phone recognises itself by the end of its own.
+ const answer=({link,push=[],...rest}={lessons:[]})=>send({...rest,linked:!!link,...bells?.enabled()?{bellKey:bells.key(),bells:push.map(p=>p.lang+p.endpoint.slice(-24))}:{}})
+ if(!write)return answer(await b.get(key).then(f=>f?.json()))
+ if(req.headers.get('x-folio')!=='1'||!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('origin')&&req.headers.get('origin')!==new URL(req.url).origin)return send({},403)
+ const raw=await req.text()
+ if(raw.length>SIS.bytes)return send({error:'sisLink'},413)
+ let a
+ try{a=JSON.parse(raw)}catch{return send({},400)}
+ if(!['link','file','renew','forget','bell'].includes(a?.op))return send({},400)
+ const people=await b.get('pilot-v1.json').then(f=>f?.json())
+ if(!people?.profiles?.[u]||people.banned?.[u])return send({},403)
+ if(await chats?.hit('lessons:'+u,86400)>40)return send({error:'wait'},429)
+ if(a.op==='forget'){
+  await b.delete(key)
+  await bells?.forget(u)
+  return answer()
+ }
+ const old=await b.get(key),saved=old&&await old.json()
+ // Reminders before classes, for each phone or computer on its own.
+ if(a.op==='bell'){
+  const phone=bells?.enabled()&&bells.device(a.sub||{})
+  if(!phone||!saved)return send({},phone?404:400)
+  const push=(saved.push||[]).filter(p=>p.endpoint!==phone.endpoint)
+  if(a.on)push.push({...phone,lang:SIS.langs.includes(a.lang)?a.lang:'en'})
+  const next={...saved,push:push.slice(-5)}
+  if(!await b.put(key,JSON.stringify(next),{onlyIf:{etagMatches:old.etag}}))return send({error:'sis'},409)
+  await bells.note(u,next)
+  return answer(next)
+ }
+ const link=a.op==='renew'?saved?.link:a.op==='link'?sisLink(a.link):''
+ if(a.op==='renew'&&!link)return send({},404)
+ if(a.op==='link'&&!link)return send({error:'sisLink'},400)
+ const found=a.op==='file'?{lessons:lessonsFrom(cut(a.text,SIS.bytes))}:await askSis(link)
+ if(!found.lessons&&a.op==='renew'&&found.error==='sisLink'&&!saved.broken)await b.put(key,JSON.stringify({...saved,broken:true}),{onlyIf:{etagMatches:old.etag}})
+ if(!found.lessons)return send({error:found.error||'sisLink'},found.error==='sis'?502:400)
+ // Between semesters SIS may send nothing. What is already here then stays.
+ if(!found.lessons.length&&!saved?.lessons.length)return send({error:'sisEmpty'},400)
+ const next={lessons:found.lessons.length?found.lessons:saved.lessons,at:Date.now(),...link?{link}:{},...saved?.push?.length?{push:saved.push}:{}}
+ if(!await b.put(key,JSON.stringify(next),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'}}))return send({error:'sis'},409)
+ await bells?.note(u,next)
+ return answer(next)
 }
 
 const entities={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '}
@@ -1353,6 +1451,14 @@ async function demoTalk(uri,opts,bucket,store){
  }
  return res
 }
+// A made-up timetable, the same every week: three weeks back and six ahead. The page adds the names of the courses.
+function demoLessons(){
+ const monday=new Date()
+ monday.setDate(monday.getDate()-(monday.getDay()+6)%7)
+ return [[0,'p',0,9,30],[0,'x',2,14,0],[1,'x',1,11,0],[2,'p',1,12,30],[2,'x',4,9,30],[3,'p',3,15,30]].map(([n,kind,day,h,m])=>({
+  title:'DEMO10'+n,course:'DEMO10'+n,kind,teacher:'',room:String(200+n*13+day),place:'',
+  times:Array.from({length:10},(_,w)=>[new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+day+(w-3)*7,h,m).getTime(),80])}))
+}
 function demo(){
  const opened=new Promise((resolve,reject)=>{
   const req=indexedDB.open('folioLocalV1',1)
@@ -1392,6 +1498,11 @@ function demo(){
  }
  const uri=new URL(path,location.origin)
  if(uri.pathname==='/shelf')return shelfApi(new Request(uri,opts),bucket,'visitor')
+ if(uri.pathname==='/lessons'){
+  const res=await lessonsApi(new Request(uri,opts),bucket,'visitor'),own=await bucket.get('demo-lessons')
+  if(res.ok&&opts?.body)await bucket.put('demo-lessons','{}')
+  return own||opts?.body?res:send({lessons:demoLessons(),at:Date.now(),linked:false})
+ }
  if(uri.pathname==='/account'){await eraseAccount(bucket,'visitor',chats);return send({ok:true})}
  if(uri.pathname==='/feed'||uri.pathname==='/changes'){
   const res=uri.pathname==='/feed'?await feed(new Request(uri,opts),bucket,'visitor',false,chats)

@@ -80,3 +80,14 @@ function localizeSamples(feed,shelf,lang){
  for(const folder of shelf?.folders||[])
   if(['memory','media'].includes(folder.id)&&sampleWords[folder.id].split('|').includes(folder.name))folder.name=say(folder.id)
 }
+// The timetable of the demo changes its language with the app.
+const demoCourses={
+ en:['Microeconomics','Academic Writing','Statistics','Political Philosophy'],cs:['Mikroekonomie','Akademické psaní','Statistika','Politická filozofie'],
+ ru:['Микроэкономика','Академическое письмо','Статистика','Политическая философия'],uk:['Мікроекономіка','Академічне письмо','Статистика','Політична філософія'],
+ sk:['Mikroekonómia','Akademické písanie','Štatistika','Politická filozofia'],de:['Mikroökonomie','Akademisches Schreiben','Statistik','Politische Philosophie'],
+ es:['Microeconomía','Escritura académica','Estadística','Filosofía política'],fr:['Microéconomie','Écriture académique','Statistiques','Philosophie politique'],
+ pl:['Mikroekonomia','Pisanie akademickie','Statystyka','Filozofia polityczna'],zh:['微观经济学','学术写作','统计学','政治哲学']
+}
+function localizeLessons(data,lang){
+ for(const x of data?.lessons||[])if(/^DEMO10\d$/.test(x.course))x.title=(demoCourses[lang]||demoCourses.en)[x.course.at(-1)]
+}

@@ -5,6 +5,7 @@ import {randomUUID} from 'node:crypto'
 import {redis} from '../lib/redis.js'
 import {scripts} from '../lib/chat-store.js'
 import {scripts as cache} from '../lib/cache.js'
+import {scripts as bells} from '../lib/bells.js'
 Object.assign(process.env,{KV_REST_API_URL:'http://redis.invalid',KV_REST_API_TOKEN:'mock'})
 export const log=[]
 const data=new Map(),expires=new Map(),hash=k=>data.get(k)||data.set(k,{}).get(k)
@@ -29,6 +30,9 @@ const fake={
  INCR:k=>(data.set(k,String(+(data.get(k)||0)+1)),+data.get(k)),
  SCAN:()=>['0',[...data.keys()]],
  HSET:(k,...v)=>{for(let i=0;i<v.length;i+=2)hash(k)[v[i]]=v[i+1];return v.length/2},
+ ZADD:(k,score,name)=>{hash(k)[name]=+score;return 1},
+ ZREM:(k,name)=>delete hash(k)[name]?1:0,
+ ZRANGEBYSCORE:(k,from,to)=>Object.entries(data.get(k)||{}).filter(([,s])=>s>=(from==='-inf'?-Infinity:+from)&&s<=+to).sort((a,b)=>a[1]-b[1]).flatMap(([n,s])=>[n,String(s)]),
  HGETALL:k=>Object.entries(data.get(k)||{}).flat(),
  EVAL(code,count,...rest){
   const keys=rest.slice(0,count),args=rest.slice(count)
@@ -44,6 +48,11 @@ const fake={
     h.v++;data.set(k,JSON.stringify(h))
    })
    return none
+  }
+  if(code===bells.move){
+   if((hash(keys[0])[args[0]]||0)!==+args[1])return 0
+   if(+args[2])hash(keys[0])[args[0]]=+args[2];else delete hash(keys[0])[args[0]]
+   return 1
   }
   if(code===cache.save){if((data.get(keys[0])||'')!==args[0])return 0;data.set(keys[0],args[1]);data.set(keys[1],args[2]);return 1}
   if(code===cache.seed){if(data.has(keys[1]))return 0;data.set(keys[0],args[0]);data.set(keys[1],args[1]);data.set(keys[2],args[0]);return 1}

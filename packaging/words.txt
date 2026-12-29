@@ -122,3 +122,4 @@ Could not load the page.|Не вдалося завантажити сторін
 Apply|Застосувати|Použiť|Anwenden|Aplicar|Appliquer|Zastosuj|应用
 Start sign-in again.|Почни вхід знову.|Začni prihlásenie znova.|Starte die Anmeldung neu.|Vuelve a iniciar sesión.|Recommence la connexion.|Rozpocznij logowanie ponownie.|请重新开始登录。
 Could not open the sign-in window.|Не вдалося відкрити вікно входу.|Prihlasovacie okno sa nepodarilo otvoriť.|Das Anmeldefenster ließ sich nicht öffnen.|No se ha podido abrir la ventana de inicio de sesión.|Impossible d’ouvrir la fenêtre de connexion.|Nie udało się otworzyć okna logowania.|无法打开登录窗口。
+Timetable|Розклад|Rozvrh|Stundenplan|Horario|Emploi du temps|Plan zajęć|课程表

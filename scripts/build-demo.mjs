@@ -36,8 +36,9 @@ replace('  noteChats(res)',`  noteChats(res)
    const sample=sampleCatalogs[sampleIndex(lang)].find(row=>row[0]==='1'&&row[1]===chat.id)
    if(sample)chat.name=sample[3]
   }`)
-replace(' if(!state)return\n sky()', ' if(!state)return\n localizeSamples(state,shelf,lang)\n sky()')
+replace(' if(!state)return\n sky()', ' if(!state)return\n localizeSamples(state,shelf,lang)\n localizeLessons(lessons,lang)\n sky()')
 replace('  shelf=result','  shelf=result;localizeSamples(null,shelf,lang)')
+replace('   lessons=v\n','   lessons=v;localizeLessons(lessons,lang)\n')
 replace("function leaveAccount(){location.replace('/')}",'function leaveAccount(){history.replaceState(null,"",location.pathname);location.reload()}')
 replace(/async function api\(url,opts=\{\}\)\{[\s\S]*?\n\}/,`async function api(url,opts={}){
  const res=await localApi(url,opts)

@@ -3,7 +3,7 @@ package app.vercel.foliocampus;
 import android.app.*;
 import android.content.*;
 import android.content.pm.PackageManager;
-import android.graphics.Color;
+import android.graphics.*;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.*;
@@ -26,7 +26,7 @@ public final class CampusActivity extends Activity {
     ValueCallback<Uri[]> picker;
     PermissionRequest camera;
     String mobile;
-    boolean dark,resetHistory;
+    boolean dark,resetHistory,ready,lessons;
     static boolean origin(Uri u,String site){
         return u!=null&&"https".equals(u.getScheme())&&site.equals("https://"+u.getEncodedAuthority());
     }
@@ -55,16 +55,28 @@ public final class CampusActivity extends Activity {
         settings.setAllowFileAccess(false);settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         // The site offers a newer app if this version is too old.
-        try{settings.setUserAgentString(settings.getUserAgentString()+" FolioApp/"+getPackageManager().getPackageInfo(getPackageName(),0).versionName);}
+        try{settings.setUserAgentString(settings.getUserAgentString()+" FolioApp/"+getPackageManager().getPackageInfo(getPackageName(),0).versionName+" FolioBells");}
         catch(PackageManager.NameNotFoundException ignored){}
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
         applyTheme();
         if(state==null||web.restoreState(state)==null)web.loadUrl(prefs.getBoolean("online",false)?SITE+"/api/campus":DEMO);
         login.receive(getIntent());
+        // An activity that is only restored, or opened from the list of recent apps, still carries its old intent.
+        if(state==null&&(getIntent().getFlags()&Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)==0)tapped(getIntent());
     }
     @Override protected void onNewIntent(Intent intent){
         super.onNewIntent(intent);login.receive(intent);
+        tapped(intent);
+    }
+    /** A tap on a reminder opens the timetable, at once or as soon as the page is ready. The page does it itself, so nothing written there is lost. */
+    void tapped(Intent intent){
+        lessons=intent.getBooleanExtra("lessons",false);
+        if(ready)openLessons();
+    }
+    void openLessons(){
+        if(lessons)web.evaluateJavascript("location.hash='lessons'",null);
+        lessons=false;
     }
     static String read(InputStream in)throws IOException{
         ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[8192];
@@ -136,6 +148,7 @@ public final class CampusActivity extends Activity {
             Uri u=req.getUrl();String path=u.getPath();
             if(trusted(u)){
                 if("/appearance".equals(path)){appearance();return true;}
+                if("/reminders".equals(path)){reminders(u.getQueryParameter("list"));return true;}
                 if(("/online".equals(path)||"/google".equals(path))&&origin(u,LOCAL)){login.start("/google".equals(path));return true;}
                 if("/demo.html".equals(path)&&origin(u,SITE)){v.loadUrl(DEMO);return true;}
                 return false;
@@ -149,18 +162,23 @@ public final class CampusActivity extends Activity {
             }
             return true;
         }
+        @Override public void onPageStarted(WebView v,String url,Bitmap icon){ready=false;}
         @Override public void onPageFinished(WebView v,String url){
             if(!url.equals(v.getUrl()))return;
             Uri u=Uri.parse(url);if(!trusted(u))return;
             boolean cloud=origin(u,SITE);
             if(cloud&&"/".equals(u.getPath())){
+                // Signed out: the classes of this person must not appear here any more.
+                Bell.save(CampusActivity.this,"[]");
                 prefs.edit().putBoolean("online",false).apply();
                 resetHistory=true;v.loadUrl(DEMO);return;
             }
             if(cloud&&"/api/campus".equals(u.getPath())){
                 if(!prefs.getBoolean("online",false))v.clearHistory();
                 prefs.edit().putBoolean("online",true).apply();
+                ready=true;openLessons();
             }else if(!cloud){
+                lessons=false;
                 prefs.edit().putBoolean("online",false).apply();
                 if(resetHistory){v.clearHistory();resetHistory=false;}
             }
@@ -225,6 +243,17 @@ public final class CampusActivity extends Activity {
         }
         @Override public void onPermissionRequestCanceled(PermissionRequest r){if(camera==r)camera=null;}
     }
+    void reminders(String list){
+        Bell.channel(this,tr("Timetable","Rozvrh","Расписание"));
+        if(!Bell.save(this,list)){remindersAnswer(false);return;}
+        if("[]".equals(list)||getSystemService(NotificationManager.class).areNotificationsEnabled()){remindersAnswer(true);return;}
+        if(android.os.Build.VERSION.SDK_INT>=33)requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},43);
+        else remindersAnswer(false);
+    }
+    void remindersAnswer(boolean on){
+        if(!on)Bell.save(this,"[]");
+        if(web!=null)web.evaluateJavascript("dispatchEvent(new CustomEvent('folioBells',{detail:"+on+"}))",null);
+    }
     void answer(boolean granted){
         if(camera==null)return;
         if(granted)camera.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});else camera.deny();
@@ -232,7 +261,9 @@ public final class CampusActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int code,String[] perms,int[] results){
         super.onRequestPermissionsResult(code,perms,results);
-        if(code==42)answer(results.length>0&&results[0]==PackageManager.PERMISSION_GRANTED);
+        boolean granted=results.length>0&&results[0]==PackageManager.PERMISSION_GRANTED;
+        if(code==42)answer(granted);
+        if(code==43)remindersAnswer(granted);
     }
     @Override public void onActivityResult(int code,int result,Intent data){
         super.onActivityResult(code,result,data);

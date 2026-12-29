@@ -104,8 +104,44 @@ fn open(app: &AppHandle, address: &str) {
     }
 }
 fn demo(app: &AppHandle) {
+    // Signed out: the classes of this person must not appear here any more.
+    #[cfg(target_os = "ios")]
+    ios::remind(&[]);
     app.state::<Shell>().set("online", json!(false));
     open(app, &format!("{LOCAL}/demo.html"));
+}
+/// The page hands over the next reminders before classes: when to ring, when the class begins, title, "In {n} min", hour and room.
+#[cfg(target_os = "ios")]
+fn reminders(app: &AppHandle, url: &Url) {
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs_f64();
+    let list = url.query_pairs().find(|(key, _)| key == "list").and_then(|(_, text)| bells(&text, now));
+    let on = list.is_some_and(|list| ios::remind(&list));
+    if let Some(window) = window(app) {
+        let _ = window.eval(format!("dispatchEvent(new CustomEvent('folioBells',{{detail:{on}}}))"));
+    }
+}
+#[cfg(any(target_os = "ios", test))]
+fn bells(text: &str, now: f64) -> Option<Vec<(f64, String, String)>> {
+    let list: Vec<(f64, f64, String, String, String)> = serde_json::from_str(text).ok()?;
+    // The system keeps 64 waiting notifications at most.
+    let next = list.into_iter().filter(|x| x.0 / 1000.0 > now).take(60);
+    Some(next.map(|(at, start, title, soon, rest)| {
+        let minutes = ((start - at) / 60000.0).round();
+        (at / 1000.0 - now, title, format!("{} · {rest}", soon.replace("{n}", &minutes.to_string())))
+    }).collect())
+}
+/// A tap on a reminder opens the timetable, at once or as soon as the page is ready.
+#[cfg(target_os = "ios")]
+pub(crate) fn lessons(app: &AppHandle, tapped: bool) {
+    use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+    static WAITING: AtomicBool = AtomicBool::new(false);
+    static READY: AtomicBool = AtomicBool::new(false);
+    if tapped { &WAITING } else { &READY }.store(true, Relaxed);
+    if READY.load(Relaxed) && WAITING.swap(false, Relaxed) {
+        if let Some(window) = window(app) {
+            let _ = window.eval("if(location.pathname==='/api/campus')location.hash='lessons'");
+        }
+    }
 }
 fn external(app: &AppHandle, url: &Url) {
     if matches!(url.scheme(), "http" | "https" | "mailto") {
@@ -366,6 +402,8 @@ fn allow(app: &AppHandle, url: &Url) -> bool {
     }
     let command: fn(&AppHandle, &Url) = match (url.path(), place) {
         ("/appearance", _) => appearance,
+        #[cfg(target_os = "ios")]
+        ("/reminders", _) => reminders,
         ("/online", Page::Local) => |app, _| login(app, false),
         ("/google", Page::Local) => |app, _| login(app, true),
         ("/demo.html", Page::Site) => |app, _| demo(app),
@@ -387,6 +425,10 @@ fn loaded(app: &AppHandle, url: &Url) {
         (Page::Local, _) => shell.set("online", json!(false)),
     }
     style(app);
+    #[cfg(target_os = "ios")]
+    if page(url) == Page::Site {
+        lessons(app, false);
+    }
 }
 
 fn build(app: &AppHandle) -> tauri::Result<()> {
@@ -399,6 +441,8 @@ fn build(app: &AppHandle) -> tauri::Result<()> {
         .use_https_scheme(true)
         // The site offers a newer app if this version is too old.
         .initialization_script(format!("window.folioShell='{}'", app.package_info().version))
+        // The iPhone app can ring before a class.
+        .initialization_script(if cfg!(target_os = "ios") { "window.folioBells=1" } else { "" })
         .on_navigation(move |url| allow(&moving, url))
         .on_new_window(move |url, _| {
             external(&opening, &url);
@@ -490,8 +534,11 @@ fn screens(app: &AppHandle, output: &std::path::Path) {
     step("3-appearance", "document.querySelector('#androidLook').click();0", "JSON.stringify([document.querySelectorAll('#folioDialog button').length])");
     step("4-dark", "document.querySelectorAll('#folioDialog button')[2].click();0", &format!("JSON.stringify([{dark},matchMedia('(prefers-color-scheme:dark)').matches])"));
     step("5-library", "document.querySelector('#nav [data-a=lib]').click();window.papers='';fetch('/api/papers?q=biology').then(r=>window.papers=r.status,e=>window.papers=String(e));0", &format!("JSON.stringify([window.papers,{wide}])"));
+    step("6-reminders", "window.bell='';addEventListener('folioBells',e=>window.bell=String(e.detail));const at=Date.now()+4000;location.assign('/reminders?list='+encodeURIComponent(JSON.stringify([[at,at+1800000,'Nezapomeň: Etika','Za {n} min','10:30 · 5'],[at+86400000,at+87300000,'Zítra','Za {n} min','9:00']])));0", "JSON.stringify([window.bell,location.pathname])");
+    thread::sleep(Duration::from_secs(6));
+    fs::write(output.join("reminders.log"), ios::reminders()).unwrap();
     // The sign-in window covers the app, so this step comes last.
-    step("6-google", "location.assign('/google');0", "JSON.stringify([location.pathname])");
+    step("7-google", "location.assign('/google');0", "JSON.stringify([location.pathname])");
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -520,6 +567,8 @@ pub fn run() {
             let saved = fs::read(&file).ok().and_then(|text| serde_json::from_slice::<Value>(&text).ok());
             let settings = saved.filter(Value::is_object).unwrap_or_else(|| json!({}));
             app.manage(Shell { file, settings: Mutex::new(settings), attempt: Mutex::new(None) });
+            #[cfg(target_os = "ios")]
+            ios::listen(app.handle());
             build(app.handle())?;
             #[cfg(feature = "selftest")]
             {
@@ -551,6 +600,15 @@ mod tests {
             "http://folio-campus.vercel.app/",
         ] {
             assert_eq!(place(address), Page::Other, "{address}");
+        }
+    }
+    #[test]
+    fn reminders_say_how_much_time_is_left() {
+        let list = bells("[[1000,1801000,\"Past\",\"In {n} min\",\"\"],[61000,961000,\"Statistika\",\"In {n} min\",\"10:30 · 5\"]]", 2.0).unwrap();
+        assert_eq!(list, [(59.0, "Statistika".to_string(), "In 15 min · 10:30 · 5".to_string())]);
+        assert_eq!(bells("[]", 0.0), Some(vec![]));
+        for text in ["", "{}", "[[1]]", "[[\"a\",1,\"\",\"\",\"\"]]"] {
+            assert_eq!(bells(text, 0.0), None, "{text}");
         }
     }
     #[test]
