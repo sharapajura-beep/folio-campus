@@ -75,7 +75,7 @@ test('menus, calendar and search without accents on the Campus page',async t=>{
  const w=dom.window,doc=w.document,get=s=>doc.querySelector(s)
  const tick=()=>new Promise(r=>setTimeout(r,40))
  const click=async a=>{const b=get(`[data-a="${a}"]`);assert.ok(b,a);b.click();await tick()}
- await tick()
+ for(let i=0;i<50&&!get('#settings');i++)await tick()
  const form=get('#settings')
  form.elements.namedItem('name').value='Test';form.elements.namedItem('home').value='PedF'
  await form.onsubmit({preventDefault(){}})
