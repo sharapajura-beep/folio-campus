@@ -58,6 +58,350 @@ const utf=new TextEncoder()
 const as64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)))
 const rand=n=>crypto.getRandomValues(new Uint8Array(n))
 async function digest(s){return as64(await crypto.subtle.digest('SHA-256',utf.encode(s))).replaceAll('/','_')}
+// Study plans that come with Folio, copied from the public course catalogue of SIS on 29 December 2026.
+// SIS asks servers to prove that they are a person, so Folio does not read it by itself. Every other plan is
+// copied from SIS by the student, see planOf in app.js.
+// A course: code, title, credits, recommended year, semester (1 winter, 2 summer, 3 both), 1 if it is not taught now, the course it replaces.
+const PPE={fac:'FSV',kind:'B',name:'Politics, Philosophy and Economics'}
+// Verified on 2 January 2027 against https://karolinka.fsv.cuni.cz/KFSV-1843.html (academic year 2026/27).
+const PPE_2026_RULES={
+ verified:true,
+ year:'2026/27',
+ source:'https://karolinka.fsv.cuni.cz/KFSV-1843.html',
+ total:180,
+ modules:[
+  {id:'comp',group:0,code:'J#021025'},
+  {id:'1a',group:1,code:'J#021126'},
+  {id:'1b',group:2,code:'J#021226'},
+  {id:'1c',group:3,code:'J#021326'},
+  {id:'2',group:4,code:'J#021426'}
+ ],
+ tracks:[
+  {id:'pp',name:'Politics & Philosophy',need:{comp:114,'1a':17,'1b':18,'1c':0,'2':5,choice:26}},
+  {id:'ep',name:'Economics & Politics',need:{comp:114,'1a':17,'1b':0,'1c':17,'2':5,choice:27}},
+  {id:'pe',name:'Philosophy & Economics',need:{comp:114,'1a':0,'1b':18,'1c':17,'2':5,choice:26}}
+ ],
+ incompat:{
+  JPB064:['JPB099','JPB159'],
+  JPB065:['JPB135','JPB150'],
+  JPB097:['JEB003','JEB101','JPB362'],
+  JPB098:['JEB004','JPB330','JEB102'],
+  JPB103:['JPB160'],
+  JPB104:['JPB161'],
+  JPB151:['JPB139'],
+  JPB152:['JPB197'],
+  JPB153:['JPB248'],
+  JPB154:['JPB277'],
+  JPB155:['JPB339'],
+  JPB158:['JPM768'],
+  JPB195:['JPB578'],
+  JPB332:['JEB133'],
+  JPB334:['JEB135'],
+  JPB341:['JEB022','JEB165','JPB331'],
+  JPB371:['JPB379'],
+  JPB096:['JPB132'],
+  JPB366:['JPB568','JPB597'],
+  JEB025:['JSM731'],
+  JEB044:['JEM337'],
+  JPB333:['JEB103','JPB363'],
+  JPB335:['JEB050'],
+  JPB336:['JEB026'],
+  JPB338:['JEM020','JPB368'],
+  JPB340:['JEB016'],
+  JPB364:['JEB126'],
+  JPB354:['JEB039','JEM328']
+ }
+}
+const readyPlans=[
+{...PPE,id:'J26BPPPE1843',from:2026,rules:PPE_2026_RULES,groups:[
+{"part":1,"name":"","min":114,"rows":[
+["JPB064","Politics, Philosophy and Economics of Artificial Intelligence",6,"",1,0,""],
+["JPB065","Methodology of Social Sciences",6,"",1,0,""],
+["JPB097","Introduction to Economics I",6,"",1,0,""],
+["JPB098","Introduction to Economics II",6,"",2,0,""],
+["JPB103","BA Thesis Seminar I",4,"",3,0,""],
+["JPB104","BA Thesis Seminar II",4,"",3,0,""],
+["JPB105","BA Thesis Seminar III",4,"",3,0,""],
+["JPB151","Political Systems in Comparative Perspective",6,"",2,0,""],
+["JPB152","Introduction to International Relations",6,"",2,0,""],
+["JPB153","Introduction to Security Studies",6,"",1,0,""],
+["JPB154","Geopolitics and World Order",6,"",2,0,""],
+["JPB155","Introduction to Political Theory",6,"",2,0,""],
+["JPB156","Introduction to Philosophy: A Global Approach",6,"",1,0,""],
+["JPB157","Contemporary Political Philosophy",6,"",1,0,""],
+["JPB158","Moral Philosophy and Value Theory",6,"",2,0,""],
+["JPB195","Classics of Political Philosophy",6,"",1,0,""],
+["JPB332","Global Economic History",6,"",1,0,""],
+["JPB334","Economics of Global Business",6,"",2,0,""],
+["JPB341","Institutional Economics",6,"",1,0,""],
+["JPB371","Global Politics of Development and Environment",6,"",1,0,""]
+]},
+{"part":2,"name":"Group 1a · Politics (J#021126)","min":0,"rows":[
+["JPB023","War and Strategy in Nuclear Age",6,"",1,0,""],
+["JPB030","Simulation of Politics",6,"",1,0,""],
+["JPB052","Politics of Authoritarianism",6,"",1,0,""],
+["JPB070","Gender, Power and Social Relations",6,"",1,0,""],
+["JPB071","Political Sociology",6,"",2,0,""],
+["JPB096","Evolution of International Relations on the Map",6,"",2,0,""],
+["JPB265","Geopolitical Threats in the Contemporary World",5,"",2,0,""],
+["JPB281","Local Politics in the EU",6,"",2,0,""],
+["JPB366","Current Political Extremism",5,"",1,0,""],
+["JPB370","Applied Game Theory",6,"",2,0,""],
+["JPB378","Understanding EU Politics",6,"",2,0,""]
+]},
+{"part":2,"name":"Group 1b · Philosophy (J#021226)","min":0,"rows":[
+["JPB031","Advanced Seminar in Contemporary Political Philosophy",6,"",2,0,""],
+["JPB053","Religions in Global Affairs: Islam",6,"",2,0,""],
+["JPB063","Progress Studies",6,"",2,0,""],
+["JPB072","The Making of the Left: Sociological and Philosophical Perspectives",6,"",1,0,""],
+["JPB073","Globalisation and Postcolonialism",6,"",2,0,""],
+["JPB080","Anthropology and Sociology of Politics",6,"",2,0,""],
+["JPB081","Close Reading of Classical Texts in Political Philosophy",6,"",1,0,""],
+["JPB082","Liberal Democracy in Crisis",6,"",2,0,""],
+["JPB163","Utopias and Dystopias in Political Philosophy and Literature",6,"",1,1,""],
+["JPB167","International Ethics and Global Solidarity",6,"",2,1,""],
+["JPB286","Reasoning and Decision-Making Methods",6,"",1,0,""],
+["JPB369","Political Philosophy of Republicanism",6,"",2,0,""],
+["JPB372","Contemporary Political Ideologies",6,"",1,0,""],
+["JPB553","Political Theory and Practice of Neoliberalism",6,"",2,1,""]
+]},
+{"part":2,"name":"Group 1c · Economics (J#021326)","min":0,"rows":[
+["JEB025","Public Finance",5,"",2,0,""],
+["JEB044","Financial Accounting",6,"",1,0,""],
+["JEB120","Financial Economics",6,"",1,0,""],
+["JPB044","Cambridge Lectures in Economic History",5,"",2,1,""],
+["JPB333","Comparative Economics",6,"",1,0,""],
+["JPB335","International Finance",5,"",2,0,""],
+["JPB336","European Economic Integration",6,"",1,0,""],
+["JPB338","Ethics and Economics",6,"",1,0,""],
+["JPB340","History of Economic Thought",6,"",2,0,""],
+["JPB364","Financial Institutions and Markets",6,"",2,0,""]
+]},
+{"part":2,"name":"Group 2 · Other electives (J#021426)","min":5,"rows":[
+["JEB161","Fundamentals of Health Economics",5,"",2,0,""],
+["JEB164","Quantitative Methods II",5,"",2,0,""],
+["JPB024","Israel’s Foreign Policy",6,"",2,0,""],
+["JPB025","History of European Integration",6,"",2,0,""],
+["JPB049","Quantitative Methods I",5,"",1,0,""],
+["JPB057","Internship",4,"",3,0,""],
+["JPB058","Qualitative Research Method",6,"",2,0,""],
+["JPB074","Analysing Societal Crises: Causes, Consequences & Solutions",6,"",2,0,""],
+["JPB126","The Politics of Regret",6,"",2,1,""],
+["JPB287","Behavioral Political Economy",6,"",2,0,""],
+["JPB288","AI and Society: Advanced Themes",6,"",2,1,""],
+["JPB354","International Trade",8,"",1,0,""],
+["JPB456","Mathematics for Economists I",6,"",1,0,""],
+["JPB457","Mathematics for Economists II",6,"",2,0,""],
+["JPB818","British Politics: Exceptionalism, Statism, Neoliberalism and Populism (The road to Brexit)",5,"",2,1,""],
+["JPB820","History and International Politics: Carl Schmitt's Political and Historical Thought on World War, International Organization and Empire",4,"",1,0,""]
+]}]},
+{...PPE,id:'J25BPPPE1743',from:2025,groups:[
+{"part":1,"name":"","min":0,"rows":[
+["JPB064","Politics, Philosophy and Economics of Artificial Intelligence",6,"",1,0,""],
+["JPB065","Methodology of Social Sciences",6,"",1,0,""],
+["JPB097","Introduction to Economics I",6,"",1,0,""],
+["JPB098","Introduction to Economics II",6,"",2,0,""],
+["JPB103","BA Thesis Seminar I",4,"",3,0,""],
+["JPB104","BA Thesis Seminar II",4,"",3,0,""],
+["JPB105","BA Thesis Seminar III",4,"",3,0,""],
+["JPB151","Political Systems in Comparative Perspective",6,"",2,0,""],
+["JPB152","Introduction to International Relations",6,"",2,0,""],
+["JPB153","Introduction to Security Studies",6,"",1,0,""],
+["JPB154","Geopolitics and World Order",6,"",2,0,""],
+["JPB155","Introduction to Political Theory",6,"",2,0,""],
+["JPB156","Introduction to Philosophy: A Global Approach",6,"",1,0,""],
+["JPB157","Contemporary Political Philosophy",6,"",1,0,""],
+["JPB158","Moral Philosophy and Value Theory",6,"",2,0,""],
+["JPB195","Classics of Political Philosophy",6,"",1,0,""],
+["JPB332","Global Economic History",6,"",1,0,""],
+["JPB334","Economics of Global Business",6,"",2,0,""],
+["JPB341","Institutional Economics",6,"",1,0,""],
+["JPB371","Global Politics of Development and Environment",6,"",1,0,""]
+]},
+{"part":2,"name":"","min":0,"rows":[
+["JEB025","Public Finance",5,"",2,0,""],
+["JEB044","Financial Accounting",6,"",1,0,""],
+["JEB120","Financial Economics",6,"",1,0,""],
+["JEB161","Fundamentals of Health Economics",5,"",2,0,""],
+["JEB164","Quantitative Methods II",5,"",2,0,""],
+["JLB065","English Academic Writing",4,"",1,1,""],
+["JPB023","War and Strategy in Nuclear Age",6,"",1,0,""],
+["JPB024","Israel’s Foreign Policy",6,"",2,0,""],
+["JPB025","History of European Integration",6,"",2,0,""],
+["JPB030","Simulation of Politics",6,"",1,0,""],
+["JPB031","Advanced Seminar in Contemporary Political Philosophy",6,"",2,0,""],
+["JPB043","Czech Politics and History",6,"",2,1,""],
+["JPB044","Cambridge Lectures in Economic History",5,"",2,1,""],
+["JPB049","Quantitative Methods I",5,"",1,0,""],
+["JPB052","Politics of Authoritarianism",6,"",1,0,""],
+["JPB053","Religions in Global Affairs: Islam",6,"",2,0,""],
+["JPB057","Internship",4,"",3,0,""],
+["JPB058","Qualitative Research Method",6,"",2,0,""],
+["JPB059","Politalk: Rhetorical Analysis of Political Discourse",6,"",1,1,""],
+["JPB061","Postcolonial Political Theory",6,"",2,1,""],
+["JPB063","Progress Studies",6,"",2,0,""],
+["JPB066","Sexuality, Gender, and Power in Political Theory",6,"",2,1,""],
+["JPB070","Gender, Power and Social Relations",6,"",1,0,""],
+["JPB071","Political Sociology",6,"",2,0,""],
+["JPB072","The Making of the Left: Sociological and Philosophical Perspectives",6,"",1,0,""],
+["JPB073","Globalisation and Postcolonialism",6,"",2,0,""],
+["JPB074","Analysing Societal Crises: Causes, Consequences & Solutions",6,"",2,0,""],
+["JPB080","Anthropology and Sociology of Politics",6,"",2,0,""],
+["JPB081","Close Reading of Classical Texts in Political Philosophy",6,"",1,0,""],
+["JPB082","Liberal Democracy in Crisis",6,"",2,0,""],
+["JPB096","Evolution of International Relations on the Map",6,"",2,0,""],
+["JPB126","The Politics of Regret",6,"",2,1,""],
+["JPB163","Utopias and Dystopias in Political Philosophy and Literature",6,"",1,1,""],
+["JPB167","International Ethics and Global Solidarity",6,"",2,1,""],
+["JPB265","Geopolitical Threats in the Contemporary World",5,"",2,0,""],
+["JPB281","Local Politics in the EU",6,"",2,0,""],
+["JPB286","Reasoning and Decision-Making Methods",6,"",1,0,""],
+["JPB287","Behavioral Political Economy",6,"",2,0,""],
+["JPB288","AI and Society: Advanced Themes",6,"",2,1,""],
+["JPB333","Comparative Economics",6,"",1,0,""],
+["JPB335","International Finance",5,"",2,0,""],
+["JPB336","European Economic Integration",6,"",1,0,""],
+["JPB338","Ethics and Economics",6,"",1,0,""],
+["JPB340","History of Economic Thought",6,"",2,0,""],
+["JPB354","International Trade",8,"",1,0,""],
+["JPB364","Financial Institutions and Markets",6,"",2,0,""],
+["JPB366","Current Political Extremism",5,"",1,0,""],
+["JPB369","Political Philosophy of Republicanism",6,"",2,0,""],
+["JPB370","Applied Game Theory",6,"",2,0,""],
+["JPB372","Contemporary Political Ideologies",6,"",1,0,""],
+["JPB378","Understanding EU Politics",6,"",2,0,""],
+["JPB400","Inside Politics: How Political Decision-Making Really Works (The Czech Case)",5,"",2,1,""],
+["JPB456","Mathematics for Economists I",6,"",1,0,""],
+["JPB457","Mathematics for Economists II",6,"",2,0,""],
+["JPB553","Political Theory and Practice of Neoliberalism",6,"",2,1,""],
+["JPB595","Justice in Politics and International Relations",6,"",2,1,""],
+["JPB807","The Relationship Between Sport and Politics",4,"",1,1,""],
+["JPB817","The English Revolutions and the Emergence of Modern Parliamentarism",4,"",2,1,""],
+["JPB818","British Politics: Exceptionalism, Statism, Neoliberalism and Populism (The road to Brexit)",5,"",2,1,""],
+["JPB820","History and International Politics: Carl Schmitt's Political and Historical Thought on World War, International Organization and Empire",4,"",1,0,""],
+["X00047348","Society and Politics in the Contemporary World",6,"",3,0,""],
+["X00047349","Sociology",6,"",3,0,""],
+["X00047350","International Relations",6,"",3,0,""],
+["X00047351","Human Rights and Political Thought",6,"",3,0,""],
+["X00047592","ENV-104 Introduction to Environmental Issues",6,"",3,0,""],
+["X00047594","BUMG-200 Management",6,"",3,0,""],
+["X00047595","HIS-276 Env. History of World to 1500 CE",6,"",3,0,""],
+["X00048244","Introduction to European Union",6,"",3,0,""]
+]}]},
+{...PPE,id:'J24BPPPE1643',from:2024,groups:[
+{"part":1,"name":"","min":0,"rows":[
+["JPB064","Politics, Philosophy and Economics of Artificial Intelligence",6,"",1,0,"JPB099"],
+["JPB097","Introduction to Economics I",6,"",1,0,""],
+["JPB098","Introduction to Economics II",6,"",2,0,""],
+["JPB099","Economic Reasoning",6,"",1,1,""],
+["JPB103","BA Thesis Seminar I",4,"",3,0,""],
+["JPB104","BA Thesis Seminar II",4,"",3,0,""],
+["JPB105","BA Thesis Seminar III",4,"",3,0,""],
+["JPB150","Methodology of Social Sciences",7,"",1,0,""],
+["JPB151","Political Systems in Comparative Perspective",6,"",2,0,""],
+["JPB152","Introduction to International Relations",6,"",2,0,""],
+["JPB153","Introduction to Security Studies",6,"",1,0,""],
+["JPB154","Geopolitics and World Order",6,"",2,0,""],
+["JPB155","Introduction to Political Theory",6,"",2,0,""],
+["JPB156","Introduction to Philosophy: A Global Approach",6,"",1,0,""],
+["JPB157","Contemporary Political Philosophy",6,"",1,0,""],
+["JPB158","Moral Philosophy and Value Theory",6,"",2,0,""],
+["JPB195","Classics of Political Philosophy",6,"",1,0,""],
+["JPB331","Institutional Economics",5,"",1,0,""],
+["JPB332","Global Economic History",6,"",1,0,""],
+["JPB334","Economics of Global Business",6,"",2,0,""],
+["JPB371","Global Politics of Development and Environment",6,"",1,0,""]
+]},
+{"part":2,"name":"","min":0,"rows":[
+["JEB025","Public Finance",5,"",2,0,""],
+["JEB044","Financial Accounting",6,"",1,0,""],
+["JEB120","Financial Economics",6,"",1,0,""],
+["JEB161","Fundamentals of Health Economics",5,"",2,0,""],
+["JEB164","Quantitative Methods II",5,"",2,0,""],
+["JLB065","English Academic Writing",4,"",1,1,""],
+["JPB023","War and Strategy in Nuclear Age",6,"",1,0,""],
+["JPB024","Israel’s Foreign Policy",6,"",2,0,""],
+["JPB025","History of European Integration",6,"",2,0,""],
+["JPB030","Simulation of Politics",6,"",1,0,""],
+["JPB031","Advanced Seminar in Contemporary Political Philosophy",6,"",2,0,""],
+["JPB043","Czech Politics and History",6,"",2,1,""],
+["JPB044","Cambridge Lectures in Economic History",5,"",2,1,""],
+["JPB049","Quantitative Methods I",5,"",1,0,""],
+["JPB052","Politics of Authoritarianism",6,"",1,0,""],
+["JPB053","Religions in Global Affairs: Islam",6,"",2,0,""],
+["JPB056","Politics and Identity in the Near East",6,"",2,1,""],
+["JPB057","Internship",4,"",3,0,""],
+["JPB058","Qualitative Research Method",6,"",2,0,""],
+["JPB059","Politalk: Rhetorical Analysis of Political Discourse",6,"",1,1,""],
+["JPB061","Postcolonial Political Theory",6,"",2,1,""],
+["JPB063","Progress Studies",6,"",2,0,""],
+["JPB066","Sexuality, Gender, and Power in Political Theory",6,"",2,1,""],
+["JPB070","Gender, Power and Social Relations",6,"",1,0,""],
+["JPB071","Political Sociology",6,"",2,0,""],
+["JPB072","The Making of the Left: Sociological and Philosophical Perspectives",6,"",1,0,""],
+["JPB073","Globalisation and Postcolonialism",6,"",2,0,""],
+["JPB074","Analysing Societal Crises: Causes, Consequences & Solutions",6,"",2,0,""],
+["JPB080","Anthropology and Sociology of Politics",6,"",2,0,""],
+["JPB081","Close Reading of Classical Texts in Political Philosophy",6,"",1,0,""],
+["JPB082","Liberal Democracy in Crisis",6,"",2,0,""],
+["JPB096","Evolution of International Relations on the Map",6,"",2,0,""],
+["JPB126","The Politics of Regret",6,"",2,1,""],
+["JPB163","Utopias and Dystopias in Political Philosophy and Literature",6,"",1,1,""],
+["JPB167","International Ethics and Global Solidarity",6,"",2,1,""],
+["JPB265","Geopolitical Threats in the Contemporary World",5,"",2,0,""],
+["JPB281","Local Politics in the EU",6,"",2,0,""],
+["JPB286","Reasoning and Decision-Making Methods",6,"",1,0,""],
+["JPB287","Behavioral Political Economy",6,"",2,0,""],
+["JPB288","AI and Society: Advanced Themes",6,"",2,1,""],
+["JPB333","Comparative Economics",6,"",1,0,""],
+["JPB335","International Finance",5,"",2,0,""],
+["JPB336","European Economic Integration",6,"",1,0,""],
+["JPB338","Ethics and Economics",6,"",1,0,""],
+["JPB340","History of Economic Thought",6,"",2,0,""],
+["JPB354","International Trade",8,"",1,0,""],
+["JPB364","Financial Institutions and Markets",6,"",2,0,""],
+["JPB366","Current Political Extremism",5,"",1,0,""],
+["JPB369","Political Philosophy of Republicanism",6,"",2,0,""],
+["JPB370","Applied Game Theory",6,"",2,0,""],
+["JPB372","Contemporary Political Ideologies",6,"",1,0,""],
+["JPB378","Understanding EU Politics",6,"",2,0,""],
+["JPB456","Mathematics for Economists I",6,"",1,0,""],
+["JPB457","Mathematics for Economists II",6,"",2,0,""],
+["JPB553","Political Theory and Practice of Neoliberalism",6,"",2,1,""],
+["JPB595","Justice in Politics and International Relations",6,"",2,1,""],
+["JPB807","The Relationship Between Sport and Politics",4,"",1,1,""],
+["JPB817","The English Revolutions and the Emergence of Modern Parliamentarism",4,"",2,1,""],
+["JPB818","British Politics: Exceptionalism, Statism, Neoliberalism and Populism (The road to Brexit)",5,"",2,1,""],
+["JPB820","History and International Politics: Carl Schmitt's Political and Historical Thought on World War, International Organization and Empire",4,"",1,0,""],
+["JPB856","PPE Classics",4,"",1,1,""],
+["X00047366","English Composition II",4,"",3,0,""],
+["X00048686","Politics and Government in South-East Asia",6,"",3,0,""],
+["X00050555","Intelligence and International Security in the 20th Century and Beyond",15,"",3,0,""],
+["X00051827","Development Economics (Macroeconomics)",6,"",3,0,""],
+["X00051828","Media, Audiences and Social Change",6,"",3,0,""],
+["X00051829","Gender, Race and Sexualities in the Criminal Justice System: Policy and Practice",6,"",3,0,""],
+["X00051830","Surveillance and Security: Race, Class and Gender",6,"",3,0,""],
+["X00051960","Civil-Military Relations in Southeast Asia",6,"",3,0,""],
+["X00051961","Singapore Economy in a Globalized World",8,"",3,0,""],
+["X00051962","Ethics and Moral Reasoning",2,"",3,0,""],
+["X00052345","Knowledge",7,"",3,0,""],
+["X00052346","Protecting Dignity: Degradation, Captivity and the Vulnerable",7,"",3,0,""],
+["X00052347","Basics of Financial Markets",5,"",3,0,""],
+["X00052349","Knowledge",7,"",3,0,""],
+["X00052350","Protecting Dignity: Degradation, Captivity and the Vulnerable",7,"",3,0,""],
+["X00052351","Basics of Financial Markets",5,"",3,0,""],
+["X00053045","Philosophy of Law",6,"",3,0,""]
+]}]}
+]
+// The list for one faculty and degree, or one plan. The same for everybody.
+const planTrackOk=(id,track)=>typeof track==='string'&&!!readyPlans.find(p=>p.id===id)?.rules?.tracks.some(x=>x.id===track)
+function plans(url){
+ const v=k=>url.searchParams.get(k)||'',send=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store'}})
+ if(!v('id'))return send({plans:readyPlans.filter(p=>p.fac===v('fac')&&p.kind===v('kind')).map(({id,name,from})=>({id,name,from}))})
+ const plan=readyPlans.find(p=>p.id===v('id'))
+ return plan?send({groups:plan.groups,...plan.rules&&{rules:plan.rules}}):send({},404)
+}
+
 const handles={instagram:/^[a-z0-9._]{1,30}$/i,tiktok:/^[a-z0-9._]{1,24}$/i,facebook:/^[a-z0-9.]{1,60}$/i,snapchat:/^[a-z][a-z0-9._-]{2,14}$/i}
 function socialLinks(values){
  const links={}
@@ -902,10 +1246,12 @@ async function creditsApi(req,b,u,chats){
  if(raw.length>CREDITS.bytes)return send({},413)
  let a
  try{a=JSON.parse(raw)}catch{return send({},400)}
- const plan=a?.op==='plan'?planChoice(a.plan):null,groups=plan?.id==='own'&&a.groups!==undefined?planGroups(a.groups):undefined
- const list=a?.op==='save'&&Array.isArray(a.courses)&&a.courses.length<=CREDITS.courses?a.courses.map(c=>Array.isArray(c)?[cut(c[0],40),cut(c[1],200),c[2],c[3]]:[]):null
- if(a?.op==='forget'){await b.delete(key);return send(none)}
- if(a?.op==='plan'?a.plan!==null&&!plan||groups===null||!wholeCredits(a.goal,1,999):!list||!list.every(([id,title,n,mark])=>id&&title&&wholeCredits(n,0,99)&&[0,1,2].includes(mark)))return send({},400)
+ const op=a?.op,plan=op==='plan'?planChoice(a.plan):null,groups=plan?.id==='own'&&a.groups!==undefined?planGroups(a.groups):undefined
+ const trackSet=op==='track',track=a?.track
+ const list=op==='save'&&Array.isArray(a.courses)&&a.courses.length<=CREDITS.courses?a.courses.map(c=>Array.isArray(c)?[cut(c[0],40),cut(c[1],200),c[2],c[3]]:[]):null
+ if(op==='forget'){await b.delete(key);return send(none)}
+ if(trackSet){if(track!==null&&typeof track!=='string')return send({},400)}
+ else if(op==='plan'?a.plan!==null&&!plan||groups===null||!wholeCredits(a.goal,1,999)||track!==undefined&&track!==null&&!planTrackOk(plan?.id,track):!list||!list.every(([id,title,n,mark])=>id&&title&&wholeCredits(n,0,99)&&[0,1,2].includes(mark)))return send({},400)
  const people=await b.get('pilot-v1.json').then(f=>f?.json())
  if(!people?.profiles?.[u]||people.banned?.[u])return send({},403)
  if(await chats?.hit('credits:'+u,86400)>600)return send({error:'wait'},429)
@@ -917,14 +1263,19 @@ async function creditsApi(req,b,u,chats){
    for(const c of list)c[3]?marks.set(c[0],c):marks.delete(c[0])
    if(marks.size>CREDITS.courses)return send({error:'full'},400)
    next.courses=[...marks.values()]
+  }else if(trackSet){
+   if(track!==null&&!planTrackOk(next.plan?.id,track))return send({},400)
+   if(track===null)delete next.track;else next.track=track
   }else{
    const copied=plan?.id==='own'?groups||next.groups:null
    if(plan?.id==='own'&&!copied)return send({},400)
-   delete next.groups
-   Object.assign(next,{plan,goal:a.goal},copied&&{groups:copied})
+   const keptTrack=plan?.id&&next.plan?.id===plan.id&&planTrackOk(plan.id,next.track)?next.track:null
+   const nextTrack=track===undefined?keptTrack:track
+   delete next.groups;delete next.track
+   Object.assign(next,{plan,goal:a.goal},copied&&{groups:copied},nextTrack&&{track:nextTrack})
   }
   // A copied plan is long and does not change with a mark, so it is not sent back with every one.
-  if(await b.put(key,JSON.stringify(next),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'}}))return send(list?{...next,groups:undefined}:next)
+  if(await b.put(key,JSON.stringify(next),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'}}))return send(list||trackSet?{...next,groups:undefined}:next)
  }
  return send({error:'busy'},409)
 }
@@ -1626,7 +1977,7 @@ function demo(){
  }
  if(uri.pathname==='/chats')return uri.searchParams.has('since')?chats.news(uri.searchParams.get('since')):demoTalk(uri,opts,bucket,chats)
  if(uri.pathname.startsWith('/photo/'))return media(bucket,uri.pathname.slice(7))
- if(uri.pathname==='/papers'){try{const r=await fetch('/api/papers'+uri.search);if(r.ok&&r.headers.get('content-type')?.includes('application/json'))return r}catch{}return papers(uri)}
+ if(uri.pathname==='/papers'){try{const r=await fetch('/api/papers'+uri.search);if(r.ok&&r.headers.get('content-type')?.includes('application/json'))return r}catch{}return uri.searchParams.get('src')==='plans'?plans(uri):papers(uri)}
  return send({},404)
  }
 }

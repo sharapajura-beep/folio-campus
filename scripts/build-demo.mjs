@@ -18,7 +18,7 @@ const utf=new TextEncoder()
 const as64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)))
 const rand=n=>crypto.getRandomValues(new Uint8Array(n))
 async function digest(s){return as64(await crypto.subtle.digest('SHA-256',utf.encode(s))).replaceAll('/','_')}
-`+core.concat((await read('lib/chats.js')).replace(/^(?:import|export) .*$/gm,'')).replaceAll('process.env.FOLIO_ADMIN_ID===u','false').replace("(process.env.FOLIO_SESSION_KEY||'')+",'').replace('life:60,savedLife:180','life:Infinity,savedLife:Infinity').replace('const chatId=v=>',"const chatId=v=>typeof v==='string'&&/^(?:c[1-3]|local[0-9]+)$/.test(v)||").replace('Buffer.byteLength(raw)','utf.encode(raw).length')+await read('scripts/demo-storage.js')
+`+(await read('lib/plans.js')).replace(/^export /gm,'')+'\n'+core.concat((await read('lib/chats.js')).replace(/^(?:import|export) .*$/gm,'')).replaceAll('process.env.FOLIO_ADMIN_ID===u','false').replace("(process.env.FOLIO_SESSION_KEY||'')+",'').replace('life:60,savedLife:180','life:Infinity,savedLife:Infinity').replace('const chatId=v=>',"const chatId=v=>typeof v==='string'&&/^(?:c[1-3]|local[0-9]+)$/.test(v)||").replace('Buffer.byteLength(raw)','utf.encode(raw).length')+await read('scripts/demo-storage.js')
 if(!device.includes('life:Infinity')||!device.includes('async function feed(')||/process\.env|Buffer\.|FOLIO_TOTP_KEY/.test(device))throw Error('Check demo adapter')
 const version=createHash('sha256').update(device).digest('hex').slice(0,12)
 let page=await (await app.fetch(new Request('https://localhost/'))).text()
@@ -40,6 +40,7 @@ replace(' if(!state)return\n sky()', ' if(!state)return\n localizeSamples(state,
 replace('  shelf=result','  shelf=result;localizeSamples(null,shelf,lang)')
 replace('   lessons=v\n','   lessons=v;localizeLessons(lessons,lang)\n')
 replace("function leaveAccount(){location.replace('/')}",'function leaveAccount(){history.replaceState(null,"",location.pathname);location.reload()}')
+replace("  page.wait=fetch('/api/papers?'+key)","  page.wait=localApi('/papers?'+key)")
 replace(/async function api\(url,opts=\{\}\)\{[\s\S]*?\n\}/,`async function api(url,opts={}){
  const res=await localApi(url,opts)
  if(url==='/feed'||url.startsWith('/changes'))noteChats({url:'feed',headers:res.headers})

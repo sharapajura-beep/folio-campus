@@ -54,6 +54,7 @@ const plans=async q=>{const r=await open(q);assert.equal(r.status,200,q);return 
 // The page is read in the browser, so the reader is taken out of the page.
 const source=readFileSync(new URL('../lib/app.js',import.meta.url),'utf8')
 const planOf=new Function('DOMParser',source.slice(source.indexOf('function planOf('),source.indexOf('function copiedPlan('))+'return planOf')(new JSDOM('').window.DOMParser)
+const creditReport=new Function(source.slice(source.indexOf('function creditReport('),source.indexOf('function creditReqs('))+'return creditReport')()
 // What a browser puts on the clipboard as plain text: tabs between cells and a line for every row.
 const flat=html=>{const d=new JSDOM(html).window.document;return [...d.querySelectorAll('h1,tr')].filter(r=>!r.querySelector('tr')).map(r=>r.cells?[...r.cells].map(c=>c.textContent.replace(/\s+/g,' ')).join('\t'):r.textContent).join('\r\n')}
 const bare=html=>html.replace(/ class="[^"]*"/g,'')
@@ -233,5 +234,177 @@ test('the page: copying a plan or taking a ready one, marking courses, searching
  await click('credits');await click('creditEdit');get('[data-a=creditDrop]').click();await tick()
  const sure=all('dialog button').find(b=>b.textContent.trim()==='Delete credits'&&b.dataset.a!=='creditDrop');assert.ok(sure,'asks first');sure.click();await tick();await tick()
  assert.ok(get('#creditFac'));await click('creditFree');assert.deepEqual(total(),[0,0,180]);assert.match(get('#creditRows').textContent,/No courses here yet/)
+ assert.deepEqual(failures,[])
+})
+
+test('PPE 2026/27 specialisation rules: all three tracks, overflow, forecast, conflicts and unverified plans',async()=>{
+ const p26=await plans('id=J26BPPPE1843'),p25=await plans('id=J25BPPPE1743'),p24=await plans('id=J24BPPPE1643')
+ assert.equal(p26.rules?.verified,true);assert.equal(p26.rules.source,'https://karolinka.fsv.cuni.cz/KFSV-1843.html')
+ assert.equal(p25.rules,undefined);assert.equal(p24.rules,undefined)
+ assert.deepEqual(p26.groups.map(g=>[g.part,g.rows.length,g.rows.reduce((n,r)=>n+r[2],0)]),[[1,20,114],[2,11,64],[2,14,84],[2,10,57],[2,16,90]])
+ const codes=p26.groups.flatMap(g=>g.rows.map(r=>r[0]))
+ assert.equal(codes.length,71);assert.equal(new Set(codes).size,71)
+ for(const tr of p26.rules.tracks)assert.equal(Object.values(tr.need).reduce((n,v)=>n+v,0),180,tr.id)
+ const byCode=new Map(p26.groups.flatMap(g=>g.rows.map(r=>[r[0],r])))
+ const marks=(list,extra=[])=>{
+  const m=new Map()
+  for(const [id,status=2] of list){const r=byCode.get(id);assert.ok(r,id);m.set(id,[r[0],r[1],r[2],status])}
+  for(const c of extra)m.set(c[0],c)
+  return m
+ }
+ const comp=p26.groups[0].rows.map(r=>[r[0],2])
+ const item=(rep,id)=>rep.items.find(x=>x.id===id)
+
+ // Exact roadmap scenario: Politics & Philosophy, 180/180 total yet 6 Philosophy credits short.
+ const roadmap=marks([...comp,['JPB023'],['JPB030'],['JPB265'],['JPB031'],['JPB053'],['JPB049']],[['own-1','Optional A',16,2],['own-2','Optional B',16,2]])
+ const rep1=creditReport(p26,roadmap,'pp',180)
+ assert.equal(rep1.doneTotal,180);assert.equal(rep1.allMet,false);assert.equal(rep1.onTrackAll,false);assert.equal(rep1.shortCount,1)
+ assert.deepEqual([item(rep1,'comp').status,item(rep1,'1a').status,item(rep1,'2').status,item(rep1,'choice').status],['met','met','met','met'])
+ assert.deepEqual([item(rep1,'1b').done,item(rep1,'1b').need,item(rep1,'1b').left,item(rep1,'1b').status],[12,18,6,'short'])
+ assert.equal(item(rep1,'choice').done,32);assert.equal(rep1.courseMeta.get('JEB025').countsToChoice,true)
+
+ // No specialisation selected: compulsory and group 2 are verified, modules 1a-1c ask for a choice.
+ const noneRep=creditReport(p26,roadmap,undefined,180)
+ assert.equal(noneRep.allMet,false);assert.equal(item(noneRep,'comp').need,114);assert.equal(item(noneRep,'2').need,5)
+ for(const id of ['1a','1b','1c','choice'])assert.equal(item(noneRep,id).status,'pick')
+
+ // Politics & Philosophy complete via overflow from 1a, 1c and 2 (each course counted once).
+ const ppOverflow=marks([...comp,['JPB023'],['JPB030'],['JPB052'],['JPB265'],['JPB031'],['JPB053'],['JPB063'],['JEB044'],['JEB120'],['JPB049'],['JPB058']],[['own-1','Sport',2,2]])
+ const repPP=creditReport(p26,ppOverflow,'pp',180)
+ assert.equal(repPP.doneTotal,180);assert.equal(repPP.allMet,true);assert.equal(item(repPP,'1a').overflowDone,6);assert.equal(item(repPP,'1c').overflowDone,12);assert.equal(item(repPP,'2').overflowDone,6);assert.equal(item(repPP,'choice').done,26)
+
+ // Forecast (Now) never marks a requirement met; overflow from Now flows once into Student's choice.
+ const forecast=marks([...comp,['JPB023'],['JPB030'],['JPB265'],['JPB031'],['JPB053'],['JPB063',1],['JPB049']],[['own-1','Opt',26,2]])
+ const repTrack=creditReport(p26,forecast,'pp',180)
+ assert.equal(repTrack.doneTotal,174);assert.equal(repTrack.nowTotal,6);assert.equal(repTrack.allMet,false);assert.equal(repTrack.onTrackAll,true)
+ assert.deepEqual([item(repTrack,'1b').status,item(repTrack,'1b').left,item(repTrack,'1b').leftAfterNow],['track',6,0])
+ const nowSplit=marks([...comp,['JPB023'],['JPB030'],['JPB052',1],['JPB265',1],['JPB031'],['JPB053'],['JPB063'],['JPB049']])
+ const repSplit=creditReport(p26,nowSplit,'pp',180)
+ assert.equal(item(repSplit,'1a').overflowDone,0);assert.equal(item(repSplit,'1a').overflowNow,6);assert.equal(item(repSplit,'choice').now,6)
+
+ // Economics & Politics: needs 1a>=17, 1c>=17, 2>=5, choice>=27.
+ const epFull=marks([...comp,['JPB023'],['JPB030'],['JPB265'],['JPB031'],['JEB044'],['JEB120'],['JEB025'],['JPB049']],[['own-1','Opt',21,2]])
+ const repEP=creditReport(p26,epFull,'ep',180)
+ assert.equal(repEP.doneTotal,180);assert.equal(repEP.allMet,true);assert.equal(item(repEP,'choice').done,27);assert.equal(item(repEP,'1b').overflowDone,6)
+ const epShortChoice=marks([...comp,['JPB023'],['JPB030'],['JPB265'],['JPB031'],['JEB044'],['JEB120'],['JEB025'],['JPB049']],[['own-1','Opt',20,2]])
+ assert.equal(creditReport(p26,epShortChoice,'ep',180).allMet,false)
+ assert.equal(item(creditReport(p26,epShortChoice,'ep',180),'choice').left,1)
+ const epShortEcon=marks([...comp,['JPB023'],['JPB030'],['JPB265'],['JPB031'],['JPB053'],['JPB063'],['JEB044'],['JEB120'],['JPB049']],[['own-1','Opt',2,2]])
+ assert.equal(creditReport(p26,epShortEcon,'ep',180).allMet,false);assert.equal(item(creditReport(p26,epShortEcon,'ep',180),'1c').left,5)
+
+ // Philosophy & Economics: needs 1b>=18, 1c>=17, 2>=5, choice>=26.
+ const peFull=marks([...comp,['JPB023'],['JPB031'],['JPB053'],['JPB063'],['JEB044'],['JEB120'],['JEB025'],['JPB049']],[['own-1','Opt',20,2]])
+ assert.equal(creditReport(p26,peFull,'pe',180).allMet,true)
+ const peShortPhil=marks([...comp,['JPB023'],['JPB030'],['JPB031'],['JPB053'],['JEB044'],['JEB120'],['JEB025'],['JPB049']],[['own-1','Opt',20,2]])
+ assert.equal(creditReport(p26,peShortPhil,'pe',180).allMet,false);assert.equal(item(creditReport(p26,peShortPhil,'pe',180),'1b').left,6)
+
+ // Incompatibility conflict (e.g. old JPB099 alongside JPB064) and lowered personal goal block allMet.
+ const clash=new Map([...ppOverflow,['JPB099',['JPB099','Economic Reasoning',6,2]]])
+ const repClash=creditReport(p26,clash,'pp',180)
+ assert.deepEqual(repClash.conflicts,[{a:'JPB064',b:'JPB099',kind:'incompat'}]);assert.equal(repClash.allMet,false);assert.equal(repClash.onTrackAll,false)
+ const lowGoal=creditReport(p26,ppOverflow,'pp',120)
+ assert.equal(lowGoal.goalDiffers,true);assert.equal(lowGoal.totalNeed,180)
+ const partialLow=creditReport(p26,marks([...comp]),'pp',114)
+ assert.equal(partialLow.allMet,false);assert.equal(partialLow.goalDiffers,true)
+
+ // Replacement conflict in pasted plan & unverified status on 2025/2024/pasted plans.
+ const copied=planOf(bare(cs),''),swapMarks=new Map([['JPB1',['JPB1','Mikro',6,2]],['JPB9',['JPB9','Matematika',8,2]]])
+ const swapRep=creditReport(copied,swapMarks,undefined,180)
+ assert.equal(swapRep.verified,false);assert.equal(swapRep.allMet,false);assert.deepEqual(swapRep.conflicts,[{a:'JPB9',b:'JPB1',kind:'swap'}])
+ const grpRep=creditReport(planOf(bare(grouped),''),new Map([['ASZ1',['ASZ1','Latina',6,2]],['ASZ2',['ASZ2','Cykly',3,1]]]),undefined,180)
+ assert.equal(grpRep.verified,false);assert.deepEqual([grpRep.items[0].done,grpRep.items[0].now,grpRep.items[0].need,grpRep.items[0].left,grpRep.items[0].status],[6,3,10,4,'short'])
+ assert.equal(creditReport(p25,new Map(),'pp',180).verified,false)
+ assert.equal(creditReport(p24,new Map(),'pp',180).verified,false)
+})
+
+test('specialisation saves securely, preserves marks and clears only on incompatible plan changes',async()=>{
+ await join('tom')
+ const p26={fac:'FSV',kind:'B',id:'J26BPPPE1843',name:'Politics, Philosophy and Economics',from:2026}
+ await good('tom',{op:'plan',plan:p26,goal:180})
+ assert.equal((await call('tom',{op:'track',track:'constructor'})).status,400)
+ assert.equal((await call('tom',{op:'track',track:'xx'})).status,400)
+ assert.equal((await call('tom',{op:'track',track:123})).status,400)
+ assert.equal((await call('tom',{op:'track',track:'pp'},'/credits',{origin:'https://example.com'})).status,403)
+ assert.equal((await call('',{op:'track',track:'pp'})).status,401)
+ await good('tom',{op:'save',courses:[['JPB064','AI',6,2],['JPB031','Phil',6,2]]})
+ let v=await good('tom',{op:'track',track:'pp'})
+ assert.equal(v.track,'pp');assert.equal(v.courses.length,2)
+ v=await good('tom',{op:'track',track:'ep'})
+ assert.equal(v.track,'ep');assert.equal(v.courses.length,2,'switching specialisation keeps marks')
+ v=await good('tom',{op:'plan',plan:p26,goal:190})
+ assert.equal(v.track,'ep');assert.equal(v.goal,190,'updating goal on same plan keeps specialisation')
+ await Promise.all([good('tom',{op:'track',track:'pe'}),good('tom',{op:'save',courses:[['JPB049','Quant',5,1]]})])
+ v=await good('tom')
+ assert.equal(v.track,'pe');assert.equal(v.courses.length,3)
+ v=await good('tom',{op:'track',track:null});assert.equal(v.track,undefined)
+ await good('tom',{op:'track',track:'pp'})
+ v=await good('tom',{op:'plan',plan:PPE,goal:180})
+ assert.equal(v.track,undefined,'switching to unverified year clears specialisation')
+ assert.equal(v.courses.length,3,'and preserves all marks')
+ assert.equal((await call('tom',{op:'track',track:'pp'})).status,400)
+ assert.equal((await call('tom',{op:'plan',plan:null,goal:180,track:'pp'})).status,400)
+})
+
+test('the page: PPE 2026/27 specialisation selector, module jump, conflict warning and unverified plan notice',async t=>{
+ const store=new Map(),observers=[],failures=[]
+ const memory={get:async k=>store.get(k),put:async(k,data)=>{const f={etag:randomUUID(),json:async()=>JSON.parse(data)};store.set(k,f);return f},delete:async k=>{for(const x of [k].flat())store.delete(x)}}
+ const page=await (await app.fetch(new Request(origin))).text()
+ const ask=(path,opts={})=>app.fetch(new Request(origin+path,{...opts,headers:{...opts.headers,'oai-authenticated-user-id':'ppe26'}}),{BUCKET:memory})
+ const dom=new JSDOM(page,{url:origin+'/api/campus',runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){
+  w.localStorage.folioLang='en'
+  w.MutationObserver=class extends w.MutationObserver{constructor(f){super(f);observers.push(this)}}
+  w.scrollTo=()=>{};w.matchMedia=()=>({matches:false});w.Element.prototype.getAnimations=()=>[]
+  w.Element.prototype.scrollIntoView=()=>{}
+  w.HTMLDialogElement.prototype.showModal=function(){this.open=true}
+  w.HTMLDialogElement.prototype.close=function(v){this.open=false;if(v!==undefined)this.returnValue=v;this.dispatchEvent(new w.Event('close'))}
+  w.crypto.randomUUID??=randomUUID
+  w.addEventListener('error',e=>failures.push(e.message))
+  w.fetch=async(url,opts)=>{
+   const u=new URL(url,origin)
+   if(u.pathname==='/api/papers')return papersApi.fetch(new Request(u,{headers:{'x-real-ip':'10.2.2.2'}}))
+   return ask(u.searchParams.get('path'),opts)
+  }
+ }})
+ t.after(()=>{observers.forEach(o=>o.disconnect());dom.window.close()})
+ const doc=dom.window.document,get=s=>doc.querySelector(s),all=s=>[...doc.querySelectorAll(s)],tick=(ms=45)=>new Promise(r=>setTimeout(r,ms))
+ const click=async a=>{const b=get(`[data-a="${a}"]`);assert.ok(b,a+' / '+get('main').textContent.slice(0,300));b.click();await tick()}
+ await tick()
+ const form=get('#settings');form.elements.namedItem('name').value='Anna';form.elements.namedItem('home').value='FSV'
+ await form.onsubmit({preventDefault(){}});await tick()
+ // Preload the exact 180-credit roadmap scenario in storage before opening #credits.
+ const p26=await plans('id=J26BPPPE1843'),pick=new Map(p26.groups.flatMap(g=>g.rows.map(r=>[r[0],r])))
+ const courses=[...p26.groups[0].rows.map(r=>[r[0],r[1],r[2],2]),...['JPB023','JPB030','JPB265','JPB031','JPB053','JPB049'].map(id=>{const r=pick.get(id);return [r[0],r[1],r[2],2]}),['own-1','Elective A',16,2],['own-2','Elective B',16,2]]
+ await ask('/credits',{method:'POST',headers:{'x-folio':'1','content-type':'application/json'},body:JSON.stringify({op:'plan',plan:{fac:'FSV',kind:'B',id:'J26BPPPE1843',name:'Politics, Philosophy and Economics',from:2026},goal:180})})
+ await ask('/credits',{method:'POST',headers:{'x-folio':'1','content-type':'application/json'},body:JSON.stringify({op:'save',courses})})
+ await click('campus');await click('credits');await tick()
+ assert.equal(get('.creditHead b').textContent,'180')
+ assert.match(get('.creditReqs').textContent,/Choose a specialisation/)
+ assert.equal(get('.creditReqTop a').href,'https://karolinka.fsv.cuni.cz/KFSV-1843.html')
+ await click('creditTrack:pp')
+ assert.equal(get('[data-a="creditTrack:pp"]').getAttribute('aria-pressed'),'true')
+ assert.match(get('.creditFlag.warn').textContent,/Not complete yet · 1 left/)
+ assert.match(get('[data-a="creditJump:m-1b"]').textContent,/1b · Philosophy.*12 \/ 18 cr\..*6 left/s)
+ // Tapping the short module expands its course list.
+ await click('creditJump:m-1b')
+ assert.ok(get('[data-part="m-1b"]').open)
+ // Switching specialisation keeps all 180 credits and recalculates module gaps.
+ await click('creditTrack:ep')
+ assert.equal(get('.creditHead b').textContent,'180')
+ assert.match(get('[data-a="creditJump:m-1c"]').textContent,/1c · Economics.*0 \/ 17 cr\..*17 left/s)
+ assert.match(get('[data-a="creditJump:m-1b"]').textContent,/Optional for this specialisation/)
+ // Filter shows module contribution tags on each course row.
+ await click('creditShow:done')
+ assert.match(all('.creditList li').find(li=>li.textContent.includes('JPB031')).textContent,/1b · Philosophy → Student’s choice/)
+ await click('creditShow:all')
+ // Adding an incompatible older course triggers a visible conflict alert.
+ await click('creditTrack:pp')
+ await ask('/credits',{method:'POST',headers:{'x-folio':'1','content-type':'application/json'},body:JSON.stringify({op:'save',courses:[['JPB099','Economic Reasoning',6,2]]})})
+ await click('campus');await click('credits');await click('creditEdit');get('[data-a=creditPlan]').click();await tick()
+ await click('creditTake:J25BPPPE1743');await tick()
+ assert.match(get('.creditReqs.unverified').textContent,/not verified in Folio/)
+ assert.equal(get('.creditHead b').textContent,'186','switching to 2025 preserves all marks')
+ // Back to 2026 shows incompatibility alert between JPB064 and JPB099.
+ await click('creditEdit');get('[data-a=creditPlan]').click();await tick();await click('creditTake:J26BPPPE1843');await tick()
+ assert.match(get('.creditFlag[role="alert"]').textContent,/JPB064 \/ JPB099/)
  assert.deepEqual(failures,[])
 })
