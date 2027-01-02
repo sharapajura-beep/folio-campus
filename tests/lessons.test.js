@@ -178,7 +178,7 @@ test('the timetable on the page: adding, days, exams and groups without typing',
  get('dialog').close();await click('feed')
  // On a phone one card with the next class, on a computer the whole nearest day beside the feed. Both open the timetable.
  const home=()=>get('.lessonsHome')?.textContent,side=()=>[...doc.querySelectorAll('.lessonsSide .what')].map(x=>x.textContent)
- assert.match(home(),/^TimetableTomorrow, .*Mikroekonomie · 109/);assert.match(get('.lessonsSide h3').textContent,/^Timetable · Tomorrow$/)
+ assert.match(home(),/^Tomorrow, .* · 109Mikroekonomie$/);assert.match(get('.lessonsSide h3').textContent,/^Timetable · Tomorrow$/)
  assert.deepEqual(side(),['Mikroekonomie109 · Lecture','Mikroekonomie212 · Seminar','<img src=x>1 · Lecture']);assert.equal(get('main img[src=x]'),null)
  // After the holidays: the next class is two weeks away and still stands on the main page, as soon as the window is closed.
  await click('lessons');assert.equal(get('[data-a=renewLessons]'),null);await click('lessonForm');await pick(calendar([micro(start+14*DAY,2)]))

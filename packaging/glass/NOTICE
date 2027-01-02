@@ -1,6 +1,8 @@
 Liquid glass of Folio Campus. Drawn by the glass kit of Bilal Abdullah Gürşen
 (https://github.com/bilalgursen/liquid-glass, commit 2107a38). The frosted surface and the motion
 of the menu's lens come from Liquid Glass by moerat (https://github.com/unzoid/liquid-glass).
+The light on the edge, the parted colours at the rim and the pull towards the pointer follow
+liquid-glass-react by Max Rovensky (https://github.com/rdev/liquid-glass-react).
 Runs on Preact (https://preactjs.com, MIT, Copyright (c) 2015-present Jason Miller).
 
 MIT License
@@ -30,3 +32,4 @@ Copyright (c) 2026 unzoid
 Copyright (c) 2026 ktiays (UiUi)
 Copyright (c) 2025-2026 ktiays (IPR)
 Copyright (c) 2024-Present ktiays (Respring)
+Copyright 2025 MAX ROVENSKY

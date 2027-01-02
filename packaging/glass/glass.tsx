@@ -5,17 +5,20 @@ import { render } from 'preact'
 import { getGlassEngine } from './kit/engine'
 import { GlassLayer, type GlassLayerProps } from './kit/glass-layer'
 import { tabBar } from './bar'
+import { edgeOf, followPointer } from './edge'
 
 /** As dense as the kit makes its glass over text, always: else on a dark page it changes half a second after the text has gone. */
 const EVEN = { tint: 0.85, blur: 3 }
+/** How far the colours part at the rim: the kit's own 0.12 is hardly seen. */
+const FRINGE = { dispersion: 0.4 }
 type Pane = { at: string; when?: () => boolean; props: GlassLayerProps }
 const phone = matchMedia('(max-width:810px)')
 /** Asked for less transparency or more contrast: the style's solid shapes stay. */
 const solid = matchMedia('(prefers-reduced-transparency:reduce),(prefers-contrast:more)')
 const PANES: Pane[] = [
-  { at: '#nav', when: () => phone.matches, props: { ...EVEN, surface: 'hybrid', floating: true, swell: false, flash: 0.25, slack: { x: 40, y: 40, fixedWidth: true }, optics: { pointerLight: false } } },
-  { at: 'body:not(.new)>header', when: () => !phone.matches, props: { surface: 'hybrid', darkSurface: 'frosted', floating: true, swell: false } },
-  { at: 'body:not(.new)>header>div', when: () => phone.matches, props: { ...EVEN, surface: 'hybrid', floating: true, swell: false } },
+  { at: '#nav', when: () => phone.matches, props: { ...EVEN, surface: 'hybrid', floating: true, swell: false, flash: 0.25, slack: { x: 40, y: 40, fixedWidth: true }, optics: { ...FRINGE, pointerLight: false } } },
+  { at: 'body:not(.new)>header', when: () => !phone.matches, props: { surface: 'hybrid', darkSurface: 'frosted', floating: true, swell: false, optics: FRINGE } },
+  { at: 'body:not(.new)>header>div', when: () => phone.matches, props: { ...EVEN, surface: 'hybrid', floating: true, swell: false, optics: FRINGE } },
 ]
 
 const ICON = { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
@@ -36,15 +39,17 @@ const inside = (host: Element) => {
   } as unknown as Element
 }
 
-const live = new Map<Element, { root: Element; first: ChildNode | null }>()
+const live = new Map<Element, { root: Element; first: ChildNode | null; edge: HTMLElement }>()
 let bar: ReturnType<typeof tabBar> = null
 let lens: HTMLCanvasElement | null = null
+let letGo: (() => void) | undefined
 
 const drop = (host: Element) => {
   const pane = live.get(host)
   if (!pane) return
   live.delete(host)
   render(null, pane.root)
+  pane.edge.remove()
   host.removeAttribute('data-glass-host')
   if (host.id === 'nav') {
     bar?.stop()
@@ -68,7 +73,7 @@ function sync() {
     const root = inside(host)
     host.setAttribute('data-glass-host', '')
     render(<GlassLayer {...props} />, root)
-    live.set(host, { root, first: host.querySelector(':scope>canvas') })
+    live.set(host, { root, first: host.querySelector(':scope>canvas'), edge: edgeOf(host) })
     if (host.id !== 'nav') continue
     lens = document.createElement('canvas')
     lens.className = 'navLens'
@@ -80,6 +85,7 @@ function sync() {
     bar = tabBar(host as HTMLElement, document.getElementById('marker')!, lens)
   }
   bar?.select()
+  if (!on) letGo?.()
 }
 // The kit looks at the page again on a scroll, and knows nothing of a page that changes by itself:
 // another tab, a post that has just come. The glass then follows it frame by frame until the new
@@ -109,6 +115,7 @@ const start = () => {
   phone.addEventListener('change', sync)
   solid.addEventListener('change', sync)
   Object.assign(window, { folioPanes: sync })
+  letGo = followPointer(function* () { for (const { edge } of live.values()) yield edge })
   sync()
 }
 if (document.body) start()

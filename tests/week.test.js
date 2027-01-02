@@ -98,6 +98,11 @@ test('an essay on Tuesday and an exam on Wednesday: preparation moves to the fre
  await click('exams');await tick();await click('campus');await click('week');await tick();assert.equal(dom.window.location.hash,'#week');assert.equal(all('.weekBox').length,7)
  const day=n=>all('.weekBox')[n].textContent
  assert.match(day(0),/Today/);assert.match(day(1),/17:00.*Evening seminar/s);assert.match(day(2),/11:00.*Theory/s);assert.match(day(3),/18:00.*Microeconomics.*Exam preparation/s);assert.match(day(4),/10:00.*Microeconomics.*Exam · J1031/s);assert.match(day(5),/Nothing planned/)
+ // The strip: a dot for every kind of thing, and a tap leads to the day.
+ const dots=n=>[...all('.weekCells button')[n].querySelectorAll('.dots7 span')].map(x=>x.className)
+ assert.equal(all('.weekCells button').length,7);assert.equal(all('.weekCells [aria-current=date]').length,1);assert.deepEqual(dots(2),['class']);assert(dots(4).includes('exam'));assert.deepEqual(dots(5),[])
+ let seen='';dom.window.Element.prototype.scrollIntoView=function(){seen=this.textContent};all('.weekCells button')[4].click();assert.match(seen,/10:00.*Microeconomics/s)
+ assert.equal(get('.weekBox.free.box'),null);assert(all('.weekBox')[5].matches('.free'),'an empty day is one quiet line')
  await click('taskAdd');let f=get('#dialogform').elements;f.title.value='Essay <i>';f.day.value='2027-01-05';f.time.value='20:00';f.course.value='theory';f.minutes.value='90';f.source.value='teams';await submit()
  let [x]=await stored().then(v=>v.tasks);assert.deepEqual([x.course,x.source,x.work],['JPB031','teams',''],'a name of a known course becomes its code')
  // Sunday evening is taken until 18:20, so the offer starts after it.

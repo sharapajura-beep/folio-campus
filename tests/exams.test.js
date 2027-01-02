@@ -167,7 +167,7 @@ test('a student says they take an exam, finds the others and sees the days left'
  assert.doesNotMatch(text,/\/ 500|undefined|null/)
  assert(p.$('[data-a^="withdraw:"]'));assert(!p.$('#main [data-a^="cancelActivity:"]'))
  await p.click('feed')
- assert.match(p.$('.examLine').textContent,/Exam in 10 days · Logic/)
+ assert.match(p.$('.examLine').textContent,/^Exam in 10 daysLogic/)
  await p.click('event:');await p.click('withdraw:')
  assert(p.$('[data-a^="attend:"]'));assert.doesNotMatch(p.text(),/Ann\b/)
  await p.click('feed');assert.equal(p.$('.examLine'),null)

@@ -56,7 +56,7 @@ test('a moved meeting says what it was and what it is now, and the feed shows th
  assert.match(said,/03:00 PM → .*04:00 PM/);assert.match(said,/Library → Room 13/);assert.match(said,/90 min → 45 min/)
  assert.doesNotMatch(said,/Bring notes/,'a long text stays on the page of the event')
  await p.click('feed')
- assert.match(p.$('.dayLine').textContent,/Tomorrow, 04:00 PM · Revision/)
+ assert.match(p.$('.dayLine').textContent,/Tomorrow, 04:00 PMRevision/)
  // The field for a new post lies over the picture, so nothing may stand between them.
  assert(p.$('.feedHead+.publish+.dayLine'))
 })

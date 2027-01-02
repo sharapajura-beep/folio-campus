@@ -24,7 +24,7 @@ test('The glass is loaded only for those who switched it on, and once',()=>{
  assert.equal(off.root.on,false);assert.equal(drawn,1);assert.equal(off.seen.length,1)
 })
 test('The glass keeps the notices of its authors and can stand inside a page',()=>{
- for(const name of ['Bilal Abdullah Gürşen','Glass HQ','unzoid','ktiays (UiUi)','ktiays (IPR)','ktiays (Respring)','Permission is hereby granted'])assert.ok(kit.includes(name),name)
+ for(const name of ['Bilal Abdullah Gürşen','Glass HQ','unzoid','ktiays (UiUi)','ktiays (IPR)','ktiays (Respring)','MAX ROVENSKY','Permission is hereby granted'])assert.ok(kit.includes(name),name)
  assert.ok(!kit.includes('</script'))
 })
 // The side menu showed a step where a short page ended, on every tab at another height.

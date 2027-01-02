@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v7.9.0%20Beta-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v7.9.1%20Beta-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Languages-10-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -42,7 +42,7 @@ Folio Campus is an independent student project for Charles University. Share stu
 
 ### Roadmap
 
-The first four updates and the calendar with tasks from the fifth are part of 7.9.0 Beta. The rest are proposals in priority order. Students continue to register for courses and exams through the university.
+The first four updates and the calendar with tasks from the fifth are part of 7.9.1 Beta. The rest are proposals in priority order. Students continue to register for courses and exams through the university.
 
 1. **[My exams](#my-exams)** — keep your own exam time, room and preparation plan while sharing a study chat with others taking the exam that day.
 2. **[Study requirements](#credits)** — see how many credits you still need in each subject group, starting with the three PPE specialisations at FSV.
@@ -129,7 +129,9 @@ Tasks are private (`tasksApi` in `lib/app.js`), up to 200 per person, encrypted 
 
 ### Liquid glass
 
-**Settings → Liquid glass** makes the menus of real glass that bends the page behind it. WebGL2 draws it in `public/glass.js`, which is loaded only when the setting is on; without WebGL2 a plain blurred panel stays. The engine is the MIT [liquid-glass](https://github.com/bilalgursen/liquid-glass) kit of Bilal Abdullah Gürşen, kept unchanged in `packaging/glass/kit`. After a change in `packaging/glass` run the command at the top of `packaging/glass/build.mjs`.
+**Settings → Liquid glass** makes the menus of real glass that bends the page behind it. WebGL2 draws it in `public/glass.js`, which is loaded only when the setting is on; without WebGL2 a plain blurred panel stays. The engine is the MIT [liquid-glass](https://github.com/bilalgursen/liquid-glass) kit of Bilal Abdullah Gürşen, kept unchanged in `packaging/glass/kit`. The light on its edge and the pull of the buttons towards the pointer (`packaging/glass/edge.ts`) follow the MIT [liquid-glass-react](https://github.com/rdev/liquid-glass-react) of Max Rovensky. After a change in `packaging/glass` run the command at the top of `packaging/glass/build.mjs`.
+
+The grouped lists, segments, steps, choice tiles and the week strip follow [Ant Design Mobile](https://github.com/ant-design/ant-design-mobile) (MIT) and Apple's guidelines as collected in [apple-design-skill](https://github.com/dickwu/apple-design-skill). They are written anew in `lib/style.js`; no code of either is included.
 
 ### Friends, usernames and QR codes
 
@@ -229,7 +231,7 @@ Folio Campus je nezávislý studentský projekt pro studenty Univerzity Karlovy.
 
 ### Plán rozvoje
 
-První čtyři aktualizace a kalendář s úkoly z páté jsou součástí verze 7.9.0 Beta. Ostatní jsou návrhy seřazené podle priority. Zápis předmětů a přihlašování na zkoušky zůstávají v univerzitních systémech.
+První čtyři aktualizace a kalendář s úkoly z páté jsou součástí verze 7.9.1 Beta. Ostatní jsou návrhy seřazené podle priority. Zápis předmětů a přihlašování na zkoušky zůstávají v univerzitních systémech.
 
 1. **[Moje zkoušky](#moje-zkoušky)** — uložte si vlastní čas, učebnu a plán přípravy. Se spolužáky, kteří jdou na zkoušku ve stejný den, můžete dál sdílet chat.
 2. **[Studijní povinnosti](#kredity)** — zjistěte, kolik kreditů vám chybí v jednotlivých skupinách předmětů. Začali jsme třemi specializacemi programu PPE na FSV.
@@ -318,7 +320,9 @@ Veřejná je jen žádost o parťáka a zveřejnit ji může jen student. Má t�
 
 ### Tekuté sklo
 
-**Nastavení → Tekuté sklo** udělá z nabídek opravdové sklo, které ohýbá stránku pod sebou. Kreslí ho WebGL2 v `public/glass.js`, soubor se načte jen se zapnutým nastavením. Bez WebGL2 zůstane obyčejný rozmazaný panel. Základem je sada [liquid-glass](https://github.com/bilalgursen/liquid-glass) (MIT, Bilal Abdullah Gürşen), beze změn uložená v `packaging/glass/kit`.
+**Nastavení → Tekuté sklo** udělá z nabídek opravdové sklo, které ohýbá stránku pod sebou. Kreslí ho WebGL2 v `public/glass.js`, soubor se načte jen se zapnutým nastavením. Bez WebGL2 zůstane obyčejný rozmazaný panel. Základem je sada [liquid-glass](https://github.com/bilalgursen/liquid-glass) (MIT, Bilal Abdullah Gürşen), beze změn uložená v `packaging/glass/kit`. Světlo na hraně a tah tlačítek k ukazateli vycházejí z [liquid-glass-react](https://github.com/rdev/liquid-glass-react) (MIT, Max Rovensky).
+
+Seskupené seznamy, přepínače, kroky, výběrové dlaždice a pás týdne vycházejí z [Ant Design Mobile](https://github.com/ant-design/ant-design-mobile) (MIT) a z pravidel Applu podle [apple-design-skill](https://github.com/dickwu/apple-design-skill). V `lib/style.js` jsou napsané znovu, cizí kód v nich není.
 
 ### Přátelé, uživatelská jména a QR kódy
 
