@@ -105,6 +105,7 @@ A card inside a card gets `--soft`, not a second shadow.
 
 - A touch area is at least 44 × 44 px on a phone. A small icon may look smaller if its touch area is not.
 - Everything works with the keyboard, and the focus ring is always visible.
+- A new page takes the focus to its title, and going back returns it to the button that was pressed.
 - A button without text has an `aria-label`. Every field has a label.
 
 ## Words and languages
@@ -136,4 +137,4 @@ A card inside a card gets `--soft`, not a second shadow.
 
 ## Where the ideas come from
 
-The format follows the idea of [awesome-design-md](https://github.com/VoltAgent/awesome-design-md). The checklist was compared with the rules of [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill). The drawings are [Open Doodles](https://www.opendoodles.com/) by Pablo Stanley (CC0).
+The format follows the idea of [awesome-design-md](https://github.com/VoltAgent/awesome-design-md). The checklist was compared with the rules of [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), and the keyboard behaviour with [Base UI](https://github.com/mui/base-ui). The drawings are [Open Doodles](https://www.opendoodles.com/) by Pablo Stanley (CC0).
