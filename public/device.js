@@ -615,7 +615,7 @@ async function eraseAccount(b,u,chats){
  }
  if(chats)await eraseChats(chats,u)
  const id=await digest(u)
- await b.delete([...(removed||[]).map(k=>'photos/'+k),'libraries/'+id+'.json','libraries/lessons-'+id+'.json','libraries/credits-'+id+'.json','libraries/exams-'+id+'.json','factor/'+id])
+ await b.delete([...(removed||[]).map(k=>'photos/'+k),'libraries/'+id+'.json','libraries/lessons-'+id+'.json','libraries/credits-'+id+'.json','libraries/exams-'+id+'.json','libraries/semester-'+id+'.json','factor/'+id])
 }
 async function accountApi(req,env,u){
  if(req.method!=='POST')return send({},405)
@@ -1281,6 +1281,44 @@ async function creditsApi(req,b,u,chats){
   if(await b.put(key,JSON.stringify(next),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'}}))return send(list||trackSet?{...next,groups:undefined}:next)
  }
  return send({error:'busy'},409)
+}
+
+// The plan of the coming semester: versions A and B, spare courses and busy hours. Each part has its own revision,
+// so a change in one never touches the others. The timetable and the credits are not written here at all.
+const SEMESTER={parts:['a','b','spare','busy'],items:20,slots:8,bytes:60000}
+// A course: code or own-…, title, credits and weekly times [day 1–7, minute of the day, length]. No times means that they are not known yet.
+function semesterList(v){
+ if(!Array.isArray(v)||v.length>SEMESTER.items)return null
+ const list=v.map(x=>({id:cut(x?.id,40),title:cut(x?.title,200),credits:x?.credits,slots:Array.isArray(x?.slots)?x.slots.map(s=>Array.isArray(s)?s.slice(0,3):[]):null}))
+ const fits=list.every(x=>/^[\p{L}\p{N}_#-]{2,40}$/u.test(x.id)&&x.title&&wholeCredits(x.credits,0,99)&&x.slots?.length<=SEMESTER.slots&&
+  x.slots.every(([day,at,n])=>wholeCredits(day,1,7)&&wholeCredits(at,0,1435)&&wholeCredits(n,5,720)&&at+n<=1440))
+ return fits&&new Set(list.map(x=>x.id)).size===list.length?list:null
+}
+async function semesterApi(req,b,u,chats){
+ if(!u)return send({},401)
+ const key='libraries/semester-'+await digest(u)+'.json',write=req.method==='POST'
+ const none=()=>({term:'',...Object.fromEntries(SEMESTER.parts.map(p=>[p,{rev:'',list:[]}]))})
+ if(!write&&req.method!=='GET')return send({},405)
+ if(!write)return send(await b.get(key).then(f=>f?.json())||none())
+ if(req.headers.get('x-folio')!=='1'||!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('origin')&&req.headers.get('origin')!==new URL(req.url).origin)return send({},403)
+ const raw=await req.text()
+ if(raw.length>SEMESTER.bytes)return send({},413)
+ let a
+ try{a=JSON.parse(raw)}catch{return send({},400)}
+ if(a?.op==='forget'){await b.delete(key);return send(none())}
+ const list=a?.op==='save'&&SEMESTER.parts.includes(a.part)&&typeof a.rev==='string'&&typeof a.term==='string'&&/^20\d\d-[12]$/.test(a.term)?semesterList(a.list):null
+ if(!list)return send({error:'invalid'},400)
+ const people=await b.get('pilot-v1.json').then(f=>f?.json())
+ if(!people?.profiles?.[u]||people.banned?.[u])return send({},403)
+ if(await chats?.hit('semester:'+u,86400)>600)return send({error:'wait'},429)
+ // Two devices may change different parts at once. The same part is never overwritten without being seen first.
+ for(let i=0;i<5;i++){
+  const old=await b.get(key),next=old?await old.json():none()
+  if(next.term&&next.term!==a.term||next[a.part].rev!==a.rev)return send({error:'changed'},409)
+  next.term=a.term;next[a.part]={rev:crypto.randomUUID(),list}
+  if(await b.put(key,JSON.stringify(next),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'}}))return send(next)
+ }
+ return send({error:'changed'},409)
 }
 
 const entities={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '}
@@ -1971,6 +2009,7 @@ function demo(){
  }
  if(uri.pathname==='/exams')return examsApi(new Request(uri,opts),bucket,'visitor')
  if(uri.pathname==='/credits')return creditsApi(new Request(uri,opts),bucket,'visitor')
+ if(uri.pathname==='/semester')return semesterApi(new Request(uri,opts),bucket,'visitor')
  if(uri.pathname==='/account'){await eraseAccount(bucket,'visitor',chats);return send({ok:true})}
  if(uri.pathname==='/feed'||uri.pathname==='/changes'){
   const res=uri.pathname==='/feed'?await feed(new Request(uri,opts),bucket,'visitor',false,chats)

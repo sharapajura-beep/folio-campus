@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v7.6.1%20Beta-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v7.7.0%20Beta-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Languages-10-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -28,6 +28,7 @@
 - **Exams** — plan your own sitting and revision, with an optional study group for everyone taking the same course on the same day
 - **Timetable** — your classes from SIS on one screen, and from each of them a way to its exam and study group
 - **Credits** — the study plan of your field, module requirements for PPE 2026/27 specialisations, and how many credits you have, are taking now and still need
+- **Semester plan** — two versions of the coming semester with overlaps, gaps and spare courses, and what each of them adds to your study plan
 - **Canteen menus** — dishes, prices and allergens of the university canteens; events can be added to a calendar
 - **UKAŽ research & personal shelf** — search academic papers and save bookmarks
 - **Security** — Passkeys (WebAuthn), Google Sign-In, optional 2FA (TOTP), remote session revocation
@@ -39,11 +40,11 @@ Folio Campus is an independent student project for Charles University. Share stu
 
 ### Roadmap
 
-The first two updates are part of 7.6.0 Beta. The rest are proposals in priority order. Students continue to register for courses and exams through the university.
+The first three updates are part of 7.7.0 Beta. The rest are proposals in priority order. Students continue to register for courses and exams through the university.
 
 1. **[My exams](#my-exams)** — keep your own exam time, room and preparation plan while sharing a study chat with others taking the exam that day.
 2. **[Study requirements](#credits)** — see how many credits you still need in each subject group, starting with the three PPE specialisations at FSV.
-3. **Semester planner** — compare two timetables, spot clashes and keep a backup course in case your first choice fills up.
+3. **[Semester planner](#semester-plan)** — compare two timetables, spot clashes and keep a backup course in case your first choice fills up.
 4. **My courses** — open a course from your timetable or study plan, keep useful links and choose whether to look for study partners.
 5. **My week** — put classes, exams, meetings and personal tasks in one calendar. Preview deadlines from a Moodle calendar file before adding them.
 6. **Changes and reminders** — see what moved after an import and choose which deadlines and changes should reach you.
@@ -99,6 +100,16 @@ On the website our server tries the link. SIS sometimes asks servers to prove th
 **Campus → Credits** counts a student's credits against the study plan of their field. The plans of Politics, Philosophy and Economics from 2024 to 2026 come with Folio (`lib/plans.js`). For PPE 2026/27 (`J26BPPPE1843`), Folio checks module minimums for all three specialisations (*Politics & Philosophy*, *Economics & Politics*, *Philosophy & Economics*) against [FSV Karolinka](https://karolinka.fsv.cuni.cz/KFSV-1843.html), separating earned credits from courses in progress, counting surplus credits into Student’s choice and flagging incompatible pairs. Earlier years and pasted plans keep working with a note that module and specialisation rules are not verified in Folio. Any other plan the student opens in the public course catalogue of SIS, copies as a whole page and pastes into Folio. `planOf` in `lib/app.js` reads the courses, the groups and the credits right in the browser; the rest of the page never leaves the device. Folio's server does not ask SIS for plans.
 
 Which courses are done or running now is marked by the student: SIS shows results only after signing in, and Folio never asks for that password. Courses found in the student's timetable are marked as running. The marks, the specialisation, the goal and added courses are kept encrypted like the library, only their owner gets them, and they are deleted with the account.
+
+### Semester plan
+
+**Campus → Semester plan** is a private draft of the coming semester in two versions, A and B. Courses come from the study plan chosen in **Credits** or are typed in. Folio does not get times from SIS for courses the student has not registered for, so the student enters them by hand. A course without a time is marked and never counted as free of overlaps.
+
+Each version shows its credits, overlaps, gaps of 30 minutes and more, and days with classes. Under the week stand the spare courses, each with an answer whether it fits the open version, and busy hours, which count in both versions. **Replace** lists courses of the same module first. Those that fit the known times come before those without a time, and overlapping ones go last. The forecast uses the same rules as **Credits** and counts planned courses as running, never as passed.
+
+Every part is saved separately (`semesterApi` in `lib/app.js`), so a change in B cannot touch A. Credits and the SIS timetable are only read. Once the student has registered and loaded the timetable, Folio lists what is as planned, what has another time, what is missing and what is only in SIS. Free places are shown only in SIS.
+
+Registration dates are copied by hand into `enrolments`, each with its faculty, kind of student, semester, source and the day it was checked. For now that is FSV, summer semester 2026/27. Each list holds up to 20 courses. The plan is encrypted and erased with the account.
 
 ### Liquid glass
 
@@ -202,11 +213,11 @@ Folio Campus je nezávislý studentský projekt pro studenty Univerzity Karlovy.
 
 ### Plán rozvoje
 
-První dvě aktualizace jsou součástí verze 7.6.0 Beta. Ostatní jsou návrhy seřazené podle priority. Zápis předmětů a přihlašování na zkoušky zůstávají v univerzitních systémech.
+První tři aktualizace jsou součástí verze 7.7.0 Beta. Ostatní jsou návrhy seřazené podle priority. Zápis předmětů a přihlašování na zkoušky zůstávají v univerzitních systémech.
 
 1. **[Moje zkoušky](#moje-zkoušky)** — uložte si vlastní čas, učebnu a plán přípravy. Se spolužáky, kteří jdou na zkoušku ve stejný den, můžete dál sdílet chat.
 2. **[Studijní povinnosti](#kredity)** — zjistěte, kolik kreditů vám chybí v jednotlivých skupinách předmětů. Začali jsme třemi specializacemi programu PPE na FSV.
-3. **Plán semestru** — porovnejte dvě varianty rozvrhu, odhalte kolize a připravte si náhradní předmět pro případ, že se kapacita naplní.
+3. **[Plán semestru](#plán-semestru)** — porovnejte dvě varianty rozvrhu, odhalte kolize a připravte si náhradní předmět pro případ, že se kapacita naplní.
 4. **Moje předměty** — otevřete si předmět z rozvrhu nebo studijního plánu, uložte si odkazy a podle zájmu najděte spolužáky ke společnému studiu.
 5. **Můj týden** — mějte výuku, zkoušky, schůzky i vlastní úkoly v jednom kalendáři. Z kalendáře Moodle si vyberte termíny, které chcete importovat.
 6. **Změny a připomínky** — po importu uvidíte, co se změnilo. Sami si zvolíte, na které termíny a změny vás má Folio upozornit.
@@ -264,6 +275,16 @@ Na webu odkaz zkouší náš server. SIS někdy po serverech chce důkaz, že js
 **Kampus → Kredity** počítá kredity studenta podle studijního plánu jeho oboru. Plány oboru Politics, Philosophy and Economics z let 2024 až 2026 jsou přímo ve Foliu (`lib/plans.js`). U plánu PPE 2026/27 (`J26BPPPE1843`) Folio kontroluje minima modulů pro všechny tři specializace (*Politics & Philosophy*, *Economics & Politics*, *Philosophy & Economics*) podle [Karolinky FSV](https://karolinka.fsv.cuni.cz/KFSV-1843.html), odděluje splněné kredity od probíhajících kurzů, převádí přebytky do vlastní volby studenta a upozorňuje na nekompatibilní dvojice předmětů. U starších ročníků a vložených plánů zůstává výpočet dostupný s upozorněním, že pravidla modulů a specializací nejsou ve Foliu ověřená. Každý jiný plán si student otevře ve veřejném katalogu předmětů v SISu, zkopíruje celou stránku a vloží ji do Folia. `planOf` v `lib/app.js` přečte předměty, skupiny a kredity přímo v prohlížeči; zbytek stránky zařízení neopustí. Server Folia se SISu na plány neptá.
 
 Které předměty jsou hotové nebo právě běží, označuje student: výsledky ukáže SIS až po přihlášení a o toto heslo Folio nikdy nežádá. Předměty nalezené v rozvrhu studenta se označí jako běžící. Značky, specializace, cíl i přidané předměty jsou uložené zašifrovaně jako knihovna, dostane je jen jejich majitel a smažou se s účtem.
+
+### Plán semestru
+
+**Kampus → Plán semestru** je soukromý náčrt příštího semestru ve dvou variantách, A a B. Předměty se berou ze studijního plánu vybraného v části **Kredity**, nebo se napíšou ručně. Časy předmětů, na které student ještě není zapsaný, Folio ze SISu nezíská, a proto je zadává student. Předmět bez času je označený a nikdy se nepočítá jako bez kolize.
+
+Každá varianta ukazuje kredity, kolize, okna od 30 minut a dny s výukou. Pod týdnem jsou záložní předměty s odpovědí, zda se do otevřené varianty vejdou, a časy, kdy student nemůže. Ty platí pro obě varianty. **Vyměnit** nabídne nejdřív předměty stejného modulu: napřed ty, které se časově vejdou, pak ty bez času a nakonec kolidující. Předpověď používá stejná pravidla jako **Kredity** a plánované předměty počítá jako běžící, nikdy jako hotové.
+
+Každá část se ukládá zvlášť (`semesterApi` v `lib/app.js`), takže změna v B nemůže zasáhnout A. Kredity a rozvrh ze SISu se jen čtou. Když student po zápisu načte rozvrh, Folio vypíše, co odpovídá plánu, co má jiný čas, co chybí a co je jen v SISu. Volná místa ukazuje jen SIS.
+
+Termíny zápisu jsou ručně opsané v konstantě `enrolments`, vždy s fakultou, typem studenta, semestrem, zdrojem a dnem ověření. Zatím je tam FSV a letní semestr 2026/27. Každý seznam pojme až 20 předmětů. Plán je šifrovaný a smaže se spolu s účtem.
 
 ### Tekuté sklo
 
