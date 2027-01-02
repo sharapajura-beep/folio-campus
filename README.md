@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v7.6.0%20Beta-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v7.6.1%20Beta-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Languages-10-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -88,9 +88,9 @@ The encrypted plan holds up to 60 exams and is erased with the account. In the d
 
 ### Timetable
 
-**Campus → Timetable** takes the `.ics` file from SIS: Schedule NG → My schedule → Export, open the link for calendars in a browser and the file downloads. Nobody is asked for a SIS password. The classes are kept encrypted like the library and only their owner gets them. After a change in SIS the student adds a new file. Hours are always those of Prague.
+**Campus → Timetable** takes the calendar link from SIS (Schedule NG → My schedule → Export) or the `.ics` file behind it. The Android, iPhone, Mac and Windows apps load the link themselves, like any calendar app, and check it for changes about twice a day. The link stays on that device; only the classes go to the account, so they also show on the website. Nobody is asked for a SIS password. The classes are kept encrypted like the library and only their owner gets them. Hours are always those of Prague.
 
-SIS asks requests from servers to prove that they come from a person, and Folio does not go around that. A link added before 7.4.1 is still kept encrypted and tried at `is.cuni.cz/studium/rozvrhng/roz_externi.php`, the page SIS made for calendars, and at no other address; when SIS refuses, the saved classes stay and the window offers the file.
+On the website our server tries the link. SIS sometimes asks servers to prove that they are a person, and Folio does not go around that: the saved classes stay, and the window offers the same link as a download and takes the file. Both the apps and the server ask only `is.cuni.cz/studium/rozvrhng/roz_externi.php`, the page SIS made for calendars, and follow no redirects.
 
 **Reminders 30 and 15 minutes before a class** are a switch in the same window. In a browser they come as web push, also when Folio is closed; on an iPhone Folio has to be on the Home Screen first. `lib/bells.js` encrypts every message for one device (RFC 8291), so Apple, Google, Mozilla or Microsoft only carry it. Redis keeps the time of everybody's next reminder. A Vercel schedule wakes `api/bells.js` every quarter of an hour, and a delayed Vercel Queues message brings the exact minute. Both fit in the free plan and need no new secret: the push key is derived from `FOLIO_TOTP_KEY`. The Android and iPhone apps get a list of the next reminders from the page and ring by themselves, even offline. The Mac and Windows apps cannot do it yet and say so.
 
@@ -253,9 +253,9 @@ Volba **Jdu na zkoušku** nabízí také sdílení předmětu a dne. Pro soukrom
 
 ### Rozvrh
 
-**Kampus → Rozvrh** bere soubor `.ics` ze SISu: Rozvrh NG → Můj rozvrh → Export, odkaz pro kalendáře otevři v prohlížeči a soubor se stáhne. Heslo do SISu po nikom nechceme. Hodiny jsou uložené zašifrovaně jako knihovna a dostane je jen jejich majitel. Po změně v SISu student přidá nový soubor. Časy jsou vždy pražské.
+**Kampus → Rozvrh** bere odkaz na kalendář ze SISu (Rozvrh NG → Můj rozvrh → Export) nebo soubor `.ics`, který se pod ním stáhne. Aplikace pro Android, iPhone, Mac a Windows si odkaz načtou samy jako každý kalendář a zhruba dvakrát denně zkontrolují změny. Odkaz zůstává v zařízení, k účtu se ukládají jen hodiny, takže je uvidíš i na webu. Heslo do SISu po nikom nechceme. Hodiny jsou uložené zašifrovaně jako knihovna a dostane je jen jejich majitel. Časy jsou vždy pražské.
 
-SIS po požadavcích ze serverů chce důkaz, že je posílá člověk, a Folio to neobchází. Odkaz přidaný před verzí 7.4.1 zůstává uložený zašifrovaně a server ho zkouší jen na stránce `is.cuni.cz/studium/rozvrhng/roz_externi.php`, kterou SIS vytvořil pro kalendáře. Když SIS odmítne, uložené hodiny zůstanou a okno nabídne soubor.
+Na webu odkaz zkouší náš server. SIS někdy po serverech chce důkaz, že jsou člověk, a Folio to neobchází: uložené hodiny zůstanou a okno nabídne stejný odkaz ke stažení a přijme soubor. Aplikace i server se ptají jen stránky `is.cuni.cz/studium/rozvrhng/roz_externi.php`, kterou SIS vytvořil pro kalendáře, a nesledují žádná přesměrování.
 
 **Připomenutí 30 a 15 minut před hodinou** se zapíná ve stejném okně. V prohlížeči přijde jako web push, i když je Folio zavřené; na iPhonu musí být Folio nejdřív na ploše. `lib/bells.js` každou zprávu zašifruje pro jedno zařízení (RFC 8291), takže ji Apple, Google, Mozilla nebo Microsoft jen přenášejí. V Redisu je čas nejbližšího připomenutí každého člověka. Plán Vercelu budí `api/bells.js` každou čtvrthodinu a přesnou minutu zajistí zpožděná zpráva Vercel Queues. Obojí se vejde do bezplatného tarifu a nepotřebuje nový tajný klíč: klíč pro push se odvozuje z `FOLIO_TOTP_KEY`. Aplikace pro Android a iPhone dostanou od stránky seznam dalších připomenutí a zvoní samy, i bez připojení. Aplikace pro Mac a Windows to zatím neumí a řeknou to.
 

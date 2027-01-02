@@ -130,6 +130,36 @@ fn bells(text: &str, now: f64) -> Option<Vec<(f64, String, String)>> {
         (at / 1000.0 - now, title, format!("{} · {rest}", soon.replace("{n}", &minutes.to_string())))
     }).collect())
 }
+/// The page that SIS made for calendars, with the private key of the student. No other address is ever asked.
+fn sis(link: &str) -> Option<Url> {
+    let url = Url::parse(link).ok()?;
+    let own = url.scheme() == "https"
+        && url.host_str() == Some("is.cuni.cz")
+        && url.port().is_none()
+        && url.username().is_empty()
+        && url.password().is_none()
+        && ["/studium/rozvrhng/roz_externi.php", "/studium/eng/rozvrhng/roz_externi.php"].contains(&url.path())
+        && url.query_pairs().any(|(key, value)| key == "auth_key" && !value.is_empty());
+    own.then_some(url)
+}
+fn calendar(app: &AppHandle, link: &str) -> Option<String> {
+    let url = sis(link)?;
+    let version = &app.package_info().version;
+    let mut response = agent().get(url.as_str()).header("User-Agent", format!("FolioCampus/{version}")).call().ok()?;
+    if response.status() != 200 {
+        return None;
+    }
+    let bytes = response.body_mut().with_config().limit(1_400_000).read_to_vec().ok()?;
+    Some(String::from_utf8_lossy(&bytes).into_owned())
+}
+/// The app loads the timetable by itself: SIS answers the student's own device, but often refuses our server.
+fn timetable(app: &AppHandle, url: &Url) {
+    let link = url.query_pairs().find(|(key, _)| key == "link").map(|(_, link)| link.into_owned());
+    let text = json!(link.and_then(|link| calendar(app, &link)));
+    if let Some(window) = window(app) {
+        let _ = window.eval(format!("dispatchEvent(new CustomEvent('folioSis',{{detail:{text}}}))"));
+    }
+}
 /// A tap on a reminder opens the timetable, at once or as soon as the page is ready.
 #[cfg(target_os = "ios")]
 pub(crate) fn lessons(app: &AppHandle, tapped: bool) {
@@ -402,6 +432,7 @@ fn allow(app: &AppHandle, url: &Url) -> bool {
     }
     let command: fn(&AppHandle, &Url) = match (url.path(), place) {
         ("/appearance", _) => appearance,
+        ("/timetable", _) => timetable,
         #[cfg(target_os = "ios")]
         ("/reminders", _) => reminders,
         ("/online", Page::Local) => |app, _| login(app, false),
@@ -441,6 +472,8 @@ fn build(app: &AppHandle) -> tauri::Result<()> {
         .use_https_scheme(true)
         // The site offers a newer app if this version is too old.
         .initialization_script(format!("window.folioShell='{}'", app.package_info().version))
+        // The app can load the calendar of SIS by itself.
+        .initialization_script("window.folioSis=1")
         // The iPhone app can ring before a class.
         .initialization_script(if cfg!(target_os = "ios") { "window.folioBells=1" } else { "" })
         .on_navigation(move |url| allow(&moving, url))
@@ -537,6 +570,8 @@ fn screens(app: &AppHandle, output: &std::path::Path) {
     step("6-reminders", "window.bell='';addEventListener('folioBells',e=>window.bell=String(e.detail));const at=Date.now()+4000;location.assign('/reminders?list='+encodeURIComponent(JSON.stringify([[at,at+1800000,'Nezapomeň: Etika','Za {n} min','10:30 · 5'],[at+86400000,at+87300000,'Zítra','Za {n} min','9:00']])));0", "JSON.stringify([window.bell,location.pathname])");
     thread::sleep(Duration::from_secs(6));
     fs::write(output.join("reminders.log"), ios::reminders()).unwrap();
+    // A made-up key: SIS answers with an ordinary page, or with nothing when it does not like this computer.
+    step("6b-timetable", "window.sis='';addEventListener('folioSis',e=>window.sis=e.detail===null?'nothing':typeof e.detail);location.assign('/timetable?link='+encodeURIComponent('https://is.cuni.cz/studium/rozvrhng/roz_externi.php?format=ical&auth_key=test'));0", "JSON.stringify([window.sis,location.pathname])");
     // The sign-in window covers the app, so this step comes last.
     step("7-google", "location.assign('/google');0", "JSON.stringify([location.pathname])");
 }
@@ -600,6 +635,23 @@ mod tests {
             "http://folio-campus.vercel.app/",
         ] {
             assert_eq!(place(address), Page::Other, "{address}");
+        }
+    }
+    #[test]
+    fn only_the_calendar_page_of_sis_is_asked() {
+        let good = "https://is.cuni.cz/studium/eng/rozvrhng/roz_externi.php?format=ical&auth_key=a";
+        assert!(sis(good).is_some());
+        assert!(sis(&good.replace("/eng", "")).is_some());
+        for address in [
+            good.replace("https", "http"),
+            good.replace("is.cuni.cz", "is.cuni.cz.example.com"),
+            good.replace("is.cuni.cz", "is.cuni.cz:444"),
+            good.replace("is.cuni.cz", "user@is.cuni.cz"),
+            good.replace("roz_externi", "index"),
+            good.replace("auth_key=a", "auth_key="),
+            String::new(),
+        ] {
+            assert!(sis(&address).is_none(), "{address}");
         }
     }
     #[test]

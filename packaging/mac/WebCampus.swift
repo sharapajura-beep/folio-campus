@@ -74,7 +74,7 @@ struct WebCampus:NSViewRepresentable {
     func makeNSView(context:Context)->WKWebView{
         let b=context.coordinator, config=WKWebViewConfiguration()
         // The site offers a newer app if this version is too old.
-        config.applicationNameForUserAgent="FolioApp/"+(Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.0.0")
+        config.applicationNameForUserAgent="FolioApp/"+(Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.0.0")+" FolioSis"
         config.userContentController.addScriptMessageHandler(b,contentWorld:.page,name:"papers")
         config.userContentController.addScriptMessageHandler(b,contentWorld:.page,name:"folioLocale")
         let w=WKWebView(frame:.zero,configuration:config)
@@ -96,6 +96,11 @@ struct WebCampus:NSViewRepresentable {
         coordinator.auth?.cancel()
         NotificationCenter.default.removeObserver(coordinator)
     }
+}
+
+// The private link must never lead to another address.
+private final class NoRedirects:NSObject,URLSessionTaskDelegate {
+    func urlSession(_ session:URLSession,task:URLSessionTask,willPerformHTTPRedirection response:HTTPURLResponse,newRequest request:URLRequest,completionHandler done:@escaping(URLRequest?)->Void){done(nil)}
 }
 
 @MainActor final class Bridge:NSObject,WKNavigationDelegate,WKUIDelegate,WKScriptMessageHandlerWithReply,ASWebAuthenticationPresentationContextProviding {
@@ -169,6 +174,7 @@ struct WebCampus:NSViewRepresentable {
         if u.scheme=="https",u.port==nil,["folio-device.invalid","folio-campus.vercel.app"].contains(u.host){
             if u.path=="/online" || u.path=="/google"{reply(.cancel);login(google:u.path=="/google");return}
             if u.path=="/appearance"{reply(.cancel);appearance();return}
+            if u.path=="/timetable"{reply(.cancel);timetable(u);return}
             if u.path=="/demo.html" && u.host=="folio-campus.vercel.app"{reply(.cancel);demo();return}
             reply(.allow);return
         }
@@ -196,6 +202,33 @@ struct WebCampus:NSViewRepresentable {
             }catch{reply(nil,"Catalog unavailable")}
         }
     }
+    // The page that SIS made for calendars, with the private key of the student. No other address is ever asked.
+    func sis(_ page:URL)->URL?{
+        guard let text=URLComponents(url:page,resolvingAgainstBaseURL:false)?.queryItems?.first(where:{$0.name=="link"})?.value,
+              let parts=URLComponents(string:text),parts.scheme=="https",parts.host=="is.cuni.cz",parts.port==nil,parts.user==nil,parts.password==nil,
+              ["/studium/rozvrhng/roz_externi.php","/studium/eng/rozvrhng/roz_externi.php"].contains(parts.path),
+              parts.queryItems?.contains(where:{$0.name=="auth_key" && $0.value?.isEmpty==false})==true else{return nil}
+        return parts.url
+    }
+    // The app loads the timetable by itself: SIS answers the student's own computer, but often refuses our server.
+    func timetable(_ page:URL){
+        let address=sis(page)
+        Task{
+            var detail="null"
+            if let address{
+                var request=URLRequest(url:address,cachePolicy:.reloadIgnoringLocalCacheData,timeoutInterval:20)
+                request.setValue("FolioCampus/"+(Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.0.0"),forHTTPHeaderField:"User-Agent")
+                let session=URLSession(configuration:.ephemeral)
+                defer{session.finishTasksAndInvalidate()}
+                if let (data,response)=try? await session.data(for:request,delegate:NoRedirects()),
+                   (response as? HTTPURLResponse)?.statusCode==200,data.count<=1_400_000,
+                   let json=try? JSONSerialization.data(withJSONObject:[String(decoding:data,as:UTF8.self)]){
+                    detail=String(decoding:json,as:UTF8.self)+"[0]"
+                }
+            }
+            js("dispatchEvent(new CustomEvent('folioSis',{detail:\(detail)}))")
+        }
+    }
     func appearance(){
         let a=NSAlert();a.messageText=tr("Appearance","Vzhled","Оформление")
         let mode=NSPopUpButton(),tone=NSPopUpButton()
@@ -216,7 +249,7 @@ struct WebCampus:NSViewRepresentable {
         done(a.runModal() == .alertFirstButtonReturn)
     }
     func webView(_ w:WKWebView,runOpenPanelWith parameters:WKOpenPanelParameters,initiatedByFrame frame:WKFrameInfo,completionHandler done:@escaping([URL]?)->Void){
-        let panel=NSOpenPanel();panel.prompt=tr("Open","Otevřít","Открыть");panel.allowedContentTypes=[.jpeg,.png,.webP,.pdf]
+        let panel=NSOpenPanel();panel.prompt=tr("Open","Otevřít","Открыть");panel.allowedContentTypes=[.jpeg,.png,.webP,.pdf]+[UTType(filenameExtension:"ics")].compactMap{$0}
         panel.begin{result in done(result == .OK ? panel.urls:nil)}
     }
     func presentationAnchor(for session:ASWebAuthenticationSession)->ASPresentationAnchor{web!.window!}

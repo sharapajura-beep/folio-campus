@@ -55,7 +55,7 @@ public final class CampusActivity extends Activity {
         settings.setAllowFileAccess(false);settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         // The site offers a newer app if this version is too old.
-        try{settings.setUserAgentString(settings.getUserAgentString()+" FolioApp/"+getPackageManager().getPackageInfo(getPackageName(),0).versionName+" FolioBells");}
+        try{settings.setUserAgentString(settings.getUserAgentString()+" FolioApp/"+getPackageManager().getPackageInfo(getPackageName(),0).versionName+" FolioBells FolioSis");}
         catch(PackageManager.NameNotFoundException ignored){}
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
@@ -78,9 +78,10 @@ public final class CampusActivity extends Activity {
         if(lessons)web.evaluateJavascript("location.hash='lessons'",null);
         lessons=false;
     }
-    static String read(InputStream in)throws IOException{
+    static String read(InputStream in)throws IOException{return read(in,Integer.MAX_VALUE);}
+    static String read(InputStream in,int most)throws IOException{
         ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[8192];
-        int n;while((n=in.read(buf))!=-1)out.write(buf,0,n);
+        int n;while((n=in.read(buf))!=-1){out.write(buf,0,n);if(out.size()>most)throw new IOException("Too long");}
         return new String(out.toByteArray(),StandardCharsets.UTF_8);
     }
     void applyTheme(){
@@ -149,6 +150,7 @@ public final class CampusActivity extends Activity {
             if(trusted(u)){
                 if("/appearance".equals(path)){appearance();return true;}
                 if("/reminders".equals(path)){reminders(u.getQueryParameter("list"));return true;}
+                if("/timetable".equals(path)){timetable(u.getQueryParameter("link"));return true;}
                 if(("/online".equals(path)||"/google".equals(path))&&origin(u,LOCAL)){login.start("/google".equals(path));return true;}
                 if("/demo.html".equals(path)&&origin(u,SITE)){v.loadUrl(DEMO);return true;}
                 return false;
@@ -228,8 +230,10 @@ public final class CampusActivity extends Activity {
             catch(ActivityNotFoundException e){picker.onReceiveValue(null);picker=null;}
             return true;
         }
-        // Chats also take a PDF. Everything else on the site asks for a picture.
+        // Chats also take a PDF and the timetable a calendar. Everything else on the site asks for a picture.
         String[] mimeTypes(FileChooserParams params){
+            // File managers give calendars many different types, so the page checks the file itself.
+            for(String type:params.getAcceptTypes())if(type.contains("calendar")||type.contains("ics"))return new String[]{"*/*"};
             for(String type:params.getAcceptTypes())if(type.contains("pdf"))return new String[]{"application/pdf","image/jpeg","image/png"};
             return new String[]{"image/jpeg","image/png","image/webp"};
         }
@@ -242,6 +246,31 @@ public final class CampusActivity extends Activity {
             else requestPermissions(new String[]{android.Manifest.permission.CAMERA},42);
         }
         @Override public void onPermissionRequestCanceled(PermissionRequest r){if(camera==r)camera=null;}
+    }
+    /** The page that SIS made for calendars, with the private key of the student. No other address is ever asked. */
+    static boolean sis(Uri u){
+        return origin(u,"https://is.cuni.cz")&&u.getPath()!=null&&u.getPath().matches("/studium/(?:eng/)?rozvrhng/roz_externi[.]php")
+            &&u.getQueryParameter("auth_key")!=null&&!u.getQueryParameter("auth_key").isEmpty();
+    }
+    /** The app loads the timetable by itself: SIS answers the student's own phone, but often refuses our server. */
+    void timetable(String link){
+        new Thread(()->{
+            String text=null;
+            try{
+                if(link!=null&&sis(Uri.parse(link))){
+                    HttpURLConnection c=(HttpURLConnection)new URL(link).openConnection();
+                    c.setInstanceFollowRedirects(false);c.setConnectTimeout(9000);c.setReadTimeout(18000);
+                    c.setRequestProperty("User-Agent","FolioCampus/"+getPackageManager().getPackageInfo(getPackageName(),0).versionName);
+                    try{
+                        if(c.getResponseCode()==200)try(InputStream in=c.getInputStream()){text=read(in,1400000);}
+                    }finally{c.disconnect();}
+                }
+            }catch(Exception ignored){text=null;}
+            String detail=text==null?"null":JSONObject.quote(text);
+            runOnUiThread(()->{
+                if(web!=null&&!isDestroyed())web.evaluateJavascript("dispatchEvent(new CustomEvent('folioSis',{detail:"+detail+"}))",null);
+            });
+        }).start();
     }
     void reminders(String list){
         Bell.channel(this,tr("Timetable","Rozvrh","Расписание"));

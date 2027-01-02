@@ -10,7 +10,7 @@ xcrun simctl boot "$phone" || true
 xcrun simctl bootstatus "$phone" -b >/dev/null
 xcrun simctl install "$phone" "$app"
 SIMCTL_CHILD_FOLIO_SELFTEST="$out" xcrun simctl launch "$phone" "$id"
-for step in 1-feed 2-settings 3-appearance 4-dark 5-library 6-reminders 7-google; do
+for step in 1-feed 2-settings 3-appearance 4-dark 5-library 6-reminders 6b-timetable 7-google; do
  for _ in $(seq 120); do [ -e "$out/$step.txt" ] && break; sleep 0.5; done
  [ "$step" = 7-google ] && sleep 6
  xcrun simctl io "$phone" screenshot "$out/$step.png" >/dev/null 2>&1
@@ -25,6 +25,7 @@ const fs=require('fs'),out=process.argv[2]
 const read=n=>{let x=JSON.parse(fs.readFileSync(out+'/'+n+'.txt','utf8'));return JSON.stringify(typeof x==='string'?JSON.parse(x):x)}
 const want={'1-feed':'["folio://localhost/demo.html",true,true,true,true]','2-settings':'[true,true]','3-appearance':'[10]','4-dark':'["dark",true]','5-library':'[200,true]','6-reminders':'["true","/demo.html"]','7-google':'["/demo.html"]'}
 const bad=Object.keys(want).filter(n=>read(n)!==want[n])
+if(!['["string","/demo.html"]','["nothing","/demo.html"]'].includes(read('6b-timetable')))bad.push('timetable')
 if(fs.readFileSync(out+'/cookie.txt','utf8')!=='stored=true kept=true')bad.push('cookie')
 // One reminder has rung by itself, the other one waits for tomorrow.
 const bells=fs.readFileSync(out+'/reminders.log','utf8')

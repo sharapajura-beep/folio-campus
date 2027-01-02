@@ -1090,7 +1090,8 @@ function lessonsFrom(text){
   const start=time(field.DTSTART),length=Math.round((time(field.DTEND)-start)/60000)
   if(!(length>0&&length<=1440)||field.STATUS==='CANCELLED'||++total>SIS.times)continue
   // 26aJPM123x04_2461313@…: year, semester, course, p for a lecture or x for a seminar, its number and the day.
-  const [,,course='',kind='']=/^(?:[A-Z]{3})?(\d\d[ab])([A-Z0-9_]+?)([px])\d+_\d+@/.exec(field.UID)||[]
+  // Other letters, such as y for a language class, still carry the course.
+  const [,,course='',group='']=/^(?:[A-Z]{3})?(\d\d[ab])([A-Z0-9_]+?)([a-z])\d+_\d+@/.exec(field.UID)||[],kind=/[px]/.test(group)?group:''
   // "course, teachers, room and time" stand on lines of their own or behind semicolons.
   const about=field.DESCRIPTION||'',lines=(about.includes('\n')?about.split('\n'):about.split('; ')).map(s=>s.trim()).filter(Boolean)
   const title=about.includes('\n')?lines[0]:field.SUMMARY||course
@@ -1111,6 +1112,8 @@ async function askSis(link){
  // The address is a secret, so it never leads to another server and never gets into the logs.
  const res=await fetch(link,{redirect:'manual',signal:AbortSignal.timeout(8000)}).catch(()=>null)
  if(!res||res.status>=500||res.status===429)return {error:'sis'}
+ // SIS sometimes asks servers to prove that they are a person. Folio does not go around that, and the link itself is still good.
+ if(res.headers.get('location')?.includes('/riskcheck'))return {error:'sisWall'}
  const lessons=res.ok&&Number(res.headers.get('content-length')||0)<=SIS.bytes?lessonsFrom(await res.text().catch(()=>'')):null
  return lessons?{lessons}:{error:'sisLink'}
 }
@@ -1152,7 +1155,7 @@ async function lessonsApi(req,b,u,chats,bells){
  if(a.op==='link'&&!link)return send({error:'sisLink'},400)
  const found=a.op==='file'?{lessons:lessonsFrom(cut(a.text,SIS.bytes))}:await askSis(link)
  if(!found.lessons&&a.op==='renew'&&found.error==='sisLink'&&!saved.broken)await b.put(key,JSON.stringify({...saved,broken:true}),{onlyIf:{etagMatches:old.etag}})
- if(!found.lessons)return send({error:found.error||'sisLink'},found.error==='sis'?502:400)
+ if(!found.lessons)return send({error:found.error||'sisLink'},['sis','sisWall'].includes(found.error)?502:400)
  // Between semesters SIS may send nothing. What is already here then stays.
  if(!found.lessons.length&&!saved?.lessons.length)return send({error:'sisEmpty'},400)
  const next={lessons:found.lessons.length?found.lessons:saved.lessons,at:Date.now(),...link?{link}:{},...saved?.push?.length?{push:saved.push}:{}}

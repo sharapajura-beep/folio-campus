@@ -256,7 +256,7 @@ test('an invitation link fills in the code, and a closed account sees why',async
 test('the settings offer a backup passkey and a newer app',async t=>{
  const web=await page('alice','cs',t);await web.click('account');await web.click('more');await web.click('keys');assert.match(web.$('#modal').textContent,/přihlašuješ se přes Google/)
  await web.click('close');await web.click('install');assert.deepEqual([...web.doc.querySelectorAll('.appLinks a')].map(a=>a.href.split('/').at(-1)),['Folio-Campus-Android.apk','Folio-Campus-Mac.dmg','Folio-Campus-Windows-Setup.exe'])
- for(const [version,old] of [['6.3.0',true],['6.3.1',false],['7.0.0',false]]){
+ for(const [version,old] of [['6.3.1',true],['7.6.0',true],['7.6.1',false],['8.0.0',false]]){
   const phone=await page('alice','en',t,{agent:'Mozilla/5.0 (Linux; Android 15; wv) FolioApp/'+version});await phone.click('account');await phone.click('more')
   assert.equal(!!phone.$('.updateCard'),old,version);assert(!phone.$('[data-a=keys]'))
  }

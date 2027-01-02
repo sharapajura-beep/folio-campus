@@ -179,7 +179,7 @@ test('the privacy page tells the same in every language',()=>{
  assert.deepEqual(all.map(a=>a.lang).sort(),[...languages].sort());assert.deepEqual([...doc.querySelectorAll('#lang option')].map(o=>o.value).sort(),[...languages].sort())
  const parts=a=>['h1','h2','p','li','b'].map(tag=>a.querySelectorAll(tag).length)
  // The same terms and limits everywhere. Chinese also writes the month as a number.
- const numbers=a=>a.textContent.match(/\d+/g).filter(n=>a.lang!=='zh'||n!=='12').sort()
+ const numbers=a=>(a.lang==='zh'?a.textContent.replace(/\d+ 月/g,''):a.textContent).match(/\d+/g).sort()
  for(const a of all){assert.deepEqual(parts(a),parts(all[0]),a.lang);assert.deepEqual(numbers(a),numbers(all[0]),a.lang);assert.ok(a.querySelector('[href="mailto:sharapajura@icloud.com"]')&&a.querySelector('[href="https://uoou.gov.cz/"]'),a.lang)}
  assert.equal(new Set(all.map(a=>a.textContent)).size,all.length)
  for(const lang of ['sk','de','es','fr','pl','zh'])assert.ok(all.find(a=>a.lang===lang).querySelector('.date a[href="/privacy.html?lang=cs"]'),lang+' says that the Czech text decides')

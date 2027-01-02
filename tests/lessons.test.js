@@ -65,7 +65,11 @@ test('only the timetable page of SIS is ever asked',async()=>{
 
 test('trouble in SIS keeps the timetable that is already here',async()=>{
  const usual=reply
- for(const [answer,status,error] of [[()=>new Response('',{status:503}),502,'sis'],[()=>{throw Error('down')},502,'sis'],[()=>new Response('<html>login</html>'),400,'sisLink'],[()=>new Response('',{status:302,headers:{location:'https://example.com'}}),400,'sisLink']]){
+ for(const [answer,status,error] of [[()=>new Response('',{status:503}),502,'sis'],[()=>{throw Error('down')},502,'sis'],[()=>new Response('',{status:302,headers:{location:'/studium/res/security/riskcheck.php'}}),502,'sisWall']]){
+  reply=answer;await refused('ann',{op:'renew'},status,error)
+  assert.equal((await good('ann')).lessons.length,2);assert.equal((await good('ann')).broken,undefined,'the link is still good')
+ }
+ for(const [answer,status,error] of [[()=>new Response('<html>login</html>'),400,'sisLink'],[()=>new Response('',{status:302,headers:{location:'https://example.com'}}),400,'sisLink']]){
   reply=answer;await refused('ann',{op:'renew'},status,error)
   assert.equal((await good('ann')).lessons.length,2)
  }
@@ -83,6 +87,9 @@ test('a file from SIS works too, any other calendar is refused',async()=>{
  const id='-//Erudio//SIS//EN'
  const v=await good('ben',{op:'file',text:calendar([event('RNG26bJEB105x02_2461313@11230@is.cuni.cz',start,rows),event('x',start,['SUMMARY:Cancelled','STATUS:CANCELLED']),event('y',start,['SUMMARY:Endless'],9000)],id)})
  assert.equal(v.linked,false)
+ // SIS uses more letters than p and x. The course must not get lost.
+ const other=await good('ben',{op:'file',text:calendar([event('26aOPBA4A013Ay01_2461320@11410',start,['SUMMARY:Modern English I'])],id)})
+ assert.deepEqual([other.lessons[0].course,other.lessons[0].kind],['OPBA4A013A',''])
  assert.deepEqual(v.lessons,[{title:'Statistika',course:'JEB105',kind:'x',teacher:'Malá Eva, Ing.',room:'314',place:'Jinonice',times:[[start,80]]}])
  await refused('ben',{op:'file',text:calendar([micro(start)],'-//Google Inc//EN')},400,'sisLink')
  await refused('ben',{op:'file',text:'hello'},400,'sisLink');await refused('ben',{op:'file',text:5},400,'sisLink')
@@ -111,7 +118,7 @@ test('every text exists in ten languages',()=>{
  for(const [key,all] of Object.entries(campusStrings))if(/^(lesson|lecture|seminar|week|bell)/.test(key)){
   assert.equal(Object.values(all).filter(Boolean).length,10,key)
   for(const lang of ['en','cs','sk','de','es','fr','pl','zh'])assert(!/[а-яіїє]/i.test(all[lang]),key+lang)
-  if(key==='lessonsSteps')for(const v of Object.values(all))assert.equal(v.split('/').length,3)
+  if(['lessonsSteps','lessonsLinkSteps'].includes(key))for(const v of Object.values(all))assert.equal(v.split('/').length,3)
  }
 })
 
@@ -138,9 +145,14 @@ test('the timetable on the page: adding, days, exams and groups without typing',
  assert.equal(get('.dayLine [data-a=lessons]'),null,'the feed does not advertise it')
  await click('campus');assert.match(get('[data-a=lessons]').textContent,/Timetable.*Your classes from SIS/s)
  await click('lessons');assert.equal(doc.querySelectorAll('.steps li').length,3)
- // SIS refuses our server, so the page asks for the file only and nothing is sent to SIS.
  const pick=async text=>{const input=get('#lessonsBody [type=file]');Object.defineProperty(input,'files',{configurable:true,value:[{size:text.length,text:async()=>text}]});input.dispatchEvent(new dom.window.Event('change'));await tick()}
- asked=[];assert.equal(get('#dialogform').elements.link,undefined);assert(get('#lessonsBody').textContent.includes(campusStrings.sisEasier.en))
+ const send=async text=>{get('#dialogform').elements.link.value=text;get('#dialogform').requestSubmit();await tick();await tick()}
+ asked=[];await send('https://is.cuni.cz/studium/index.php');assert.match(get('#error').textContent,/not a timetable from SIS/);assert.equal(asked.length,0,'a wrong address is not sent anywhere')
+ // SIS refuses our server: the same link then opens in the browser of the student.
+ const usual=reply;reply=()=>new Response('',{status:302,headers:{location:'/studium/res/security/riskcheck.php'}})
+ await send('Kalendář: '+LINK.replace('https','webcal'));assert.equal(asked.length,1)
+ assert(get('#lessonWall').textContent.includes(campusStrings.lessonsWall.en));assert.equal(get('#lessonWall a').href,LINK);assert.equal(get('#error').textContent,'')
+ reply=usual;asked=[]
  await pick('x'.repeat(1400001));assert.match(get('#error').textContent,/not a timetable from SIS/)
  await pick('BEGIN:VCALENDAR');assert.match(get('#error').textContent,/not a timetable from SIS/);assert.equal(get('#lessonsBody [type=file]').disabled,false)
  await pick(calendar([micro(start+14*DAY,2),micro(start,1),seminar,event('26aJPM9p1_1@1',start+DAY/24*5,['SUMMARY:<img src=x>','LOCATION:1'])]));assert.equal(asked.length,0)
@@ -178,10 +190,57 @@ test('the timetable on the page: adding, days, exams and groups without typing',
  await click('lessons');await click('lessonForm');await pick('any');earlier=false
  reply=()=>new Response(calendar([seminar]));await click('renewLessons');assert.equal(get('[data-a=lessonForm]'),null)
  reply=()=>new Response('',{status:302,headers:{location:'/studium/res/security/riskcheck.php'}});await click('renewLessons')
+ assert(get('.lessonAlert').textContent.includes(campusStrings.lessonsWall.en));assert(get('[data-a=renewLessons]'),'it may work next time')
+ reply=()=>new Response('<html>login</html>');await click('renewLessons')
  assert.equal(get('[data-a=renewLessons]'),null);assert(get('.lessonAlert').textContent.includes(campusStrings.lessonsBroken.en));assert(get('.lessonList li'),'the classes stay')
  get('dialog').close();await tick()
  await click('lessons');get('[data-a=dropLessons]').click();await tick()
  const sure=[...doc.querySelectorAll('dialog')].flatMap(d=>[...d.querySelectorAll('button')]).find(b=>b.textContent.trim()==='Remove timetable'&&b.dataset.a!=='dropLessons')
  assert.ok(sure,'asks first');sure.click();await tick();await tick()
  assert.equal(get('.lessonsHome, .lessonsSide'),null);assert.deepEqual(failures,[])
+})
+
+test('our own apps load the timetable themselves and keep the link on the device',async t=>{
+ const store=new Map(),observers=[],failures=[],opened=[];let sis=()=>calendar([micro(start,1),seminar])
+ const memory={get:async k=>store.get(k),put:async(k,data)=>{const f={etag:randomUUID(),json:async()=>JSON.parse(data),data};store.set(k,f);return f},delete:async k=>{for(const x of [k].flat())store.delete(x)}}
+ const page=(await (await app.fetch(new Request(origin))).text()).replace(' location.assign(address)',' window.native(address)')
+ assert(page.includes('window.native(address)'))
+ const visit=async keep=>{
+  const dom=new JSDOM(page,{url:origin+'/api/campus',runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){
+   w.localStorage.folioLang='en';for(const [k,v] of Object.entries(keep||{}))w.localStorage[k]=v
+   w.folioShell='7.6.1';w.folioSis=1
+   w.native=address=>{opened.push(address);setTimeout(()=>w.dispatchEvent(new w.CustomEvent('folioSis',{detail:sis()})),5)}
+   w.MutationObserver=class extends w.MutationObserver{constructor(f){super(f);observers.push(this)}}
+   w.scrollTo=()=>{};w.matchMedia=()=>({matches:false});w.Element.prototype.getAnimations=()=>[]
+   w.HTMLDialogElement.prototype.showModal=function(){this.open=true}
+   w.HTMLDialogElement.prototype.close=function(v){this.open=false;if(v!==undefined)this.returnValue=v;this.dispatchEvent(new w.Event('close'))}
+   w.addEventListener('error',e=>failures.push(e.message))
+   w.fetch=async(url,opts)=>app.fetch(new Request(origin+new URL(url,origin).searchParams.get('path'),{...opts,headers:{...opts?.headers,'oai-authenticated-user-id':'test'}}),{BUCKET:memory})
+  }})
+  t.after(()=>{observers.forEach(o=>o.disconnect());dom.window.close()})
+  const get=s=>dom.window.document.querySelector(s),tick=()=>new Promise(r=>setTimeout(r,60))
+  await tick()
+  return {dom,get,tick,own:()=>Object.entries({...dom.window.localStorage}).filter(([k])=>k.startsWith('folioSisLink.')),click:async a=>{get(`[data-a="${a}"]`).click();await tick();await tick()}}
+ }
+ const one=await visit(),form=one.get('#settings')
+ form.elements.namedItem('name').value='Test';form.elements.namedItem('home').value='FSV'
+ await form.onsubmit({preventDefault(){}});await one.tick()
+ await one.click('campus');await one.click('lessons');asked=[]
+ const send=async()=>{one.get('#dialogform').elements.link.value=LINK;one.get('#dialogform').requestSubmit();await one.tick();await one.tick()}
+ sis=()=>null;await send();assert.match(one.get('#error').textContent,/Try again later/);assert.deepEqual(one.own(),[])
+ sis=()=>'<html>login</html>';await send();assert.match(one.get('#error').textContent,/not a timetable from SIS/);assert.deepEqual(one.own(),[])
+ sis=()=>calendar([micro(start,1),seminar]);await send()
+ assert.equal(one.get('#lessonsBody').querySelectorAll('.lessonList li').length,2)
+ assert.deepEqual(opened.slice(-1),['/timetable?link='+encodeURIComponent(LINK)]);assert.equal(one.own()[0][1],LINK)
+ assert.equal(asked.length,0,'our server asks nobody');assert(![...store.values()].some(f=>String(f.data).includes('abcDEF123456')),'and never gets the link')
+ // The button and the next day bring changes without typing.
+ sis=()=>calendar([seminar]);await one.click('renewLessons');assert.equal(one.get('#lessonsBody').querySelectorAll('.lessonList li').length,1)
+ const key=[...store.keys()].find(k=>k.includes('lessons-')),saved=await store.get(key).json()
+ await memory.put(key,JSON.stringify({...saved,at:Date.now()-DAY}));sis=()=>calendar([micro(start,1),seminar]);opened.length=0
+ const two=await visit(Object.fromEntries(one.own()));await two.tick();await two.tick()
+ assert.equal(opened.length,1);assert.equal((await store.get(key).json()).lessons.length,2)
+ // SIS has given the student a new link: the classes stay and the app asks for it.
+ await two.click('campus');await two.click('lessons');sis=()=>'<html>login</html>';await two.click('renewLessons')
+ assert(two.get('.lessonAlert').textContent.includes(campusStrings.lessonsBroken.en));assert(two.get('.lessonList li'));assert.deepEqual(two.own(),[])
+ assert.deepEqual(failures,[])
 })
