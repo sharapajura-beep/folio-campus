@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v7.8.0%20Beta-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v7.9.0%20Beta-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Languages-10-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -30,6 +30,7 @@
 - **Credits** — the study plan of your field, module requirements for PPE 2026/27 specialisations, and how many credits you have, are taking now and still need
 - **Semester plan** — two versions of the coming semester with overlaps, gaps and spare courses, and what each of them adds to your study plan
 - **My courses** — one page for each course with the next class, exam, your links, groups and classmates looking for a study partner
+- **My week** — classes, exams, meetings and your own tasks for the next seven days, with free time suggested for each task
 - **Canteen menus** — dishes, prices and allergens of the university canteens; events can be added to a calendar
 - **UKAŽ research & personal shelf** — search academic papers and save bookmarks
 - **Security** — Passkeys (WebAuthn), Google Sign-In, optional 2FA (TOTP), remote session revocation
@@ -41,13 +42,13 @@ Folio Campus is an independent student project for Charles University. Share stu
 
 ### Roadmap
 
-The first four updates are part of 7.8.0 Beta. The rest are proposals in priority order. Students continue to register for courses and exams through the university.
+The first four updates and the calendar with tasks from the fifth are part of 7.9.0 Beta. The rest are proposals in priority order. Students continue to register for courses and exams through the university.
 
 1. **[My exams](#my-exams)** — keep your own exam time, room and preparation plan while sharing a study chat with others taking the exam that day.
 2. **[Study requirements](#credits)** — see how many credits you still need in each subject group, starting with the three PPE specialisations at FSV.
 3. **[Semester planner](#semester-plan)** — compare two timetables, spot clashes and keep a backup course in case your first choice fills up.
 4. **[My courses](#my-courses)** — open a course from your timetable or study plan, keep useful links and choose whether to look for study partners.
-5. **My week** — put classes, exams, meetings and personal tasks in one calendar. Preview deadlines from a Moodle calendar file before adding them.
+5. **[My week](#my-week)** — put classes, exams, meetings and personal tasks in one calendar. Still to come: preview deadlines from a Moodle calendar file before adding them.
 6. **Changes and reminders** — see what moved after an import and choose which deadlines and changes should reach you.
 7. **Group scheduling** — vote on meeting times without sharing your timetable and find a study room, starting in Jinonice.
 8. **Group revision** — build a shared reading list from UKAŽ and practise questions together.
@@ -119,6 +120,12 @@ Registration dates are copied by hand into `enrolments`, each with its faculty, 
 The page shows the next class, the student's own exam, links, groups and requests for a study partner. **Find in Moodle** and **Open in SIS** are plain links that the student opens; Folio does not ask either site for anything. Saved links and confirmed codes are private (`coursesApi` in `lib/app.js`), encrypted and erased with the account: up to 20 links for a course, `https` only.
 
 A request for a partner is the only public part, and only the student can publish it. It carries a topic, a language, a format and a time of 3, 7, 14 or 30 days, then it is deleted. There is one request per course and semester, 10 per person and 400 in total. People answer through message requests, and blocking, reports and bans work as for posts.
+
+### My week
+
+**Campus → My week** shows seven days at a time: classes from the timetable, the student's own exams and preparation, meetings they joined and their tasks. A task has a deadline, and optionally a course, a source (Moodle, Teams, email, SIS or other) and a length in minutes. Folio suggests free times before the deadline, and the student picks one or sets another. Clashes are marked.
+
+Tasks are private (`tasksApi` in `lib/app.js`), up to 200 per person, encrypted and erased with the account. If a task has changed on another device, Folio shows the new version instead of overwriting it. Tasks are typed by hand for now. Import from a Moodle calendar file waits until real exports from both university Moodle sites have been checked.
 
 ### Liquid glass
 
@@ -222,13 +229,13 @@ Folio Campus je nezávislý studentský projekt pro studenty Univerzity Karlovy.
 
 ### Plán rozvoje
 
-První čtyři aktualizace jsou součástí verze 7.8.0 Beta. Ostatní jsou návrhy seřazené podle priority. Zápis předmětů a přihlašování na zkoušky zůstávají v univerzitních systémech.
+První čtyři aktualizace a kalendář s úkoly z páté jsou součástí verze 7.9.0 Beta. Ostatní jsou návrhy seřazené podle priority. Zápis předmětů a přihlašování na zkoušky zůstávají v univerzitních systémech.
 
 1. **[Moje zkoušky](#moje-zkoušky)** — uložte si vlastní čas, učebnu a plán přípravy. Se spolužáky, kteří jdou na zkoušku ve stejný den, můžete dál sdílet chat.
 2. **[Studijní povinnosti](#kredity)** — zjistěte, kolik kreditů vám chybí v jednotlivých skupinách předmětů. Začali jsme třemi specializacemi programu PPE na FSV.
 3. **[Plán semestru](#plán-semestru)** — porovnejte dvě varianty rozvrhu, odhalte kolize a připravte si náhradní předmět pro případ, že se kapacita naplní.
 4. **[Moje předměty](#moje-předměty)** — otevřete si předmět z rozvrhu nebo studijního plánu, uložte si odkazy a podle zájmu najděte spolužáky ke společnému studiu.
-5. **Můj týden** — mějte výuku, zkoušky, schůzky i vlastní úkoly v jednom kalendáři. Z kalendáře Moodle si vyberte termíny, které chcete importovat.
+5. **[Můj týden](#můj-týden)** — mějte výuku, zkoušky, schůzky i vlastní úkoly v jednom kalendáři. Teprve přijde: z kalendáře Moodle si vyberete termíny, které chcete importovat.
 6. **Změny a připomínky** — po importu uvidíte, co se změnilo. Sami si zvolíte, na které termíny a změny vás má Folio upozornit.
 7. **Skupinové schůzky** — hlasujte o termínu bez sdílení vlastního rozvrhu a najděte vhodnou studovnu. Začneme v Jinonicích.
 8. **Společná příprava** — sestavte si ve skupině seznam četby z UKAŽ a společně si procvičte otázky.
@@ -302,6 +309,12 @@ Termíny zápisu jsou ručně opsané v konstantě `enrolments`, vždy s fakulto
 Na stránce je příští hodina, vlastní zkouška, odkazy, skupiny a žádosti o parťáka. **Najít v Moodlu** a **Otevřít v SISu** jsou obyčejné odkazy, které otevírá student; Folio se ani jednoho webu na nic neptá. Uložené odkazy a potvrzené kódy jsou soukromé (`coursesApi` v `lib/app.js`), šifrované a smažou se s účtem: nejvýš 20 odkazů na předmět, jen `https`.
 
 Veřejná je jen žádost o parťáka a zveřejnit ji může jen student. Má téma, jazyk, způsob a dobu 3, 7, 14 nebo 30 dní, potom se smaže. Na předmět a semestr je jedna, na osobu nejvýš 10 a celkem 400. Odpovídá se přes žádosti o zprávu a blokování, nahlášení i zákazy fungují stejně jako u příspěvků.
+
+### Můj týden
+
+**Kampus → Můj týden** ukazuje vždy sedm dní: hodiny z rozvrhu, vlastní zkoušky a přípravu, schůzky, na které student jde, a jeho úkoly. Úkol má termín a podle potřeby i předmět, zdroj (Moodle, Teams, e-mail, SIS nebo jiný) a délku v minutách. Folio navrhne volný čas před termínem a student si vybere, nebo si nastaví jiný. Kolize jsou označené.
+
+Úkoly jsou soukromé (`tasksApi` v `lib/app.js`), nejvýš 200 na osobu, šifrované a smažou se s účtem. Když se úkol mezitím změnil na jiném zařízení, Folio ukáže novou verzi a nepřepíše ji. Zatím se úkoly píšou ručně. Import ze souboru kalendáře Moodle počká, až se ověří skutečné exporty z obou univerzitních Moodlů.
 
 ### Tekuté sklo
 

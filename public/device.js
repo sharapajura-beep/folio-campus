@@ -628,7 +628,7 @@ async function eraseAccount(b,u,chats){
  }
  if(chats)await eraseChats(chats,u)
  const id=await digest(u)
- await b.delete([...(removed||[]).map(k=>'photos/'+k),'libraries/'+id+'.json','libraries/lessons-'+id+'.json','libraries/credits-'+id+'.json','libraries/exams-'+id+'.json','libraries/semester-'+id+'.json','libraries/courses-'+id+'.json','factor/'+id])
+ await b.delete([...(removed||[]).map(k=>'photos/'+k),'libraries/'+id+'.json','libraries/lessons-'+id+'.json','libraries/credits-'+id+'.json','libraries/exams-'+id+'.json','libraries/semester-'+id+'.json','libraries/courses-'+id+'.json','libraries/tasks-'+id+'.json','factor/'+id])
 }
 async function accountApi(req,env,u){
  if(req.method!=='POST')return send({},405)
@@ -1404,6 +1404,49 @@ async function coursesApi(req,b,u,chats){
  return send({error:'changed'},409)
 }
 
+// What one student has to hand in: a deadline, and apart from it the time they want to work on it.
+// Days and hours are those of Prague, like in the timetable and the exams.
+const TASKS={max:200,bytes:4000,sources:['','moodle','teams','email','sis','other']}
+function taskRecord(a,prior){
+ const title=cut(a.title,120),course=a.course?courseCode(a.course):'',{day,time='',work='',minutes=60,source='',done=false}=a
+ if(typeof day!=='string'||typeof time!=='string'||typeof work!=='string'||!title||a.course&&!course||!wholeCredits(minutes,5,720)||!TASKS.sources.includes(source)||typeof done!=='boolean')return null
+ const until=examInstant(day+'T'+(time||'23:59')),workAt=work?examInstant(work):null
+ // The work has to begin before the deadline.
+ if(!until||Math.abs(until-Date.now())>63072000000||work&&(!workAt||workAt>=until))return null
+ return {id:prior?.id||crypto.randomUUID(),rev:crypto.randomUUID(),title,course,day,time,until,work,workAt,minutes,source,done}
+}
+async function tasksApi(req,b,u,chats){
+ if(!u)return send({},401)
+ const key='libraries/tasks-'+await digest(u)+'.json',write=req.method==='POST'
+ if(!write&&req.method!=='GET')return send({},405)
+ if(!write)return send(await b.get(key).then(f=>f?.json())||{tasks:[]})
+ if(req.headers.get('x-folio')!=='1'||!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('origin')&&req.headers.get('origin')!==new URL(req.url).origin)return send({},403)
+ const raw=await req.text()
+ if(raw.length>TASKS.bytes)return send({},413)
+ let a
+ try{a=JSON.parse(raw)}catch{return send({},400)}
+ if(a?.op==='forget'){await b.delete(key);return send({tasks:[]})}
+ if(!['save','remove'].includes(a?.op)||a.op==='remove'&&!a.id)return send({error:'invalid'},400)
+ const people=await b.get('pilot-v1.json').then(f=>f?.json())
+ if(!people?.profiles?.[u]||people.banned?.[u])return send({},403)
+ if(await chats?.hit('tasks:'+u,86400)>600)return send({error:'wait'},429)
+ for(let i=0;i<5;i++){
+  const old=await b.get(key),{tasks}=old?await old.json():{tasks:[]},index=tasks.findIndex(x=>x.id===a.id),prior=tasks[index]
+  // The same task is never overwritten from another device without being seen first.
+  if(a.id&&prior?.rev!==a.rev||a.id&&!prior)return send({error:'changed'},409)
+  if(a.op==='remove')tasks.splice(index,1)
+  else{
+   const next=taskRecord(a,prior)
+   if(!next)return send({error:'invalid'},400)
+   if(prior)tasks[index]=next
+   else if(tasks.length>=TASKS.max)return send({error:'full'},409)
+   else tasks.push(next)
+  }
+  if(await b.put(key,JSON.stringify({tasks}),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'}}))return send({tasks})
+ }
+ return send({error:'changed'},409)
+}
+
 const entities={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '}
 const plain=s=>s.replace(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|(\w+));/gi,(all,dec,hex,name)=>{
  if(name)return Object.hasOwn(entities,name.toLowerCase())?entities[name.toLowerCase()]:all
@@ -2094,6 +2137,7 @@ function demo(){
  if(uri.pathname==='/credits')return creditsApi(new Request(uri,opts),bucket,'visitor')
  if(uri.pathname==='/semester')return semesterApi(new Request(uri,opts),bucket,'visitor')
  if(uri.pathname==='/courses')return coursesApi(new Request(uri,opts),bucket,'visitor')
+ if(uri.pathname==='/tasks')return tasksApi(new Request(uri,opts),bucket,'visitor')
  if(uri.pathname==='/account'){await eraseAccount(bucket,'visitor',chats);return send({ok:true})}
  if(uri.pathname==='/feed'||uri.pathname==='/changes'){
   const res=uri.pathname==='/feed'?await feed(new Request(uri,opts),bucket,'visitor',false,chats)
