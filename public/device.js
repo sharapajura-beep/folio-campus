@@ -406,6 +406,160 @@ function plans(url){
  return plan?send({groups:plan.groups,...plan.rules&&{rules:plan.rules}}):send({},404)
 }
 
+// What changed and what to remind of. No secrets and no server here: the server, the page and the demo share it.
+const ALERTS={kinds:['lessons','exams','tasks','meetings'],log:60,keep:30*86400000,moves:200,phones:5,from:1320,to:420}
+
+// The choice of one phone: kinds of reminders and the quiet hours, in minutes of a Prague day.
+function alertSet(v){
+ const minute=(x,other)=>Number.isInteger(x)&&x>=0&&x<1440?x:other
+ return {kinds:ALERTS.kinds.filter(k=>v?.kinds?.includes?.(k)),from:minute(v?.from,ALERTS.from),to:minute(v?.to,ALERTS.to)}
+}
+
+// Everything that will ring after this moment, in the order of time. The page gets this function as text, so it uses nothing from outside.
+// Text of a reminder: title, then "In {n} min" or the day, then the rest.
+function alertPlan({lessons=[],exams=[],tasks=[],meetings=[],moves=[]},{kinds,from,to},say,lang,after){
+ const MIN=60000,out=[]
+ const clock=new Intl.DateTimeFormat('en',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Europe/Prague'})
+ const date=new Intl.DateTimeFormat(lang,{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Prague'})
+ const minute=at=>{const [h,m]=clock.format(at).split(':').map(Number);return h*60+m}
+ const silent=m=>from<to?m>=from&&m<to:from>to&&(m>=from||m<to)
+ // Nothing rings in the quiet hours. A reminder comes before they begin; news of a change waits until they end.
+ const calm=(at,later)=>{
+  const m=minute(at)
+  if(!silent(m))return at
+  const goal=later?to:from,way=later?(to-m+1440)%1440:-((m-from+1440)%1440)
+  let moved=at+way*MIN
+  // On the nights when the clock changes, an hour more or less is missing.
+  const off=(minute(moved)-goal+2160)%1440-720
+  if(Math.abs(off)===60)moved-=off*MIN
+  return moved
+ }
+ const add=(x,title,at,start,tag,open,rest,soon)=>{
+  const when=calm(at)
+  if(when<=after||when>=start)return
+  // Shortly before, the minutes matter. Long before, the day does.
+  out.push({at:when,start,tag,open,title:say(title).replace('{x}',()=>x),soon:soon||(start-when>90*MIN?date.format(start):say('bellSoon')),body:rest.filter(Boolean).join(' · ')})
+ }
+ if(kinds.includes('lessons')){
+  const starts=new Map()
+  for(const x of lessons)for(const [start] of x.times)if(start>after)starts.set(start,[...starts.get(start)||[],x])
+  for(const [start,list] of starts)for(const m of [30,15])
+   add(list.map(x=>x.title).join(', '),'bellTitle',start-m*MIN,start,'lesson','#lessons',[clock.format(start),...new Set(list.flatMap(x=>[x.room,x.place]))])
+ }
+ if(kinds.includes('exams'))for(const x of exams){
+  const start=x.at||x.until,tag='exam-'+x.id,rest=[x.at?clock.format(x.at):'',x.place]
+  // Without a known hour the reminder comes at six in the evening before.
+  for(const m of x.at?[1440,60]:[1800])add(x.title,'remindExam',start-m*MIN,start,tag,'#exams',rest,x.at?'':date.format(start))
+  if(x.prepAt)add(x.title,'remindPrep',x.prepAt-10*MIN,x.prepAt,'prep-'+x.id,'#week',[clock.format(x.prepAt)])
+ }
+ if(kinds.includes('tasks'))for(const x of tasks){
+  if(x.done)continue
+  // Folio knows only the mark of the student, never whether something was handed in.
+  add(x.title,'remindTask',x.until-1440*MIN,x.until,'task-'+x.id,'#week',[x.time,say('remindOpen')],date.format(x.until))
+  if(x.workAt)add(x.title,'remindWork',x.workAt-10*MIN,x.workAt,'work-'+x.id,'#week',[clock.format(x.workAt)])
+ }
+ if(kinds.includes('meetings')){
+  for(const x of meetings)if(x.start)add(x.title,'remindMeet',x.start-60*MIN,x.start,'meet-'+x.id,'#event/'+x.id,[clock.format(x.start),x.place])
+  // Only the last change of a meeting counts. It waits a minute, in case the host corrects it.
+  const last=new Map()
+  for(const x of moves)if(!last.has(x.id)||last.get(x.id).at<x.at)last.set(x.id,x)
+  for(const x of last.values()){
+   const when=calm(x.at+MIN,true),start=x.start[1]||x.start[0]||when+1440*MIN,moment=at=>date.format(at)+', '+clock.format(at)
+   if(when<=after||when>=start)continue
+   const moved=!x.gone&&x.start[0]!==x.start[1]
+   out.push({at:when,start,tag:'move-'+x.id,open:x.gone?'#changes':'#event/'+x.id,title:say(x.gone?'remindGone':'remindMoved').replace('{x}',()=>x.title),
+    soon:moved?moment(x.start[0])+' → '+moment(x.start[1]):x.start[1]||x.start[0]?moment(x.start[1]||x.start[0]):'',body:x.gone||x.place[0]===x.place[1]?'':x.place.filter(Boolean).join(' → ')})
+  }
+ }
+ // Two reminders of one thing at the same minute are one.
+ const seen=new Set()
+ return out.sort((a,b)=>a.at-b.at||a.start-b.start).filter(x=>{const key=x.at+' '+x.tag+' '+x.start;return !seen.has(key)&&seen.add(key)})
+}
+
+// What a new timetable says differently about the classes that are still ahead. The same change every week is one line.
+// Each line: type, title, code, kind, how many times and the first old and new [start, minutes, room].
+function lessonChanges(before,next,now=Date.now()){
+ const spread=list=>{
+  const groups=new Map()
+  for(const x of list||[]){
+   const key=[x.course||x.title,x.kind].join('\n'),g=groups.get(key)||{x,times:[]}
+   for(const [start,length] of x.times)g.times.push([start,length,x.room||x.place||''])
+   groups.set(key,g)
+  }
+  return groups
+ }
+ const was=spread(before),is=spread(next),out=[],DAY=86400000
+ const clock=new Intl.DateTimeFormat('en',{weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Europe/Prague'})
+ const face=t=>t?clock.format(t[0])+' '+t[1]+' '+t[2]:''
+ const ahead=g=>(g?.times||[]).filter(t=>t[0]>now).sort((a,b)=>a[0]-b[0])
+ const line=(type,x,list)=>{
+  const same=new Map()
+  for(const [a,b] of list){
+   const key=face(a)+'|'+face(b)+'|'+(a&&b?Math.round((b[0]-a[0])/DAY):'')
+   if(same.has(key))same.get(key).n++
+   else same.set(key,{type,title:x.title,code:x.course||'',kind:x.kind||'',n:1,was:a||null,is:b||null})
+  }
+  out.push(...same.values())
+ }
+ for(const key of new Set([...was.keys(),...is.keys()])){
+  const old=was.get(key),fresh=is.get(key),x=(fresh||old).x
+  let a=ahead(old),b=ahead(fresh)
+  if(!old||!fresh){
+   if((old?a:b).length)out.push({type:old?'dropped':'added',title:x.title,code:x.course||'',kind:x.kind||'',n:(old?a:b).length,was:a[0]||null,is:b[0]||null})
+   continue
+  }
+  const pairs=[],take=(list,t)=>list.splice(list.indexOf(t),1)
+  for(const t of [...a]){
+   const same=b.find(s=>s[0]===t[0]&&s[2]===t[2])||b.find(s=>s[0]===t[0])
+   if(!same)continue
+   take(a,t);take(b,same)
+   if(same[1]!==t[1]||same[2]!==t[2])pairs.push([t,same])
+  }
+  // A class that is gone and one that appeared within a week are the same class, moved.
+  for(const t of [...a]){
+   const near=b.filter(s=>Math.abs(s[0]-t[0])<7*DAY).sort((p,q)=>Math.abs(p[0]-t[0])-Math.abs(q[0]-t[0]))[0]
+   if(!near)continue
+   take(a,t);take(b,near);pairs.push([t,near])
+  }
+  line('moved',x,pairs);line('off',x,a.map(t=>[t,null]));line('extra',x,b.map(t=>[null,t]))
+ }
+ return out.sort((p,q)=>(p.was||p.is)[0]-(q.was||q.is)[0])
+}
+
+// Phones, the journal and when it was last read, in one private record. Before 7.10.0 phones were kept with the timetable.
+const alertsPlace=name=>'libraries/alerts-'+name+'.json'
+async function alertsOf(bucket,name){
+ const file=await bucket.get(alertsPlace(name))
+ if(file)return {etag:file.etag,record:await file.json()}
+ const old=await bucket.get('libraries/lessons-'+name+'.json').then(f=>f?.json())
+ return {record:{push:old?.push||[],log:[],seen:0}}
+}
+async function editAlerts(bucket,name,change){
+ for(let i=0;i<5;i++){
+  const {etag,record}=await alertsOf(bucket,name),next=change(record)
+  if(!next)return record
+  next.log=next.log.filter(x=>x.at>Date.now()-ALERTS.keep).slice(0,ALERTS.log)
+  if(await bucket.put(alertsPlace(name),JSON.stringify(next),{onlyIf:etag?{etagMatches:etag}:{etagDoesNotMatch:'*'}}))return next
+ }
+ throw Error('Alerts are busy')
+}
+
+// Changes of meetings live in the shared board, because the host makes them for everybody at once.
+const movesFor=(db,u,hidden)=>(db.moves||[]).filter(x=>x.members.includes(u)&&!hidden?.has(x.uid))
+function noteMove(db,item,u,was,gone,now=Date.now()){
+ if(item.kind==='exam')return
+ const list=db.moves??=[],members=item.members.filter(id=>id!==u)
+ if(!members.length)return
+ if(gone&&was.start&&was.start<=now)return
+ const last=list.find(x=>x.id===item.id),join=last&&!gone&&!last.gone&&now-last.at<60000
+ const entry={id:item.id,uid:u,at:now,title:item.title,start:[join?last.start[0]:was.start||0,gone?0:item.start||0],place:[join?last.place[0]:was.place||'',gone?'':item.place||''],members,...gone?{gone:true}:{}}
+ const same=!gone&&entry.start[0]===entry.start[1]&&entry.place[0]===entry.place[1]
+ // A correction within a minute, before anybody was told, is the same change. If all is as it was, nothing has changed.
+ if(join)list.splice(list.indexOf(last),1)
+ if(!same)list.unshift(entry)
+ list.length=Math.min(list.length,ALERTS.moves)
+}
+
 const handles={instagram:/^[a-z0-9._]{1,30}$/i,tiktok:/^[a-z0-9._]{1,24}$/i,facebook:/^[a-z0-9.]{1,60}$/i,snapchat:/^[a-z][a-z0-9._-]{2,14}$/i}
 function socialLinks(values){
  const links={}
@@ -534,7 +688,7 @@ async function view(db,u,enabled,look){
  const groups=new Set((db.activities||[]).filter(g=>g.kind==='group'&&g.members.includes(u)).map(g=>g.id))
  const result={enabled,closed,authors,activities:(db.activities||[]).filter(x=>!unseen(db,barred,x)&&(!x.groupId||admin||groups.has(x.groupId))).map(({id,uid,fac,title,place,details,kind,limit,start,members,flags,groupId,duration,course,semester,language,updated})=>({...reports({flags},uid===u),
   id,fac,title,place,details,kind,limit,start,groupId,duration,course,semester,language,updated,host:kind==='exam'?null:author(uid),mine:uid===u,joined:members.includes(u),count:members.length,people:members.includes(u)||admin&&kind!=='exam'?members.filter(id=>!barred.has(id)).map(author):[]
- })),stories:db.stories.filter(i=>i.until>Date.now()&&!barred.has(i.uid)).map(i=>({...reports(i,i.uid===u),id:i.id,at:i.at,until:i.until,photo:i.photo,text:i.text,who:author(i.uid),mine:i.uid===u})),partners:(db.partners||[]).filter(x=>x.until>Date.now()&&!barred.has(x.uid)).map(x=>({...reports(x,x.uid===u),id:x.id,code:x.code,term:x.term,topic:x.topic,language:x.language,format:x.format,at:x.at,until:x.until,who:author(x.uid),mine:x.uid===u})),profile:db.profiles[u]||null,admin,name:db.names[u]||"",banner:db.banner,posts:db.posts.filter(p=>shown(db,barred,p)).map(p=>({hidden:!!p.hidden,who:p.hidden?null:author(p.uid),score:p.likes.length-(p.down||[]).length,down:(p.down||[]).includes(u),
+ })),stories:db.stories.filter(i=>i.until>Date.now()&&!barred.has(i.uid)).map(i=>({...reports(i,i.uid===u),id:i.id,at:i.at,until:i.until,photo:i.photo,text:i.text,who:author(i.uid),mine:i.uid===u})),partners:(db.partners||[]).filter(x=>x.until>Date.now()&&!barred.has(x.uid)).map(x=>({...reports(x,x.uid===u),id:x.id,code:x.code,term:x.term,topic:x.topic,language:x.language,format:x.format,at:x.at,until:x.until,who:author(x.uid),mine:x.uid===u})),moves:closed?[]:movesFor(db,u,barred).map(({id,at,title,start,place,gone})=>({id,at,title,start,place,gone})),profile:db.profiles[u]||null,admin,name:db.names[u]||"",banner:db.banner,posts:db.posts.filter(p=>shown(db,barred,p)).map(p=>({hidden:!!p.hidden,who:p.hidden?null:author(p.uid),score:p.likes.length-(p.down||[]).length,down:(p.down||[]).includes(u),
  poll:p.poll?.map(o=>({label:o.label,count:o.ids.length,mine:o.ids.includes(u)})),fac:p.fac||'PedF',id:p.id,cat:p.cat,at:p.at,text:p.text,by:p.hidden?'':db.names[p.uid],mine:p.uid===u,likes:p.likes.length,liked:p.likes.includes(u),saved:p.saves.includes(u),reports:admin?p.flags.length:0,flagged:p.flags.includes(u),eventId:p.eventId,cancelled:p.cancelled,edited:p.edited,multiple:p.multiple,comments:p.comments.filter(c=>p.hidden&&p.uid===c.uid||!barred.has(c.uid)).map(c=>({...reports(c,c.uid===u),id:c.id,at:c.at,unread:p.uid===u&&c.uid!==u&&!!c.at&&!c.read,who:p.hidden&&p.uid===c.uid?null:author(c.uid),by:p.hidden&&p.uid===c.uid?'':db.names[c.uid],text:c.text,mine:c.uid===u}))}))}
  // Nobody else sees whose friend a person is.
  const people=list=>closed?[]:(list||[]).filter(id=>db.profiles[id]&&!barred.has(id)).map(author)
@@ -617,6 +771,7 @@ async function eraseAccount(b,u,chats){
   for(const x of db.activities)x.members=without(x.members)
   db.activities=db.activities.filter(x=>x.kind!=='exam'||x.members.length)
   for(const x of [...db.stories,...db.activities,...db.partners||[],...db.posts.flatMap(p=>p.comments)])if(x.flags)x.flags=without(x.flags)
+  if(db.moves)db.moves=db.moves.filter(x=>x.uid!==u).map(x=>({...x,members:without(x.members)})).filter(x=>x.members.length)
   db.posts=db.posts.filter(p=>p.uid!==u)
   for(const p of db.posts){
    for(const key of ['likes','down','saves','flags'])if(p[key])p[key]=without(p[key])
@@ -628,7 +783,7 @@ async function eraseAccount(b,u,chats){
  }
  if(chats)await eraseChats(chats,u)
  const id=await digest(u)
- await b.delete([...(removed||[]).map(k=>'photos/'+k),'libraries/'+id+'.json','libraries/lessons-'+id+'.json','libraries/credits-'+id+'.json','libraries/exams-'+id+'.json','libraries/semester-'+id+'.json','libraries/courses-'+id+'.json','libraries/tasks-'+id+'.json','factor/'+id])
+ await b.delete([...(removed||[]).map(k=>'photos/'+k),'libraries/'+id+'.json','libraries/lessons-'+id+'.json','libraries/credits-'+id+'.json','libraries/exams-'+id+'.json','libraries/semester-'+id+'.json','libraries/courses-'+id+'.json','libraries/tasks-'+id+'.json','libraries/alerts-'+id+'.json','factor/'+id])
 }
 async function accountApi(req,env,u){
  if(req.method!=='POST')return send({},405)
@@ -646,7 +801,7 @@ async function keysApi(req,env){
  try{a=JSON.parse(raw)}catch{}
  return a?.op?env.keys(a):send({},400)
 }
-async function feed(req,b,u,enabled,chats,tell){
+async function feed(req,b,u,enabled,chats,tell,bells){
  if(!u)return send({error:'login'},401)
  const write=req.method==="POST"
  if(!write&&req.method!=="GET")return send({},405)
@@ -674,14 +829,16 @@ async function feed(req,b,u,enabled,chats,tell){
   if(wanted)db.partners=db.partners.filter(x=>x.until>now)
   const before=db.posts.length
   db.posts=db.posts.filter(p=>!outdated(p,now))
+  const moves=db.moves?.length||0
+  if(moves)db.moves=db.moves.filter(x=>now-x.at<ALERTS.keep)
   const notes=db.notes?.length||0
   if(notes)db.notes=db.notes.filter(n=>now-n.at<NOTES.life*DAY)
   const historySize=db.history?.length||0
   if(historySize)db.history=db.history.filter(r=>now-r.at<30*DAY)
-  const cleaned=historySize>(db.history?.length||0)||db.activities.length<activities.length||db.posts.length<before||wanted>(db.partners?.length||0)||notes>(db.notes?.length||0)
+  const cleaned=historySize>(db.history?.length||0)||db.activities.length<activities.length||db.posts.length<before||wanted>(db.partners?.length||0)||notes>(db.notes?.length||0)||moves>(db.moves?.length||0)
   let upload=null
   // What the chats of events have to know once the change is saved.
-  const told=[]
+  const told=[],ring=new Set()
   let alarm=false,look
   const admin=false
   if(write){
@@ -800,6 +957,7 @@ async function feed(req,b,u,enabled,chats,tell){
      if(changed.length){
       keepReport(db,old,'event')
       const changes=Object.fromEntries(changed.map(k=>[k,[old[k],next[k]]]))
+      if(changed.includes('start')||changed.includes('place')){noteMove(db,{...old,...next},u,old);for(const id of old.members)ring.add(id)}
       Object.assign(old,next,{updated:now})
       told.push([parent||old,u,'edit',changed.join(),{changes,...parent?{session:old.id,subject:old.title}:{}}])
      }
@@ -808,7 +966,7 @@ async function feed(req,b,u,enabled,chats,tell){
      const alike=db.activities.filter(v=>(v.kind==='exam')===exam)
      if(alike.length>=300||alike.filter(v=>v.uid===u).length>=30)return send({},409)
      const created={id:crypto.randomUUID(),uid:u,fac,title,place,details,kind,limit,start,members:[u],...extra,...parent?{groupId}:{}}
-     db.activities.unshift(created)
+     db.activities.unshift(created);ring.add(u)
      if(parent)told.push([parent,u,'session','',{session:created.id,subject:title,start,place}])
     }
    }else if(['attend','withdraw','cancelActivity'].includes(a.op)){
@@ -819,6 +977,7 @@ async function feed(req,b,u,enabled,chats,tell){
     if(a.op==='cancelActivity'){
      if(!admin&&(item.uid!==u||item.kind==='exam'))return send({},403)
      if(item.uid===u)for(const v of db.activities)if(v===item||v.groupId===item.id)keepReport(db,v,'event')
+     for(const v of db.activities)if(v===item||v.groupId===item.id){noteMove(db,v,u,v,true);for(const id of v.members)ring.add(id)}
      db.activities=db.activities.filter(v=>v!==item&&v.groupId!==item.id)
      if(item.uid===u)for(const p of db.posts)if(p.eventId===item.id)p.cancelled=true
      if(!parent)told.push([item,u,item.uid!==u?'erase':item.kind==='group'?'archive':'cancel'])
@@ -838,7 +997,7 @@ async function feed(req,b,u,enabled,chats,tell){
     }else if(!item.members.includes(u)){
      if(item.start&&(item.kind==='exam'?pragueDate(item.start)<pragueDate(Date.now()):item.start<=Date.now()))return send({error:'started'},409)
      if(item.members.length>=item.limit)return send({error:'places'},409)
-     item.members.push(u)
+     item.members.push(u);ring.add(u)
      if(!parent)told.push([item,u,'come'])
     }
    }
@@ -1035,6 +1194,7 @@ async function feed(req,b,u,enabled,chats,tell){
    // The event itself is saved already, so a problem with chats must not look like a failure.
    if(alarm)await tell?.()
    if(chats)for(const news of told)await eventChat(chats,...news).catch(e=>console.error('event chat',e.name))
+   if(ring.size)await bells?.tell(b,ring).catch(e=>console.error('tell',e.name))
   }
   const response=send(await view(db,u,enabled,look))
   if(version)response.headers.set('x-feed-version',version)
@@ -1154,37 +1314,27 @@ async function askSis(link){
 }
 async function lessonsApi(req,b,u,chats,bells){
  if(!u)return send({},401)
- const key='libraries/lessons-'+await digest(u)+'.json',write=req.method==='POST'
+ const name=await digest(u),key='libraries/lessons-'+name+'.json',write=req.method==='POST'
  if(!write&&req.method!=='GET')return send({},405)
- // The addresses of the phones stay here too. Every phone recognises itself by the end of its own.
- const answer=({link,push=[],...rest}={lessons:[]})=>send({...rest,linked:!!link,...bells?.enabled()?{bellKey:bells.key(),bells:push.map(p=>p.lang+p.endpoint.slice(-24))}:{}})
+ const answer=({link,push,...rest}={lessons:[]})=>send({...rest,linked:!!link})
  if(!write)return answer(await b.get(key).then(f=>f?.json()))
  if(req.headers.get('x-folio')!=='1'||!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('origin')&&req.headers.get('origin')!==new URL(req.url).origin)return send({},403)
  const raw=await req.text()
  if(raw.length>SIS.bytes)return send({error:'sisLink'},413)
  let a
  try{a=JSON.parse(raw)}catch{return send({},400)}
- if(!['link','file','renew','forget','bell'].includes(a?.op))return send({},400)
+ if(!['link','file','renew','forget'].includes(a?.op))return send({},400)
  const people=await b.get('pilot-v1.json').then(f=>f?.json())
  if(!people?.profiles?.[u]||people.banned?.[u])return send({},403)
  if(await chats?.hit('lessons:'+u,86400)>40)return send({error:'wait'},429)
  if(a.op==='forget'){
+  // Phones from before 7.10.0 are still written here. They stay, because exams and tasks need them too.
+  await editAlerts(b,name,r=>r)
   await b.delete(key)
-  await bells?.forget(u)
+  await bells?.note(b,u)
   return answer()
  }
  const old=await b.get(key),saved=old&&await old.json()
- // Reminders before classes, for each phone or computer on its own.
- if(a.op==='bell'){
-  const phone=bells?.enabled()&&bells.device(a.sub||{})
-  if(!phone||!saved)return send({},phone?404:400)
-  const push=(saved.push||[]).filter(p=>p.endpoint!==phone.endpoint)
-  if(a.on)push.push({...phone,lang:SIS.langs.includes(a.lang)?a.lang:'en'})
-  const next={...saved,push:push.slice(-5)}
-  if(!await b.put(key,JSON.stringify(next),{onlyIf:{etagMatches:old.etag}}))return send({error:'sis'},409)
-  await bells.note(u,next)
-  return answer(next)
- }
  const link=a.op==='renew'?saved?.link:a.op==='link'?sisLink(a.link):''
  if(a.op==='renew'&&!link)return send({},404)
  if(a.op==='link'&&!link)return send({error:'sisLink'},400)
@@ -1193,9 +1343,42 @@ async function lessonsApi(req,b,u,chats,bells){
  if(!found.lessons)return send({error:found.error||'sisLink'},['sis','sisWall'].includes(found.error)?502:400)
  // Between semesters SIS may send nothing. What is already here then stays.
  if(!found.lessons.length&&!saved?.lessons.length)return send({error:'sisEmpty'},400)
- const next={lessons:found.lessons.length?found.lessons:saved.lessons,at:Date.now(),...link?{link}:{},...saved?.push?.length?{push:saved.push}:{}}
+ const next={lessons:found.lessons.length?found.lessons:saved.lessons,at:Date.now(),...link?{link}:{}}
+ if(saved?.push)await editAlerts(b,name,r=>r)
  if(!await b.put(key,JSON.stringify(next),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'}}))return send({error:'sis'},409)
- await bells?.note(u,next)
+ // The first timetable has nothing to be compared with.
+ const changes=saved?.lessons.length&&found.lessons.length?lessonChanges(saved.lessons,next.lessons):[]
+ if(changes.length)await editAlerts(b,name,r=>({...r,log:[...changes.map(x=>({id:crypto.randomUUID(),at:next.at,...x})),...r.log]}))
+ await bells?.note(b,u)
+ return answer(next)
+}
+
+// The journal of changes, when it was last read, and the phones that want reminders, each with its own choice.
+async function alertsApi(req,b,u,chats,bells){
+ if(!u)return send({},401)
+ const name=await digest(u),write=req.method==='POST'
+ if(!write&&req.method!=='GET')return send({},405)
+ // The address of a phone is a secret. Every phone recognises itself by the end of its own.
+ const answer=({push,log,seen})=>send({log,seen,...bells?.enabled()?{key:bells.key(),phones:push.map(p=>({end:p.endpoint.slice(-24),lang:p.lang,...alertSet(p.set||{kinds:['lessons']})}))}:{}})
+ if(!write)return answer((await alertsOf(b,name)).record)
+ if(req.headers.get('x-folio')!=='1'||!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('origin')&&req.headers.get('origin')!==new URL(req.url).origin)return send({},403)
+ const raw=await req.text()
+ if(raw.length>4000)return send({},413)
+ let a
+ try{a=JSON.parse(raw)}catch{return send({},400)}
+ const phone=a?.op==='phone'&&bells?.enabled()?bells.device(a.sub||{}):null,set=alertSet(a?.set)
+ if(!phone&&!(a?.op==='seen'&&Number.isSafeInteger(a.at))&&a?.op!=='clear')return send({error:'invalid'},400)
+ const people=await b.get('pilot-v1.json').then(f=>f?.json())
+ if(!people?.profiles?.[u]||people.banned?.[u])return send({},403)
+ if(await chats?.hit('alerts:'+u,86400)>300)return send({error:'wait'},429)
+ const next=await editAlerts(b,name,r=>{
+  if(a.op==='clear')return {...r,log:[]}
+  if(a.op==='seen')return {...r,seen:Math.max(r.seen,Math.min(a.at,Date.now()))}
+  const push=r.push.filter(p=>p.endpoint!==phone.endpoint)
+  if(set.kinds.length)push.push({...phone,lang:SIS.langs.includes(a.lang)?a.lang:'en',set})
+  return {...r,push:push.slice(-ALERTS.phones)}
+ })
+ if(phone)await bells.note(b,u)
  return answer(next)
 }
 
@@ -1226,7 +1409,7 @@ function examRecord(a,prior){
  return {id:prior?.id||crypto.randomUUID(),rev:crypto.randomUUID(),title,course,place,day,time,at,until,duration,prep,prepAt,verified,
   topics:topics.map(t=>({text:t.text.trim(),done:t.done}))}
 }
-async function examsApi(req,b,u,chats){
+async function examsApi(req,b,u,chats,bells){
  const key='libraries/exams-'+await digest(u)+'.json',write=req.method==='POST'
  if(!write&&req.method!=='GET')return send({},405)
  if(write&&(req.headers.get('x-folio')!=='1'||!req.headers.get('content-type')?.startsWith('application/json')||
@@ -1253,7 +1436,10 @@ async function examsApi(req,b,u,chats){
    else if(exams.length>=60)return send({error:'full'},409)
    else exams.push(next)
   }
-  if(await b.put(key,JSON.stringify({exams}),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'}}))return send({exams})
+  if(await b.put(key,JSON.stringify({exams}),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'}})){
+   await bells?.note(b,u).catch(e=>console.error('note',e.name))
+   return send({exams})
+  }
  }
  return send({error:'changed'},409)
 }
@@ -1415,7 +1601,7 @@ function taskRecord(a,prior){
  if(!until||Math.abs(until-Date.now())>63072000000||work&&(!workAt||workAt>=until))return null
  return {id:prior?.id||crypto.randomUUID(),rev:crypto.randomUUID(),title,course,day,time,until,work,workAt,minutes,source,done}
 }
-async function tasksApi(req,b,u,chats){
+async function tasksApi(req,b,u,chats,bells){
  if(!u)return send({},401)
  const key='libraries/tasks-'+await digest(u)+'.json',write=req.method==='POST'
  if(!write&&req.method!=='GET')return send({},405)
@@ -1425,7 +1611,7 @@ async function tasksApi(req,b,u,chats){
  if(raw.length>TASKS.bytes)return send({},413)
  let a
  try{a=JSON.parse(raw)}catch{return send({},400)}
- if(a?.op==='forget'){await b.delete(key);return send({tasks:[]})}
+ if(a?.op==='forget'){await b.delete(key);await bells?.note(b,u).catch(e=>console.error('note',e.name));return send({tasks:[]})}
  if(!['save','remove'].includes(a?.op)||a.op==='remove'&&!a.id)return send({error:'invalid'},400)
  const people=await b.get('pilot-v1.json').then(f=>f?.json())
  if(!people?.profiles?.[u]||people.banned?.[u])return send({},403)
@@ -1442,7 +1628,10 @@ async function tasksApi(req,b,u,chats){
    else if(tasks.length>=TASKS.max)return send({error:'full'},409)
    else tasks.push(next)
   }
-  if(await b.put(key,JSON.stringify({tasks}),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'}}))return send({tasks})
+  if(await b.put(key,JSON.stringify({tasks}),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'}})){
+   await bells?.note(b,u).catch(e=>console.error('note',e.name))
+   return send({tasks})
+  }
  }
  return send({error:'changed'},409)
 }
@@ -2089,6 +2278,14 @@ function demoLessons(){
   title:'DEMO10'+n,course:'DEMO10'+n,kind,teacher:'',room:String(200+n*13+day),place:'',
   times:Array.from({length:10},(_,w)=>[new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+day+(w-3)*7,h,m).getTime(),80])}))
 }
+// Two sample changes: a class moved to another room and one that starts later.
+function demoChanges(){
+ const list=demoLessons(),now=Date.now(),change=(x,shift,room)=>{
+  const ahead=x.times.filter(t=>t[0]>now),[start,length]=ahead[0],is=[start,length,x.room]
+  return {id:crypto.randomUUID(),at:now-3600000,type:'moved',title:x.title,course:x.course,code:x.course,kind:x.kind,n:ahead.length,was:[start-shift*60000,length,room||x.room],is}
+ }
+ return [change(list[2],0,'112'),change(list[5],90)]
+}
 function demo(){
  const opened=new Promise((resolve,reject)=>{
   const req=indexedDB.open('folioLocalV1',1)
@@ -2132,6 +2329,11 @@ function demo(){
   const res=await lessonsApi(new Request(uri,opts),bucket,'visitor'),own=await bucket.get('demo-lessons')
   if(res.ok&&opts?.body)await bucket.put('demo-lessons','{}')
   return own||opts?.body?res:send({lessons:demoLessons(),at:Date.now(),linked:false})
+ }
+ if(uri.pathname==='/alerts'){
+  const name=await digest('visitor')
+  if(!await bucket.get(alertsPlace(name)))await editAlerts(bucket,name,r=>({...r,log:demoChanges()}))
+  return alertsApi(new Request(uri,opts),bucket,'visitor')
  }
  if(uri.pathname==='/exams')return examsApi(new Request(uri,opts),bucket,'visitor')
  if(uri.pathname==='/credits')return creditsApi(new Request(uri,opts),bucket,'visitor')

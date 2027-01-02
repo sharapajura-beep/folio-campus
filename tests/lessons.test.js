@@ -22,7 +22,7 @@ const session=uid=>{const raw=Buffer.from(JSON.stringify({uid,exp:Date.now()+360
 const call=(uid,body,path='/lessons',more={})=>api.fetch(new Request(origin+'/api/campus?op=app&path='+encodeURIComponent(path),{method:body?'POST':'GET',headers:{cookie:uid?session(uid):'',origin,'x-folio':'1','content-type':'application/json',...more},body:body?JSON.stringify(body):undefined}))
 const good=async(...a)=>{const r=await call(...a);assert.equal(r.status,200,await r.clone().text());return r.json()}
 const refused=async(uid,body,status,error)=>{const r=await call(uid,body);assert.equal(r.status,status,JSON.stringify(body).slice(0,90));if(error)assert.equal((await r.json()).error,error)}
-const empty={lessons:[],linked:false,bellKey:bells.key(),bells:[]}
+const empty={lessons:[],linked:false}
 const join=name=>good(name,{op:'profile',name,home:'FSV',follow:[]},'/feed')
 
 // Both kinds of calendars as SIS writes them: lines of 75 bytes, times in UTC. All names are made up.

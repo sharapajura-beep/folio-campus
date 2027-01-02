@@ -18,7 +18,7 @@ const utf=new TextEncoder()
 const as64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)))
 const rand=n=>crypto.getRandomValues(new Uint8Array(n))
 async function digest(s){return as64(await crypto.subtle.digest('SHA-256',utf.encode(s))).replaceAll('/','_')}
-`+(await read('lib/plans.js')).replace(/^export /gm,'')+'\n'+core.concat((await read('lib/chats.js')).replace(/^(?:import|export) .*$/gm,'')).replaceAll('process.env.FOLIO_ADMIN_ID===u','false').replace("(process.env.FOLIO_SESSION_KEY||'')+",'').replace('life:60,savedLife:180','life:Infinity,savedLife:Infinity').replace('const chatId=v=>',"const chatId=v=>typeof v==='string'&&/^(?:c[1-3]|local[0-9]+)$/.test(v)||").replace('Buffer.byteLength(raw)','utf.encode(raw).length')+await read('scripts/demo-storage.js')
+`+(await read('lib/plans.js')).replace(/^export /gm,'')+'\n'+(await read('lib/alerts.js')).replace(/^export /gm,'')+'\n'+core.concat((await read('lib/chats.js')).replace(/^(?:import|export) .*$/gm,'')).replaceAll('process.env.FOLIO_ADMIN_ID===u','false').replace("(process.env.FOLIO_SESSION_KEY||'')+",'').replace('life:60,savedLife:180','life:Infinity,savedLife:Infinity').replace('const chatId=v=>',"const chatId=v=>typeof v==='string'&&/^(?:c[1-3]|local[0-9]+)$/.test(v)||").replace('Buffer.byteLength(raw)','utf.encode(raw).length')+await read('scripts/demo-storage.js')
 if(!device.includes('life:Infinity')||!device.includes('async function feed(')||/process\.env|Buffer\.|FOLIO_TOTP_KEY/.test(device))throw Error('Check demo adapter')
 const version=createHash('sha256').update(device).digest('hex').slice(0,12)
 let page=await (await app.fetch(new Request('https://localhost/'))).text()
@@ -30,13 +30,14 @@ const replace=(pattern,value)=>{
 replace(/function sessionText\(i\)\{[\s\S]*?(?=function settings\(temp\))/, '')
 replace(" if(op==='revokeOthers')return endOthers()", '')
 // Keep all sample data on the device. The native shells can import legacy records.
-replace('function client(){','function client(){\nconst sampleLangs='+JSON.stringify(sampleLangs)+',sampleCatalogs='+JSON.stringify(sampleCatalogs)+';\n'+localizer)
+replace('function client(alertPlan){','function client(alertPlan){\nconst sampleLangs='+JSON.stringify(sampleLangs)+',sampleCatalogs='+JSON.stringify(sampleCatalogs)+';\n'+localizer)
 replace('  noteChats(res)',`  noteChats(res)
   for(const chat of v.chat?[v.chat]:v.chats||[]){
    const sample=sampleCatalogs[sampleIndex(lang)].find(row=>row[0]==='1'&&row[1]===chat.id)
    if(sample)chat.name=sample[3]
   }`)
-replace(' if(!state)return\n sky()', ' if(!state)return\n localizeSamples(state,shelf,lang)\n localizeLessons(lessons,lang)\n sky()')
+replace(' if(!state)return\n sky()', ' if(!state)return\n localizeSamples(state,shelf,lang)\n localizeLessons(lessons,lang);localizeLessons({lessons:journal?.log},lang)\n sky()')
+replace('   journal=v\n','   journal=v;localizeLessons({lessons:journal.log},lang)\n')
 replace('  shelf=result','  shelf=result;localizeSamples(null,shelf,lang)')
 replace('   lessons=v\n','   lessons=v;localizeLessons(lessons,lang)\n')
 replace("function leaveAccount(){location.replace('/')}",'function leaveAccount(){history.replaceState(null,"",location.pathname);location.reload()}')

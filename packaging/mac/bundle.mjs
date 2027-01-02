@@ -12,7 +12,7 @@ device=change(device,"const old=await (await fetch('/legacy.json')).json()","con
 device=change(device,"await fetch('/api/papers'+uri.search)","new Response(await window.webkit.messageHandlers.papers.postMessage(uri.search),{headers:{'content-type':'application/json'}})")
 device=change(device,'export const run=demo()','return demo()')
 page=change(page,/return \(await import\('\/device\.js[^']*'\)\).run\(url,opts\)/,'return localFeed(url,opts)')
-page=change(page,'<script>(function client(){','<script>const localFeed=(()=>{\n'+device+'\n})()</script><script>(function client(){')
+page=change(page,'<script>(function client(alertPlan){','<script>const localFeed=(()=>{\n'+device+'\n})()</script><script>(function client(alertPlan){')
 for(const size of [32,180,192]){
  const data=await readFile('public/'+size+'.png')
  page=page.replaceAll('/'+size+'.png?v=dialog1','data:image/png;base64,'+data.toString('base64'))

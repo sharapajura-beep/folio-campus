@@ -56,6 +56,14 @@ function demoLessons(){
   title:'DEMO10'+n,course:'DEMO10'+n,kind,teacher:'',room:String(200+n*13+day),place:'',
   times:Array.from({length:10},(_,w)=>[new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+day+(w-3)*7,h,m).getTime(),80])}))
 }
+// Two sample changes: a class moved to another room and one that starts later.
+function demoChanges(){
+ const list=demoLessons(),now=Date.now(),change=(x,shift,room)=>{
+  const ahead=x.times.filter(t=>t[0]>now),[start,length]=ahead[0],is=[start,length,x.room]
+  return {id:crypto.randomUUID(),at:now-3600000,type:'moved',title:x.title,course:x.course,code:x.course,kind:x.kind,n:ahead.length,was:[start-shift*60000,length,room||x.room],is}
+ }
+ return [change(list[2],0,'112'),change(list[5],90)]
+}
 function demo(){
  const opened=new Promise((resolve,reject)=>{
   const req=indexedDB.open('folioLocalV1',1)
@@ -99,6 +107,11 @@ function demo(){
   const res=await lessonsApi(new Request(uri,opts),bucket,'visitor'),own=await bucket.get('demo-lessons')
   if(res.ok&&opts?.body)await bucket.put('demo-lessons','{}')
   return own||opts?.body?res:send({lessons:demoLessons(),at:Date.now(),linked:false})
+ }
+ if(uri.pathname==='/alerts'){
+  const name=await digest('visitor')
+  if(!await bucket.get(alertsPlace(name)))await editAlerts(bucket,name,r=>({...r,log:demoChanges()}))
+  return alertsApi(new Request(uri,opts),bucket,'visitor')
  }
  if(uri.pathname==='/exams')return examsApi(new Request(uri,opts),bucket,'visitor')
  if(uri.pathname==='/credits')return creditsApi(new Request(uri,opts),bucket,'visitor')

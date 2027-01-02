@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v7.9.2%20Beta-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v7.10.0%20Beta-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Languages-10-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -31,6 +31,7 @@
 - **Semester plan** — two versions of the coming semester with overlaps, gaps and spare courses, and what each of them adds to your study plan
 - **My courses** — one page for each course with the next class, exam, your links, groups and classmates looking for a study partner
 - **My week** — classes, exams, meetings and your own tasks for the next seven days, with free time suggested for each task
+- **Changes and reminders** — see what moved in your timetable and meetings, and choose what each device reminds you of
 - **Canteen menus** — dishes, prices and allergens of the university canteens; events can be added to a calendar
 - **UKAŽ research & personal shelf** — search academic papers and save bookmarks
 - **Security** — Passkeys (WebAuthn), Google Sign-In, optional 2FA (TOTP), remote session revocation
@@ -42,14 +43,14 @@ Folio Campus is an independent student project for Charles University. Share stu
 
 ### Roadmap
 
-The first four updates and the calendar with tasks from the fifth are part of 7.9.2 Beta. The rest are proposals in priority order. Students continue to register for courses and exams through the university.
+The first six updates are part of 7.10.0 Beta, apart from the Moodle import. The rest are proposals in priority order. Students continue to register for courses and exams through the university.
 
 1. **[My exams](#my-exams)** — keep your own exam time, room and preparation plan while sharing a study chat with others taking the exam that day.
 2. **[Study requirements](#credits)** — see how many credits you still need in each subject group, starting with the three PPE specialisations at FSV.
 3. **[Semester planner](#semester-plan)** — compare two timetables, spot clashes and keep a backup course in case your first choice fills up.
 4. **[My courses](#my-courses)** — open a course from your timetable or study plan, keep useful links and choose whether to look for study partners.
 5. **[My week](#my-week)** — put classes, exams, meetings and personal tasks in one calendar. Still to come: preview deadlines from a Moodle calendar file before adding them.
-6. **Changes and reminders** — see what moved after an import and choose which deadlines and changes should reach you.
+6. **[Changes and reminders](#changes-and-reminders)** — see what moved after an import and choose which deadlines and changes should reach you.
 7. **Group scheduling** — vote on meeting times without sharing your timetable and find a study room, starting in Jinonice.
 8. **Group revision** — build a shared reading list from UKAŽ and practise questions together.
 9. **Offline agenda** — save the next seven days on a trusted device and see when the copy was last updated, starting on Android.
@@ -95,7 +96,7 @@ The encrypted plan holds up to 60 exams and is erased with the account. In the d
 
 On the website our server tries the link. SIS sometimes asks servers to prove that they are a person, and Folio does not go around that: the saved classes stay, and the window offers the same link as a download and takes the file. Both the apps and the server ask only `is.cuni.cz/studium/rozvrhng/roz_externi.php`, the page SIS made for calendars, and follow no redirects.
 
-**Reminders 30 and 15 minutes before a class** are a switch in the same window. In a browser they come as web push, also when Folio is closed; on an iPhone Folio has to be on the Home Screen first. `lib/bells.js` encrypts every message for one device (RFC 8291), so Apple, Google, Mozilla or Microsoft only carry it. Redis keeps the time of everybody's next reminder. A Vercel schedule wakes `api/bells.js` every quarter of an hour, and a delayed Vercel Queues message brings the exact minute. Both fit in the free plan and need no new secret: the push key is derived from `FOLIO_TOTP_KEY`. The Android and iPhone apps get a list of the next reminders from the page and ring by themselves, even offline. The Mac and Windows apps cannot do it yet and say so.
+**Reminders 30 and 15 minutes before a class** are a switch in the same window. In a browser they come as web push, also when Folio is closed; on an iPhone Folio has to be on the Home Screen first. `lib/bells.js` encrypts every message for one device (RFC 8291), so Apple, Google, Mozilla or Microsoft only carry it. Redis keeps the time of everybody's next reminder. A Vercel schedule wakes `api/bells.js` every quarter of an hour, and a delayed Vercel Queues message brings the exact minute. Both fit in the free plan and need no new secret: the push key is derived from `FOLIO_TOTP_KEY`. The Android and iPhone apps get a list of the next reminders from the page and ring by themselves, even offline. The Mac and Windows apps cannot do it yet and say so. Exams, tasks and meetings have [reminders of their own](#changes-and-reminders).
 
 ### Credits
 
@@ -126,6 +127,14 @@ A request for a partner is the only public part, and only the student can publis
 **Campus → My week** shows seven days at a time: classes from the timetable, the student's own exams and preparation, meetings they joined and their tasks. A task has a deadline, and optionally a course, a source (Moodle, Teams, email, SIS or other) and a length in minutes. Folio suggests free times before the deadline, and the student picks one or sets another. Clashes are marked.
 
 Tasks are private (`tasksApi` in `lib/app.js`), up to 200 per person, encrypted and erased with the account. If a task has changed on another device, Folio shows the new version instead of overwriting it. Tasks are typed by hand for now. Import from a Moodle calendar file waits until real exports from both university Moodle sites have been checked.
+
+### Changes and reminders
+
+**Campus → Changes and reminders** keeps a journal with the old and the new value, the source and the time. After every timetable import `lessonChanges` in `lib/alerts.js` compares the classes still ahead: another room or time, a class that is gone or extra, a new or dropped course. The same change every week is one line, and importing the same file again adds nothing. Meetings appear there when the host moves or cancels them. Entries stay for 30 days.
+
+Each device chooses its own reminders: classes (30 and 15 minutes before), exams (a day and an hour before, and before the study time), open tasks (a day before the deadline and before the time set aside) and meetings (an hour before, and when the host changes them). Nothing rings in the quiet hours, 22:00–7:00 unless changed: a reminder comes before they begin, news of a change after they end. All of it is Prague time, also when the clock changes.
+
+`alertPlan` works out the times from the current data, on the server for browsers and on the page for the phone apps. So a new time replaces the old one by itself, and a closed task or a cancelled meeting rings no more. The phone apps learn about a moved meeting when they are opened.
 
 ### Liquid glass
 
@@ -233,14 +242,14 @@ Folio Campus je nezávislý studentský projekt pro studenty Univerzity Karlovy.
 
 ### Plán rozvoje
 
-První čtyři aktualizace a kalendář s úkoly z páté jsou součástí verze 7.9.2 Beta. Ostatní jsou návrhy seřazené podle priority. Zápis předmětů a přihlašování na zkoušky zůstávají v univerzitních systémech.
+Prvních šest aktualizací je součástí verze 7.10.0 Beta, chybí jen import z Moodlu. Ostatní jsou návrhy seřazené podle priority. Zápis předmětů a přihlašování na zkoušky zůstávají v univerzitních systémech.
 
 1. **[Moje zkoušky](#moje-zkoušky)** — uložte si vlastní čas, učebnu a plán přípravy. Se spolužáky, kteří jdou na zkoušku ve stejný den, můžete dál sdílet chat.
 2. **[Studijní povinnosti](#kredity)** — zjistěte, kolik kreditů vám chybí v jednotlivých skupinách předmětů. Začali jsme třemi specializacemi programu PPE na FSV.
 3. **[Plán semestru](#plán-semestru)** — porovnejte dvě varianty rozvrhu, odhalte kolize a připravte si náhradní předmět pro případ, že se kapacita naplní.
 4. **[Moje předměty](#moje-předměty)** — otevřete si předmět z rozvrhu nebo studijního plánu, uložte si odkazy a podle zájmu najděte spolužáky ke společnému studiu.
 5. **[Můj týden](#můj-týden)** — mějte výuku, zkoušky, schůzky i vlastní úkoly v jednom kalendáři. Teprve přijde: z kalendáře Moodle si vyberete termíny, které chcete importovat.
-6. **Změny a připomínky** — po importu uvidíte, co se změnilo. Sami si zvolíte, na které termíny a změny vás má Folio upozornit.
+6. **[Změny a připomínky](#změny-a-připomínky)** — po importu uvidíte, co se změnilo. Sami si zvolíte, na které termíny a změny vás má Folio upozornit.
 7. **Skupinové schůzky** — hlasujte o termínu bez sdílení vlastního rozvrhu a najděte vhodnou studovnu. Začneme v Jinonicích.
 8. **Společná příprava** — sestavte si ve skupině seznam četby z UKAŽ a společně si procvičte otázky.
 9. **Týden offline** — uložte si plán na sedm dní do důvěryhodného zařízení. Uvidíte i čas poslední aktualizace. Začneme na Androidu.
@@ -288,7 +297,7 @@ Volba **Jdu na zkoušku** nabízí také sdílení předmětu a dne. Pro soukrom
 
 Na webu odkaz zkouší náš server. SIS někdy po serverech chce důkaz, že jsou člověk, a Folio to neobchází: uložené hodiny zůstanou a okno nabídne stejný odkaz ke stažení a přijme soubor. Aplikace i server se ptají jen stránky `is.cuni.cz/studium/rozvrhng/roz_externi.php`, kterou SIS vytvořil pro kalendáře, a nesledují žádná přesměrování.
 
-**Připomenutí 30 a 15 minut před hodinou** se zapíná ve stejném okně. V prohlížeči přijde jako web push, i když je Folio zavřené; na iPhonu musí být Folio nejdřív na ploše. `lib/bells.js` každou zprávu zašifruje pro jedno zařízení (RFC 8291), takže ji Apple, Google, Mozilla nebo Microsoft jen přenášejí. V Redisu je čas nejbližšího připomenutí každého člověka. Plán Vercelu budí `api/bells.js` každou čtvrthodinu a přesnou minutu zajistí zpožděná zpráva Vercel Queues. Obojí se vejde do bezplatného tarifu a nepotřebuje nový tajný klíč: klíč pro push se odvozuje z `FOLIO_TOTP_KEY`. Aplikace pro Android a iPhone dostanou od stránky seznam dalších připomenutí a zvoní samy, i bez připojení. Aplikace pro Mac a Windows to zatím neumí a řeknou to.
+**Připomenutí 30 a 15 minut před hodinou** se zapíná ve stejném okně. V prohlížeči přijde jako web push, i když je Folio zavřené; na iPhonu musí být Folio nejdřív na ploše. `lib/bells.js` každou zprávu zašifruje pro jedno zařízení (RFC 8291), takže ji Apple, Google, Mozilla nebo Microsoft jen přenášejí. V Redisu je čas nejbližšího připomenutí každého člověka. Plán Vercelu budí `api/bells.js` každou čtvrthodinu a přesnou minutu zajistí zpožděná zpráva Vercel Queues. Obojí se vejde do bezplatného tarifu a nepotřebuje nový tajný klíč: klíč pro push se odvozuje z `FOLIO_TOTP_KEY`. Aplikace pro Android a iPhone dostanou od stránky seznam dalších připomenutí a zvoní samy, i bez připojení. Aplikace pro Mac a Windows to zatím neumí a řeknou to. Zkoušky, úkoly a schůzky mají [vlastní připomínky](#změny-a-připomínky).
 
 ### Kredity
 
@@ -319,6 +328,14 @@ Veřejná je jen žádost o parťáka a zveřejnit ji může jen student. Má t�
 **Kampus → Můj týden** ukazuje vždy sedm dní: hodiny z rozvrhu, vlastní zkoušky a přípravu, schůzky, na které student jde, a jeho úkoly. Úkol má termín a podle potřeby i předmět, zdroj (Moodle, Teams, e-mail, SIS nebo jiný) a délku v minutách. Folio navrhne volný čas před termínem a student si vybere, nebo si nastaví jiný. Kolize jsou označené.
 
 Úkoly jsou soukromé (`tasksApi` v `lib/app.js`), nejvýš 200 na osobu, šifrované a smažou se s účtem. Když se úkol mezitím změnil na jiném zařízení, Folio ukáže novou verzi a nepřepíše ji. Zatím se úkoly píšou ručně. Import ze souboru kalendáře Moodle počká, až se ověří skutečné exporty z obou univerzitních Moodlů.
+
+### Změny a připomínky
+
+**Kampus → Změny a připomínky** vede přehled změn s původní a novou hodnotou, zdrojem a časem. Po každém importu rozvrhu porovná `lessonChanges` v `lib/alerts.js` hodiny, které teprve budou: jiná místnost nebo čas, hodina, která zmizela nebo přibyla, nový nebo vyřazený předmět. Stejná změna každý týden je jeden řádek a opakovaný import téhož souboru nic nepřidá. Schůzky se tu objeví, když je pořadatel přesune nebo zruší. Záznamy zůstávají 30 dní.
+
+Každé zařízení má vlastní připomínky: hodiny (30 a 15 minut předem), zkoušky (den a hodinu předem a před časem na učení), otevřené úkoly (den před termínem a před vyhrazeným časem) a schůzky (hodinu předem a při změně). V tichých hodinách, bez úpravy od 22:00 do 7:00, nic nezvoní: připomínka přijde před jejich začátkem, zpráva o změně po jejich konci. Vše platí v pražském čase, i při změně času.
+
+`alertPlan` počítá časy vždy z aktuálních dat, pro prohlížeče na serveru a pro aplikace v telefonu na stránce. Nový čas tak sám nahradí starý a uzavřený úkol nebo zrušená schůzka už nezazvoní. Aplikace v telefonu se o přesunuté schůzce dozvědí, až je otevřete.
 
 ### Tekuté sklo
 
