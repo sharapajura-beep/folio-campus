@@ -103,6 +103,7 @@ function demo(){
  if(uri.pathname==='/exams')return examsApi(new Request(uri,opts),bucket,'visitor')
  if(uri.pathname==='/credits')return creditsApi(new Request(uri,opts),bucket,'visitor')
  if(uri.pathname==='/semester')return semesterApi(new Request(uri,opts),bucket,'visitor')
+ if(uri.pathname==='/courses')return coursesApi(new Request(uri,opts),bucket,'visitor')
  if(uri.pathname==='/account'){await eraseAccount(bucket,'visitor',chats);return send({ok:true})}
  if(uri.pathname==='/feed'||uri.pathname==='/changes'){
   const res=uri.pathname==='/feed'?await feed(new Request(uri,opts),bucket,'visitor',false,chats)

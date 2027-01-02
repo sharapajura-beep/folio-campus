@@ -15,6 +15,7 @@ const sampleWords={
  c1:'Reading room, table 4|Studovna, stůl 4|Читальный зал, стол 4|Читальний зал, стіл 4|Študovňa, stôl 4|Lesesaal, Tisch 4|Sala de lectura, mesa 4|Salle de lecture, table 4|Czytelnia, stolik 4|阅览室 4 号桌',
  c2:'Carolinum|Karolinum|Каролинум|Каролінум|Karolinum|Karolinum|Carolinum|Carolinum|Karolinum|Karolinum',
  c3:'University café|Univerzitní kavárna|Университетское кафе|Університетське кафе|Univerzitná kaviareň|Unicafé|Cafetería de la universidad|Café de l’université|Kawiarnia uniwersytecka|大学咖啡馆',
+ partner:'Preparing for the seminar. Shall we go through the papers together?|Připravuji se na seminář. Projdeme články spolu?|Готовлюсь к семинару, обсудим статьи вместе?|Готуюся до семінару, обговоримо статті разом?|Pripravujem sa na seminár. Prejdeme si články spolu?|Ich bereite mich aufs Seminar vor. Gehen wir die Texte zusammen durch?|Preparo el seminario. ¿Repasamos los artículos en compañía?|Je prépare le séminaire. On relit les articles ensemble ?|Przygotowuję się do seminarium. Przejdziemy razem przez artykuły?|我在准备研讨课，要不要一起讨论文章？',
  annaStory:'Flashcards ready! See you in the reading room.|Kartičky jsou připravené! Uvidíme se ve studovně.|Карточки готовы! Встречаемся в читальном зале.|Картки готові! Зустрічаємося в читальному залі.|Kartičky sú pripravené! Vidíme sa v študovni.|Karteikarten fertig! Wir sehen uns im Lesesaal.|¡Tarjetas listas! Nos vemos en la sala de lectura.|Les fiches sont prêtes ! On se voit en salle de lecture.|Fiszki gotowe! Widzimy się w czytelni.|卡片准备好了！阅览室见。',
  markStory:'Photo walk theme — reflections in Prague shop windows.|Téma fotoprocházky — odrazy v pražských výlohách.|Тема фотопрогулки — отражения в витринах Праги.|Тема фотопрогулянки — відображення у вітринах Праги.|Téma fotoprechádzky — odrazy v pražských výkladoch.|Thema des Fotospaziergangs — Spiegelungen in Prager Schaufenstern.|Tema del paseo fotográfico — reflejos en los escaparates de Praga.|Thème de la balade photo — les reflets dans les vitrines de Prague.|Temat fotospaceru — odbicia w praskich witrynach.|摄影漫步主题——布拉格橱窗里的倒影。',
  memory:'Psychology|Psychologie|Психология|Психологія|Psychológia|Psychologie|Psicología|Psychologie|Psychologia|心理学',
@@ -72,6 +73,7 @@ function localizeSamples(feed,shelf,lang){
    const end=row[4].search(/\. |。/)
    activity.details=end<0?'':row[4].slice(end+1).trim()
   }
+  for(const request of feed.partners||[])if(request.id==='partner1')request.topic=say('partner')
   for(const story of feed.stories){
    if(story.id==='anna')story.text=say('annaStory')
    if(story.id==='mark')story.text=say('markStory')

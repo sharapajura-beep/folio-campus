@@ -50,7 +50,11 @@ function samples(old){
   {key:'m2',title:'Memory texts and memory work: Performances of memory in and with visual media',author:'Kuhn',year:'2010',doi:'10.1177/1750698010370034',folders:['media']},
   {key:'m3',title:'From collective memory to memory systems',author:'Hoskins',year:'2011',doi:'10.1177/1750698011399526',folders:['media','memory']}
  ]}
- return {feed:{owner:null,names,profiles,posts,activities,stories,banner:null},shelf}
+ // A request for a partner in the first course of the sample timetable, in the semester that is running now.
+ const [year,month,date]=new Date(now).toLocaleDateString('sv-SE',{timeZone:'Europe/Prague'}).split('-').map(Number)
+ const term=month>9||month===9&&date>=15?year+'-1':month===1?year-1+'-1':year-1+'-2'
+ const partners=[{id:'partner1',uid:'anna',code:'DEMO100',term,topic:'Готовлюсь к семинару, обсудим статьи вместе?',language:'en',format:'any',at:now,until:now+14*day,flags:[]}]
+ return {feed:{owner:null,names,profiles,posts,activities,partners,stories,banner:null},shelf}
 }
 
 const un64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0))
@@ -514,7 +518,7 @@ const publicRef=async id=>(await digest('public-profile:'+id)).slice(0,24)
 async function view(db,u,enabled,look){
  // While the pilot is closed, people without an invitation see only the form for their profile.
  const closed=!!db.invite&&!db.profiles[u]&&!(false)
- if(closed)db={...db,posts:[],activities:[],stories:[],banner:null}
+ if(closed)db={...db,posts:[],activities:[],stories:[],partners:[],banner:null}
  const authors=[],index=new Map()
  function author(id){
   if(!index.has(id)){
@@ -530,7 +534,7 @@ async function view(db,u,enabled,look){
  const groups=new Set((db.activities||[]).filter(g=>g.kind==='group'&&g.members.includes(u)).map(g=>g.id))
  const result={enabled,closed,authors,activities:(db.activities||[]).filter(x=>!unseen(db,barred,x)&&(!x.groupId||admin||groups.has(x.groupId))).map(({id,uid,fac,title,place,details,kind,limit,start,members,flags,groupId,duration,course,semester,language,updated})=>({...reports({flags},uid===u),
   id,fac,title,place,details,kind,limit,start,groupId,duration,course,semester,language,updated,host:kind==='exam'?null:author(uid),mine:uid===u,joined:members.includes(u),count:members.length,people:members.includes(u)||admin&&kind!=='exam'?members.filter(id=>!barred.has(id)).map(author):[]
- })),stories:db.stories.filter(i=>i.until>Date.now()&&!barred.has(i.uid)).map(i=>({...reports(i,i.uid===u),id:i.id,at:i.at,until:i.until,photo:i.photo,text:i.text,who:author(i.uid),mine:i.uid===u})),profile:db.profiles[u]||null,admin,name:db.names[u]||"",banner:db.banner,posts:db.posts.filter(p=>shown(db,barred,p)).map(p=>({hidden:!!p.hidden,who:p.hidden?null:author(p.uid),score:p.likes.length-(p.down||[]).length,down:(p.down||[]).includes(u),
+ })),stories:db.stories.filter(i=>i.until>Date.now()&&!barred.has(i.uid)).map(i=>({...reports(i,i.uid===u),id:i.id,at:i.at,until:i.until,photo:i.photo,text:i.text,who:author(i.uid),mine:i.uid===u})),partners:(db.partners||[]).filter(x=>x.until>Date.now()&&!barred.has(x.uid)).map(x=>({...reports(x,x.uid===u),id:x.id,code:x.code,term:x.term,topic:x.topic,language:x.language,format:x.format,at:x.at,until:x.until,who:author(x.uid),mine:x.uid===u})),profile:db.profiles[u]||null,admin,name:db.names[u]||"",banner:db.banner,posts:db.posts.filter(p=>shown(db,barred,p)).map(p=>({hidden:!!p.hidden,who:p.hidden?null:author(p.uid),score:p.likes.length-(p.down||[]).length,down:(p.down||[]).includes(u),
  poll:p.poll?.map(o=>({label:o.label,count:o.ids.length,mine:o.ids.includes(u)})),fac:p.fac||'PedF',id:p.id,cat:p.cat,at:p.at,text:p.text,by:p.hidden?'':db.names[p.uid],mine:p.uid===u,likes:p.likes.length,liked:p.likes.includes(u),saved:p.saves.includes(u),reports:admin?p.flags.length:0,flagged:p.flags.includes(u),eventId:p.eventId,cancelled:p.cancelled,edited:p.edited,multiple:p.multiple,comments:p.comments.filter(c=>p.hidden&&p.uid===c.uid||!barred.has(c.uid)).map(c=>({...reports(c,c.uid===u),id:c.id,at:c.at,unread:p.uid===u&&c.uid!==u&&!!c.at&&!c.read,who:p.hidden&&p.uid===c.uid?null:author(c.uid),by:p.hidden&&p.uid===c.uid?'':db.names[c.uid],text:c.text,mine:c.uid===u}))}))}
  // Nobody else sees whose friend a person is.
  const people=list=>closed?[]:(list||[]).filter(id=>db.profiles[id]&&!barred.has(id)).map(author)
@@ -561,13 +565,21 @@ function passExams(db,u,except){
 const DAY=86400000,POSTS={life:Infinity,savedLife:Infinity,total:300,author:60,daily:10,bytes:3000000}
 // What people write to the moderator about the app.
 const NOTES={life:90,total:200,own:20}
+// Requests for a study partner. Everyone in Folio sees them until their last day, then they are deleted.
+const PARTNERS={own:10,total:400,days:[3,7,14,30],formats:['online','live','any'],languages:['cs','en','ru','uk','sk','de','es','fr','pl','zh']}
+const termRule=/^20\d\d-[12]$/
+// The code of a course in SIS, always written the same way. Courses without one have "own-…" in the credits.
+const courseCode=v=>{
+ const code=typeof v==='string'&&v.length<=60?v.normalize('NFC').replace(/\s/g,'').toUpperCase():''
+ return /^[\p{L}\p{N}_#-]{2,40}$/u.test(code)&&!code.startsWith('OWN-')?code:''
+}
 const outdated=(p,now)=>now-p.at>(p.saves.length?POSTS.savedLife:POSTS.life)*DAY
 const byteSize=s=>utf.encode(s).length
 // Preserve the reported version when the author replaces it. Only the moderator
 // sees the text, never an identity from a hidden post.
 function keepReport(db,item,kind){
  if(!item.flags?.length)return
- const content=kind==='event'?[item.title,item.place,item.details,item.course,item.semester,item.language,item.start&&new Date(item.start).toISOString()].filter(Boolean):[item.text,...(item.poll||[]).map(o=>o.label)]
+ const content=kind==='event'?[item.title,item.place,item.details,item.course,item.semester,item.language,item.start&&new Date(item.start).toISOString()].filter(Boolean):kind==='partner'?[item.topic,item.code]:[item.text,...(item.poll||[]).map(o=>o.label)]
  const row={key:crypto.randomUUID(),id:item.id,kind,uid:item.uid,hidden:!!item.hidden||item.kind==='exam',at:item.flagAt||Date.now(),flags:item.flags,text:content.join('\n')}
  db.history=[row,...db.history||[]].slice(0,100)
  item.flags=[];delete item.flagAt
@@ -596,6 +608,7 @@ async function eraseAccount(b,u,chats){
   // A ban outlives the account, but without the name.
   if(db.banned?.[u])delete db.banned[u].name
   db.stories=(db.stories||[]).filter(s=>s.uid!==u)
+  if(db.partners)db.partners=db.partners.filter(x=>x.uid!==u)
   if(db.notes)db.notes=db.notes.filter(n=>n.uid!==u)
   if(db.history)db.history=db.history.filter(r=>r.uid!==u).map(r=>({...r,flags:without(r.flags)})).filter(r=>r.flags.length)
   db.activities??=[]
@@ -603,7 +616,7 @@ async function eraseAccount(b,u,chats){
   db.activities=db.activities.filter(x=>x.uid!==u)
   for(const x of db.activities)x.members=without(x.members)
   db.activities=db.activities.filter(x=>x.kind!=='exam'||x.members.length)
-  for(const x of [...db.stories,...db.activities,...db.posts.flatMap(p=>p.comments)])if(x.flags)x.flags=without(x.flags)
+  for(const x of [...db.stories,...db.activities,...db.partners||[],...db.posts.flatMap(p=>p.comments)])if(x.flags)x.flags=without(x.flags)
   db.posts=db.posts.filter(p=>p.uid!==u)
   for(const p of db.posts){
    for(const key of ['likes','down','saves','flags'])if(p[key])p[key]=without(p[key])
@@ -615,7 +628,7 @@ async function eraseAccount(b,u,chats){
  }
  if(chats)await eraseChats(chats,u)
  const id=await digest(u)
- await b.delete([...(removed||[]).map(k=>'photos/'+k),'libraries/'+id+'.json','libraries/lessons-'+id+'.json','libraries/credits-'+id+'.json','libraries/exams-'+id+'.json','libraries/semester-'+id+'.json','factor/'+id])
+ await b.delete([...(removed||[]).map(k=>'photos/'+k),'libraries/'+id+'.json','libraries/lessons-'+id+'.json','libraries/credits-'+id+'.json','libraries/exams-'+id+'.json','libraries/semester-'+id+'.json','libraries/courses-'+id+'.json','factor/'+id])
 }
 async function accountApi(req,env,u){
  if(req.method!=='POST')return send({},405)
@@ -657,13 +670,15 @@ async function feed(req,b,u,enabled,chats,tell){
   const removed=[],expired=db.stories.filter(i=>i.until<=now)
   db.stories=db.stories.filter(i=>i.until>now)
   for(const story of expired)if(story.photo)removed.push(story.photo)
+  const wanted=db.partners?.length||0
+  if(wanted)db.partners=db.partners.filter(x=>x.until>now)
   const before=db.posts.length
   db.posts=db.posts.filter(p=>!outdated(p,now))
   const notes=db.notes?.length||0
   if(notes)db.notes=db.notes.filter(n=>now-n.at<NOTES.life*DAY)
   const historySize=db.history?.length||0
   if(historySize)db.history=db.history.filter(r=>now-r.at<30*DAY)
-  const cleaned=historySize>(db.history?.length||0)||db.activities.length<activities.length||db.posts.length<before||notes>(db.notes?.length||0)
+  const cleaned=historySize>(db.history?.length||0)||db.activities.length<activities.length||db.posts.length<before||wanted>(db.partners?.length||0)||notes>(db.notes?.length||0)
   let upload=null
   // What the chats of events have to know once the change is saved.
   const told=[]
@@ -673,7 +688,7 @@ async function feed(req,b,u,enabled,chats,tell){
    const barred=barredFor(db,u)
    const p=db.posts.find(p=>p.id===a.id&&shown(db,barred,p)),name=cut(a.name,36),text=cut(a.text,2400)
    if(['post','editPost','comment'].includes(a.op)&&!text||a.op==="banner"&&!a.clear&&!cut(a.title,80))return send({error:'empty'},400)
-   const published={editPost:[a.text],profile:[a.name,a.bio],organize:[a.title,a.place,a.details,a.course,a.semester,a.language],editActivity:[a.title,a.place,a.details,a.course,a.semester,a.language],story:[a.text],comment:[a.text],post:[a.text,...Array.isArray(a.options)?a.options:[]]}
+   const published={editPost:[a.text],profile:[a.name,a.bio],organize:[a.title,a.place,a.details,a.course,a.semester,a.language],editActivity:[a.title,a.place,a.details,a.course,a.semester,a.language],story:[a.text],seek:[a.topic],comment:[a.text],post:[a.text,...Array.isArray(a.options)?a.options:[]]}
    if(Object.hasOwn(published,a.op)&&banned(...published[a.op].map(v=>cut(v,2400))))return send({error:'words'},422)
    if(a.op==="comment"&&p?.comments.length>=80)return send({error:'full'},429)
    if(a.op==="profile"&&name&&typeof a.home==='string'&&Object.hasOwn(faculties,a.home)&&Array.isArray(a.follow)){
@@ -829,7 +844,7 @@ async function feed(req,b,u,enabled,chats,tell){
    }
    else if(a.op==='report'||a.op==='dismiss'){
     const post=()=>db.posts.find(x=>x.id===a.id&&shown(db,barred,x))
-    const item=a.kind==='post'?post():a.kind==='comment'?post()?.comments.find(c=>c.id===a.cid):a.kind==='story'?db.stories.find(x=>x.id===a.id):a.kind==='event'?db.activities.find(x=>x.id===a.id):null
+    const item=a.kind==='post'?post():a.kind==='comment'?post()?.comments.find(c=>c.id===a.cid):a.kind==='story'?db.stories.find(x=>x.id===a.id):a.kind==='event'?db.activities.find(x=>x.id===a.id):a.kind==='partner'?db.partners?.find(x=>x.id===a.id):null
     // An anonymous author's own comments stay visible after blocking, so they can be reported too.
     if(!item||unseen(db,barred,item)&&!(a.kind==='post'||a.kind==='comment'&&post().hidden&&post().uid===item.uid))return send({},404)
     if(a.op==='dismiss'){
@@ -871,7 +886,7 @@ async function feed(req,b,u,enabled,chats,tell){
     if(a.kind){
      // By what they wrote: this way the author of an anonymous post stays unknown even to the moderator.
      const post=db.posts.find(x=>x.id===a.id)
-     target=(a.kind==='history'?db.history?.find(r=>r.key===a.id):a.kind==='post'?post:a.kind==='comment'?post?.comments.find(c=>c.id===a.cid):a.kind==='story'?db.stories.find(x=>x.id===a.id):a.kind==='event'?db.activities.find(x=>x.id===a.id):null)?.uid
+     target=(a.kind==='history'?db.history?.find(r=>r.key===a.id):a.kind==='post'?post:a.kind==='comment'?post?.comments.find(c=>c.id===a.cid):a.kind==='story'?db.stories.find(x=>x.id===a.id):a.kind==='event'?db.activities.find(x=>x.id===a.id):a.kind==='partner'?db.partners?.find(x=>x.id===a.id):null)?.uid
     }else if(a.op==='unban')target=Object.keys(list).find(id=>list[id].key===a.key)
     else for(const id of Object.keys(db.profiles))if(await publicRef(id)===a.ref){target=id;break}
     if(!target||target===u)return send({},404)
@@ -907,6 +922,26 @@ async function feed(req,b,u,enabled,chats,tell){
      }
     }
     if(!db.blocks[u].length)delete db.blocks[u]
+   }
+   else if(a.op==='seek'){
+    const list=db.partners??=[],code=courseCode(a.code),topic=cut(a.topic,160)
+    if(!topic)return send({error:'empty'},400)
+    if(!code||!termRule.test(a.term)||!PARTNERS.languages.includes(a.language)||!PARTNERS.formats.includes(a.format)||!PARTNERS.days.includes(a.days))return send({},400)
+    // One request for a course: a new one takes the place of the old one.
+    const old=list.find(x=>x.uid===u&&x.code===code&&x.term===a.term),next={topic,language:a.language,format:a.format,at:now,until:now+a.days*DAY}
+    if(old){
+     if(old.topic!==topic)keepReport(db,old,'partner')
+     Object.assign(old,next)
+    }else{
+     if(list.length>=PARTNERS.total||list.filter(x=>x.uid===u).length>=PARTNERS.own)return send({error:'full'},409)
+     list.unshift({id:crypto.randomUUID(),uid:u,code,term:a.term,...next})
+    }
+   }else if(a.op==='unseek'){
+    const item=db.partners?.find(x=>x.id===a.id)
+    if(!item)return send({},404)
+    if(item.uid!==u&&!admin)return send({},403)
+    if(item.uid===u)keepReport(db,item,'partner')
+    db.partners=db.partners.filter(x=>x!==item)
    }
    else if(a.op==='story'){
     if(db.stories.filter(i=>i.uid===u).length>=10||db.stories.length>=250)return send({error:'full'},409)
@@ -1317,6 +1352,54 @@ async function semesterApi(req,b,u,chats){
   if(next.term&&next.term!==a.term||next[a.part].rev!==a.rev)return send({error:'changed'},409)
   next.term=a.term;next[a.part]={rev:crypto.randomUUID(),list}
   if(await b.put(key,JSON.stringify(next),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'}}))return send(next)
+ }
+ return send({error:'changed'},409)
+}
+
+// The course pages of one student: links they saved, and which code stands behind a name that came without one.
+// Only this student sees them. Requests for a partner are public and live in the shared board instead.
+const COURSES={links:20,courses:120,names:100,bytes:16000,total:200000}
+function courseLinks(v){
+ if(!Array.isArray(v)||v.length>COURSES.links)return null
+ const list=v.map(x=>{
+  const name=cut(x?.name,80),url=cut(x?.url,601)
+  if(url.length>600||!/^https:\/\/[^\s]+$/i.test(url)||!URL.canParse(url))return null
+  const to=new URL(url)
+  return to.username||to.password?null:{name:name||to.hostname,url:to.href}
+ })
+ return list.every(Boolean)?list:null
+}
+async function coursesApi(req,b,u,chats){
+ if(!u)return send({},401)
+ const key='libraries/courses-'+await digest(u)+'.json',write=req.method==='POST',none=()=>({links:[],names:[]})
+ if(!write&&req.method!=='GET')return send({},405)
+ if(!write)return send(await b.get(key).then(f=>f?.json())||none())
+ if(req.headers.get('x-folio')!=='1'||!req.headers.get('content-type')?.startsWith('application/json')||req.headers.get('origin')&&req.headers.get('origin')!==new URL(req.url).origin)return send({},403)
+ const raw=await req.text()
+ if(raw.length>COURSES.bytes)return send({},413)
+ let a
+ try{a=JSON.parse(raw)}catch{return send({},400)}
+ if(a?.op==='forget'){await b.delete(key);return send(none())}
+ const code=courseCode(a?.code),title=cut(a?.title,200),list=a?.op==='links'&&code&&termRule.test(a.term)&&typeof a.rev==='string'?courseLinks(a.list):null
+ if(!list&&!(a?.op==='name'&&sameText(title)&&(code||a.code==='')))return send({error:'invalid'},400)
+ const people=await b.get('pilot-v1.json').then(f=>f?.json())
+ if(!people?.profiles?.[u]||people.banned?.[u])return send({},403)
+ if(await chats?.hit('courses:'+u,86400)>300)return send({error:'wait'},429)
+ for(let i=0;i<5;i++){
+  const old=await b.get(key),next=old?await old.json():none()
+  if(list){
+   const at=next.links.findIndex(x=>x.term===a.term&&x.code===code),prior=next.links[at]
+   // The links of a course are never overwritten without being seen first.
+   if((prior?.rev||'')!==a.rev)return send({error:'changed'},409)
+   if(prior)next.links.splice(at,1)
+   if(list.length)next.links.push({term:a.term,code,rev:crypto.randomUUID(),list})
+  }else{
+   next.names=next.names.filter(x=>sameText(x.title)!==sameText(title))
+   if(code)next.names.push({title,code})
+  }
+  const text=JSON.stringify(next)
+  if(next.links.length>COURSES.courses||next.names.length>COURSES.names||byteSize(text)>COURSES.total)return send({error:'full'},409)
+  if(await b.put(key,text,{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'}}))return send(next)
  }
  return send({error:'changed'},409)
 }
@@ -2010,6 +2093,7 @@ function demo(){
  if(uri.pathname==='/exams')return examsApi(new Request(uri,opts),bucket,'visitor')
  if(uri.pathname==='/credits')return creditsApi(new Request(uri,opts),bucket,'visitor')
  if(uri.pathname==='/semester')return semesterApi(new Request(uri,opts),bucket,'visitor')
+ if(uri.pathname==='/courses')return coursesApi(new Request(uri,opts),bucket,'visitor')
  if(uri.pathname==='/account'){await eraseAccount(bucket,'visitor',chats);return send({ok:true})}
  if(uri.pathname==='/feed'||uri.pathname==='/changes'){
   const res=uri.pathname==='/feed'?await feed(new Request(uri,opts),bucket,'visitor',false,chats)

@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v7.7.0%20Beta-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v7.8.0%20Beta-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Languages-10-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -29,6 +29,7 @@
 - **Timetable** — your classes from SIS on one screen, and from each of them a way to its exam and study group
 - **Credits** — the study plan of your field, module requirements for PPE 2026/27 specialisations, and how many credits you have, are taking now and still need
 - **Semester plan** — two versions of the coming semester with overlaps, gaps and spare courses, and what each of them adds to your study plan
+- **My courses** — one page for each course with the next class, exam, your links, groups and classmates looking for a study partner
 - **Canteen menus** — dishes, prices and allergens of the university canteens; events can be added to a calendar
 - **UKAŽ research & personal shelf** — search academic papers and save bookmarks
 - **Security** — Passkeys (WebAuthn), Google Sign-In, optional 2FA (TOTP), remote session revocation
@@ -40,12 +41,12 @@ Folio Campus is an independent student project for Charles University. Share stu
 
 ### Roadmap
 
-The first three updates are part of 7.7.0 Beta. The rest are proposals in priority order. Students continue to register for courses and exams through the university.
+The first four updates are part of 7.8.0 Beta. The rest are proposals in priority order. Students continue to register for courses and exams through the university.
 
 1. **[My exams](#my-exams)** — keep your own exam time, room and preparation plan while sharing a study chat with others taking the exam that day.
 2. **[Study requirements](#credits)** — see how many credits you still need in each subject group, starting with the three PPE specialisations at FSV.
 3. **[Semester planner](#semester-plan)** — compare two timetables, spot clashes and keep a backup course in case your first choice fills up.
-4. **My courses** — open a course from your timetable or study plan, keep useful links and choose whether to look for study partners.
+4. **[My courses](#my-courses)** — open a course from your timetable or study plan, keep useful links and choose whether to look for study partners.
 5. **My week** — put classes, exams, meetings and personal tasks in one calendar. Preview deadlines from a Moodle calendar file before adding them.
 6. **Changes and reminders** — see what moved after an import and choose which deadlines and changes should reach you.
 7. **Group scheduling** — vote on meeting times without sharing your timetable and find a study room, starting in Jinonice.
@@ -110,6 +111,14 @@ Each version shows its credits, overlaps, gaps of 30 minutes and more, and days 
 Every part is saved separately (`semesterApi` in `lib/app.js`), so a change in B cannot touch A. Credits and the SIS timetable are only read. Once the student has registered and loaded the timetable, Folio lists what is as planned, what has another time, what is missing and what is only in SIS. Free places are shown only in SIS.
 
 Registration dates are copied by hand into `enrolments`, each with its faculty, kind of student, semester, source and the day it was checked. For now that is FSV, summer semester 2026/27. Each list holds up to 20 courses. The plan is encrypted and erased with the account.
+
+### My courses
+
+**Campus → My courses** lists the courses of a semester from the timetable, running credits, plan A, exams and saved links. The timetable, **Credits** and the semester plan all lead to the same page, `#course/2026-1/JPB031`: the semester and the code in SIS. Courses with the same name and different codes never share a page. If a course has no code, the student enters it, and Folio remembers the choice for that name until it is undone.
+
+The page shows the next class, the student's own exam, links, groups and requests for a study partner. **Find in Moodle** and **Open in SIS** are plain links that the student opens; Folio does not ask either site for anything. Saved links and confirmed codes are private (`coursesApi` in `lib/app.js`), encrypted and erased with the account: up to 20 links for a course, `https` only.
+
+A request for a partner is the only public part, and only the student can publish it. It carries a topic, a language, a format and a time of 3, 7, 14 or 30 days, then it is deleted. There is one request per course and semester, 10 per person and 400 in total. People answer through message requests, and blocking, reports and bans work as for posts.
 
 ### Liquid glass
 
@@ -213,12 +222,12 @@ Folio Campus je nezávislý studentský projekt pro studenty Univerzity Karlovy.
 
 ### Plán rozvoje
 
-První tři aktualizace jsou součástí verze 7.7.0 Beta. Ostatní jsou návrhy seřazené podle priority. Zápis předmětů a přihlašování na zkoušky zůstávají v univerzitních systémech.
+První čtyři aktualizace jsou součástí verze 7.8.0 Beta. Ostatní jsou návrhy seřazené podle priority. Zápis předmětů a přihlašování na zkoušky zůstávají v univerzitních systémech.
 
 1. **[Moje zkoušky](#moje-zkoušky)** — uložte si vlastní čas, učebnu a plán přípravy. Se spolužáky, kteří jdou na zkoušku ve stejný den, můžete dál sdílet chat.
 2. **[Studijní povinnosti](#kredity)** — zjistěte, kolik kreditů vám chybí v jednotlivých skupinách předmětů. Začali jsme třemi specializacemi programu PPE na FSV.
 3. **[Plán semestru](#plán-semestru)** — porovnejte dvě varianty rozvrhu, odhalte kolize a připravte si náhradní předmět pro případ, že se kapacita naplní.
-4. **Moje předměty** — otevřete si předmět z rozvrhu nebo studijního plánu, uložte si odkazy a podle zájmu najděte spolužáky ke společnému studiu.
+4. **[Moje předměty](#moje-předměty)** — otevřete si předmět z rozvrhu nebo studijního plánu, uložte si odkazy a podle zájmu najděte spolužáky ke společnému studiu.
 5. **Můj týden** — mějte výuku, zkoušky, schůzky i vlastní úkoly v jednom kalendáři. Z kalendáře Moodle si vyberte termíny, které chcete importovat.
 6. **Změny a připomínky** — po importu uvidíte, co se změnilo. Sami si zvolíte, na které termíny a změny vás má Folio upozornit.
 7. **Skupinové schůzky** — hlasujte o termínu bez sdílení vlastního rozvrhu a najděte vhodnou studovnu. Začneme v Jinonicích.
@@ -285,6 +294,14 @@ Každá varianta ukazuje kredity, kolize, okna od 30 minut a dny s výukou. Pod 
 Každá část se ukládá zvlášť (`semesterApi` v `lib/app.js`), takže změna v B nemůže zasáhnout A. Kredity a rozvrh ze SISu se jen čtou. Když student po zápisu načte rozvrh, Folio vypíše, co odpovídá plánu, co má jiný čas, co chybí a co je jen v SISu. Volná místa ukazuje jen SIS.
 
 Termíny zápisu jsou ručně opsané v konstantě `enrolments`, vždy s fakultou, typem studenta, semestrem, zdrojem a dnem ověření. Zatím je tam FSV a letní semestr 2026/27. Každý seznam pojme až 20 předmětů. Plán je šifrovaný a smaže se spolu s účtem.
+
+### Moje předměty
+
+**Kampus → Moje předměty** ukazuje předměty semestru z rozvrhu, probíhajících kreditů, plánu A, zkoušek a uložených odkazů. Rozvrh, **Kredity** i plán semestru vedou na stejnou stránku, `#course/2026-1/JPB031`: semestr a kód v SISu. Předměty se stejným názvem a různými kódy nikdy stránku nesdílejí. Když předmět kód nemá, napíše ho student a Folio si volbu pro tento název pamatuje, dokud ji student nezruší.
+
+Na stránce je příští hodina, vlastní zkouška, odkazy, skupiny a žádosti o parťáka. **Najít v Moodlu** a **Otevřít v SISu** jsou obyčejné odkazy, které otevírá student; Folio se ani jednoho webu na nic neptá. Uložené odkazy a potvrzené kódy jsou soukromé (`coursesApi` v `lib/app.js`), šifrované a smažou se s účtem: nejvýš 20 odkazů na předmět, jen `https`.
+
+Veřejná je jen žádost o parťáka a zveřejnit ji může jen student. Má téma, jazyk, způsob a dobu 3, 7, 14 nebo 30 dní, potom se smaže. Na předmět a semestr je jedna, na osobu nejvýš 10 a celkem 400. Odpovídá se přes žádosti o zprávu a blokování, nahlášení i zákazy fungují stejně jako u příspěvků.
 
 ### Tekuté sklo
 

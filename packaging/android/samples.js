@@ -48,5 +48,9 @@ function samples(old){
   {key:'m2',title:'Memory texts and memory work: Performances of memory in and with visual media',author:'Kuhn',year:'2010',doi:'10.1177/1750698010370034',folders:['media']},
   {key:'m3',title:'From collective memory to memory systems',author:'Hoskins',year:'2011',doi:'10.1177/1750698011399526',folders:['media','memory']}
  ]}
- return {feed:{owner:null,names,profiles,posts,activities,stories,banner:null},shelf}
+ // A request for a partner in the first course of the sample timetable, in the semester that is running now.
+ const [year,month,date]=new Date(now).toLocaleDateString('sv-SE',{timeZone:'Europe/Prague'}).split('-').map(Number)
+ const term=month>9||month===9&&date>=15?year+'-1':month===1?year-1+'-1':year-1+'-2'
+ const partners=[{id:'partner1',uid:'anna',code:'DEMO100',term,topic:'Готовлюсь к семинару, обсудим статьи вместе?',language:'en',format:'any',at:now,until:now+14*day,flags:[]}]
+ return {feed:{owner:null,names,profiles,posts,activities,partners,stories,banner:null},shelf}
 }
