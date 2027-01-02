@@ -13,7 +13,9 @@
 
   <p>
     <a href="#english">English</a> ·
+    <a href="#roadmap">Roadmap</a> ·
     <a href="#česky">Česky</a> ·
+    <a href="#plán-rozvoje">Plán rozvoje</a> ·
     <a href="packaging/README.md">Native Builds</a>
   </p>
 </div>
@@ -34,6 +36,23 @@
 ## English
 
 Folio Campus is an independent student project for Charles University. Share study notes, organise events, run polls and discuss posts across faculties. The feed starts with the whole university; choose **My faculties** in it to see only the ones you follow.
+
+### Roadmap
+
+These ten updates are proposed in priority order. Release dates and version numbers are still open. Students will continue to register for courses and exams through the university.
+
+1. **Exam planner** — keep your own exam time, room and preparation plan while sharing a study chat with others taking the exam that day.
+2. **Study requirements** — see how many credits you still need in each subject group, starting with the three PPE specialisations at FSV.
+3. **Semester planner** — compare two timetables, spot clashes and keep a backup course in case your first choice fills up.
+4. **My courses** — open a course from your timetable or study plan, keep useful links and choose whether to look for study partners.
+5. **My week** — put classes, exams, meetings and personal tasks in one calendar. Preview deadlines from a Moodle calendar file before adding them.
+6. **Changes and reminders** — see what moved after an import and choose which deadlines and changes should reach you.
+7. **Group scheduling** — vote on meeting times without sharing your timetable and find a study room, starting in Jinonice.
+8. **Group revision** — build a shared reading list from UKAŽ and practise questions together.
+9. **Offline agenda** — save the next seven days on a trusted device and see when the copy was last updated, starting on Android.
+10. **iPhone beta** — test sign-in, reminders and the offline agenda on real devices, then invite testers through TestFlight.
+
+[Research and release criteria (in Russian)](docs/roadmap.ru.md) · [iPhone and App Store checklist](#roadmap-iphone-and-app-store)
 
 ### Live updates and account security
 
@@ -172,6 +191,23 @@ The iPhone app shares its Rust (Tauri) code with the Windows app in [`packaging/
 ## Česky
 
 Folio Campus je nezávislý studentský projekt pro studenty Univerzity Karlovy. Sdílejte poznámky, pořádejte akce, vytvářejte ankety a diskutujte se studenty z jiných fakult. Pokud chcete vidět příspěvky ze všech fakult, vyberte na nástěnce **Univerzita Karlova**.
+
+### Plán rozvoje
+
+Navrhujeme těchto deset aktualizací v uvedeném pořadí. Termíny ani čísla verzí zatím nejsou stanovené. Zápis předmětů a přihlašování na zkoušky zůstávají v univerzitních systémech.
+
+1. **Plán zkoušek** — uložte si vlastní čas, učebnu a plán přípravy. Se spolužáky, kteří jdou na zkoušku ve stejný den, můžete dál sdílet chat.
+2. **Studijní povinnosti** — zjistěte, kolik kreditů vám chybí v jednotlivých skupinách předmětů. Začneme třemi specializacemi programu PPE na FSV.
+3. **Plán semestru** — porovnejte dvě varianty rozvrhu, odhalte kolize a připravte si náhradní předmět pro případ, že se kapacita naplní.
+4. **Moje předměty** — otevřete si předmět z rozvrhu nebo studijního plánu, uložte si odkazy a podle zájmu najděte spolužáky ke společnému studiu.
+5. **Můj týden** — mějte výuku, zkoušky, schůzky i vlastní úkoly v jednom kalendáři. Z kalendáře Moodle si vyberte termíny, které chcete importovat.
+6. **Změny a připomínky** — po importu uvidíte, co se změnilo. Sami si zvolíte, na které termíny a změny vás má Folio upozornit.
+7. **Skupinové schůzky** — hlasujte o termínu bez sdílení vlastního rozvrhu a najděte vhodnou studovnu. Začneme v Jinonicích.
+8. **Společná příprava** — sestavte si ve skupině seznam četby z UKAŽ a společně si procvičte otázky.
+9. **Týden offline** — uložte si plán na sedm dní do důvěryhodného zařízení. Uvidíte i čas poslední aktualizace. Začneme na Androidu.
+10. **Beta verze pro iPhone** — ověříme přihlášení, připomínky a plán bez připojení na skutečných telefonech a poté pozveme zájemce do TestFlightu.
+
+[Podklady a kritéria pro vydání (rusky)](docs/roadmap.ru.md) · [Přehled úkolů pro iPhone a App Store](#plán-iphone-a-app-store)
 
 ### Živé aktualizace a zabezpečení účtu
 
