@@ -100,6 +100,7 @@ function demo(){
   if(res.ok&&opts?.body)await bucket.put('demo-lessons','{}')
   return own||opts?.body?res:send({lessons:demoLessons(),at:Date.now(),linked:false})
  }
+ if(uri.pathname==='/exams')return examsApi(new Request(uri,opts),bucket,'visitor')
  if(uri.pathname==='/credits')return creditsApi(new Request(uri,opts),bucket,'visitor')
  if(uri.pathname==='/account'){await eraseAccount(bucket,'visitor',chats);return send({ok:true})}
  if(uri.pathname==='/feed'||uri.pathname==='/changes'){

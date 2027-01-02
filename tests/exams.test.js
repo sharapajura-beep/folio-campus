@@ -4,7 +4,7 @@ import {createHmac,randomUUID} from 'node:crypto'
 import {JSDOM} from 'jsdom'
 import './redis-mock.mjs'
 import api from '../api/campus.js'
-import app from '../lib/app.js'
+import app,{digest} from '../lib/app.js'
 import {campusStrings} from '../lib/campus-strings.js'
 import {bucket} from '../lib/storage.js'
 import {redis} from '../lib/redis.js'
@@ -183,4 +183,141 @@ test('the exam filter shows exams, and the form stops a past date',async t=>{
  assert.match(p.$('[data-a="filterBoard:exam"]').textContent,/Экзамены/)
  await p.click('plan:exam');await p.fill({title:'X',start:local(Date.now()-DAY)})
  assert(p.$('dialog').open);assert(p.$('#error').textContent)
+})
+
+const dateOf=ms=>new Date(ms).toLocaleDateString('sv-SE',{timeZone:'Europe/Prague'})
+const planner=(uid,body)=>feed(uid,body,'/exams')
+const sitting=(more={})=>({op:'save',title:'Logic',course:'ABC100',day:dateOf(at(10)),time:'09:00',...more})
+
+test('personal plans have no participants and are erased with their owner',async()=>{
+ await cast(['ann','ben','boss'])
+ const [p]=(await planner('ann',sitting({place:'Private room',topics:[{text:'Private topic',done:true}],verified:true}))).exams
+ assert.equal(p.time,'09:00');assert.equal(p.verified,true)
+ assert.equal(new Date(p.at).toLocaleTimeString('en-GB',{timeZone:'Europe/Prague'}),'09:00:00')
+ assert.deepEqual((await planner('ann')).exams,[p])
+ for(const user of ['ben','boss']){
+  assert.deepEqual(await planner(user),{exams:[]})
+  await refused(user,{op:'remove',id:p.id,rev:p.rev},409,'changed','/exams')
+  assert.deepEqual(exams(await feed(user)),[])
+ }
+ assert.doesNotMatch(JSON.stringify(await stored()),/Private room|Private topic|ABC100/)
+ assert.doesNotMatch(JSON.stringify([...files]),/Private room|Private topic/)
+ await refused('stranger',sitting(),403,'','/exams')
+ const key='libraries/exams-'+await digest('ann')+'.json'
+ assert.ok(await cached(bucket).get(key))
+ assert.equal((await call('ann',{confirm:true},'/account')).status,200)
+ assert.equal(await cached(bucket).get(key),null)
+ assert.equal((await call('ann',null,'/exams')).status,401)
+})
+
+test('a date without a time stays untimed, bad changes do not replace the plan',async()=>{
+ await cast(['ann'])
+ const [p]=(await planner('ann',sitting({time:''}))).exams
+ assert.equal(p.at,null);assert.equal(p.time,'');assert.equal(dateOf(p.until),p.day)
+ for(const bad of [{day:'2028-02-31'},{day:dateOf(at(-1))},{time:'24:61'},{prep:p.day+'T10:00'},{topics:[{done:true,text:'x'.repeat(121)}]},{duration:0},{verified:'yes'}]){
+  await refused('ann',sitting(bad),400,'invalid','/exams')
+ }
+ const changed=(await planner('ann',{...p,op:'save',time:'14:00'})).exams[0]
+ await refused('ann',{...p,op:'save',time:'15:00'},409,'changed','/exams')
+ assert.deepEqual((await planner('ann')).exams,[changed])
+ const other=sitting({course:'DEF',day:dateOf(at(15))})
+ await Promise.all([planner('ann',other),planner('ann',sitting({course:'XYZ'}))])
+ assert.equal((await planner('ann')).exams.length,3)
+ assert.equal((await planner('ann',{op:'remove',id:changed.id,rev:changed.rev})).exams.length,2)
+})
+
+test('different sittings share only the course and day, moving one preserves the other and their chat',async t=>{
+ await cast(['ann','ben'])
+ const day=dateOf(at(10))
+ for(const [name,time,room] of [['ann','09:00','West 12'],['ben','14:00','East 32']]){
+  const p=await page(name,t,{hash:'#campus'})
+  await p.click('plan:exam')
+  await p.fill({title:'Logic',course:'ABC100',start:day+'T'+time,place:room,topics:'Secret '+name})
+  assert.ok(p.w.location.hash.startsWith('#event/'),p.$('#error')?.textContent)
+  assert.ok(p.text().includes(room));assert.ok(p.text().includes(time))
+  assert.doesNotMatch(p.text(),/23:59/)
+ }
+ const groups=exams(await feed('ann')),id=groups[0].id
+ assert.equal(groups.length,1);assert.equal(groups[0].count,2);assert.equal(groups[0].place,'')
+ assert.doesNotMatch(JSON.stringify(await stored()),/West 12|East 32|Secret/)
+ await chat('ben',{op:'open',id});await chat('ben',{op:'send',id,text:'Study at noon?'})
+ const [ann]=(await planner('ann')).exams,[ben]=(await planner('ben')).exams
+ assert.equal(ann.time,'09:00');assert.equal(ben.time,'14:00')
+ await planner('ann',{...ann,op:'save',time:'11:00'})
+ assert.deepEqual((await planner('ben')).exams,[ben])
+ assert.deepEqual(exams(await feed('ann')),groups)
+ assert.match(JSON.stringify(await chat('ann',{op:'open',id})),/Study at noon/)
+ const home=await page('ann',t)
+ assert.match(home.$('.examReminder').textContent,/11:00/)
+ assert.doesNotMatch(home.text(),/09:00|14:00|East 32/)
+})
+
+test('my exams show clashes, topics, unconfirmed group dates and private calendar export',async t=>{
+ await cast(['ann'])
+ const group=exams(await add('ann',{title:'Writing',start:at(17)}))[0]
+ const p=await page('ann',t,{hash:'#campus'})
+ await p.click('exams')
+ assert.equal(p.w.location.hash,'#exams')
+ assert.ok(p.$('[data-a="examFor:'+group.id+'"]'))
+ await p.click('examFor:')
+ const form=p.$('#dialogform').elements
+ assert.equal(form.start.value,dateOf(group.start))
+ assert.equal(form.place.value,'')
+ await p.fill({title:'Writing'})
+ assert.equal(p.$('.examWhen').textContent.includes(':'),false)
+ assert.equal(p.$('[data-a^="examCalendar:"]'),null)
+ const day=dateOf(at(10))
+ for(const [title,time] of [['Logic','09:00'],['Math','09:45'],['History','10:45']]){
+  await p.click('examAdd')
+  assert.equal(p.$('[name=share]'),null)
+  await p.fill({title,start:day,time,topics:'First\n<svg onload=alert(1)>'})
+ }
+ assert.equal(p.w.document.querySelectorAll('.examClash').length,2)
+ assert.equal(exams(await feed('ann')).length,1)
+ assert.equal(p.$('.topicTick svg[onload]'),null)
+ await p.click('examTopic:')
+ assert.equal(p.$('.topicTick').getAttribute('aria-pressed'),'true')
+ await p.click('examEdit:')
+ await p.fill({start:day,time:'08:30',topics:'First\nSecond'})
+ assert.equal(p.$('.examClash'),null)
+ assert.equal(p.$('.topicTick').getAttribute('aria-pressed'),'true')
+ await p.click('examCalendar:')
+ const href=new URL(p.$('.calendarLinks a').href)
+ assert.equal(href.searchParams.get('details'),'')
+ assert.match(href.searchParams.get('text'),/Logic/)
+ assert.doesNotMatch(href.href,/First|Second|event%2F/)
+})
+
+test('Prague times follow the semester and reject the missing and repeated hour',async t=>{
+ await cast(['ann'])
+ t.mock.method(Date,'now',()=>Date.parse('2027-01-02T09:00Z'))
+ for(const day of ['2027-03-28','2027-10-31']){
+  await refused('ann',sitting({day,time:'02:30'}),400,'invalid','/exams')
+ }
+ for(const [day,hour] of [['2027-02-01','08'],['2027-06-01','07']]){
+  const {exams:list}=await planner('ann',sitting({day}))
+  assert.equal(list.at(-1).at,Date.parse(day+'T'+hour+':00Z'))
+ }
+})
+
+test('in-app reminders follow preparation and the private sitting, never the group time',async t=>{
+ await cast(['ann'])
+ const day=dateOf(at(8))
+ const [p]=(await planner('ann',sitting({day,prep:day+'T07:15'}))).exams
+ const ui=await page('ann',t)
+ const clock=ui.w.Date
+ clock.now=()=>p.prepAt
+ await ui.click('exams')
+ assert.match(ui.$('.examCue').textContent,/Time to study/)
+ clock.now=()=>p.at-30*60000
+ await ui.click('feed')
+ assert.match(ui.$('.examReminder.due').textContent,/30 minutes.*09:00/)
+ await planner('ann',{op:'save',...p,time:'14:00'})
+ await ui.click('exams')
+ assert.equal(ui.$('.examCue'),null)
+ assert.match(ui.$('.examWhen').textContent,/14:00/)
+ await ui.click('feed')
+ assert.equal(ui.$('.examReminder.due'),null)
+ assert.match(ui.$('.examReminder').textContent,/14:00/)
+ assert.equal(exams(await feed('ann')).length,0)
 })

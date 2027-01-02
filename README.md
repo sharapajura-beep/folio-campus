@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v7.4.1%20Beta-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v7.5.0%20Beta-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Languages-10-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -25,7 +25,7 @@
 - **Live feed & stories** across Charles University faculties
 - **Private & group chats** — message requests, groups of up to 50 people, small files, reports and blocking
 - **Study board & polls** — organise events, study groups and faculty discussions; invite friends with a link, talk in the event’s own chat and change the plan later
-- **Exams** — say that you take an exam, see how many others do, talk it over in its chat and count the days; the same course on the same day is always one exam
+- **Exams** — plan your own sitting and revision, with an optional study group for everyone taking the same course on the same day
 - **Timetable** — your classes from SIS on one screen, and from each of them a way to its exam and study group
 - **Credits** — the study plan of your field, and how many credits you have, are taking now and still need
 - **Canteen menus** — dishes, prices and allergens of the university canteens; events can be added to a calendar
@@ -39,9 +39,9 @@ Folio Campus is an independent student project for Charles University. Share stu
 
 ### Roadmap
 
-These ten updates are proposed in priority order. Release dates and version numbers are still open. Students will continue to register for courses and exams through the university.
+The first update is part of 7.5.0 Beta. The rest are proposals in priority order. Students continue to register for courses and exams through the university.
 
-1. **Exam planner** — keep your own exam time, room and preparation plan while sharing a study chat with others taking the exam that day.
+1. **[My exams](#my-exams)** — keep your own exam time, room and preparation plan while sharing a study chat with others taking the exam that day.
 2. **Study requirements** — see how many credits you still need in each subject group, starting with the three PPE specialisations at FSV.
 3. **Semester planner** — compare two timetables, spot clashes and keep a backup course in case your first choice fills up.
 4. **My courses** — open a course from your timetable or study plan, keep useful links and choose whether to look for study partners.
@@ -77,6 +77,14 @@ Dated events leave the board 24 hours after they start. Their chats continue as 
 Posts are deleted after 60 days, or after 180 days if someone bookmarked them. When the shared feed is full (300 posts or 3 MB), the oldest posts go first, but never those from the last 24 hours. An author can publish 10 posts a day and keep 60. Limits are set in `POSTS` in `lib/app.js`. The demo keeps its posts.
 
 **Profile → Settings → Delete account** permanently erases the user's content, library, 2FA data and passkey record, and ends all sessions. Only a random session marker remains.
+
+### My exams
+
+**Campus → My exams → Add to my plan** saves an exam privately. Add a date, an optional time and room, a study session and up to 24 topics to tick off. Times are in Prague. Folio flags overlapping exams with known times. The feed and planner show reminders at study time and in the 30 minutes before an exam while Folio is open. An exam without a time shows only its date and has no timed reminder or calendar export.
+
+**I’m taking an exam** also offers to share the course and day. Clear the group checkbox to keep the entry private. People in an existing group can set their own time in **My exams**. Editing or removing a personal entry leaves the group and its chat unchanged. Register in [SIS](https://is.cuni.cz/studium/eng/) under **Exam dates**. The registration checkmark records your own confirmation.
+
+The encrypted plan holds up to 60 exams and is erased with the account. In the demo it stays on the device.
 
 ### Timetable
 
@@ -194,9 +202,9 @@ Folio Campus je nezávislý studentský projekt pro studenty Univerzity Karlovy.
 
 ### Plán rozvoje
 
-Navrhujeme těchto deset aktualizací v uvedeném pořadí. Termíny ani čísla verzí zatím nejsou stanovené. Zápis předmětů a přihlašování na zkoušky zůstávají v univerzitních systémech.
+První aktualizace je součástí verze 7.5.0 Beta. Ostatní jsou návrhy seřazené podle priority. Zápis předmětů a přihlašování na zkoušky zůstávají v univerzitních systémech.
 
-1. **Plán zkoušek** — uložte si vlastní čas, učebnu a plán přípravy. Se spolužáky, kteří jdou na zkoušku ve stejný den, můžete dál sdílet chat.
+1. **[Moje zkoušky](#moje-zkoušky)** — uložte si vlastní čas, učebnu a plán přípravy. Se spolužáky, kteří jdou na zkoušku ve stejný den, můžete dál sdílet chat.
 2. **Studijní povinnosti** — zjistěte, kolik kreditů vám chybí v jednotlivých skupinách předmětů. Začneme třemi specializacemi programu PPE na FSV.
 3. **Plán semestru** — porovnejte dvě varianty rozvrhu, odhalte kolize a připravte si náhradní předmět pro případ, že se kapacita naplní.
 4. **Moje předměty** — otevřete si předmět z rozvrhu nebo studijního plánu, uložte si odkazy a podle zájmu najděte spolužáky ke společnému studiu.
@@ -234,6 +242,14 @@ Oznámení o nových zprávách jsou vypnutá, dokud si je člověk nezapne v na
 Zakladatel studijní skupiny v ní může plánovat setkání. Vidí je jen členové a každá změna se zapíše do chatu skupiny. Když autor upraví nebo smaže nahlášený obsah, moderátor uvidí nahlášenou verzi nejvýše 30 dní. U skrytého příspěvku se jméno autora neukáže.
 
 **Profil → Nastavení → Smazat účet** trvale odstraní obsah uživatele, knihovnu, údaje 2FA i záznam přístupového klíče a ukončí všechny relace. Zůstane jen náhodná značka relace.
+
+### Moje zkoušky
+
+V nabídce **Kampus → Moje zkoušky → Přidat do plánu** si můžete soukromě uložit datum zkoušky, případně i čas a učebnu, čas na přípravu a až 24 témat k odškrtnutí. Časy jsou pražské. Folio upozorní na překrývající se zkoušky se známým časem. Když je Folio otevřené, na nástěnce i v plánu se zobrazí připomínka v době přípravy a během 30 minut před zkouškou. Bez času se ukáže jen datum, bez připomínky zkoušky a exportu do kalendáře.
+
+Volba **Jdu na zkoušku** nabízí také sdílení předmětu a dne. Pro soukromý záznam zrušte zaškrtnutí volby pro vstup do skupiny. Členové stávající skupiny si mohou v části **Moje zkoušky** doplnit vlastní čas. Úprava nebo smazání záznamu nezmění skupinu ani chat. Přihlaste se v [SIS](https://is.cuni.cz/studium/) v modulu **Termíny zkoušek**. Zaškrtnutím ve Foliu si pouze poznamenáte, že jste přihlášení ověřili.
+
+Šifrovaný plán pojme až 60 zkoušek a smaže se spolu s účtem. V ukázce zůstává na zařízení.
 
 ### Rozvrh
 

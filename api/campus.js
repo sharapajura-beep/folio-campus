@@ -236,7 +236,7 @@ export default {async fetch(req){
  }
  if(!session)return reply({},!op&&!post?303:401,!op&&!post?{location:'/'}:{})
  const target=new URL(q.get('path')||'/',origin)
- if(target.origin!==origin||!/^\/(?:feed|changes|factor|sessions|account|papers|shelf|lessons|credits|chats|keys|me|photo\/[a-f0-9-]{36})?$/.test(target.pathname))return reply({},404)
+ if(target.origin!==origin||!/^\/(?:feed|changes|factor|sessions|account|papers|shelf|lessons|credits|exams|chats|keys|me|photo\/[a-f0-9-]{36})?$/.test(target.pathname))return reply({},404)
  const headers=new Headers({'oai-authenticated-user-id':session.uid})
  for(const k of ['content-type','x-folio-ticket','x-folio','origin'])if(req.headers.has(k))headers.set(k,req.headers.get(k))
  return await app.fetch(new Request(target,{method:req.method,headers,body:post?await req.arrayBuffer():undefined}),{

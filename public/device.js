@@ -271,7 +271,7 @@ async function eraseAccount(b,u,chats){
  }
  if(chats)await eraseChats(chats,u)
  const id=await digest(u)
- await b.delete([...(removed||[]).map(k=>'photos/'+k),'libraries/'+id+'.json','libraries/lessons-'+id+'.json','libraries/credits-'+id+'.json','factor/'+id])
+ await b.delete([...(removed||[]).map(k=>'photos/'+k),'libraries/'+id+'.json','libraries/lessons-'+id+'.json','libraries/credits-'+id+'.json','libraries/exams-'+id+'.json','factor/'+id])
 }
 async function accountApi(req,env,u){
  if(req.method!=='POST')return send({},405)
@@ -421,7 +421,7 @@ async function feed(req,b,u,enabled,chats,tell){
     if(!['group','study','event','exam'].includes(kind)||!title||!place&&!exam||!Number.isInteger(limit)||limit<2||limit>500||
       (kind!=='group'&&(!Number.isSafeInteger(start)||start<=Date.now()||start>Date.now()+63072000000)))return send({},400)
     const fac=old?.fac||parent?.fac||db.profiles[u].home
-    const twin=exam&&!(old?.members.length>1)&&db.activities.find(v=>v!==old&&v.kind==='exam'&&!unseen(db,barred,v)&&v.start>now&&sameExam(v,{title,course:extra.course,fac,start}))
+    const twin=exam&&!(old?.members.length>1)&&db.activities.find(v=>v!==old&&v.kind==='exam'&&!unseen(db,barred,v)&&sameExam(v,{title,course:extra.course,fac,start}))
     if(twin){
      if(old){
       db.activities=db.activities.filter(v=>v!==old)
@@ -477,7 +477,7 @@ async function feed(req,b,u,enabled,chats,tell){
       told.push([item,u,'gone'])
      }
     }else if(!item.members.includes(u)){
-     if(item.start&&item.start<=Date.now())return send({error:'started'},409)
+     if(item.start&&(item.kind==='exam'?pragueDate(item.start)<pragueDate(Date.now()):item.start<=Date.now()))return send({error:'started'},409)
      if(item.members.length>=item.limit)return send({error:'places'},409)
      item.members.push(u)
      if(!parent)told.push([item,u,'come'])
@@ -815,6 +815,65 @@ async function lessonsApi(req,b,u,chats,bells){
  if(!await b.put(key,JSON.stringify(next),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'}}))return send({error:'sis'},409)
  await bells?.note(u,next)
  return answer(next)
+}
+
+// An exam day can have several sittings. Only the day is shared with the board.
+// Resolve a Prague clock reading without relying on the server's or phone's timezone.
+// Reject gaps and ambiguous times at the two daylight-saving transitions.
+const examClock=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Prague',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+function examInstant(value){
+ if(typeof value!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(value))return null
+ const ms=Date.parse(value+'Z')
+ if(!Number.isFinite(ms))return null
+ const choices=[ms-3600000,ms-7200000].filter(t=>{
+  const parts=Object.fromEntries(examClock.formatToParts(t).map(p=>[p.type,p.value]))
+  return parts.year+'-'+parts.month+'-'+parts.day+'T'+parts.hour+':'+parts.minute===value
+ })
+ return choices.length===1?choices[0]:null
+}
+function examRecord(a,prior){
+ const title=cut(a.title,90),course=cut(a.course,60),place=cut(a.place,150)
+ const {day,time='',duration=60,prep='',verified=false,topics=[]}=a
+ if(typeof day!=='string'||typeof time!=='string'||typeof prep!=='string'||typeof verified!=='boolean'||!title||
+    !Number.isInteger(duration)||duration<5||duration>720||!Array.isArray(topics)||topics.length>24||
+    topics.some(t=>!cut(t?.text,120)||t.text.length>120||typeof t.done!=='boolean'))return null
+ const last=examInstant(day+'T23:59'),at=time?examInstant(day+'T'+time):null,prepAt=prep?examInstant(prep):null
+ if(!last||time&&!at||prep&&!prepAt)return null
+ const until=last+59999,now=Date.now()
+ if(until>now+63072000000||((at||until)<=now&&(prior?.day!==day||prior.time!==time))||prepAt&&(prepAt>=(at||until)||prepAt<=now&&prior?.prep!==prep))return null
+ return {id:prior?.id||crypto.randomUUID(),rev:crypto.randomUUID(),title,course,place,day,time,at,until,duration,prep,prepAt,verified,
+  topics:topics.map(t=>({text:t.text.trim(),done:t.done}))}
+}
+async function examsApi(req,b,u,chats){
+ const key='libraries/exams-'+await digest(u)+'.json',write=req.method==='POST'
+ if(!write&&req.method!=='GET')return send({},405)
+ if(write&&(req.headers.get('x-folio')!=='1'||!req.headers.get('content-type')?.startsWith('application/json')||
+    req.headers.get('origin')&&req.headers.get('origin')!==new URL(req.url).origin))return send({},403)
+ const people=await b.get('pilot-v1.json').then(f=>f?.json())
+ if(!people?.profiles?.[u]||people.banned?.[u])return send({},403)
+ if(!write)return send(await b.get(key).then(f=>f?.json())||{exams:[]})
+ if(await chats?.hit('exams:'+u,86400)>300)return send({error:'wait'},429)
+ const raw=await req.text()
+ if(raw.length>16000)return send({},413)
+ let a
+ try{a=JSON.parse(raw)}catch{return send({},400)}
+ if(!['save','remove'].includes(a?.op)||a.op==='remove'&&!a.id)return send({},400)
+ // Merge independent changes, but never silently overwrite the same exam from another device.
+ for(let i=0;i<5;i++){
+  const old=await b.get(key),{exams}=old?await old.json():{exams:[]}
+  const index=exams.findIndex(x=>x.id===a.id),prior=exams[index]
+  if(a.id&&(!prior||prior.rev!==a.rev))return send({error:'changed'},409)
+  if(a.op==='remove')exams.splice(index,1)
+  else{
+   const next=examRecord(a,prior)
+   if(!next)return send({error:'invalid'},400)
+   if(prior)exams[index]=next
+   else if(exams.length>=60)return send({error:'full'},409)
+   else exams.push(next)
+  }
+  if(await b.put(key,JSON.stringify({exams}),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'}}))return send({exams})
+ }
+ return send({error:'changed'},409)
 }
 
 // Credits of one student: the chosen study plan, the goal and every course marked as running (1) or passed (2).
@@ -1556,6 +1615,7 @@ function demo(){
   if(res.ok&&opts?.body)await bucket.put('demo-lessons','{}')
   return own||opts?.body?res:send({lessons:demoLessons(),at:Date.now(),linked:false})
  }
+ if(uri.pathname==='/exams')return examsApi(new Request(uri,opts),bucket,'visitor')
  if(uri.pathname==='/credits')return creditsApi(new Request(uri,opts),bucket,'visitor')
  if(uri.pathname==='/account'){await eraseAccount(bucket,'visitor',chats);return send({ok:true})}
  if(uri.pathname==='/feed'||uri.pathname==='/changes'){
