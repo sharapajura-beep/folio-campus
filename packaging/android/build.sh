@@ -5,12 +5,16 @@ export PATH="$JAVA_HOME/bin:$ANDROID_BUILD_TOOLS:$PATH"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 res="$work/res"
-mkdir -p "$work/assets" release/native "$res/mipmap-xxxhdpi" "$res/mipmap-anydpi-v26" "$res/drawable" "$res/values" "$work/classes" release
+mkdir -p "$work/assets" release/native "$res/mipmap-xxxhdpi" "$res/mipmap-anydpi-v26" "$res/drawable" "$res/values" "$res/values-night" "$work/classes" release
 cp public/192.png "$res/mipmap-xxxhdpi/folio.png"
 cp public/512.png "$res/drawable/dialog.png"
-echo '<resources><color name="crimson">#c30032</color></resources>' >"$res/values/colors.xml"
+cp packaging/android/mono.png "$res/drawable/mono.png"
+# The window before the page is ready has the colours of the page, so a dark phone does not flash white.
+echo '<resources><color name="crimson">#c30032</color><color name="page">#f5f4fb</color><style name="Folio" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/page</item><item name="android:statusBarColor">@color/page</item></style></resources>' >"$res/values/colors.xml"
+echo '<resources><color name="page">#110f1c</color></resources>' >"$res/values-night/colors.xml"
 echo '<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/dialog" android:inset="13%"/>' >"$res/drawable/mark.xml"
-echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/crimson"/><foreground android:drawable="@drawable/mark"/></adaptive-icon>' >"$res/mipmap-anydpi-v26/folio.xml"
+echo '<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/mono" android:inset="13%"/>' >"$res/drawable/mark_mono.xml"
+echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/crimson"/><foreground android:drawable="@drawable/mark"/><monochrome android:drawable="@drawable/mark_mono"/></adaptive-icon>' >"$res/mipmap-anydpi-v26/folio.xml"
 cp packaging/android/icons/*.xml "$res/drawable/"
 aapt2 compile --dir "$res" -o "$work/res.zip"
 cp packaging/catalog*.txt packaging/words.txt public/{32,180,192,512}.png public/manifest.webmanifest public/glass.js packaging/android/mobile.js "$work/assets/"

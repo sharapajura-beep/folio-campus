@@ -6,7 +6,7 @@
   <p>
     <a href="https://folio-campus.vercel.app/"><img src="https://img.shields.io/badge/Live-folio--campus.vercel.app-003657?style=flat-square" alt="Live Site" /></a>
     <a href="https://folio-campus.vercel.app/demo.html"><img src="https://img.shields.io/badge/Demo-Try%20without%20account-bd1030?style=flat-square" alt="Demo" /></a>
-    <img src="https://img.shields.io/badge/Release-v7.10.0%20Beta-003657?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Release-v7.10.1%20Beta-003657?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20macOS%20%7C%20Windows%20(trial)-5f6670?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/Languages-10-5f6670?style=flat-square" alt="Languages" />
   </p>
@@ -43,7 +43,7 @@ Folio Campus is an independent student project for Charles University. Share stu
 
 ### Roadmap
 
-The first six updates are part of 7.10.0 Beta, apart from the Moodle import. The rest are proposals in priority order. Students continue to register for courses and exams through the university.
+The first six updates are part of 7.10.1 Beta, apart from the Moodle import. The rest are proposals in priority order. Students continue to register for courses and exams through the university.
 
 1. **[My exams](#my-exams)** — keep your own exam time, room and preparation plan while sharing a study chat with others taking the exam that day.
 2. **[Study requirements](#credits)** — see how many credits you still need in each subject group, starting with the three PPE specialisations at FSV.
@@ -242,7 +242,7 @@ Folio Campus je nezávislý studentský projekt pro studenty Univerzity Karlovy.
 
 ### Plán rozvoje
 
-Prvních šest aktualizací je součástí verze 7.10.0 Beta, chybí jen import z Moodlu. Ostatní jsou návrhy seřazené podle priority. Zápis předmětů a přihlašování na zkoušky zůstávají v univerzitních systémech.
+Prvních šest aktualizací je součástí verze 7.10.1 Beta, chybí jen import z Moodlu. Ostatní jsou návrhy seřazené podle priority. Zápis předmětů a přihlašování na zkoušky zůstávají v univerzitních systémech.
 
 1. **[Moje zkoušky](#moje-zkoušky)** — uložte si vlastní čas, učebnu a plán přípravy. Se spolužáky, kteří jdou na zkoušku ve stejný den, můžete dál sdílet chat.
 2. **[Studijní povinnosti](#kredity)** — zjistěte, kolik kreditů vám chybí v jednotlivých skupinách předmětů. Začali jsme třemi specializacemi programu PPE na FSV.

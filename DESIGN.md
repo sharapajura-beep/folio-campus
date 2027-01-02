@@ -66,7 +66,9 @@ Write `var(--name)`, never a raw value, so both themes keep working.
 - **Grouped list:** icon in a topic colour, title, optional second line, arrow if it opens a page.
 - **Segments:** two to four views of the same content. The selected one is raised.
 - **Empty screen:** a drawing, one short title, one sentence about what to do next and, if possible, a button. Drawings are in [`lib/art.js`](lib/art.js) and take the colour of their section. They are hidden from screen readers.
-- **Short message at the bottom:** tells what happened. An error also says what to do.
+- **Short message at the bottom:** tells what happened. An error also says what to do. A longer text stays longer.
+- **Undo instead of a question:** something private and easy to put back (a bookmark, a task, a saved paper) goes at once, and the message offers “Undo” for 8 seconds. Ask first only when it cannot be put back or other people would notice.
+- **Pull down to refresh:** only in the apps and only from the very top of the feed, campus and saved posts. A browser has its own.
 - Icons are line drawings with a 1.7 stroke. No emoji as icons.
 
 **States of a button**

@@ -9,7 +9,7 @@
  <uses-feature android:name="android.hardware.camera" android:required="false"/>
  <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
  <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35"/>
- <application android:label="Folio Campus" android:icon="@mipmap/folio" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+ <application android:label="Folio Campus" android:icon="@mipmap/folio" android:allowBackup="false" android:theme="@style/Folio">
   <activity android:name=".MainActivity" android:exported="false"/>
   <receiver android:name=".Bell" android:exported="false">
    <intent-filter>

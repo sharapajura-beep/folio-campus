@@ -131,6 +131,22 @@ test('late tasks, overlaps, another device and the page of a course',async t=>{
  assert.ok(card);await click('campus');await click('week');get('[data-a=taskForget]').click();await tick();all('dialog button').find(b=>b.textContent==='Delete all tasks').click();await tick();await tick();assert.deepEqual(await stored(),none);assert.deepEqual(failures,[])
 })
 
+test('what was taken away by mistake comes back, and a page keeps its place',async t=>{
+ const {doc,get,all,tick,click,post,ask,failures,stored}=await open(t),note=()=>get('#note').textContent
+ await post('/tasks',task({title:'Essay',work:'2027-01-03T10:00'}));await click('campus');await click('week');await tick()
+ assert.equal(doc.activeElement,get('main h2'),'a new page starts at its title')
+ const [x]=(await stored()).tasks;await click('taskEdit:'+x.id);await click('taskRemove:'+x.id);await tick()
+ assert.deepEqual(await stored(),none);assert.equal(get('dialog').open,false);assert.match(note(),/Task removed.*Undo/)
+ await click('undo');await tick();const [y]=(await stored()).tasks;assert.equal(note(),'')
+ assert.deepEqual({...y,id:0,rev:0},{...x,id:0,rev:0});assert.notEqual(y.id,x.id);assert.match(get('main').textContent,/Essay/)
+ // A saved post and a paper of the library
+ const paper={op:'save',paper:{title:'Memory',id:'p1',doi:'',year:'2001',author:'A'},folders:[],name:'Exam'};await post('/shelf',paper)
+ const shelf=async()=>(await ask('/shelf')).json(),[old]=(await shelf()).papers
+ await click('lib');await tick();await click('forgetPaper:'+old.key);await tick();assert.equal((await shelf()).papers.length,0);assert.match(note(),/Removed from the library/)
+ await click('undo');await tick();const [back]=(await shelf()).papers;assert.deepEqual({...back,key:0},{...old,key:0})
+ const posts=(await post('/feed',{op:'post',name:'Test',text:'Hello',cat:'study'})).posts;await post('/feed',{op:'saves',id:posts[0].id});get('main').insertAdjacentHTML('beforeend','<button data-a=reload>');await click('reload');await tick();await click('saved');await tick()
+ await click('saves:'+posts[0].id);await tick();assert.equal(all('main article').length,0);await click('undo');await tick();await tick();assert.equal(all('main article').length,1);assert.deepEqual(failures,[])
+})
 test('the week in every language',async t=>{
  for(const lang of 'cs ru uk sk de es fr pl zh'.split(' ')){
   const {get,tick,click,failures}=await open(t,lang);await click('campus');await click('week');await tick();const text=get('main').textContent

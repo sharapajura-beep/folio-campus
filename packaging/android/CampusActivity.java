@@ -87,7 +87,8 @@ public final class CampusActivity extends Activity {
     void applyTheme(){
         int mode=prefs.getInt("mode",0),tone=prefs.getInt("tone",0);
         dark=mode==2||mode==0&&(getResources().getConfiguration().uiMode&48)==32;
-        int color=dark?0xff1c2229:Color.WHITE;
+        // The same as --bg in lib/style.js.
+        int color=dark?0xff110f1c:0xfff5f4fb;
         root.setBackgroundColor(color);web.setBackgroundColor(color);
         getWindow().setStatusBarColor(color);
         getWindow().setNavigationBarColor(android.os.Build.VERSION.SDK_INT>=26?color:Color.BLACK);
